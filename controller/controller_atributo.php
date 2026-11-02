@@ -38,7 +38,7 @@ abstract class ControllerAtributo extends ControllerPadrao {
     }
 
     /**
-     * GET: lista todos os itens (cada model serializa {id, name, hex?}).
+     * GET: lista todos os itens (cada model serializa {id, nome, hex?}).
      */
     public function listar() {
         $persistencia = $this->getPersistencia();
@@ -97,7 +97,7 @@ abstract class ControllerAtributo extends ControllerPadrao {
     }
 
     /**
-     * POST: remove o item; o banco recusa se ele estiver em uso por algum produto.
+     * POST: remove o item; responde 409 se ele estiver em uso por algum produto.
      */
     public function remover() {
         $id = $this->getInteiro("id");
@@ -114,8 +114,12 @@ abstract class ControllerAtributo extends ControllerPadrao {
             $this->responderNaoEncontrado();
             return;
         }
-        if (!$persistencia->delete($model)) {
+        if ($persistencia->isEmUso($id)) {
             $this->responderErro("Não foi possível remover: " . $this->getRotulo() . " em uso por algum produto.", HttpStatus::CONFLICT);
+            return;
+        }
+        if (!$persistencia->delete($model)) {
+            $this->responderErro("Não foi possível remover. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }
         $this->responderSemConteudo();

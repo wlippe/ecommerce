@@ -52,4 +52,13 @@ class PersistenciaTamanho extends PersistenciaPadrao {
         return $this->getModelByColumnValue("nome", $nome);
     }
 
+    /**
+     * Indica se o tamanho é usado por alguma variação de produto (o banco recusa a remoção).
+     */
+    public function isEmUso($id) {
+        $query = new Query();
+        $linha = $query->fetch("SELECT 1 FROM produto_variacao WHERE id_tamanho = :id LIMIT 1", [":id" => (int) $id]);
+        return $linha !== null;
+    }
+
 }

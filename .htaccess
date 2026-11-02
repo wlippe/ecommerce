@@ -3,9 +3,14 @@ Options -Indexes
 
 # Defesa extra: config.php nunca é servido, mesmo se o rewrite falhar
 <Files "config.php">
-    Order Allow,Deny
-    Deny from all
+    Require all denied
 </Files>
+
+# Upload do cadastro de produto: até 10 imagens de 5 MB (só quando o PHP roda como módulo do Apache)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 5M
+    php_value post_max_size 55M
+</IfModule>
 
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"

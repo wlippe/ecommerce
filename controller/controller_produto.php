@@ -2,12 +2,12 @@
 
 namespace Controller;
 
-use Exception;
 use Model\ModelProduto;
 use Model\ModelProdutoImagem;
 use Persistencia\PersistenciaModelo;
 use Persistencia\PersistenciaProduto;
 use Persistencia\PersistenciaProdutoImagem;
+use Throwable;
 use Utils\Conexao;
 use Utils\HttpStatus;
 use Utils\Log;
@@ -135,11 +135,8 @@ class ControllerProduto extends ControllerPadrao {
         $preco = $this->getDecimal("preco");
         $precoPromocional = $this->getDecimal("preco_promocional");
         $descricao = $this->getTexto("descricao");
-        $statusTexto = $this->getTexto("status");
-        $status = ModelProduto::STATUS_PUBLICADO;
-        if ($statusTexto !== null) {
-            $status = ModelProduto::getStatusPorTexto($statusTexto);
-        }
+        // Obrigatório: sem ele a edição publicaria um rascunho por engano.
+        $status = ModelProduto::getStatusPorTexto($this->getTexto("status"));
 
         $validate->required("nome", $nome)->max("nome", $nome, self::TAMANHO_NOME);
         $validate->max("sku", $sku, self::TAMANHO_SKU);
@@ -237,7 +234,7 @@ class ControllerProduto extends ControllerPadrao {
             if ($sucesso && Conexao::confirmarTransacao()) {
                 return true;
             }
-        } catch (Exception $ex) {
+        } catch (Throwable $ex) {
             Log::erro("Erro ao cadastrar produto", $ex);
         }
 
@@ -254,7 +251,9 @@ class ControllerProduto extends ControllerPadrao {
     private function carregarProduto($id) {
         $persistencia = new PersistenciaProduto();
         $produto = $persistencia->getById($id);
-        $persistencia->carregarRelacionamentos([$produto]);
+        if ($produto !== null) {
+            $persistencia->carregarRelacionamentos([$produto]);
+        }
         return $produto;
     }
 

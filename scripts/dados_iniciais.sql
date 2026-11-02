@@ -11,6 +11,7 @@ INSERT INTO modelo (nome) VALUES
 INSERT INTO cor (nome, hex) VALUES
     ('Preto', '#000000'), ('Branco', '#ffffff');
 
--- Administrador inicial (tipo 0). A senha está só como hash do password_hash.
+-- Administrador inicial (tipo 0). Antes de rodar, troque o e-mail e gere o hash da senha com:
+-- php -r "echo password_hash('SuaSenhaForte1', PASSWORD_DEFAULT);"
 INSERT INTO usuario (nome, email, senha, tipo) VALUES
-    ('Lucineia Oliveira', 'lucineiaoliveiraa@hotmail.com', '$2y$10$XFewYIpcJsvSbiMIapw/HOpsqHfpgFQUvzVcw5LjC3tl273tQkpC.', 0);
+    ('Administrador', 'admin@exemplo.com.br', 'COLE_AQUI_O_HASH_GERADO', 0);

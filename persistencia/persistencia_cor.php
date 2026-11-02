@@ -3,6 +3,7 @@
 namespace Persistencia;
 
 use Model\ModelCor;
+use Utils\Query;
 
 /**
  * Persistência das cores das variações.
@@ -37,6 +38,15 @@ class PersistenciaCor extends PersistenciaPadrao {
      */
     public function getByNome($nome) {
         return $this->getModelByColumnValue("nome", $nome);
+    }
+
+    /**
+     * Indica se a cor é usada por alguma variação de produto (o banco recusa a remoção).
+     */
+    public function isEmUso($id) {
+        $query = new Query();
+        $linha = $query->fetch("SELECT 1 FROM produto_variacao WHERE id_cor = :id LIMIT 1", [":id" => (int) $id]);
+        return $linha !== null;
     }
 
 }

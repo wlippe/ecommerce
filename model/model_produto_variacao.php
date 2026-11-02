@@ -14,6 +14,7 @@ use ReturnTypeWillChange;
 class ModelProdutoVariacao implements JsonSerializable {
 
     const LIMITE_ESTOQUE_BAIXO = 5;
+    const QUANTIDADE_MAXIMA = 999999;
 
     private $id;
     private $idProduto;
@@ -110,7 +111,7 @@ class ModelProdutoVariacao implements JsonSerializable {
     }
 
     /**
-     * Formato da API (tabela "Estoque por variação" e alertas): {id, productId, name, sku, color, size, qty}.
+     * Formato da API (tabela "Estoque por variação" e alertas): {id, idProduto, nomeProduto, sku, cor, tamanho, quantidade}.
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {

@@ -53,6 +53,14 @@ class ArquivoUpload {
     /**
      * Indica se o PHP recebeu o arquivo sem erro e ele veio de fato de um upload HTTP.
      */
+    /**
+     * Indica se o PHP recusou o arquivo por passar do limite (upload_max_filesize).
+     */
+    public function isTamanhoExcedido() {
+        $codigo = (int) $this->codigoErro;
+        return $codigo === UPLOAD_ERR_INI_SIZE || $codigo === UPLOAD_ERR_FORM_SIZE;
+    }
+
     public function isRecebido() {
         return (int) $this->codigoErro === UPLOAD_ERR_OK && is_uploaded_file((string) $this->caminhoTemporario);
     }

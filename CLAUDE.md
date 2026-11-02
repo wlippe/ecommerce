@@ -118,7 +118,7 @@ class ControllerCor extends ControllerPadrao {
 
 | Controller | Regras |
 |---|---|
-| `ControllerLogin` | só admin entra; e-mail inexistente gasta o mesmo tempo com um hash fictício (`HASH_FICTICIO`); hash antigo é refeito após o login |
+| `ControllerLogin` | só admin entra; e-mail inexistente gasta o mesmo tempo com um hash fictício (`HASH_FICTICIO`); hash antigo é refeito após o login; 5 falhas do mesmo e-mail no mesmo IP (ou 20 do IP) em 15 minutos bloqueiam (`?erro=bloqueado`), e o sucesso limpa as falhas do par |
 | `ControllerProduto` | `cadastrar` (produto + imagens numa transação, sem estoque; se falhar, desfaz o banco e apaga os arquivos gravados), `alterar` (dados básicos: a tela envia todos os campos, pois a linha inteira é regravada), `remover` (o banco apaga em cascata; os arquivos são apagados aqui), `listar` |
 | `ControllerEstoque` | `listar` (por produto, cor e ordem do tamanho), `movimentar` (trava a variação com `FOR UPDATE`; saldo por `ModelEstoqueMovimentacao::calcularSaldo`; saída não deixa negativo; entrada e ajuste criam a variação se não existir; grava o histórico com o saldo resultante) |
 | `ControllerDashboard` | `resumo` (`ModelResumoPainel`), `alertas` (todas as variações sem estoque ou com estoque baixo, da menor quantidade para a maior; o front mostra as primeiras e usa o tamanho da lista como total), `recentes` |
@@ -172,7 +172,7 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `Log` | `log.php` | Grava erros em `logs/error_log.txt` (pasta bloqueada por `.htaccess` e fora do git) | `Log::erro($mensagem, $ex = null)` |
 | `Sanitizacao` | `sanitizacao.php` | Limpa e converte a entrada; inválido vira `null` | `texto`, `inteiro`, `decimal` (aceita `10,5` e `1.234,56`), `email`, `booleano` |
 | `Validate` | `validate.php` | Validação encadeável; um erro por campo (mantém o primeiro) | `required`, `email`, `min`, `max`, `password`, `addError`, `check()`, `getErrors()` (mapa campo => mensagem) |
-| `HttpRequest` | `http_request.php` | Lê a requisição atual (valores crus) | `getMetodo`, `isGet`, `isPost`, `getCaminho` (path sem query e sem `/` final), `isApi` (caminho em `/api`), `getQuery`, `getParametro` (JSON ou POST), `getJson` (objeto ou `null`), `getHeader`, `getContentType` |
+| `HttpRequest` | `http_request.php` | Lê a requisição atual (valores crus) | `getMetodo`, `getIp` (só `REMOTE_ADDR`), `isGet`, `isPost`, `getCaminho` (path sem query e sem `/` final), `isApi` (caminho em `/api`), `getQuery`, `getParametro` (JSON ou POST), `getJson` (objeto ou `null`), `getHeader`, `getContentType`, `isCorpoExcedido` (passou do `post_max_size`: o roteador responde 413) |
 | `HttpResponse` | `http_response.php` | Envia a resposta JSON padrão, uma vez por requisição | `sucesso($dados, $status, $meta)`, `erro($mensagem, $status, $detalhes)`, `semConteudo()`, `setHeader()` |
 | `RespostaSucesso` / `RespostaErro` | `resposta_sucesso.php` / `resposta_erro.php` | Objetos de resposta: `{data, meta}` e `{error:{code, message, details}}` | getters/setters + `jsonSerialize()` |
 | `HttpStatus` | `http_status.php` | Constantes de status HTTP | `OK`, `CREATED`, `NO_CONTENT`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `UNPROCESSABLE_ENTITY`... |
@@ -245,6 +245,7 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
 | `produto_imagem` | id, id_produto, arquivo (nome gerado no upload), ordem (0 = capa) | `ModelProdutoImagem` / `PersistenciaProdutoImagem` | `isCapa()` |
 | `produto_variacao` | id, id_produto, id_cor, id_tamanho, quantidade — único por produto × cor × tamanho | `ModelProdutoVariacao` / `PersistenciaProdutoVariacao` | `LIMITE_ESTOQUE_BAIXO = 5`, `isSemEstoque()`, `isEstoqueBaixo()`; relacionamentos `produto`, `cor`, `tamanho` |
 | `estoque_movimentacao` | id, id_variacao, id_usuario, tipo, quantidade, saldo_resultante, referencia, observacoes, criado_em | `ModelEstoqueMovimentacao` / `PersistenciaEstoqueMovimentacao` | `TIPO_ENTRADA = 1`, `TIPO_SAIDA = 2`, `TIPO_AJUSTE = 3`, `isTipoValido()`, `calcularSaldo($atual)`, `getQuantidadeMinima()` |
+| `tentativa_login` | id, email, ip, criado_em — só falhas de login | `ModelTentativaLogin` / `PersistenciaTentativaLogin` | `MINUTOS_BLOQUEIO = 15`, `LIMITE_POR_EMAIL_IP = 5`, `LIMITE_POR_IP = 20`, `isBloqueado()`; datas comparadas com `NOW()` do banco; falhas antigas apagadas a cada nova falha |
 
 - Apagar produto apaga em cascata imagens, variações e movimentações. Cor, tamanho e modelagem em uso não podem ser apagados (FK restrita).
 - Estoque total, situação (Disponível / Estoque baixo / Sem estoque), resumo e alertas do painel são calculados a partir de `produto_variacao`, não têm coluna. O resumo é o `ModelResumoPainel`, um model sem tabela.
@@ -319,7 +320,7 @@ O projeto está em construção e será finalizado aos poucos; problemas existen
 1. Corrigir o roteador e o autoloader (namespaces) e padronizar tudo em `Controller\`, `Model\`, `Persistencia\`, `Utils\`.
 2. ~~Roteador, autoloader, `ControllerPadrao`, `Sessao`, `Criptografia`~~ (feito).
 3. ~~Schema completo~~ (feito).
-4. ~~Models, persistências e controllers da API~~ (feito). Pendentes: edição de imagens e variações de um produto existente, histórico de movimentações por variação, limite de tentativas de login, "Manter conectado" e "Esqueci a senha".
+4. ~~Models, persistências e controllers da API~~ (feito). Pendentes: edição de imagens e variações de um produto existente, histórico de movimentações por variação, "Manter conectado" e "Esqueci a senha".
 5. ~~Trocar os dados fixos dos serviços Angular por `$http` nas rotas da API~~ (feito). Pendentes na tela: "Ajustar" do estoque já preenchido com a variação.
 6. ~~Proteger `/admin/*` e as rotas de escrita por sessão e tipo de usuário~~ (feito no `ControllerRoute`).
 

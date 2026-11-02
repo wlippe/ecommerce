@@ -30,6 +30,8 @@ class Sessao {
 
         ini_set("session.use_strict_mode", "1");
         ini_set("session.use_only_cookies", "1");
+        // Sem isso o coletor do PHP (padrão 24 min) apaga a sessão antes do tempo de inatividade.
+        ini_set("session.gc_maxlifetime", (string) self::TEMPO_INATIVIDADE);
         session_name(self::NOME_COOKIE);
         session_set_cookie_params([
             "lifetime" => 0,

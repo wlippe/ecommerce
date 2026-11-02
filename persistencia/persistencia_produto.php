@@ -56,15 +56,19 @@ class PersistenciaProduto extends PersistenciaPadrao {
 
     /**
      * Preenche modelagem, variações (com cor, tamanho e o próprio produto) e imagens de cada produto da lista.
-     * Faz uma consulta por tabela, não uma por produto.
+     * Faz uma consulta por tabela, não uma por produto, e só busca os relacionamentos dos produtos da lista.
      */
     public function carregarRelacionamentos($produtos) {
         $persistenciaModelo = new PersistenciaModelo();
         $persistenciaVariacao = new PersistenciaProdutoVariacao();
         $persistenciaImagem = new PersistenciaProdutoImagem();
+        $ids = [];
+        foreach ($produtos as $produto) {
+            $ids[] = (int) $produto->getId();
+        }
         $modelos = $persistenciaModelo->getMapaPorId();
-        $variacoes = $persistenciaVariacao->getAgrupadasPorProduto();
-        $imagens = $persistenciaImagem->getAgrupadasPorProduto();
+        $variacoes = $persistenciaVariacao->getAgrupadasPorProduto($ids);
+        $imagens = $persistenciaImagem->getAgrupadasPorProduto($ids);
 
         foreach ($produtos as $produto) {
             $id = (int) $produto->getId();

@@ -2,7 +2,6 @@
 
 namespace Controller;
 
-use Exception;
 use Model\ModelEstoqueMovimentacao;
 use Model\ModelProdutoVariacao;
 use Persistencia\PersistenciaCor;
@@ -10,6 +9,7 @@ use Persistencia\PersistenciaEstoqueMovimentacao;
 use Persistencia\PersistenciaProduto;
 use Persistencia\PersistenciaProdutoVariacao;
 use Persistencia\PersistenciaTamanho;
+use Throwable;
 use Utils\Conexao;
 use Utils\HttpStatus;
 use Utils\Log;
@@ -128,6 +128,7 @@ class ControllerEstoque extends ControllerPadrao {
         }
         if ($tipo !== null && ModelEstoqueMovimentacao::isTipoValido($tipo)) {
             $validate->minValor("quantidade", $quantidade, $movimentacao->getQuantidadeMinima());
+            $validate->maxValor("quantidade", $quantidade, ModelProdutoVariacao::QUANTIDADE_MAXIMA);
         }
         $validate->max("referencia", $referencia, self::TAMANHO_REFERENCIA)->max("observacoes", $observacoes, self::TAMANHO_OBSERVACOES);
         return $movimentacao;
@@ -144,19 +145,16 @@ class ControllerEstoque extends ControllerPadrao {
 
         try {
             $persistenciaVariacao = new PersistenciaProdutoVariacao();
-            $variacao = $persistenciaVariacao->getByProdutoCorTamanho($produto->getId(), $cor->getId(), $tamanho->getId(), true);
+            $criada = true;
+            if (!$movimentacao->isSaida()) {
+                $criada = $persistenciaVariacao->criarSeNaoExistir($produto->getId(), $cor->getId(), $tamanho->getId());
+            }
+            $variacao = null;
+            if ($criada) {
+                $variacao = $persistenciaVariacao->getByProdutoCorTamanho($produto->getId(), $cor->getId(), $tamanho->getId(), true);
+            }
             if ($variacao === null && $movimentacao->isSaida()) {
                 $validate->addError("quantidade", "Este produto não tem estoque nesta cor e tamanho.");
-            }
-            if ($variacao === null && !$movimentacao->isSaida()) {
-                $variacao = new ModelProdutoVariacao();
-                $variacao->setIdProduto($produto->getId());
-                $variacao->setIdCor($cor->getId());
-                $variacao->setIdTamanho($tamanho->getId());
-                $variacao->setQuantidade(0);
-                if ($persistenciaVariacao->insere($variacao) === null) {
-                    $variacao = null;
-                }
             }
 
             if ($variacao !== null) {
@@ -164,6 +162,9 @@ class ControllerEstoque extends ControllerPadrao {
                 $saldo = $movimentacao->calcularSaldo($atual);
                 if ($saldo < 0) {
                     $validate->addError("quantidade", "A saída (" . $movimentacao->getQuantidade() . ") é maior que o estoque atual ($atual).");
+                }
+                if ($saldo > ModelProdutoVariacao::QUANTIDADE_MAXIMA) {
+                    $validate->addError("quantidade", "O estoque resultante passa do limite de " . ModelProdutoVariacao::QUANTIDADE_MAXIMA . " unidades.");
                 }
             }
 
@@ -176,7 +177,7 @@ class ControllerEstoque extends ControllerPadrao {
                     return $variacao;
                 }
             }
-        } catch (Exception $ex) {
+        } catch (Throwable $ex) {
             Log::erro("Erro ao movimentar estoque", $ex);
         }
 

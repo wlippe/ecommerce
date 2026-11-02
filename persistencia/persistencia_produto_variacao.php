@@ -3,6 +3,7 @@
 namespace Persistencia;
 
 use Model\ModelProdutoVariacao;
+use Utils\Query;
 
 /**
  * Persistência das variações (cor x tamanho) e do estoque dos produtos.
@@ -28,16 +29,23 @@ class PersistenciaProdutoVariacao extends PersistenciaPadrao {
     }
 
     /**
-     * Todas as variações agrupadas por produto (id do produto => lista), já com cor e tamanho carregados.
+     * Variações dos produtos informados agrupadas por produto (id do produto => lista), já com cor e tamanho carregados.
      */
-    public function getAgrupadasPorProduto() {
+    public function getAgrupadasPorProduto($idsProduto) {
+        $mapa = [];
+        if (empty($idsProduto)) {
+            return $mapa;
+        }
+
         $persistenciaCor = new PersistenciaCor();
         $persistenciaTamanho = new PersistenciaTamanho();
         $cores = $persistenciaCor->getMapaPorId();
         $tamanhos = $persistenciaTamanho->getMapaPorId();
 
-        $mapa = [];
-        foreach ($this->getModelsBySql("SELECT * FROM produto_variacao ORDER BY id_produto, id_cor, id_tamanho") as $variacao) {
+        $parametros = $this->getParametrosIds($idsProduto);
+        $sql = "SELECT * FROM produto_variacao WHERE id_produto IN (" . implode(", ", array_keys($parametros)) . ")"
+            . " ORDER BY id_produto, id_cor, id_tamanho";
+        foreach ($this->getModelsBySql($sql, $parametros) as $variacao) {
             $this->carregarCorTamanho($variacao, $cores, $tamanhos);
             $mapa[(int) $variacao->getIdProduto()][] = $variacao;
         }
@@ -63,6 +71,21 @@ class PersistenciaProdutoVariacao extends PersistenciaPadrao {
     public function getByProduto($idProduto) {
         $sql = "SELECT * FROM produto_variacao WHERE id_produto = :id_produto ORDER BY id_cor, id_tamanho";
         return $this->getModelsBySql($sql, [":id_produto" => (int) $idProduto]);
+    }
+
+    /**
+     * Cria a variação com quantidade 0 se ainda não existir. Já trava a linha (inserida ou existente),
+     * evitando chave duplicada quando duas entradas da mesma variação chegam juntas.
+     */
+    public function criarSeNaoExistir($idProduto, $idCor, $idTamanho) {
+        $sql = "INSERT INTO produto_variacao (id_produto, id_cor, id_tamanho, quantidade)"
+            . " VALUES (:id_produto, :id_cor, :id_tamanho, 0) ON DUPLICATE KEY UPDATE id = id";
+        $query = new Query();
+        return $query->executeSql($sql, [
+            ":id_produto" => (int) $idProduto,
+            ":id_cor" => (int) $idCor,
+            ":id_tamanho" => (int) $idTamanho
+        ]);
     }
 
     /**

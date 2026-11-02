@@ -3,6 +3,7 @@
 namespace Persistencia;
 
 use Model\ModelModelo;
+use Utils\Query;
 
 /**
  * Persistência das modelagens de camiseta.
@@ -36,6 +37,15 @@ class PersistenciaModelo extends PersistenciaPadrao {
      */
     public function getByNome($nome) {
         return $this->getModelByColumnValue("nome", $nome);
+    }
+
+    /**
+     * Indica se a modelagem é usada por algum produto (o banco recusa a remoção).
+     */
+    public function isEmUso($id) {
+        $query = new Query();
+        $linha = $query->fetch("SELECT 1 FROM produto WHERE id_modelo = :id LIMIT 1", [":id" => (int) $id]);
+        return $linha !== null;
     }
 
 }

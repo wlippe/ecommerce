@@ -102,6 +102,11 @@ class ControllerRoute {
             }
         }
 
+        if ($route->getType() === Route::TYPE_POST && $this->request->isCorpoExcedido()) {
+            $this->responderErro("Os dados enviados passam do tamanho máximo permitido.", HttpStatus::PAYLOAD_TOO_LARGE);
+            return;
+        }
+
         if ($route->getType() === Route::TYPE_POST && !$this->isTokenCsrfValido()) {
             $this->processTokenCsrfInvalido();
             return;

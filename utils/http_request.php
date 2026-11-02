@@ -69,6 +69,16 @@ class HttpRequest {
         return strtoupper((string) $this->server["REQUEST_METHOD"]);
     }
 
+    /**
+     * IP de quem fez a requisição (REMOTE_ADDR). X-Forwarded-For é ignorado: o cliente pode forjá-lo.
+     */
+    public function getIp() {
+        if (!isset($this->server["REMOTE_ADDR"])) {
+            return "";
+        }
+        return (string) $this->server["REMOTE_ADDR"];
+    }
+
     public function isGet() {
         return $this->getMetodo() === "GET";
     }
@@ -167,6 +177,34 @@ class HttpRequest {
             }
         }
         return $this->json;
+    }
+
+    /**
+     * Indica se o corpo passou do post_max_size: nesse caso o PHP descarta $_POST e $_FILES inteiros.
+     */
+    public function isCorpoExcedido() {
+        $tamanho = (int) $this->getHeader("Content-Length");
+        $limite = $this->converterBytes(ini_get("post_max_size"));
+        return $limite > 0 && $tamanho > $limite;
+    }
+
+    /**
+     * Converte o valor do php.ini ("8M", "512K", "1G") em bytes.
+     */
+    private function converterBytes($valor) {
+        $texto = strtoupper(trim((string) $valor));
+        $numero = (int) $texto;
+        $sufixo = substr($texto, -1);
+        if ($sufixo === "G") {
+            return $numero * 1073741824;
+        }
+        if ($sufixo === "M") {
+            return $numero * 1048576;
+        }
+        if ($sufixo === "K") {
+            return $numero * 1024;
+        }
+        return $numero;
     }
 
     public function isJson() {

@@ -22,6 +22,7 @@
 
       this.tamanhos = [];
       this.carregando = true;
+      this.erroCarregar = false;
       this.produtos = [];
       this.coresDisponiveis = [];
 
@@ -43,6 +44,9 @@
           this.produtos = lista;
           this.coresDisponiveis = this.produtosService.coresDoCatalogo(lista);
           this.atualizar();
+        })
+        .catch(() => {
+          this.erroCarregar = true;
         })
         .finally(() => {
           this.carregando = false;
@@ -103,6 +107,9 @@
     textoContagem() {
       if (this.carregando) {
         return 'Carregando…';
+      }
+      if (this.erroCarregar) {
+        return 'Não foi possível carregar os produtos. Recarregue a página.';
       }
       const total = this.filtrados.length;
       return total + (total === 1 ? ' produto encontrado' : ' produtos encontrados');

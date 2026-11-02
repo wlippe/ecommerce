@@ -21,6 +21,10 @@ class Upload {
      * Confere se é imagem JPG, PNG ou WEBP de até 5 MB; se não for, adiciona o erro no campo do Validate.
      */
     public static function validarImagem($arquivo, $validate, $campo) {
+        if ($arquivo->isTamanhoExcedido()) {
+            $validate->addError($campo, "A imagem " . self::getNomeExibicao($arquivo) . " passa do limite de 5 MB.");
+            return false;
+        }
         if (!$arquivo->isRecebido()) {
             $validate->addError($campo, "Não foi possível receber a imagem " . self::getNomeExibicao($arquivo) . ".");
             return false;

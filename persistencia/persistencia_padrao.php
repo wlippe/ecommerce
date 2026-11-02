@@ -300,6 +300,18 @@ abstract class PersistenciaPadrao implements Persistencia {
     }
 
     /**
+     * Monta os parâmetros de uma lista de ids para "IN (...)": [":id0" => 3, ":id1" => 7].
+     * Os nomes dos placeholders são gerados aqui, os valores vão sempre por bind.
+     */
+    protected function getParametrosIds($ids) {
+        $parametros = [];
+        foreach (array_values($ids) as $indice => $id) {
+            $parametros[":id" . $indice] = (int) $id;
+        }
+        return $parametros;
+    }
+
+    /**
      * Retorna como modelos os registros do SQL informado.
      */
     protected function getModelsBySql($sql, $parametros = []) {

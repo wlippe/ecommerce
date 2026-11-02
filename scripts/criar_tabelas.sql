@@ -97,3 +97,15 @@ CREATE TABLE estoque_movimentacao (
     CONSTRAINT fk_estoque_movimentacao_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
     CONSTRAINT ck_estoque_movimentacao_tipo CHECK (tipo IN (1, 2, 3))
 ) ENGINE=InnoDB;
+
+-- Tentativas de login que falharam (bloqueio de 15 minutos após repetidas falhas)
+
+CREATE TABLE tentativa_login (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(150) NOT NULL,
+    ip VARCHAR(45) NOT NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX ix_tentativa_login_email_ip (email, ip, criado_em),
+    INDEX ix_tentativa_login_ip (ip, criado_em),
+    INDEX ix_tentativa_login_criado_em (criado_em)
+) ENGINE=InnoDB;
