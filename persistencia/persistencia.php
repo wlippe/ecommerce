@@ -1,26 +1,41 @@
 <?php
 
-namespace App\Persistencia;
+namespace Persistencia;
 
 /**
- * Interface de persistencia de dados no banco.
+ * Contrato das persistências de dados do banco.
  * @author Walter Felipe Bachmann
  */
 interface Persistencia {
 
     /**
-     * Método que retorna o nome do modelo automaticamente de acordo com o nome da persistencia.
+     * Retorna a classe do modelo que a persistência manipula.
      */
     public function getModelClass();
 
     /**
-     * Retorna a tabela do banco de dados.
+     * Retorna o nome da tabela no banco de dados.
      */
     public function getTable();
 
     /**
-     * Retorna os relacionamentos "colunas" da tabela.
+     * Mapeia as colunas da tabela com as propriedades do modelo.
      */
     public function setRelacionamento();
+
+    /**
+     * Insere o modelo no banco e devolve o próprio modelo com a chave gerada.
+     */
+    public function insere($model);
+
+    /**
+     * Altera o registro do modelo, identificado pela chave primária.
+     */
+    public function altera($model);
+
+    /**
+     * Remove o registro do modelo, identificado pela chave primária.
+     */
+    public function delete($model);
 
 }

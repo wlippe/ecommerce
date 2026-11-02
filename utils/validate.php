@@ -3,66 +3,68 @@
 namespace Utils;
 
 /**
- * Classe de validações.
+ * Validações encadeáveis dos dados de entrada; guarda um erro por campo.
+ * Os valores devem chegar já sanitizados e convertidos (ver Sanitizacao).
  * @author Walter Felipe Bachmann
+ * @since 02/11/2026
  */
 class Validate {
 
-    private array $errors = [];
+    const SENHA_TAMANHO_MINIMO = 8;
+
+    private $errors = [];
 
     /**
-     * Função que verifica se existem erros.
+     * Retorna true se nenhuma validação falhou.
      */
     public function check() {
-        $errors = $this->getErrors();
-        if (!empty($errors)) {
-            return false;
-        }
-        return true;
+        return empty($this->errors);
     }
 
     /**
-     * Função que retorna a lista de erros encontrados.
+     * Retorna o mapa de erros encontrados: campo => mensagem.
      */
     public function getErrors() {
         return $this->errors;
     }
 
     /**
-     * Adiciona um erro na lista de erros.
+     * Adiciona um erro para o campo; mantém o primeiro erro caso o campo já tenha um.
      */
-    public function addError(string $name, string $mensagem) {
-        $this->errors[$name] = $mensagem;
+    public function addError($name, $mensagem) {
+        if (!isset($this->errors[$name])) {
+            $this->errors[$name] = $mensagem;
+        }
+        return $this;
     }
 
     /**
-     * Função que valida se o valor foi informado.
+     * Valida se o valor foi informado (null, texto em branco e lista vazia não contam).
      */
     public function required($name, $value) {
-        if (emBranco($value)) {
+        if ($this->isVazio($value)) {
             $this->addError($name, "O campo \"$name\" deve ser informado.");
         }
         return $this;
     }
 
     /**
-     * Função que valida se é um email válido "exemple@example.com".
+     * Valida se é um e-mail válido. Valor vazio é ignorado (use required).
      */
-    public function email(string $name, string $value) {
-        // Padrão de expressão regular para validar o formato do e-mail
-        $padrao = '/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/';
-        // Verifica se o e-mail corresponde ao padrão
-        if (!preg_match($padrao, $value)) {
-            // Não é um e-mail válido
-            $this->addError($name, "O campo \"$name\" deve ser um email válido.");
+    public function email($name, $value) {
+        if ($this->isVazio($value)) {
+            return $this;
+        }
+        if (filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
+            $this->addError($name, "O campo \"$name\" deve ser um e-mail válido.");
         }
         return $this;
     }
 
     /**
-     * Função que valida uma quantidade mínima de caracteres.
+     * Valida a quantidade mínima de caracteres (texto) ou de elementos (lista).
      */
-    public function min(string $name, $value, int $min) {
+    public function min($name, $value, $min) {
         if (is_string($value) && mb_strlen($value) < $min) {
             $this->addError($name, "O campo \"$name\" deve ter no mínimo $min caracteres.");
         } else if (is_array($value) && count($value) < $min) {
@@ -72,9 +74,9 @@ class Validate {
     }
 
     /**
-     * Função que valida uma quantidade máxima de caracteres.
+     * Valida a quantidade máxima de caracteres (texto) ou de elementos (lista).
      */
-    public function max(string $name, $value, int $max) {
+    public function max($name, $value, $max) {
         if (is_string($value) && mb_strlen($value) > $max) {
             $this->addError($name, "O campo \"$name\" deve ter no máximo $max caracteres.");
         } else if (is_array($value) && count($value) > $max) {
@@ -84,37 +86,35 @@ class Validate {
     }
 
     /**
-     * Função que valida se a senha atente os requisitos de segurança.
+     * Valida se a senha tem o tamanho mínimo e ao menos uma letra maiúscula, uma minúscula e um número.
      */
     public function password($name, $value) {
-        $senhaValida = true;
+        $senha = (string) $value;
+        $senhaValida = mb_strlen($senha) >= self::SENHA_TAMANHO_MINIMO
+            && preg_match("/[A-Z]/", $senha)
+            && preg_match("/[a-z]/", $senha)
+            && preg_match("/[0-9]/", $senha);
 
-        // Verifica o comprimento da senha
-        if (strlen($value) < 8) {
-            $senhaValida = false;
-        }
-
-        // Verifica se há pelo menos uma letra maiúscula
-        if (!preg_match('/[A-Z]/', $value)) {
-            $senhaValida = false;
-        }
-
-        // Verifica se há pelo menos uma letra minúscula
-        if (!preg_match('/[a-z]/', $value)) {
-            $senhaValida = false;
-        }
-
-        // Verifica se há pelo menos um dígito
-        if (!preg_match('/[0-9]/', $value)) {
-            $senhaValida = false;
-        }
-
-        // Se a senha não for válida, adiciona o erro na lista.
         if (!$senhaValida) {
-            $this->addError($name, "O campo \"$name\" deve ter no mínimo 8 dígitos e deve conter pelo menos uma letra maíuscula, uma letra minúscula e um número.");
+            $this->addError($name, "O campo \"$name\" deve ter no mínimo " . self::SENHA_TAMANHO_MINIMO . " caracteres, com pelo menos uma letra maiúscula, uma letra minúscula e um número.");
         }
-
         return $this;
+    }
+
+    /**
+     * Considera vazio: null, texto só com espaços e lista sem elementos.
+     */
+    private function isVazio($value) {
+        if ($value === null) {
+            return true;
+        }
+        if (is_string($value)) {
+            return trim($value) === "";
+        }
+        if (is_array($value)) {
+            return empty($value);
+        }
+        return false;
     }
 
 }

@@ -5,8 +5,13 @@ namespace Utils;
 /**
  * Especificações para mapeamento das requisições.
  * @author Walter Felipe Bachmann
+ * @since 02/11/2026
  */
 class Route {
+
+    const TYPE_GET = 1;
+    const TYPE_POST = 2;
+    const TYPE_VIEW = 3;
 
     private $route;
     private $type;
@@ -14,28 +19,8 @@ class Route {
     private $controller;
     private $method;
 
-    const TYPE_GET  = 1;
-    const TYPE_POST = 2;
-    const TYPE_VIEW = 3;
-
     public function getRoute() {
         return $this->route;
-    }
-
-    public function getType() {
-        return $this->type;
-    }
-
-    public function getView() {
-        return $this->view;
-    }
-
-    public function getController() {
-        return $this->controller;
-    }
-
-    public function getMethod() {
-        return $this->method;
     }
 
     public function setRoute($route) {
@@ -43,9 +28,17 @@ class Route {
         return $this;
     }
 
+    public function getType() {
+        return $this->type;
+    }
+
     public function setType($type) {
         $this->type = $type;
         return $this;
+    }
+
+    public function getView() {
+        return $this->view;
     }
 
     public function setView($view) {
@@ -53,9 +46,17 @@ class Route {
         return $this;
     }
 
+    public function getController() {
+        return $this->controller;
+    }
+
     public function setController($controller) {
         $this->controller = $controller;
         return $this;
+    }
+
+    public function getMethod() {
+        return $this->method;
     }
 
     public function setMethod($method) {

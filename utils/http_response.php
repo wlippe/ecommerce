@@ -2,67 +2,88 @@
 
 namespace Utils;
 
+use JsonException;
 use LogicException;
 
+/**
+ * Envia as respostas JSON da API no formato padrão (RespostaSucesso / RespostaErro).
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
 class HttpResponse {
 
-    private $json;
-    private bool $sent;
-    
-    const CONTENT_TYPE = 'application/json; charset=UTF-8';
+    const CONTENT_TYPE_JSON = "application/json; charset=UTF-8";
+    const MENSAGEM_ERRO_INTERNO = "Ocorreu um erro inesperado. Tente novamente mais tarde.";
 
-    public function __construct($json) {
-        $this->json = $json;
-        $this->sent = false;
+    private $enviada = false;
+
+    /**
+     * Responde sucesso com os dados; meta é opcional (paginação, totais...).
+     */
+    public function sucesso($dados, $status = HttpStatus::OK, $meta = null) {
+        $resposta = new RespostaSucesso();
+        $resposta->setData($dados);
+        $resposta->setMeta($meta);
+        $this->enviar($resposta, $status);
     }
 
-    public function header($name, $value) {
-        if (headers_sent()) {
-            return;
-        }
-
-        header($name . ': ' . $value);
+    /**
+     * Responde erro com mensagem genérica ao usuário; details é opcional (ex.: erros do Validate).
+     */
+    public function erro($mensagem, $status = HttpStatus::INTERNAL_SERVER_ERROR, $detalhes = null) {
+        $resposta = new RespostaErro();
+        $resposta->setCode($status);
+        $resposta->setMessage($mensagem);
+        $resposta->setDetails($detalhes);
+        $this->enviar($resposta, $status);
     }
 
-    public function success($data, $status = HttpStatus::OK, $meta = []) {
-        $payload = ['data' => $data];
-
-        if (count($meta) > 0) {
-            $payload['meta'] = $meta;
-        }
-
-        $this->json($payload, $status);
+    /**
+     * Responde 204 sem corpo.
+     */
+    public function semConteudo() {
+        $this->enviar(null, HttpStatus::NO_CONTENT);
     }
 
-    public function error($message, $status = HttpStatus::INTERNAL_SERVER_ERROR, $details = []) {
-        $error = [
-            'code' => $status,
-            'message' => $message,
-        ];
-
-        if (count($details) > 0) {
-            $error['details'] = $details;
+    /**
+     * Define um cabeçalho, se ainda for possível enviar cabeçalhos.
+     */
+    public function setHeader($nome, $valor) {
+        if (!headers_sent()) {
+            header($nome . ": " . $valor);
         }
-
-        $this->json(['error' => $error], $status);
     }
 
-    public function json($payload, $status = HttpStatus::OK) {
-        if ($this->sent) {
-            throw new LogicException('The response has already been sent.');
+    /**
+     * Serializa o objeto de resposta e envia com o status; só pode ser chamado uma vez por requisição.
+     */
+    private function enviar($resposta, $status) {
+        if ($this->enviada) {
+            throw new LogicException("A resposta já foi enviada.");
         }
+        $this->enviada = true;
 
-        $this->sent = true;
+        $corpo = "";
+        if ($status !== HttpStatus::NO_CONTENT) {
+            try {
+                $corpo = Json::encode($resposta);
+            } catch (JsonException $ex) {
+                Log::erro("Erro ao serializar a resposta em JSON", $ex);
+                $status = HttpStatus::INTERNAL_SERVER_ERROR;
+                $erro = new RespostaErro();
+                $erro->setCode($status);
+                $erro->setMessage(self::MENSAGEM_ERRO_INTERNO);
+                $corpo = Json::encode($erro);
+            }
+        }
 
         if (!headers_sent()) {
             http_response_code($status);
-            header('Content-Type: ' . self::CONTENT_TYPE);
+            header("Content-Type: " . self::CONTENT_TYPE_JSON);
+            header("X-Content-Type-Options: nosniff");
+            header("Cache-Control: no-store");
         }
-
-        if ($status === HttpStatus::NO_CONTENT) {
-            return;
-        }
-
-        echo $this->json->encode($payload);
+        echo $corpo;
     }
+
 }

@@ -4,7 +4,6 @@ namespace Utils;
 
 use PDO;
 use PDOException;
-use Utils\DateUtils;
 
 use const DB_DATABASE;
 use const DB_HOST;
@@ -13,68 +12,93 @@ use const DB_PORT;
 use const DB_USER;
 
 /**
- * Classe responsável por estabelecer a conexão com o banco de dados.
+ * Mantém uma única conexão PDO com o banco de dados por requisição.
  * @author Walter Felipe Bachmann
+ * @since 02/11/2026
  */
 class Conexao {
 
-    private static $conexao;
+    private static $conexao = null;
 
     /**
-     * Obtém uma instância da conexão com o banco de dados PDO.
+     * Retorna a conexão aberta, criando-a na primeira chamada. Lança PDOException se falhar.
      */
     public static function get() {
-        if (!isset(self::$conexao)) {
-            $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_DATABASE . ";port=" . DB_PORT;
-            $options = [
+        if (self::$conexao === null) {
+            $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_DATABASE . ";charset=utf8mb4";
+            $opcoes = [
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_EMULATE_PREPARES => false
             ];
-
-            try {
-                self::$conexao = new PDO($dsn, DB_USER, DB_PASSWORD, $options);
-            } catch (PDOException $ex) {
-                self::logError($ex);
-            }
+            self::$conexao = new PDO($dsn, DB_USER, DB_PASSWORD, $opcoes);
         }
-
         return self::$conexao;
     }
 
     /**
-     * Fecha a conexão com o banco de dados limpando a variável local.
+     * Inicia uma transação na conexão da requisição. Retorna false se não conseguiu iniciar.
+     */
+    public static function iniciarTransacao() {
+        try {
+            $conexao = self::get();
+            if ($conexao->inTransaction()) {
+                return false;
+            }
+            return $conexao->beginTransaction();
+        } catch (PDOException $ex) {
+            Log::erro("Erro ao iniciar transação", $ex);
+            return false;
+        }
+    }
+
+    /**
+     * Grava definitivamente tudo o que foi executado desde o início da transação.
+     */
+    public static function confirmarTransacao() {
+        try {
+            if (!self::isTransacaoAtiva()) {
+                return false;
+            }
+            return self::$conexao->commit();
+        } catch (PDOException $ex) {
+            Log::erro("Erro ao confirmar transação", $ex);
+            return false;
+        }
+    }
+
+    /**
+     * Desfaz tudo o que foi executado desde o início da transação.
+     */
+    public static function desfazerTransacao() {
+        try {
+            if (!self::isTransacaoAtiva()) {
+                return false;
+            }
+            return self::$conexao->rollBack();
+        } catch (PDOException $ex) {
+            Log::erro("Erro ao desfazer transação", $ex);
+            return false;
+        }
+    }
+
+    /**
+     * Verifica se há uma transação aberta, sem abrir conexão nova.
+     */
+    public static function isTransacaoAtiva() {
+        if (self::$conexao === null) {
+            return false;
+        }
+        return self::$conexao->inTransaction();
+    }
+
+    /**
+     * Descarta a conexão atual; a próxima chamada a get() abre uma nova.
+     * Transação ainda aberta é desfeita para não deixar dados pela metade.
      */
     public static function close() {
+        self::desfazerTransacao();
         self::$conexao = null;
-    }
-
-    /**
-     * Registrar o erro em um arquivo de log.
-     */
-    public static function logError(\PDOException $ex) {
-        $dataHoraAtual = DateUtils::currentDateTime();
-        $errorMessage = " => Falha na conexão com o banco de dados: " . $ex->getMessage();
-        self::gravaLog(DIR_ROOT . "error_log.txt", $dataHoraAtual . $errorMessage);
-    }
-
-    /**
-     * Grava um log de erro em um arquivo, preservando o conteúdo do arquivo.
-     */
-    public static function gravaLog($caminho, $log) {
-        $conteudoAtual = "";
-        if (file_exists($caminho)) {
-            // Obtém o conteúdo atual do arquivo
-            $conteudoAtual = file_get_contents($caminho);
-        }
-        // Adiciona uma quebra de linha no conteúdo atual (se já não houver uma no final)
-        if (!empty($conteudoAtual) && substr($conteudoAtual, -1) !== PHP_EOL) {
-            $conteudoAtual .= PHP_EOL;
-        }
-        // Adiciona o novo conteúdo
-        $conteudoAtual .= $log;
-        // Escreve o conteúdo atualizado de volta no arquivo
-        file_put_contents($caminho, $conteudoAtual);
     }
 
 }

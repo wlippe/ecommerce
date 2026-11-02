@@ -2,87 +2,156 @@
 
 namespace Utils;
 
-use RuntimeException;
-
+/**
+ * Acesso aos dados da requisição atual (método, URL, query, corpo POST/JSON e cabeçalhos).
+ * Devolve os valores crus: quem lê deve passar pela Sanitizacao antes de usar.
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
 class HttpRequest {
 
-    const JSON_CONTENT_TYPE = 'application/json';
+    const CONTENT_TYPE_JSON = "application/json";
 
     private $server;
     private $query;
-    private $input;
-    private $json;
+    private $post;
+    private $corpo = null;
+    private $json = null;
+    private $jsonLido = false;
 
-    public function __construct($server, $query, $input, $json) {
-        $this->server = $server;
-        $this->query = $query;
-        $this->input = $input;
-        $this->json = $json;
+    public function __construct() {
+        $this->server = $_SERVER;
+        $this->query = $_GET;
+        $this->post = $_POST;
     }
 
-    public function method() {
-        if (!isset($this->server['REQUEST_METHOD'])) {
-            return '';
+    /**
+     * Retorna o método HTTP em maiúsculas ("GET", "POST"...), ou "" se não houver.
+     */
+    public function getMetodo() {
+        if (!isset($this->server["REQUEST_METHOD"])) {
+            return "";
+        }
+        return strtoupper((string) $this->server["REQUEST_METHOD"]);
+    }
+
+    public function isGet() {
+        return $this->getMetodo() === "GET";
+    }
+
+    public function isPost() {
+        return $this->getMetodo() === "POST";
+    }
+
+    /**
+     * Retorna só o caminho da URL, sem query string e sem barra no final: "/admin/login".
+     */
+    public function getCaminho() {
+        if (!isset($this->server["REQUEST_URI"])) {
+            return "/";
         }
 
-        return strtoupper((string) $this->server['REQUEST_METHOD']);
-    }
-
-    public function body() {
-        $body = file_get_contents($this->input);
-
-        if ($body === false) {
-            throw new RuntimeException('Unable to read the request body.');
+        $caminho = parse_url((string) $this->server["REQUEST_URI"], PHP_URL_PATH);
+        if (!is_string($caminho) || $caminho === "") {
+            return "/";
         }
 
-        return $body;
+        $caminho = "/" . trim(rawurldecode($caminho), "/");
+        return $caminho;
     }
 
-    public function json() {
-        if ($this->contentType() !== self::JSON_CONTENT_TYPE) {
-            throw new RuntimeException('The request content type must be application/json.');
+    /**
+     * Retorna o parâmetro da query string (?nome=valor), ou null.
+     */
+    public function getQuery($nome) {
+        if (!isset($this->query[$nome])) {
+            return null;
         }
-
-        return $this->json->decode($this->body());
+        return $this->query[$nome];
     }
 
-    public function query($name) {
-        if (!isset($this->query[$name])) {
+    /**
+     * Retorna o parâmetro do corpo: do JSON quando o Content-Type for JSON, senão do POST de formulário.
+     */
+    public function getParametro($nome) {
+        if ($this->isJson()) {
+            $json = $this->getJson();
+            if (is_object($json) && property_exists($json, $nome)) {
+                return $json->$nome;
+            }
             return null;
         }
 
-        return $this->query[$name];
-    }
-
-    public function header($name) {
-        $key = $this->serverKey($name);
-
-        if (!isset($this->server[$key])) {
+        if (!isset($this->post[$nome])) {
             return null;
         }
-
-        return (string) $this->server[$key];
+        return $this->post[$nome];
     }
 
-    public function contentType() {
-        $value = $this->header('Content-Type');
+    /**
+     * Retorna o corpo cru da requisição (lido uma única vez).
+     */
+    public function getCorpo() {
+        if ($this->corpo === null) {
+            $corpo = file_get_contents("php://input");
+            if ($corpo === false) {
+                $corpo = "";
+            }
+            $this->corpo = $corpo;
+        }
+        return $this->corpo;
+    }
 
-        if ($value === null) {
-            return '';
+    /**
+     * Retorna o corpo JSON decodificado em objeto, ou null se não for JSON ou estiver inválido.
+     */
+    public function getJson() {
+        if (!$this->jsonLido) {
+            $this->jsonLido = true;
+            if ($this->isJson()) {
+                $this->json = Json::decode($this->getCorpo());
+            }
+        }
+        return $this->json;
+    }
+
+    public function isJson() {
+        return $this->getContentType() === self::CONTENT_TYPE_JSON;
+    }
+
+    /**
+     * Retorna o valor do cabeçalho ("Content-Type", "X-Token-Csrf"...), ou null.
+     */
+    public function getHeader($nome) {
+        $chave = $this->getChaveServer($nome);
+        if (!isset($this->server[$chave])) {
+            return null;
+        }
+        return (string) $this->server[$chave];
+    }
+
+    /**
+     * Retorna o Content-Type sem parâmetros e em minúsculas: "application/json".
+     */
+    public function getContentType() {
+        $valor = $this->getHeader("Content-Type");
+        if ($valor === null) {
+            return "";
         }
 
-        $parts = explode(';', $value);
-
-        return strtolower(trim($parts[0]));
+        $partes = explode(";", $valor);
+        return strtolower(trim($partes[0]));
     }
 
-    private function serverKey($name) {
-        $normalized = strtoupper(str_replace('-', '_', $name));
-
-        if ($normalized === 'CONTENT_TYPE' || $normalized === 'CONTENT_LENGTH') {
-            return $normalized;
+    /**
+     * Converte o nome do cabeçalho na chave do $_SERVER: "X-Token" vira "HTTP_X_TOKEN".
+     */
+    private function getChaveServer($nome) {
+        $chave = strtoupper(str_replace("-", "_", $nome));
+        if ($chave === "CONTENT_TYPE" || $chave === "CONTENT_LENGTH") {
+            return $chave;
         }
-
-        return 'HTTP_' . $normalized;
+        return "HTTP_" . $chave;
     }
+
 }

@@ -1,2 +1,6 @@
 # Ignorar a pasta das imagens dos produtos
 public/img/produto/
+
+# Logs da aplicação
+logs/*
+!logs/.htaccess

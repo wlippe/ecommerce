@@ -3,15 +3,16 @@
 namespace Utils;
 
 /**
- * Especificações da coluna de uma tabela do banco de dados.
+ * Especificações da coluna de uma tabela do banco de dados, usadas pela PersistenciaPadrao.
  * @author Walter Felipe Bachmann
+ * @since 02/11/2026
  */
 class Coluna {
 
     private $nomeBanco;
     private $nomeModel;
     private $tamanho = null;
-    private $notnull = false;
+    private $notNull = false;
     private $primaryKey = false;
     private $foreignKey = false;
     private $autoIncrement = false;
@@ -24,6 +25,7 @@ class Coluna {
         $this->nomeBanco = $nomeBanco;
         return $this;
     }
+
     public function getNomeModel() {
         return $this->nomeModel;
     }
@@ -41,14 +43,14 @@ class Coluna {
         $this->tamanho = $tamanho;
         return $this;
     }
-    
+
     public function notNull() {
-        $this->notnull = true;
+        $this->notNull = true;
         return $this;
     }
 
     public function isNotNull() {
-        return $this->notnull;
+        return $this->notNull;
     }
 
     public function primaryKey() {

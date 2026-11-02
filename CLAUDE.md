@@ -51,16 +51,80 @@ public function setRelacionamento() {
 }
 ```
 
-`addColuna($nomeBanco, $nomeModel = null)`: o segundo parâmetro é o nome da propriedade no model quando difere da coluna. `getGetter`/`getSetter` derivam `getXxx`/`setXxx` do nome do model.
+`addColuna($nomeBanco, $nomeModel = null)`: o segundo parâmetro é o nome da propriedade no model quando difere da coluna. `getGetter`/`getSetter` (privados na `PersistenciaPadrao`) derivam `getXxx`/`setXxx` do nome do model.
 
 - Consultas específicas viram métodos da própria persistência, sempre com SQL parametrizado (`:param`) via `Utils\Query` (`fetch`, `fetchAll`, `executeSql`, `executeInsert`). Nunca concatene valores no SQL.
-- `Utils\Conexao::get()` devolve o PDO (fetch assoc, exceptions, prepares reais). Erros de conexão/SQL vão para log.
+- `Utils\Conexao::get()` devolve o PDO da requisição (uma conexão só, utf8mb4, fetch assoc, exceptions, prepares reais). O `Query` não fecha a conexão a cada SQL, o que permite transações. Erros de conexão/SQL vão para `Utils\Log`; o `Query` devolve `false`/`null` em vez de lançar exceção.
 
 ### Controller
-Métodos públicos sem parâmetro, que leem a entrada (`getParametro`), validam com `Utils\Validate` e respondem JSON. Fluxo: validar → montar model → persistir → responder. A senha é gravada com hash (`Criptografia`), nunca em texto puro.
+Métodos públicos sem parâmetro, que leem a entrada (`HttpRequest::getParametro`), sanitizam (`Sanitizacao`), validam com `Utils\Validate` e respondem com `HttpResponse`. Fluxo: sanitizar → validar → montar model → persistir → responder. A senha é gravada com hash (`Criptografia::gerarHash`), nunca em texto puro.
 
-### Utils
-`Validate` (encadeável: `required`, `email`, `min`, `max`, `password`), `Query`, `Conexao`, `Coluna`, `Route`, `DateUtils`, `StringBuilder`, `HttpRequest`/`HttpResponse`/`HttpStatus` (resposta JSON padronizada `{data, meta}` ou `{error:{code,message,details}}`).
+### Utils (mapeamento)
+
+| Classe | Arquivo | Para que serve | Principais métodos |
+|---|---|---|---|
+| `Conexao` | `conexao.php` | Conexão PDO única por requisição e transações | `get()`, `iniciarTransacao()`, `confirmarTransacao()`, `desfazerTransacao()`, `isTransacaoAtiva()`, `close()` (desfaz transação aberta) |
+| `Query` | `query.php` | Executa SQL parametrizado; bind com tipo PDO automático (null/bool/int/string) | `fetch` (linha ou `null`), `fetchAll` (linhas ou `null`), `executeSql` (`bool`), `executeInsert` (id ou `null`) |
+| `Coluna` | `coluna.php` | Mapeamento coluna ↔ propriedade usado pela `PersistenciaPadrao` | `primaryKey()`, `autoIncrement()`, `notNull()`, `foreignKey()`, `setTamanho()` |
+| `Log` | `log.php` | Grava erros em `logs/error_log.txt` (pasta bloqueada por `.htaccess` e fora do git) | `Log::erro($mensagem, $ex = null)` |
+| `Sanitizacao` | `sanitizacao.php` | Limpa e converte a entrada; inválido vira `null` | `texto`, `inteiro`, `decimal` (aceita `10,5` e `1.234,56`), `email`, `booleano` |
+| `Validate` | `validate.php` | Validação encadeável; um erro por campo (mantém o primeiro) | `required`, `email`, `min`, `max`, `password`, `addError`, `check()`, `getErrors()` (mapa campo => mensagem) |
+| `HttpRequest` | `http_request.php` | Lê a requisição atual (valores crus) | `getMetodo`, `isGet`, `isPost`, `getCaminho` (path sem query e sem `/` final), `getQuery`, `getParametro` (JSON ou POST), `getJson` (objeto ou `null`), `getHeader`, `getContentType` |
+| `HttpResponse` | `http_response.php` | Envia a resposta JSON padrão, uma vez por requisição | `sucesso($dados, $status, $meta)`, `erro($mensagem, $status, $detalhes)`, `semConteudo()`, `setHeader()` |
+| `RespostaSucesso` / `RespostaErro` | `resposta_sucesso.php` / `resposta_erro.php` | Objetos de resposta: `{data, meta}` e `{error:{code, message, details}}` | getters/setters + `jsonSerialize()` |
+| `HttpStatus` | `http_status.php` | Constantes de status HTTP | `OK`, `CREATED`, `NO_CONTENT`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `UNPROCESSABLE_ENTITY`... |
+| `Json` | `json.php` | `json_encode`/`json_decode` com as opções do projeto | `encode` (mantém acentos, lança `JsonException`), `decode` (objetos `stdClass` ou `null`) |
+| `Criptografia` | `criptografia.php` | Senhas e tokens | `gerarHash`, `verificarSenha`, `precisaNovoHash`, `gerarToken`, `compararToken` (tempo constante) |
+| `Sessao` | `sessao.php` | Sessão com cookie seguro (httponly, samesite, secure em HTTPS), expiração por inatividade e CSRF | `iniciar`, `get`/`set`/`remover`, `iniciarUsuario($id)` (regenera id), `getIdUsuario`, `isLogado`, `encerrar`, `getTokenCsrf`, `validarTokenCsrf` |
+| `DateUtils` | `date_utils.php` | Datas no formato do banco | `currentDate`, `currentTime`, `currentDateTime`, constantes `FORMATO_*` |
+| `StringBuilder` | `string_builder.php` | Concatenação encadeada (ignora só `null`) | `newInstance`, `append`, `appendSeparator`, `toString` |
+| `Route` | `route.php` | Modelo de uma rota do `ControllerRoute` | `TYPE_GET`, `TYPE_POST`, `TYPE_VIEW` + getters/setters |
+
+Exemplo de leitura, validação e resposta em um controller:
+
+```php
+$request = new HttpRequest();
+$nome = Sanitizacao::texto($request->getParametro("nome"));
+$preco = Sanitizacao::decimal($request->getParametro("preco"));
+
+$validate = new Validate();
+$validate->required("nome", $nome)->max("nome", $nome, 100)->required("preco", $preco);
+
+$response = new HttpResponse();
+if (!$validate->check()) {
+    $response->erro("Verifique os dados informados.", HttpStatus::UNPROCESSABLE_ENTITY, $validate->getErrors());
+    return;
+}
+```
+
+Transação (na camada de regra, conferindo cada retorno, pois o `Query` não lança exceção):
+
+```php
+if (!Conexao::iniciarTransacao()) {
+    return null;
+}
+try {
+    if ($persistenciaProduto->insere($produto) === null) {
+        Conexao::desfazerTransacao();
+        return null;
+    }
+    Conexao::confirmarTransacao();
+    return $produto;
+} catch (Exception $ex) {
+    Conexao::desfazerTransacao();
+    Log::erro("Erro ao gravar produto", $ex);
+    return null;
+}
+```
+
+Regras das utilitárias:
+- Serialização para JSON: objetos com propriedades `private` saem como `{}`. Todo objeto devolvido pela API (DTO) implementa `JsonSerializable` listando só os campos públicos (nunca senha/hash). O `jsonSerialize(): mixed` é a única exceção permitida à regra "sem tipagem" (o PHP 8.1+ exige o retorno) e ao "sem array para objeto" (é o formato que o `json_encode` recebe).
+- A sessão guarda só o id do usuário. Rotas protegidas carregam o usuário do banco e conferem `isAdmin()` no servidor.
+- `Sessao::iniciar()` precisa rodar antes de qualquer saída (echo/HTML); se já houve saída, a sessão não inicia e o motivo vai para o log.
+- Toda rota que escreve no banco valida o token CSRF (`Sessao::validarTokenCsrf`), vindo de campo oculto no formulário ou do cabeçalho `X-Token-Csrf` no `$http`.
+- Extensões PHP obrigatórias: `pdo_mysql` e `mbstring` (usada pelo `Validate`).
+
+Utilitárias ainda a criar: `Upload` (imagens do produto: validar tipo real com `finfo`, tamanho, gerar nome com `Criptografia::gerarToken`, gravar em `public/img/produto/`), quando o cadastro de imagens for implementado.
 
 ### Banco de dados
 Tabelas atuais em `.sql`: `modelo(id, nome)`, `tamanho(id, nome)`, `cor(id, nome, hex)`. Domínio previsto: usuário (admin/cliente), produto (nome, SKU, categoria, preço, preço promocional, situação, descrição), imagens do produto, variações (produto × cor × tamanho com quantidade de estoque).
@@ -82,10 +146,15 @@ Tabelas atuais em `.sql`: `modelo(id, nome)`, `tamanho(id, nome)`, `cor(id, nome
 - PHP:
   - Indentação de 4 espaços, chave de abertura na mesma linha, linha em branco após `{` de classe e antes do `}` final.
   - Cabeçalho de classe com docblock curto: descrição, `@author Walter Felipe Bachmann`, `@since dd/mm/aaaa`.
-  - Docblock de método só quando agrega, em uma linha.
-  - Identificadores e mensagens em português. Variáveis com prefixo de tipo quando for objeto/array/string de apoio (`$oModelUsuario`, `$aUsuarios`, `$sFileAdress`) e nome curto sem prefixo para parâmetros simples (`$id`, `$email`).
+  - Docblock de método só com a explicação simples de como funciona (1 ou 2 linhas). Sem `@param`, `@return` ou `@throws`.
+  - Identificadores e mensagens em português.
+  - Variáveis sem prefixo de tipo: `$model`, `$cores`, `$usuario`, `$query`. Nada de `$oModel`, `$aCores`, `$sSql`, `$iTotal`.
+  - Sem tipagem: não declare tipo de parâmetro nem de retorno nos métodos (`public function getModelsBySql($sql, $parametros = [])`, sem `string`, `array`, `: void`). Propriedades também sem tipo.
   - Classes `PascalCase`, métodos/variáveis `camelCase`, constantes `UPPER_SNAKE`, arquivos `snake_case`.
-  - Aspas duplas em strings PHP. `use` no topo para toda classe de outro namespace.
+  - Sempre aspas duplas `"` nas strings PHP. `use` no topo para toda classe de outro namespace.
+  - Sempre `if () { }` completo, com abre e fecha chaves, mesmo para uma única linha. Nunca `if` sem chaves.
+  - Nunca if ternário (`$a ? $b : $c`). Use `if () { } else { }`. Errado: `return $linha !== null ? $this->montarModel($linha) : null;`. Certo: `if ($linha !== null) { return $this->montarModel($linha); } return null;`.
+  - Nunca encadear sobre `new` (`(new Query())->fetch(...)`). Crie a variável e depois chame: `$query = new Query(); $query->fetch(...);`.
   - Sempre `PDO` com parâmetros nomeados. Retornos consistentes (model, array de models, `null` ou `bool`).
 - JavaScript (AngularJS):
   - IIFE com `'use strict'`, `angular.module(...).component(...)`, controller com `$inject` explícito, `var ctrl = this;`.
@@ -94,12 +163,37 @@ Tabelas atuais em `.sql`: `modelo(id, nome)`, `tamanho(id, nome)`, `cor(id, nome
 - HTML/CSS: Bootstrap 5 para layout e utilitários; CSS próprio só do que o Bootstrap não cobre, um arquivo por componente, com o seletor raiz do componente (`app-catalogo { display: block; }`).
 - Textos de interface em pt-BR.
 
+## Segurança (prioridade em todo código)
+
+- Segurança vem antes de praticidade, principalmente nas rotas de administrador e na manipulação do banco de dados.
+- Nada que vem do frontend (`$_GET`, `$_POST`, corpo JSON, cabeçalhos, cookies, upload) vai direto para SQL ou banco. Todo dado de entrada deve ser sanitizado e convertido (cast) para o tipo esperado (`(int)`, `(float)`, `trim`, `filter_var`...) e depois validado com `Utils\Validate`.
+- SQL sempre com prepared statement e parâmetros nomeados. Nomes de tabela/coluna nunca vêm da entrada do usuário; se precisarem variar, valide contra uma lista fixa.
+- Toda rota `/admin/*` e toda rota que escreve no banco exige sessão válida e tipo de usuário adequado (`isAdmin()`), verificado no servidor, nunca só no Angular.
+- Senhas com `password_hash`/`password_verify`. Nunca devolver senha, hash ou dados sensíveis nas respostas. Escapar saída exibida em HTML. Uploads: validar tipo real, tamanho e gerar nome de arquivo próprio.
+- Mensagens de erro ao usuário genéricas; detalhes técnicos vão para o log.
+
+## Orientação a objetos (estilo Spring Boot)
+
+- O projeto é fundamentalmente orientado a objetos e segue um padrão semelhante ao Spring Boot: Controller (recebe e responde) → Service/regra (quando houver) → Persistência (Repository) → Model (Entity), com DTOs/objetos de resposta para o que sai da API.
+- Evite ao máximo arrays. Use array SOMENTE para (1) guardar listas de objetos ou (2) mapas recuperáveis facilmente pela chave.
+- NUNCA use array para representar um objeto (nada de `['nome' => $nome, 'email' => $email]` como se fosse um registro) nem para retornar dados ao frontend. Crie uma classe com propriedades, getters e setters e retorne o objeto.
+- Resposta da API: objeto de resposta serializado em JSON pelo `HttpResponse`, nunca array montado na mão (ex.: `toJson(['success' => ...])` deve virar um objeto de resposta).
+- Linhas do banco viram models (`montarModel`), nunca ficam circulando como array associativo fora da persistência/`Query`.
+- Parâmetros de SQL (`[":id" => $id]`) são a exceção aceitável por exigência do PDO; mesmo assim não os repasse entre camadas.
+- Responsabilidade única: cada classe cuida de uma coisa. Regra de negócio não fica no controller nem na persistência.
+
+## Reuso e organização
+
+- Antes de criar uma classe ou método, procure se já existe algo parecido em `utils/`, `persistencia/` ou nas classes vizinhas e reutilize.
+- Todo método novo deve ir para a classe a que pertence, mesmo que a necessidade tenha surgido em outro lugar. Ex.: um método que manipula a data da semana vai para `DateUtils`, não para o controller; uma consulta de usuário vai para `PersistenciaUsuario`.
+- Se um método existente ficaria melhor em outra classe, avise antes de mover.
+
 ## Direção do projeto
 
 O projeto está em construção e será finalizado aos poucos; problemas existentes são corrigidos conforme avançamos, não de uma vez.
 
 1. Corrigir o roteador e o autoloader (namespaces) e padronizar tudo em `Controller\`, `Model\`, `Persistencia\`, `Utils\`.
-2. Criar `ControllerPadrao` (leitura de parâmetros, resposta JSON via `HttpResponse`), `Sessao` e `Criptografia` (`password_hash`/`password_verify`) em `utils/`.
+2. Criar `ControllerPadrao` (leitura de parâmetros com `HttpRequest` + `Sanitizacao`, resposta via `HttpResponse`, exigir login/admin e CSRF). `Sessao` e `Criptografia` já existem em `utils/`.
 3. Fechar o schema (`.sql`): usuario, produto, produto_imagem, produto_variacao (produto, cor, tamanho, quantidade) reaproveitando `modelo`, `tamanho`, `cor`.
 4. Um model + persistência + controller por entidade, registrando as rotas `get`/`post` em `web.php` (ex.: `/api/produtos`).
 5. Trocar os dados fixos dos serviços Angular por `$http` nas rotas da API, mantendo a mesma forma de dados que os componentes já consomem.

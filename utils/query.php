@@ -2,118 +2,111 @@
 
 namespace Utils;
 
-use Utils\Conexao;
+use PDO;
+use PDOException;
 
 /**
- * Classe responsável por executar SQLs no banco de dados.
+ * Executa SQLs parametrizados no banco de dados, registrando os erros no Log.
  * @author Walter Felipe Bachmann
+ * @since 02/11/2026
  */
 class Query {
 
     /**
-     * Executa o sql retornando TRUE se executou corretamente ou FALSE se ocorreu algum erro.
+     * Executa o sql retornando true se executou corretamente ou false se ocorreu algum erro.
      */
-    public function executeSql($sql, $params = []) {
+    public function executeSql($sql, $parametros = []) {
         try {
-            return $this->execute($sql, $params) !== null;
-        } catch (\PDOException $ex) {
-            Conexao::logError($ex);
+            $this->execute($sql, $parametros);
+            return true;
+        } catch (PDOException $ex) {
+            Log::erro("Erro ao executar SQL", $ex);
             return false;
         }
     }
 
     /**
-     * Executa uma consulta SQL no banco de dados e retorna um único registro.
+     * Executa a consulta e retorna o primeiro registro, ou null se não encontrou ou deu erro.
      */
-    public function fetch($sql, $params = []) {
+    public function fetch($sql, $parametros = []) {
         try {
-            $stmt = $this->execute($sql, $params);
-            if ($stmt !== null) {
-                $result = $stmt->fetch(\PDO::FETCH_ASSOC);
-                if ($result !== false && $result !== null) {
-                    return $result;
-                }
+            $stmt = $this->execute($sql, $parametros);
+            $linha = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($linha !== false) {
+                return $linha;
             }
-        } catch (\PDOException $ex) {
-            Conexao::logError($ex);
+        } catch (PDOException $ex) {
+            Log::erro("Erro ao consultar registro", $ex);
         }
         return null;
     }
 
     /**
-     * Executa uma consulta SQL no banco de dados e retorna todos os registros encontrados.
+     * Executa a consulta e retorna todos os registros, ou null se não encontrou ou deu erro.
      */
-    public function fetchAll($sql, $params = []) {
+    public function fetchAll($sql, $parametros = []) {
         try {
-            $stmt = $this->execute($sql, $params);
-            if ($stmt !== null) {
-                $results = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-                if (!empty($results)) {
-                    return $results;
-                }
+            $stmt = $this->execute($sql, $parametros);
+            $linhas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            if (!empty($linhas)) {
+                return $linhas;
             }
-        } catch (\PDOException $ex) {
-            Conexao::logError($ex);
+        } catch (PDOException $ex) {
+            Log::erro("Erro ao consultar registros", $ex);
         }
         return null;
     }
 
     /**
-     * Executa uma consulta SQL no banco de dados.
+     * Executa um SQL de inserção e retorna o id gerado, ou null se ocorreu algum erro.
      */
-    private function execute($sql, $params = []) {
-        // obtem uma nova conexão.
-        $conexao = Conexao::get();
-        // prepara o sql a ser executado.
-        $stmt = $conexao->prepare($sql);
-        // faz o bind dos parametros, se houver.
-        if (is_array($params) && !empty($params)) {
-            $stmt = $this->bindParams($stmt, $params);
-        }
-        // executa o sql no banco.
-        $stmt->execute();
-        // obtém o número de linhas afetadas
-        $rowCount = $stmt->rowCount();
-        // fecha a conexão existente.
-        Conexao::close();
-        // retorna o resultado.
-        if ($rowCount > 0) {
-            return $stmt;
-        }
-        return null;
-    }
-
-    /**
-     * Executa um SQL de inserção no banco de dados.
-     */
-    public function executeInsert($sql, $params = []) {
+    public function executeInsert($sql, $parametros = []) {
         try {
-            // obtem uma nova conexão.
+            $this->execute($sql, $parametros);
             $conexao = Conexao::get();
-            // prepara o sql a ser executado.
-            $stmt = $conexao->prepare($sql);
-            // faz o bind dos parametros, se houver.
-            if (is_array($params) && !empty($params)) {
-                $stmt = $this->bindParams($stmt, $params);
-            }
-            // executa o sql no banco.
-            $stmt->execute();
-            // retorna o objeto PDO.
-            return $conexao;
-        } catch (\PDOException $e) {
-            // Trate os erros aqui, se necessário.
-            echo "Erro ao executar consulta: " . $e->getMessage();
+            return $conexao->lastInsertId();
+        } catch (PDOException $ex) {
+            Log::erro("Erro ao inserir registro", $ex);
+            return null;
         }
     }
 
     /**
-     * Associa os valores dos parâmetros aos placeholders no prepared statement.
+     * Prepara e executa o SQL na conexão da requisição, devolvendo o statement.
      */
-    private function bindParams($stmt, $params) {
-        foreach ($params as $param => $value) {
-            $stmt->bindValue($param, $value);
+    private function execute($sql, $parametros = []) {
+        $conexao = Conexao::get();
+        $stmt = $conexao->prepare($sql);
+        if (is_array($parametros)) {
+            $this->bindParametros($stmt, $parametros);
         }
+        $stmt->execute();
         return $stmt;
+    }
+
+    /**
+     * Associa os valores aos placeholders, com o tipo PDO correspondente ao tipo do valor.
+     */
+    private function bindParametros($stmt, $parametros) {
+        foreach ($parametros as $parametro => $valor) {
+            $stmt->bindValue($parametro, $valor, $this->getTipoPdo($valor));
+        }
+    }
+
+    /**
+     * Converte o tipo do valor PHP para a constante PDO::PARAM_* usada no bind.
+     */
+    private function getTipoPdo($valor) {
+        if ($valor === null) {
+            return PDO::PARAM_NULL;
+        }
+        if (is_bool($valor)) {
+            return PDO::PARAM_BOOL;
+        }
+        if (is_int($valor)) {
+            return PDO::PARAM_INT;
+        }
+        return PDO::PARAM_STR;
     }
 
 }

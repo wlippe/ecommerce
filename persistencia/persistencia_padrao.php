@@ -2,14 +2,14 @@
 
 namespace Persistencia;
 
-use Persistencia\Persistencia;
 use Utils\Coluna;
 use Utils\Query;
 use Exception;
 
 /**
- * Abstração de persistencias de dados no banco.
+ * Persistência genérica: monta o CRUD a partir do mapeamento de colunas de cada tabela.
  * @author Walter Felipe Bachmann
+ * @since 02/11/2026
  */
 abstract class PersistenciaPadrao implements Persistencia {
 
@@ -27,248 +27,272 @@ abstract class PersistenciaPadrao implements Persistencia {
     }
 
     /**
-     * Adiciona uma nova coluna da tabela.
+     * Mapeia uma coluna da tabela, com o nome da propriedade do modelo quando for diferente.
      */
     protected function addColuna($nomeBanco, $nomeModel = null) {
-        $nomeModel = $nomeModel != null ? $nomeModel : $nomeBanco;
-        $oColuna = new Coluna();
-        $oColuna->setNomeBanco($nomeBanco);
-        $oColuna->setNomeModel($nomeModel);
-        $this->colunas[] = $oColuna;
-        return $oColuna;
+        if ($nomeModel === null) {
+            $nomeModel = $nomeBanco;
+        }
+
+        $coluna = new Coluna();
+        $coluna->setNomeBanco($nomeBanco);
+        $coluna->setNomeModel($nomeModel);
+        $this->colunas[] = $coluna;
+        return $coluna;
     }
 
     /**
-     * Percorre as colunas e retorna as chaves primarias.
-     * @return array 
+     * Retorna as colunas que são chave primária.
      */
     private function getPrimaryKeys() {
-        return array_filter($this->getColunas(), function($oColuna) {
-            return $oColuna->isPrimaryKey();
-        });
+        $primaryKeys = [];
+        foreach ($this->colunas as $coluna) {
+            if ($coluna->isPrimaryKey()) {
+                $primaryKeys[] = $coluna;
+            }
+        }
+        return $primaryKeys;
     }
 
     /**
-     * Percorre os relacionamentos e retorna a coluna que é autoIncrement.
+     * Retorna as chaves primárias, lançando exceção se a tabela não tiver nenhuma mapeada.
+     */
+    private function getPrimaryKeysObrigatorias() {
+        $primaryKeys = $this->getPrimaryKeys();
+        if (empty($primaryKeys)) {
+            throw new Exception("A tabela " . $this->getTable() . " não possui chave primária mapeada.");
+        }
+        return $primaryKeys;
+    }
+
+    /**
+     * Retorna a coluna autoIncrement ou null se a tabela não tiver.
      */
     private function getColunaAutoIncrement() {
-        $colunasAutoIncrement = array_filter($this->getColunas(), fn($coluna) => $coluna->isAutoIncrement());
-        return current($colunasAutoIncrement);
-    }
-
-    /**
-     * Retorna um modelo de dados através da busca pelo ID.
-     * @deprecated
-     */
-    public function findById($id) {
-        return $this->getModelByColumnValue('id', $id);
-    }
-
-    /**
-     * Método a ser utilizado para inserir um modelo no banco de dados, 
-     * de acordo com seu mapeamento.
-     */
-    public function insere($oModel) {
-        $params = [];
-        $columnNames = [];
-        $columnValues = [];
-        // Percorre as colunas e monta os arrays
-        foreach ($this->getColunas() as $oColuna) {
-            $nomeModel = $oColuna->getNomeModel();
-            $getter = getGetter($nomeModel);
-            if (!$oColuna->isAutoIncrement() && method_exists($oModel, $getter)) {
-                $nomeBanco = $oColuna->getNomeBanco();
-                $valor = $oModel->$getter();
-                if ($valor !== null) {
-                    $columnNames[] = $nomeBanco;
-                    $columnValues[] = ":$nomeBanco";
-                    $params[":$nomeBanco"] = $valor;
-                } else if ($valor == null && $oColuna->isNotNull()) {
-                    throw new Exception("O valor da propriedade $nomeModel não pode ser nulo.");
-                }
+        foreach ($this->colunas as $coluna) {
+            if ($coluna->isAutoIncrement()) {
+                return $coluna;
             }
-        }
-
-        // monta as string paga gerar o SQL final
-        $table = $this->getTable();
-        $columnsString = implode(', ', $columnNames);
-        $valuesString = implode(', ', $columnValues);
-        $sql = "INSERT INTO $table ($columnsString) VALUES ($valuesString)";
-
-        $oQuery = new Query();
-        $conexao = $oQuery->executeInsert($sql, $params);
-
-        if ($conexao != null) {
-            // Obtem a ultima chave autoIncrement inserida
-            $chaveAutoIncrement = $conexao->lastInsertId();
-            $oColunaAutoIncrement = $this->getColunaAutoIncrement();
-            if ($oColunaAutoIncrement) {
-                $nomeModel = $oColunaAutoIncrement->getNomeModel();
-                $setter = getSetter($nomeModel);
-                // Seta a chave autoIncrement no modelo
-                if (method_exists($oModel, $setter)) {
-                   $oModel->$setter($chaveAutoIncrement);
-                }
-            }
-        }
-        // fecha a conexão existente.
-        $conexao = null;
-        // retorna o modelo
-        return $oModel;
-    }
-
-    /**
-     * Método a ser utilizado para alterar um modelo no banco de dados, de acordo com seu mapeamento.
-     */
-    public function altera($oModel) {
-        $params = [];
-        $setExpressions = [];
-        $aConditions = [];
-
-        foreach ($this->getColunas() as $oColuna) {
-            $nomeBanco = $oColuna->getNomeBanco();
-            $nomeModel = $oColuna->getNomeModel();
-            $getter = getGetter($nomeModel);
-            $valor = $oModel->$getter();
-
-            if (!$oColuna->isPrimaryKey() && method_exists($oModel, $getter)) {
-                if ($valor !== null) {
-                    $setExpressions[] = "$nomeBanco = :$nomeModel";
-                    $params[':' . $nomeModel] = $valor;
-                } else if ($valor === null && !$oColuna->isNotNull()) {
-                    // Define a coluna como NULL somente se não for obrigatório.
-                    $setExpressions[] = "$nomeBanco = NULL";
-                } else if ($valor === null && $oColuna->isNotNull()) {
-                    throw new Exception("O valor da propriedade $nomeModel não pode ser nulo.");
-                }
-            } else if ($oColuna->isPrimaryKey()) {
-                $aConditions[] = " $nomeBanco = :$nomeModel ";
-                $params[":$nomeModel"] = $valor;
-            }
-        }
-
-        if (empty($setExpressions)) {
-            throw new Exception("Não há dados a serem atualizados.");
-        }
-
-        $table = $this->getTable();
-        $setString = implode(', ', $setExpressions);
-        $sConditions = implode(' AND ', $aConditions);
-        $sql = "UPDATE $table SET $setString WHERE 1=1 AND $sConditions";
-
-        $oQuery = new Query();
-
-        return $oQuery->executeSql($sql, $params) !== null;
-    }
-    
-    /**
-     * Método para deletar um modelo do banco de dados com base na chave primária (id).
-     */
-    public function delete($oModel) {
-        $table = $this->getTable();
-        $aConditions = [];
-        $params = [];
-        foreach ($this->getPrimaryKeys() as $oColuna) {
-            $nomeModel = $oColuna->getNomeModel();
-            $nomeBanco = $oColuna->getNomeBanco();
-            $getter = getGetter($nomeModel);
-            // Verifica se o método existe no objeto $oModel
-            if (!method_exists($oModel, $getter)) {
-                throw new Exception("O objeto não possui o método $getter.");
-            }
-            $value = $oModel->$getter();
-            // Verifica se o valor da chave primária não é nulo
-            if ($oModel->$getter() === null) {
-                throw new Exception("O valor da chave primária ($nomeModel) não pode ser nulo.");
-            }
-            $aConditions[] = " $nomeBanco = :$nomeModel ";
-            $params[":$nomeModel"] = $value;
-        }
-        $sConditions = implode(' AND ', $aConditions);
-        $sql = "DELETE FROM $table WHERE 1=1 AND $sConditions";
-        $oQuery = new Query();
-        return $oQuery->executeSql($sql, $params) !== null;
-    }
-
-    /**
-     * Método a ser utilizado para buscar todas as informações do registro da tabela
-     * de acordo com uma determinada condição, instância e seta o modelo.
-     */
-    protected function getModelByColumnValue($column, $value) {
-        $table = $this->getTable();
-        $modelClass = $this->getModelClass();
-
-        $params = array(":$column" => $value);
-
-        $sql = "SELECT * FROM $table WHERE $column = :$column";
-
-        $oQuery = new Query();
-        $result = $oQuery->fetch($sql, $params);
-
-        if ($result !== null) {
-            $model = new $modelClass();
-            foreach ($this->getColunas() as $oColuna) {
-                $nomeBanco = $oColuna->getNomeBanco();
-                $nomeModel = $oColuna->getNomeModel();
-                $setter = getSetter($nomeModel);
-                if (method_exists($model, $setter) && isset($result[$nomeBanco])) {
-                    $model->$setter($result[$nomeBanco]);
-                }
-            }
-            return $model;
         }
         return null;
     }
 
     /**
-     * Método para buscar todos os registros da tabela e retornar um array de modelos.
+     * Verifica se o nome de coluna do banco está mapeado na persistência.
      */
-    public function getAllModels() {
-        $table = $this->getTable();
-        $modelClass = $this->getModelClass();
-        $sql = "SELECT * FROM $table";
-        $oQuery = new Query();
-        $results = $oQuery->fetchAll($sql);
-        $models = [];
-        if ($results) {
-            foreach ($results as $result) {
-                $model = new $modelClass();
-                foreach ($this->getColunas() as $oColuna) {
-                    $nomeBanco = $oColuna->getNomeBanco();
-                    $nomeModel = $oColuna->getNomeModel();
-                    $setter = getSetter($nomeModel);
-                    if (method_exists($model, $setter) && isset($result[$nomeBanco])) {
-                        $model->$setter($result[$nomeBanco]);
-                    }
-                }
-                $models[] = $model;
+    private function isColunaMapeada($nomeBanco) {
+        foreach ($this->colunas as $coluna) {
+            if ($coluna->getNomeBanco() === $nomeBanco) {
+                return true;
             }
         }
-        return $models;
+        return false;
     }
 
     /**
-     * Método para buscar todos os registros da tabela e retornar um array de modelos
-     * de acordo com o sql e parâmetros informados.
+     * Monta o nome do getter da propriedade: "nome" vira "getNome".
      */
-    public function getModelsBySql(string $sql, array $params) {
-        $modelClass = $this->getModelClass();
-        $oQuery = new Query();
-        $results = $oQuery->fetchAll($sql, $params);
-        $models = [];
-        if ($results) {
-            foreach ($results as $result) {
-                $model = new $modelClass();
-                foreach ($this->getColunas() as $oColuna) {
-                    $nomeBanco = $oColuna->getNomeBanco();
-                    $nomeModel = $oColuna->getNomeModel();
-                    $setter = getSetter($nomeModel);
-                    if (method_exists($model, $setter) && isset($result[$nomeBanco])) {
-                        $model->$setter($result[$nomeBanco]);
-                    }
-                }
-                $models[] = $model;
+    private function getGetter($propriedade) {
+        return "get" . ucfirst($propriedade);
+    }
+
+    /**
+     * Monta o nome do setter da propriedade: "nome" vira "setNome".
+     */
+    private function getSetter($propriedade) {
+        return "set" . ucfirst($propriedade);
+    }
+
+    /**
+     * Monta a condição do WHERE com as chaves primárias: "id = :id AND ...".
+     */
+    private function getCondicaoPrimaryKeys() {
+        $condicoes = [];
+        foreach ($this->getPrimaryKeysObrigatorias() as $coluna) {
+            $nomeBanco = $coluna->getNomeBanco();
+            $condicoes[] = "$nomeBanco = :$nomeBanco";
+        }
+        return implode(" AND ", $condicoes);
+    }
+
+    /**
+     * Monta os parâmetros do WHERE com os valores das chaves primárias do modelo.
+     */
+    private function getParametrosPrimaryKeys($model) {
+        $parametros = [];
+        foreach ($this->getPrimaryKeysObrigatorias() as $coluna) {
+            $nomeModel = $coluna->getNomeModel();
+            $getter = $this->getGetter($nomeModel);
+            if (!method_exists($model, $getter)) {
+                throw new Exception("O objeto não possui o método $getter.");
             }
+
+            $valor = $model->$getter();
+            if ($valor === null) {
+                throw new Exception("O valor da chave primária ($nomeModel) não pode ser nulo.");
+            }
+            $parametros[":" . $coluna->getNomeBanco()] = $valor;
+        }
+        return $parametros;
+    }
+
+    /**
+     * Cria o modelo e preenche suas propriedades com os valores da linha do banco.
+     */
+    private function montarModel($linha) {
+        $modelClass = $this->getModelClass();
+        $model = new $modelClass();
+        foreach ($this->colunas as $coluna) {
+            $nomeBanco = $coluna->getNomeBanco();
+            $setter = $this->getSetter($coluna->getNomeModel());
+            if (method_exists($model, $setter) && array_key_exists($nomeBanco, $linha)) {
+                $model->$setter($linha[$nomeBanco]);
+            }
+        }
+        return $model;
+    }
+
+    /**
+     * Busca um modelo pela chave primária (usa a primeira coluna marcada como chave).
+     * @deprecated
+     */
+    public function findById($id) {
+        $primaryKeys = $this->getPrimaryKeysObrigatorias();
+        return $this->getModelByColumnValue($primaryKeys[0]->getNomeBanco(), $id);
+    }
+
+    /**
+     * Insere o modelo no banco e devolve o próprio modelo com a chave autoIncrement preenchida.
+     * Retorna null se o banco recusar a inserção.
+     */
+    public function insere($model) {
+        $nomes = [];
+        $placeholders = [];
+        $parametros = [];
+
+        foreach ($this->colunas as $coluna) {
+            $nomeModel = $coluna->getNomeModel();
+            $getter = $this->getGetter($nomeModel);
+            if ($coluna->isAutoIncrement() || !method_exists($model, $getter)) {
+                continue;
+            }
+
+            $nomeBanco = $coluna->getNomeBanco();
+            $valor = $model->$getter();
+            if ($valor !== null) {
+                $nomes[] = $nomeBanco;
+                $placeholders[] = ":$nomeBanco";
+                $parametros[":$nomeBanco"] = $valor;
+            } else if ($coluna->isNotNull()) {
+                throw new Exception("O valor da propriedade $nomeModel não pode ser nulo.");
+            }
+        }
+
+        $sql = "INSERT INTO " . $this->getTable() . " (" . implode(", ", $nomes) . ") VALUES (" . implode(", ", $placeholders) . ")";
+        $query = new Query();
+        $id = $query->executeInsert($sql, $parametros);
+        if ($id === null) {
+            return null;
+        }
+
+        $autoIncrement = $this->getColunaAutoIncrement();
+        if ($autoIncrement !== null) {
+            $setter = $this->getSetter($autoIncrement->getNomeModel());
+            if (method_exists($model, $setter)) {
+                $model->$setter($id);
+            }
+        }
+        return $model;
+    }
+
+    /**
+     * Altera o registro do modelo, identificado pela chave primária. Retorna true se executou.
+     */
+    public function altera($model) {
+        $expressoes = [];
+        $parametros = [];
+
+        foreach ($this->colunas as $coluna) {
+            if ($coluna->isPrimaryKey()) {
+                continue;
+            }
+
+            $nomeModel = $coluna->getNomeModel();
+            $getter = $this->getGetter($nomeModel);
+            if (!method_exists($model, $getter)) {
+                continue;
+            }
+
+            $nomeBanco = $coluna->getNomeBanco();
+            $valor = $model->$getter();
+            if ($valor !== null) {
+                $expressoes[] = "$nomeBanco = :$nomeBanco";
+                $parametros[":$nomeBanco"] = $valor;
+            } else if ($coluna->isNotNull()) {
+                throw new Exception("O valor da propriedade $nomeModel não pode ser nulo.");
+            } else {
+                $expressoes[] = "$nomeBanco = NULL";
+            }
+        }
+
+        if (empty($expressoes)) {
+            throw new Exception("Não há dados a serem atualizados.");
+        }
+
+        $parametros = $parametros + $this->getParametrosPrimaryKeys($model);
+        $sql = "UPDATE " . $this->getTable() . " SET " . implode(", ", $expressoes) . " WHERE " . $this->getCondicaoPrimaryKeys();
+        $query = new Query();
+        return $query->executeSql($sql, $parametros);
+    }
+
+    /**
+     * Remove o registro do modelo, identificado pela chave primária. Retorna true se executou.
+     */
+    public function delete($model) {
+        $parametros = $this->getParametrosPrimaryKeys($model);
+        $sql = "DELETE FROM " . $this->getTable() . " WHERE " . $this->getCondicaoPrimaryKeys();
+        $query = new Query();
+        return $query->executeSql($sql, $parametros);
+    }
+
+    /**
+     * Busca o primeiro registro em que a coluna do banco tem o valor informado.
+     * Retorna o modelo preenchido ou null.
+     */
+    protected function getModelByColumnValue($coluna, $valor) {
+        if (!$this->isColunaMapeada($coluna)) {
+            throw new Exception("A coluna $coluna não está mapeada na tabela " . $this->getTable() . ".");
+        }
+
+        $sql = "SELECT * FROM " . $this->getTable() . " WHERE $coluna = :$coluna";
+        $query = new Query();
+        $linha = $query->fetch($sql, [":$coluna" => $valor]);
+        if ($linha !== null) {
+            return $this->montarModel($linha);
+        }
+        return null;
+    }
+
+    /**
+     * Retorna todos os registros da tabela como modelos.
+     */
+    public function getAllModels() {
+        return $this->getModelsBySql("SELECT * FROM " . $this->getTable());
+    }
+
+    /**
+     * Retorna como modelos os registros do SQL informado.
+     */
+    public function getModelsBySql($sql, $parametros = []) {
+        $query = new Query();
+        $linhas = $query->fetchAll($sql, $parametros);
+        $models = [];
+        if ($linhas === null) {
+            return $models;
+        }
+
+        foreach ($linhas as $linha) {
+            $models[] = $this->montarModel($linha);
         }
         return $models;
     }

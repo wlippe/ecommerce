@@ -1,0 +1,55 @@
+<?php
+
+namespace Utils;
+
+/**
+ * Hash de senhas e geração/comparação de tokens seguros.
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
+class Criptografia {
+
+    const TOKEN_BYTES = 32;
+
+    /**
+     * Gera o hash da senha para gravar no banco (password_hash com o algoritmo padrão do PHP).
+     */
+    public static function gerarHash($senha) {
+        return password_hash((string) $senha, PASSWORD_DEFAULT);
+    }
+
+    /**
+     * Confere a senha digitada com o hash gravado. Hash vazio ou inválido retorna false.
+     */
+    public static function verificarSenha($senha, $hash) {
+        if (!is_string($hash) || $hash === "") {
+            return false;
+        }
+        return password_verify((string) $senha, $hash);
+    }
+
+    /**
+     * Indica se o hash foi gerado com algoritmo/custo antigo e deve ser refeito após o login.
+     */
+    public static function precisaNovoHash($hash) {
+        return password_needs_rehash($hash, PASSWORD_DEFAULT);
+    }
+
+    /**
+     * Gera um token aleatório em hexadecimal (CSRF, nome de arquivo, recuperação de senha).
+     */
+    public static function gerarToken($bytes = self::TOKEN_BYTES) {
+        return bin2hex(random_bytes($bytes));
+    }
+
+    /**
+     * Compara dois tokens em tempo constante, evitando ataque de tempo.
+     */
+    public static function compararToken($esperado, $recebido) {
+        if (!is_string($esperado) || !is_string($recebido) || $esperado === "") {
+            return false;
+        }
+        return hash_equals($esperado, $recebido);
+    }
+
+}

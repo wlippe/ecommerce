@@ -1,0 +1,137 @@
+<?php
+
+namespace Utils;
+
+/**
+ * Sessão PHP com cookie seguro, expiração por inatividade, usuário logado e token CSRF.
+ * Guarda só o id do usuário: o tipo (isAdmin) é conferido no banco a cada rota protegida.
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
+class Sessao {
+
+    const NOME_COOKIE = "LUCISESSID";
+    const TEMPO_INATIVIDADE = 7200;
+    const CHAVE_ID_USUARIO = "id_usuario";
+    const CHAVE_ULTIMO_ACESSO = "ultimo_acesso";
+    const CHAVE_TOKEN_CSRF = "token_csrf";
+
+    /**
+     * Inicia a sessão uma única vez por requisição e encerra a que passou do tempo de inatividade.
+     */
+    public static function iniciar() {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            return;
+        }
+        if (headers_sent($arquivo, $linha)) {
+            Log::erro("Sessão não iniciada: já houve saída em $arquivo:$linha");
+            return;
+        }
+
+        ini_set("session.use_strict_mode", "1");
+        ini_set("session.use_only_cookies", "1");
+        session_name(self::NOME_COOKIE);
+        session_set_cookie_params([
+            "lifetime" => 0,
+            "path" => "/",
+            "secure" => self::isHttps(),
+            "httponly" => true,
+            "samesite" => "Lax"
+        ]);
+        session_start();
+
+        if (isset($_SESSION[self::CHAVE_ULTIMO_ACESSO]) && time() - $_SESSION[self::CHAVE_ULTIMO_ACESSO] > self::TEMPO_INATIVIDADE) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+        }
+        $_SESSION[self::CHAVE_ULTIMO_ACESSO] = time();
+    }
+
+    public static function get($chave) {
+        self::iniciar();
+        if (!isset($_SESSION[$chave])) {
+            return null;
+        }
+        return $_SESSION[$chave];
+    }
+
+    public static function set($chave, $valor) {
+        self::iniciar();
+        $_SESSION[$chave] = $valor;
+    }
+
+    public static function remover($chave) {
+        self::iniciar();
+        unset($_SESSION[$chave]);
+    }
+
+    /**
+     * Registra o login: troca o id da sessão (evita fixação de sessão) e gera novo token CSRF.
+     */
+    public static function iniciarUsuario($idUsuario) {
+        self::iniciar();
+        session_regenerate_id(true);
+        self::set(self::CHAVE_ID_USUARIO, (int) $idUsuario);
+        self::set(self::CHAVE_TOKEN_CSRF, Criptografia::gerarToken());
+    }
+
+    /**
+     * Retorna o id do usuário logado, ou null.
+     */
+    public static function getIdUsuario() {
+        return self::get(self::CHAVE_ID_USUARIO);
+    }
+
+    public static function isLogado() {
+        return self::getIdUsuario() !== null;
+    }
+
+    /**
+     * Faz o logout: limpa os dados, apaga o cookie e destrói a sessão.
+     */
+    public static function encerrar() {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return;
+        }
+
+        $_SESSION = [];
+        if (!headers_sent()) {
+            setcookie(session_name(), "", [
+                "expires" => time() - 3600,
+                "path" => "/",
+                "secure" => self::isHttps(),
+                "httponly" => true,
+                "samesite" => "Lax"
+            ]);
+        }
+        session_destroy();
+    }
+
+    /**
+     * Retorna o token CSRF da sessão, criando-o se ainda não existir.
+     * Vai num campo oculto dos formulários ou no cabeçalho X-Token-Csrf das chamadas $http.
+     */
+    public static function getTokenCsrf() {
+        $token = self::get(self::CHAVE_TOKEN_CSRF);
+        if ($token === null) {
+            $token = Criptografia::gerarToken();
+            self::set(self::CHAVE_TOKEN_CSRF, $token);
+        }
+        return $token;
+    }
+
+    /**
+     * Confere o token enviado com o da sessão; obrigatório em toda rota que escreve no banco.
+     */
+    public static function validarTokenCsrf($token) {
+        return Criptografia::compararToken(self::get(self::CHAVE_TOKEN_CSRF), $token);
+    }
+
+    private static function isHttps() {
+        if (!isset($_SERVER["HTTPS"])) {
+            return false;
+        }
+        return $_SERVER["HTTPS"] !== "" && strtolower($_SERVER["HTTPS"]) !== "off";
+    }
+
+}
