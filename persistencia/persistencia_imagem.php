@@ -35,7 +35,7 @@ class PersistenciaImagem extends PersistenciaPadrao {
     }
 
     /**
-     * Imagens dos produtos informados agrupadas por produto (id do produto => lista), com a capa primeiro.
+     * Imagens dos produtos informados agrupadas por produto (id do produto => lista), com a capa primeiro; null se deu erro.
      */
     public function getAgrupadasPorProduto($idsProduto) {
         $mapa = [];
@@ -46,7 +46,11 @@ class PersistenciaImagem extends PersistenciaPadrao {
         $parametros = $this->getParametrosIds($idsProduto);
         $sql = "SELECT * FROM imagem WHERE id_produto IN (" . implode(", ", array_keys($parametros)) . ")"
             . " ORDER BY id_produto, ordem, id";
-        foreach ($this->getModelsBySql($sql, $parametros) as $imagem) {
+        $imagens = $this->getModelsBySql($sql, $parametros);
+        if ($imagens === null) {
+            return null;
+        }
+        foreach ($imagens as $imagem) {
             $mapa[(int) $imagem->getIdProduto()][] = $imagem;
         }
         return $mapa;

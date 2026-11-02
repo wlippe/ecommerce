@@ -42,7 +42,12 @@ abstract class ControllerAtributo extends ControllerPadrao {
      */
     public function listar() {
         $persistencia = $this->getPersistencia();
-        $this->responderSucesso($persistencia->getAllModels());
+        $itens = $persistencia->getAllModels();
+        if ($itens === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($itens);
     }
 
     /**

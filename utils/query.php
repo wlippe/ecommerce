@@ -42,19 +42,16 @@ class Query {
     }
 
     /**
-     * Executa a consulta e retorna todos os registros, ou null se não encontrou ou deu erro.
+     * Executa a consulta e retorna todos os registros ([] se não encontrou), ou null se deu erro.
      */
     public function fetchAll($sql, $parametros = []) {
         try {
             $stmt = $this->execute($sql, $parametros);
-            $linhas = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            if (!empty($linhas)) {
-                return $linhas;
-            }
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $ex) {
             Log::erro("Erro ao consultar registros", $ex);
+            return null;
         }
-        return null;
     }
 
     /**

@@ -280,20 +280,25 @@ abstract class PersistenciaPadrao implements Persistencia {
     }
 
     /**
-     * Retorna todos os registros da tabela como modelos.
+     * Retorna todos os registros da tabela como modelos, ou null se deu erro no banco.
      */
     public function getAllModels() {
         return $this->getModelsBySql("SELECT * FROM " . $this->getTable());
     }
 
     /**
-     * Retorna todos os registros como mapa chave primária => modelo, na ordem de getAllModels.
+     * Retorna todos os registros como mapa chave primária => modelo, na ordem de getAllModels; null se deu erro.
      */
     public function getMapaPorId() {
         $primaryKeys = $this->getPrimaryKeysObrigatorias();
         $getter = $this->getGetter($primaryKeys[0]->getNomeModel());
+        $models = $this->getAllModels();
+        if ($models === null) {
+            return null;
+        }
+
         $mapa = [];
-        foreach ($this->getAllModels() as $model) {
+        foreach ($models as $model) {
             $mapa[(int) $model->$getter()] = $model;
         }
         return $mapa;
@@ -312,16 +317,16 @@ abstract class PersistenciaPadrao implements Persistencia {
     }
 
     /**
-     * Retorna como modelos os registros do SQL informado.
+     * Retorna como modelos os registros do SQL informado ([] se não encontrou), ou null se deu erro no banco.
      */
     protected function getModelsBySql($sql, $parametros = []) {
         $query = new Query();
         $linhas = $query->fetchAll($sql, $parametros);
-        $models = [];
         if ($linhas === null) {
-            return $models;
+            return null;
         }
 
+        $models = [];
         foreach ($linhas as $linha) {
             $models[] = $this->montarModel($linha);
         }

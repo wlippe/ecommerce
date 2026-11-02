@@ -6,7 +6,7 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 
 - Back-end: PHP puro, sem frameworks e sem Composer. MVC + camada de persistência própria. PDO + MySQL.
 - Front-end: AngularJS 1.8.3 (CDN, componentes `.component`), Bootstrap 5.3.3 + Bootstrap Icons (CDN).
-- Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `scripts/`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Content-Security-Policy` (scripts só do site e dos CDNs, sem inline e sem eval; as views usam `ng-csp="no-unsafe-eval"`) e HSTS em HTTPS (`mod_headers`). Scripts e CSS de CDN levam `integrity` (SRI) + `crossorigin="anonymous"`: ao trocar a versão, recalcule o hash. O site precisa ficar na raiz do domínio (`/public/...` é caminho absoluto). Limite de upload: o `.htaccess` define `upload_max_filesize`/`post_max_size` só com mod_php; com PHP-FPM, configure no `php.ini`.
+- Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `scripts/`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Content-Security-Policy` (scripts só do site e dos CDNs, sem inline e sem eval; as views usam `ng-csp="no-unsafe-eval"`) e HSTS em HTTPS (`mod_headers`). Scripts e CSS de CDN levam `integrity` (SRI) + `crossorigin="anonymous"`: ao trocar a versão, recalcule o hash. O site precisa ficar na raiz do domínio (`/public/...` é caminho absoluto). Em desenvolvimento, rode `php -S localhost:8080 index.php`: o `index.php` serve só os arquivos de `public/` e manda o resto para as rotas, como o `.htaccess` (sem o `index.php` no comando, o servidor expõe todos os arquivos). Limite de upload: o `.htaccess` define `upload_max_filesize`/`post_max_size` só com mod_php; com PHP-FPM, configure no `php.ini`.
 - Banco: schema `luci`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelos, cores e o administrador inicial).
 - Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`, `URL_SITE` para os links dos e-mails, `EMAIL_REMETENTE`/`NOME_REMETENTE`, `WHATSAPP` (celular da loja, só dígitos), `PROXIES_CONFIAVEIS`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
 
@@ -77,7 +77,7 @@ public function setRelacionamento() {
 `addColuna($nomeBanco, $nomeModel = null)`: o segundo parâmetro é o nome da propriedade no model quando difere da coluna (`addColuna("preco_promocional", "precoPromocional")`). Colunas preenchidas pelo banco (`criado_em`, `atualizado_em`) usam `->somenteLeitura()`: são lidas, mas ficam fora do insert/update. Chaves estrangeiras usam `->foreignKey()`. Valores padrão (status, tipo, quantidade, ordem) ficam na inicialização da propriedade do model, pois o `insere` exige valor nas colunas `notNull`. `getGetter`/`getSetter` (privados na `PersistenciaPadrao`) derivam `getXxx`/`setXxx` do nome do model.
 
 - Consultas específicas viram métodos da própria persistência, sempre com SQL parametrizado (`:param`) via `Utils\Query` (`fetch`, `fetchAll`, `executeSql`, `executeInsert`). Nunca concatene valores no SQL.
-- `Utils\Conexao::get()` devolve o PDO da requisição (uma conexão só, utf8mb4, fetch assoc, exceptions, prepares reais). O `Query` não fecha a conexão a cada SQL, o que permite transações. Erros de conexão/SQL vão para `Utils\Log`; o `Query` devolve `false`/`null` em vez de lançar exceção.
+- `Utils\Conexao::get()` devolve o PDO da requisição (uma conexão só, utf8mb4, fetch assoc, exceptions, prepares reais). O `Query` não fecha a conexão a cada SQL, o que permite transações. Erros de conexão/SQL vão para `Utils\Log`; o `Query` devolve `false`/`null` em vez de lançar exceção. Nas listas, `null` (erro) e `[]` (vazio) são diferentes: `getModelsBySql`, `getMapaPorId`, `getAgrupadasPorProduto` e `carregarRelacionamentos` repassam o `null`, e o controller responde 500 com `responderErroInterno()`.
 
 ### Camadas
 `Controller` → `Persistencia` → `Model`. Não existem camadas Service nem DTO.
@@ -93,7 +93,7 @@ Todo controller da API estende `Controller\ControllerPadrao` (abstract) e tem m�
 `ControllerPadrao` oferece:
 - **Leitura do corpo** (JSON ou formulário), já sanitizada: `getTexto`, `getInteiro`, `getDecimal`, `getEmail`, `getBooleano`.
 - **Leitura da query string:** `getQueryTexto`, `getQueryInteiro`.
-- **Respostas:** `responderSucesso`, `responderCriado` (201), `responderSemConteudo` (204), `responderErro`, `responderErroValidacao($validate)` (422 com os erros por campo), `responderNaoEncontrado`, `redirecionar($caminho)` (só caminhos internos).
+- **Respostas:** `responderSucesso`, `responderCriado` (201), `responderSemConteudo` (204), `responderErro`, `responderErroInterno` (500 com mensagem genérica), `responderErroValidacao($validate)` (422 com os erros por campo), `responderNaoEncontrado`, `redirecionar($caminho)` (só caminhos internos).
 - **Acesso direto:** `getRequest()` / `getResponse()`, `getIdUsuarioLogado()`.
 - **Usuário logado:** `ControllerPadrao::getUsuarioLogado()` (estático) carrega o usuário da sessão do banco, uma vez por requisição. O `ControllerRoute` usa esse método para conferir `isAdmin()`.
 
@@ -178,7 +178,7 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | Classe | Arquivo | Para que serve | Principais métodos |
 |---|---|---|---|
 | `Conexao` | `conexao.php` | Conexão PDO única por requisição e transações | `get()`, `iniciarTransacao()`, `confirmarTransacao()`, `desfazerTransacao()`, `isTransacaoAtiva()`, `close()` (desfaz transação aberta) |
-| `Query` | `query.php` | Executa SQL parametrizado; bind com tipo PDO automático (null/bool/int/string) | `fetch` (linha ou `null`), `fetchAll` (linhas ou `null`), `executeSql` (`bool`), `executeInsert` (id ou `null`) |
+| `Query` | `query.php` | Executa SQL parametrizado; bind com tipo PDO automático (null/bool/int/string) | `fetch` (linha ou `null`), `fetchAll` (linhas, `[]` sem resultado, `null` em erro), `executeSql` (`bool`), `executeInsert` (id ou `null`) |
 | `Coluna` | `coluna.php` | Mapeamento coluna ↔ propriedade usado pela `PersistenciaPadrao` | `primaryKey()`, `autoIncrement()`, `notNull()`, `foreignKey()`, `somenteLeitura()`, `setTamanho()` |
 | `Log` | `log.php` | Grava erros em `logs/error_log.txt` (pasta bloqueada por `.htaccess` e fora do git); acima de 5 MB vira `error_log.txt.1` | `Log::erro($mensagem, $ex = null)` |
 | `Sanitizacao` | `sanitizacao.php` | Limpa e converte a entrada; inválido vira `null` | `texto`, `inteiro`, `decimal` (aceita `10,5` e `1.234,56`), `email`, `booleano` |

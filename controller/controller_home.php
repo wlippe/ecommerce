@@ -16,7 +16,12 @@ class ControllerHome extends ControllerPadrao {
      */
     public function produtos() {
         $persistencia = new PersistenciaProduto();
-        $this->responderSucesso($persistencia->carregarRelacionamentos($persistencia->getPublicados()));
+        $produtos = $persistencia->carregarRelacionamentos($persistencia->getPublicados());
+        if ($produtos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($produtos);
     }
 
 }

@@ -36,7 +36,12 @@ class ControllerProduto extends ControllerPadrao {
      */
     public function listar() {
         $persistencia = new PersistenciaProduto();
-        $this->responderSucesso($persistencia->carregarRelacionamentos($persistencia->getAllModels()));
+        $produtos = $persistencia->carregarRelacionamentos($persistencia->getAllModels());
+        if ($produtos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($produtos);
     }
 
     /**
@@ -115,6 +120,10 @@ class ControllerProduto extends ControllerPadrao {
 
         $persistenciaImagem = new PersistenciaImagem();
         $imagens = $persistenciaImagem->getByProduto($id);
+        if ($imagens === null) {
+            $this->responderErroInterno();
+            return;
+        }
         if (!$persistencia->delete($produto)) {
             $this->responderErro("Não foi possível remover o produto. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
             return;

@@ -31,8 +31,14 @@ class ControllerEstoque extends ControllerPadrao {
      */
     public function listar() {
         $persistencia = new PersistenciaProduto();
+        $produtos = $persistencia->carregarRelacionamentos($persistencia->getAllModels());
+        if ($produtos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+
         $variacoes = [];
-        foreach ($persistencia->carregarRelacionamentos($persistencia->getAllModels()) as $produto) {
+        foreach ($produtos as $produto) {
             foreach ($produto->getVariacoes() as $variacao) {
                 $variacoes[] = $variacao;
             }

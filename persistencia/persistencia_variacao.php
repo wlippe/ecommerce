@@ -29,7 +29,8 @@ class PersistenciaVariacao extends PersistenciaPadrao {
     }
 
     /**
-     * Variações dos produtos informados agrupadas por produto (id do produto => lista), já com cor e tamanho carregados.
+     * Variações dos produtos informados agrupadas por produto (id do produto => lista), já com cor e tamanho
+     * carregados; null se deu erro.
      */
     public function getAgrupadasPorProduto($idsProduto) {
         $mapa = [];
@@ -45,7 +46,11 @@ class PersistenciaVariacao extends PersistenciaPadrao {
         $parametros = $this->getParametrosIds($idsProduto);
         $sql = "SELECT * FROM variacao WHERE id_produto IN (" . implode(", ", array_keys($parametros)) . ")"
             . " ORDER BY id_produto, id_cor, id_tamanho";
-        foreach ($this->getModelsBySql($sql, $parametros) as $variacao) {
+        $variacoes = $this->getModelsBySql($sql, $parametros);
+        if ($cores === null || $tamanhos === null || $variacoes === null) {
+            return null;
+        }
+        foreach ($variacoes as $variacao) {
             $this->carregarCorTamanho($variacao, $cores, $tamanhos);
             $mapa[(int) $variacao->getIdProduto()][] = $variacao;
         }

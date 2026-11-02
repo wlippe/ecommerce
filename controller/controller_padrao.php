@@ -95,6 +95,13 @@ abstract class ControllerPadrao {
     }
 
     /**
+     * Responde 500 com a mensagem genérica; o detalhe técnico já foi para o Log.
+     */
+    protected function responderErroInterno() {
+        $this->response->erro(HttpResponse::MENSAGEM_ERRO_INTERNO, HttpStatus::INTERNAL_SERVER_ERROR);
+    }
+
+    /**
      * Responde 422 com o mapa campo => mensagem do Validate.
      */
     protected function responderErroValidacao($validate) {

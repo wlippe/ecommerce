@@ -57,8 +57,13 @@ class PersistenciaProduto extends PersistenciaPadrao {
     /**
      * Preenche modelagem, variações (com cor, tamanho e o próprio produto) e imagens de cada produto da lista.
      * Faz uma consulta por tabela, não uma por produto, e só busca os relacionamentos dos produtos da lista.
+     * Devolve null se a lista veio null ou se deu erro no banco.
      */
     public function carregarRelacionamentos($produtos) {
+        if ($produtos === null) {
+            return null;
+        }
+
         $persistenciaModelo = new PersistenciaModelo();
         $persistenciaVariacao = new PersistenciaVariacao();
         $persistenciaImagem = new PersistenciaImagem();
@@ -69,6 +74,9 @@ class PersistenciaProduto extends PersistenciaPadrao {
         $modelos = $persistenciaModelo->getMapaPorId();
         $variacoes = $persistenciaVariacao->getAgrupadasPorProduto($ids);
         $imagens = $persistenciaImagem->getAgrupadasPorProduto($ids);
+        if ($modelos === null || $variacoes === null || $imagens === null) {
+            return null;
+        }
 
         foreach ($produtos as $produto) {
             $id = (int) $produto->getId();

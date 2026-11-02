@@ -21,6 +21,10 @@ class ControllerDashboard extends ControllerPadrao {
     public function resumo() {
         $persistencia = new PersistenciaProduto();
         $produtos = $persistencia->carregarRelacionamentos($persistencia->getAllModels());
+        if ($produtos === null) {
+            $this->responderErroInterno();
+            return;
+        }
 
         $resumo = new ModelResumo();
         $unidades = 0;
@@ -61,8 +65,14 @@ class ControllerDashboard extends ControllerPadrao {
      */
     public function alertas() {
         $persistencia = new PersistenciaProduto();
+        $produtos = $persistencia->carregarRelacionamentos($persistencia->getAllModels());
+        if ($produtos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+
         $alertas = [];
-        foreach ($persistencia->carregarRelacionamentos($persistencia->getAllModels()) as $produto) {
+        foreach ($produtos as $produto) {
             foreach ($produto->getVariacoes() as $variacao) {
                 if ($variacao->isSemEstoque() || $variacao->isEstoqueBaixo()) {
                     $alertas[] = $variacao;
@@ -78,7 +88,12 @@ class ControllerDashboard extends ControllerPadrao {
      */
     public function recentes() {
         $persistencia = new PersistenciaProduto();
-        $this->responderSucesso($persistencia->carregarRelacionamentos($persistencia->getRecentes(self::LIMITE_RECENTES)));
+        $produtos = $persistencia->carregarRelacionamentos($persistencia->getRecentes(self::LIMITE_RECENTES));
+        if ($produtos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($produtos);
     }
 
 }
