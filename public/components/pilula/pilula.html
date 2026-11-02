@@ -1,0 +1,6 @@
+<span class="manage-pill">
+  <i class="color-dot" ng-if="$ctrl.cor" ng-style="{background: $ctrl.cor}"></i>{{ $ctrl.texto }}
+  <button type="button" ng-if="$ctrl.removivel === 'true'" aria-label="{{ $ctrl.rotuloRemover || 'Remover' }}" ng-click="$ctrl.onRemover()">
+    <i class="bi bi-x-lg"></i>
+  </button>
+</span>

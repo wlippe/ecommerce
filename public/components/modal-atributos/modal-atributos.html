@@ -1,0 +1,129 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg"
+           eyebrow="Configurações" titulo="Gerenciar tamanhos, modelagens e cores"
+           descricao="As opções cadastradas ficam disponíveis nos formulários de produto e estoque.">
+
+  <!-- TAMANHOS -->
+  <div class="form-section">
+    <h3 class="form-section-title mb-3">Tamanhos</h3>
+    <form class="d-flex gap-2 mb-3" ng-submit="$ctrl.adicionarTamanho()">
+      <div class="col-sm-4"><input class="form-control" placeholder="Novo tamanho (ex.: PP)" maxlength="6" required aria-label="Novo tamanho" ng-model="$ctrl.novoTamanho"></div>
+      <button class="btn btn-accent text-nowrap" type="submit"><i class="bi bi-plus-lg me-1"></i>Adicionar</button>
+    </form>
+
+    <div class="management-list-cards management-list-compacta">
+      <div class="management-item" ng-repeat="t in $ctrl.tamanhos track by $index"
+           ng-class="{ 'management-item-editando': $ctrl.tamanhoEmEdicao === $index }">
+
+        <div class="management-item-conteudo" ng-if="$ctrl.tamanhoEmEdicao !== $index">
+          <span class="management-item-texto">{{ t }}</span>
+          <div class="management-item-acoes">
+            <button type="button" class="btn btn-sm btn-icon" aria-label="Editar tamanho" title="Editar"
+                    ng-click="$ctrl.iniciarEdicaoTamanho($index)"><i class="bi bi-pencil"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-icon-perigo" aria-label="Remover tamanho" title="Remover"
+                    ng-click="$ctrl.removerTamanho($index)"><i class="bi bi-trash"></i></button>
+          </div>
+        </div>
+
+        <form class="management-item-conteudo" ng-if="$ctrl.tamanhoEmEdicao === $index"
+              ng-submit="$ctrl.salvarEdicaoTamanho($index)"
+              ng-keydown="$event.keyCode === 27 && $ctrl.cancelarEdicaoTamanho()">
+          <input class="form-control form-control-sm" maxlength="6" required
+                 aria-label="Editar tamanho" ng-model="$ctrl.tamanhoEditado">
+          <div class="management-item-acoes">
+            <button type="submit" class="btn btn-sm btn-icon btn-icon-sucesso" aria-label="Salvar edição" title="Salvar"><i class="bi bi-check-lg"></i></button>
+            <button type="button" class="btn btn-sm btn-icon" aria-label="Cancelar edição" title="Cancelar"
+                    ng-click="$ctrl.cancelarEdicaoTamanho()"><i class="bi bi-x-lg"></i></button>
+          </div>
+        </form>
+      </div>
+      <p class="text-muted small mb-0" ng-if="!$ctrl.tamanhos.length">Nenhum tamanho cadastrado.</p>
+    </div>
+  </div>
+
+  <!-- MODELAGENS -->
+  <div class="form-section">
+    <h3 class="form-section-title mb-1">Modelagens</h3>
+    <p class="text-muted small mb-3">Tipo de corte da camisa, como Oversize, T-shirt, Slim ou Regular.</p>
+    <form class="d-flex gap-2 mb-3" ng-submit="$ctrl.adicionarModelagem()">
+      <div class="col-sm-5"><input class="form-control" placeholder="Nova modelagem (ex.: Oversize)" maxlength="30" required aria-label="Nova modelagem" ng-model="$ctrl.novaModelagem"></div>
+      <button class="btn btn-accent text-nowrap" type="submit"><i class="bi bi-plus-lg me-1"></i>Adicionar</button>
+    </form>
+
+    <div class="management-list-cards">
+      <div class="management-item" ng-repeat="m in $ctrl.modelagens track by $index"
+           ng-class="{ 'management-item-editando': $ctrl.modelagemEmEdicao === $index }">
+
+        <div class="management-item-conteudo" ng-if="$ctrl.modelagemEmEdicao !== $index">
+          <span class="management-item-icone"><i class="bi bi-tag"></i></span>
+          <span class="management-item-texto">{{ m }}</span>
+          <div class="management-item-acoes">
+            <button type="button" class="btn btn-sm btn-icon" aria-label="Editar modelagem" title="Editar"
+                    ng-click="$ctrl.iniciarEdicaoModelagem($index)"><i class="bi bi-pencil"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-icon-perigo" aria-label="Remover modelagem" title="Remover"
+                    ng-click="$ctrl.removerModelagem($index)"><i class="bi bi-trash"></i></button>
+          </div>
+        </div>
+
+        <form class="management-item-conteudo" ng-if="$ctrl.modelagemEmEdicao === $index"
+              ng-submit="$ctrl.salvarEdicaoModelagem($index)"
+              ng-keydown="$event.keyCode === 27 && $ctrl.cancelarEdicaoModelagem()">
+          <input class="form-control form-control-sm" maxlength="30" required
+                 aria-label="Editar modelagem" ng-model="$ctrl.modelagemEditada">
+          <div class="management-item-acoes">
+            <button type="submit" class="btn btn-sm btn-icon btn-icon-sucesso" aria-label="Salvar edição" title="Salvar"><i class="bi bi-check-lg"></i></button>
+            <button type="button" class="btn btn-sm btn-icon" aria-label="Cancelar edição" title="Cancelar"
+                    ng-click="$ctrl.cancelarEdicaoModelagem()"><i class="bi bi-x-lg"></i></button>
+          </div>
+        </form>
+      </div>
+      <p class="text-muted small mb-0" ng-if="!$ctrl.modelagens.length">Nenhuma modelagem cadastrada.</p>
+    </div>
+  </div>
+
+  <!-- CORES -->
+  <div class="form-section mb-0">
+    <h3 class="form-section-title mb-3">Cores</h3>
+    <form class="row g-2 mb-3" ng-submit="$ctrl.adicionarCor()">
+      <div class="col-sm-4"><input class="form-control" placeholder="Nome da cor (ex.: Azul-marinho)" maxlength="30" required aria-label="Nome da cor" ng-model="$ctrl.novaCor.nome"></div>
+      <div class="col-sm-1"><input type="color" class="form-control form-control-color w-100" aria-label="Escolher cor" ng-model="$ctrl.novaCor.hex"></div>
+      <div class="col-sm-2 d-grid"><button class="btn btn-accent" type="submit"><i class="bi bi-plus-lg me-1"></i>Adicionar</button></div>
+    </form>
+
+    <div class="management-list-cards">
+      <div class="management-item" ng-repeat="c in $ctrl.cores track by $index"
+           ng-class="{ 'management-item-editando': $ctrl.corEmEdicao === $index }">
+
+        <div class="management-item-conteudo" ng-if="$ctrl.corEmEdicao !== $index">
+          <span class="management-item-amostra" ng-style="{ 'background-color': c.hex }"></span>
+          <span class="management-item-texto">{{ c.nome }}</span>
+          <small class="text-muted text-uppercase">{{ c.hex }}</small>
+          <div class="management-item-acoes">
+            <button type="button" class="btn btn-sm btn-icon" aria-label="Editar cor" title="Editar"
+                    ng-click="$ctrl.iniciarEdicaoCor($index)"><i class="bi bi-pencil"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-icon-perigo" aria-label="Remover cor" title="Remover"
+                    ng-click="$ctrl.removerCor($index)"><i class="bi bi-trash"></i></button>
+          </div>
+        </div>
+
+        <form class="management-item-conteudo" ng-if="$ctrl.corEmEdicao === $index"
+              ng-submit="$ctrl.salvarEdicaoCor($index)"
+              ng-keydown="$event.keyCode === 27 && $ctrl.cancelarEdicaoCor()">
+          <input type="color" class="form-control form-control-color management-item-cor-input"
+                 aria-label="Editar tom da cor" ng-model="$ctrl.corEditada.hex">
+          <input class="form-control form-control-sm" maxlength="30" required
+                 aria-label="Editar nome da cor" ng-model="$ctrl.corEditada.nome">
+          <div class="management-item-acoes">
+            <button type="submit" class="btn btn-sm btn-icon btn-icon-sucesso" aria-label="Salvar edição" title="Salvar"><i class="bi bi-check-lg"></i></button>
+            <button type="button" class="btn btn-sm btn-icon" aria-label="Cancelar edição" title="Cancelar"
+                    ng-click="$ctrl.cancelarEdicaoCor()"><i class="bi bi-x-lg"></i></button>
+          </div>
+        </form>
+      </div>
+      <p class="text-muted small mb-0" ng-if="!$ctrl.cores.length">Nenhuma cor cadastrada.</p>
+    </div>
+  </div>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-accent" data-bs-dismiss="modal">Concluir</button>
+  </modal-rodape>
+</app-modal>

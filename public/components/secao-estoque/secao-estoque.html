@@ -1,0 +1,35 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Inventário" titulo="Controle de estoque" subtitulo="Consulte e ajuste as quantidades por tamanho e cor.">
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.onMovimentar()"><i class="bi bi-arrow-left-right me-2"></i>Registrar movimentação</button>
+  </app-cabecalho-pagina>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4"><app-card-estatistica tom="mint" rotulo="Unidades em estoque" valor="$ctrl.resumo.unidades" nota="Em todas as variações"></app-card-estatistica></div>
+    <div class="col-6 col-lg-4"><app-card-estatistica tom="peach" rotulo="Variações com estoque baixo" valor="$ctrl.resumo.variacoesBaixas" nota="Limite de alerta: {{ $ctrl.resumo.limite }} unidades"></app-card-estatistica></div>
+    <div class="col-12 col-lg-4"><app-card-estatistica tom="rose" rotulo="Variações sem estoque" valor="$ctrl.resumo.variacoesSem" nota="Tamanho/cor indisponível"></app-card-estatistica></div>
+  </div>
+
+  <app-card-painel titulo="Estoque por variação" subtitulo="A quantidade é controlada por tamanho e cor" quebrar="true">
+    <card-acao>
+      <app-filtro-tabela filtro="$ctrl.filtro" opcoes="$ctrl.opcoes"
+                         placeholder="Buscar produto..." rotulo-busca="Buscar no estoque"
+                         on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+    </card-acao>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Produto</th><th>Cor</th><th>Tamanho</th><th>Quantidade</th><th>Situação</th><th>Ação</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="v in $ctrl.linhas track by v.id">
+            <td><app-produto-celula nome="{{ v.name }}" detalhe="{{ v.sku }}"></app-produto-celula></td>
+            <td>{{ v.color }}</td>
+            <td>{{ v.size }}</td>
+            <td class="quantity">{{ v.qty }}</td>
+            <td><app-status tipo="{{ v.situacao.tipo }}">{{ v.situacao.texto }}</app-status></td>
+            <td><button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.onMovimentar()">Ajustar</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </app-card-painel>
+</section>

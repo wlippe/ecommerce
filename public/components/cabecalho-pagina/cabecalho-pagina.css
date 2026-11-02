@@ -1,0 +1,26 @@
+app-cabecalho-pagina {
+  display: block;
+}
+
+.cabecalho-pagina h1 {
+  font-size: 28px;
+  letter-spacing: -.04em;
+  font-weight: 800;
+  margin: 0;
+}
+
+.cabecalho-pagina .subheading {
+  color: var(--muted);
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+@media (max-width: 575.98px) {
+  .cabecalho-pagina h1 {
+    font-size: 23px;
+  }
+
+  .cabecalho-acoes .btn-outline-soft {
+    display: none;
+  }
+}

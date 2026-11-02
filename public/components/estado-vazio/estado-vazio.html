@@ -1,0 +1,20 @@
+<div class="empty-state">
+  <div class="empty-icon"><i class="bi bi-emoji-neutral"></i></div>
+  <h3 class="h5 fw-bold">Nada por aqui com esses filtros</h3>
+  <p class="text-secondary mb-4">Tente outra cor, tamanho ou termo de busca. Que tal estas opções?</p>
+
+  <div class="row g-2 justify-content-center">
+    <div class="col-12 col-sm-6 col-lg-4" ng-repeat="p in $ctrl.sugestoes track by p.id">
+      <button type="button" class="suggestion" ng-click="$ctrl.onAbrir({produto: p})">
+        <img ng-src="{{ p.images[0] }}" alt="" loading="lazy" img-fallback>
+        <span class="min-w-0">
+          <span class="d-block fw-bold small text-truncate">{{ p.name }}</span>
+          <span class="small text-secondary">{{ $ctrl.preco(p) | brl }}</span>
+        </span>
+        <i class="bi bi-arrow-up-right ms-auto text-secondary"></i>
+      </button>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-dark rounded-pill px-4 mt-4" ng-click="$ctrl.onLimpar()">Ver todos os produtos</button>
+</div>

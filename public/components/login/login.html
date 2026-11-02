@@ -1,0 +1,11 @@
+<!-- navbar e footer são os mesmos componentes do catálogo, em outro modo -->
+<app-navbar modo="admin" voltar-href="./" voltar-texto="Voltar ao catálogo" rotulo="Área administrativa"></app-navbar>
+
+<main class="login-main">
+  <div class="login-layout">
+    <app-login-intro></app-login-intro>
+    <app-login-form erro="$ctrl.erro" mensagem="{{ $ctrl.mensagem }}"></app-login-form>
+  </div>
+</main>
+
+<app-footer modo="simples" texto="Área administrativa"></app-footer>

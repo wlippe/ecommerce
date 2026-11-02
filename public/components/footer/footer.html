@@ -1,0 +1,21 @@
+<!-- Rodapé completo (padrão) -->
+<footer class="site-footer py-4" ng-if="!$ctrl.simples">
+  <div class="container">
+    <div class="row align-items-center gy-3">
+      <div class="col-md-6">
+        <a class="d-inline-flex align-items-center gap-2 text-decoration-none" href="./">
+          <span class="brand-mark brand-mark-sm">In.</span>
+          <span class="brand-name brand-name-sm">Incantum.</span>
+        </a>
+        <div class="small text-secondary mt-2">Indaial — SC</div>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <div class="small text-secondary">© {{ $ctrl.ano }} Incantum. Todos os direitos reservados.</div>
+        <a ng-href="{{ $ctrl.adminHref || '/admin/login' }}" class="footer-link d-inline-block mt-1" aria-label="Acesso administrativo">Acesso administrativo</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Rodapé simples (modo="simples"): uma linha centralizada -->
+<footer class="site-footer site-footer-simples" ng-if="$ctrl.simples">© {{ $ctrl.ano }} · {{ $ctrl.texto }}</footer>

@@ -1,0 +1,22 @@
+<nav class="d-flex justify-content-center mt-5" aria-label="Paginação do catálogo" ng-if="$ctrl.total > 1">
+  <ul class="pagination mb-0">
+    <li class="page-item" ng-class="{disabled: $ctrl.pagina === 1}">
+      <button type="button" class="page-link" aria-label="Página anterior"
+              ng-disabled="$ctrl.pagina === 1" ng-click="$ctrl.ir($ctrl.pagina - 1)">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+    </li>
+
+    <li class="page-item" ng-repeat="n in $ctrl.paginas track by n" ng-class="{active: n === $ctrl.pagina}">
+      <button type="button" class="page-link" ng-click="$ctrl.ir(n)"
+              ng-attr-aria-current="{{ n === $ctrl.pagina ? 'page' : undefined }}">{{ n }}</button>
+    </li>
+
+    <li class="page-item" ng-class="{disabled: $ctrl.pagina === $ctrl.total}">
+      <button type="button" class="page-link" aria-label="Próxima página"
+              ng-disabled="$ctrl.pagina === $ctrl.total" ng-click="$ctrl.ir($ctrl.pagina + 1)">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </li>
+  </ul>
+</nav>

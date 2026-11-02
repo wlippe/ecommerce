@@ -1,0 +1,17 @@
+app-variacoes-produto { display: block; }
+
+.choice-chip { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 13px; background: #fff; margin: 0 6px 6px 0; font-size: 12px; font-weight: 600; cursor: pointer; transition: .15s; }
+.choice-chip:has(input:checked) { background: var(--lilac); border-color: var(--lilac-d); color: #4a3a7a; }
+.choice-chip input { accent-color: var(--lilac-d); }
+
+.form-section-title { font-size: 13.5px; font-weight: 800; margin: 0; }
+.form-section-help { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+.variant-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.sem-variacoes { font-size: 12px; grid-column: 1 / -1; }
+.variant-cell { border: 1px solid var(--line); background: #fcfaf8; border-radius: 14px; padding: 10px; }
+.variant-cell label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+
+@media (max-width: 575.98px) {
+  .variant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

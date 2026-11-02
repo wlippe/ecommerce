@@ -1,0 +1,23 @@
+/* O componente inteiro fica fixo no topo ao rolar a página */
+app-navbar { display: block; position: sticky; top: 0; z-index: 1020; }
+
+.navbar { background: rgba(251, 248, 245, .85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+
+/* Modo catálogo: busca */
+.search-wrap { position: relative; max-width: 380px; width: 100%; }
+.search-wrap .bi-search { position: absolute; top: 50%; left: 16px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search-input { padding: .75rem 1rem .75rem 2.8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .92rem; }
+.search-input:focus { border-color: var(--lilac-d); box-shadow: 0 0 0 .22rem rgba(123, 100, 184, .15); }
+
+/* Modo admin: voltar + rótulo */
+.navbar-admin { min-height: 72px; }
+.navbar-admin > .container { max-width: 1120px; padding-inline: 24px; }
+.back-link { color: #6b6574; text-decoration: none; font-size: .86rem; font-weight: 600; display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .85rem; margin-left: -.85rem; border-radius: 999px; transition: .15s ease; }
+.back-link:hover { color: #4a3a7a; background: var(--lilac); }
+.secure-label { color: var(--mint-d); background: var(--mint); font-size: .74rem; font-weight: 700; display: flex; align-items: center; gap: .4rem; padding: .4rem .8rem; border-radius: 999px; }
+
+@media (max-width: 700px) {
+  .navbar-admin { min-height: 64px; }
+  .navbar-admin > .container { padding-inline: 16px; }
+  .secure-label { font-size: .7rem; }
+}

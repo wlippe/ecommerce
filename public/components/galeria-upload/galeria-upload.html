@@ -1,0 +1,23 @@
+<input type="file" accept="image/*" multiple class="d-none" aria-label="Selecionar imagens">
+
+<div class="image-dropzone" ng-class="{dragover: $ctrl.arrastando}" role="button" tabindex="0"
+     ng-click="$ctrl.abrirSeletor()" ng-keydown="$ctrl.teclar($event)">
+  <i class="bi bi-images"></i>
+  <strong>Adicionar imagens do produto</strong>
+  <span>Clique para selecionar várias imagens ou arraste os arquivos até aqui.</span>
+</div>
+
+<div class="image-gallery">
+  <div class="text-secondary sem-imagens" ng-if="!$ctrl.imagens.length">Nenhuma imagem selecionada.</div>
+
+  <div class="image-item" ng-repeat="imagem in $ctrl.imagens track by imagem.id">
+    <span class="cover-label" ng-if="$first">Capa</span>
+    <button type="button" class="remove-image" aria-label="Remover imagem" ng-click="$ctrl.remover(imagem)"><i class="bi bi-x-lg"></i></button>
+    <img alt="" ng-src="{{ imagem.url }}">
+    <div class="image-caption">
+      <span class="text-truncate" title="{{ imagem.file.name }}">{{ imagem.file.name }}</span>
+      <button type="button" class="btn btn-sm p-0 set-cover" title="Definir como capa" ng-if="!$first" ng-click="$ctrl.definirCapa(imagem)"><i class="bi bi-star"></i></button>
+      <i class="bi bi-star-fill capa-atual" ng-if="$first"></i>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="modal fade modal-admin" tabindex="-1" aria-labelledby="{{ $ctrl.idTitulo }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" ng-class="$ctrl.classeDialogo">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow mb-1">{{ $ctrl.eyebrow }}</div>
+          <h2 class="modal-title fs-5" id="{{ $ctrl.idTitulo }}">{{ $ctrl.titulo }}</h2>
+          <div class="text-secondary mt-1 modal-descricao">{{ $ctrl.descricao }}</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+
+      <div class="modal-body" ng-transclude></div>
+
+      <div class="modal-footer" ng-if="$ctrl.temRodape" ng-transclude="rodape"></div>
+    </div>
+  </div>
+</div>

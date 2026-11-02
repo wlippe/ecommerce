@@ -1,0 +1,18 @@
+/* O componente inteiro fica fixo no topo ao rolar a página */
+app-painel-topbar { display: block; position: sticky; top: 0; z-index: 1020; }
+
+.topbar { height: 70px; padding: 0 34px; background: rgba(251, 248, 245, .85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+.breadcrumb-text { color: var(--muted); font-size: 12px; }
+.breadcrumb-text strong { color: var(--ink); font-weight: 700; }
+.top-actions { display: flex; align-items: center; gap: 14px; }
+.data-atual { font-size: 12px; }
+
+.mobile-menu { display: none; }
+
+@media (max-width: 991.98px) {
+  .mobile-menu { display: inline-flex; }
+  .topbar { padding: 0 20px; }
+}
+@media (max-width: 575.98px) {
+  .topbar { height: 62px; padding: 0 14px; }
+}

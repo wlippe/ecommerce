@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR" ng-app="luci.erro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Página não encontrada · Veste</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- estilo.css reaproveitado: variáveis, fonte e .brand-mark -->
+  <link rel="stylesheet" href="/public/css/estilo.css">
+  <link rel="stylesheet" href="/public/components/erro-pagina/erro-pagina.css">
+</head>
+<body>
+
+  <app-erro-pagina 
+      codigo="404" titulo="Página não encontrada" link-texto="Voltar ao catálogo" link-href="/"
+      mensagem="O endereço que você acessou não existe ou foi movido.">
+  </app-erro-pagina>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="/public/components/erro-pagina/erro-pagina.js"></script>
+  <script src="/public/js/erro.app.js"></script>
+
+</body>
+</html>

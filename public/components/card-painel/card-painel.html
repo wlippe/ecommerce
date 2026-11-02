@@ -1,0 +1,10 @@
+<section class="panel">
+  <div class="panel-head" ng-class="{'flex-wrap': $ctrl.quebrar === 'true'}">
+    <div>
+      <h2 class="section-title">{{ $ctrl.titulo }}</h2>
+      <div class="section-subtitle" ng-if="$ctrl.subtitulo">{{ $ctrl.subtitulo }}</div>
+    </div>
+    <div class="panel-acao" ng-if="$ctrl.temAcao" ng-transclude="acao"></div>
+  </div>
+  <div class="panel-body" ng-class="$ctrl.corpoClasse" ng-transclude></div>
+</section>

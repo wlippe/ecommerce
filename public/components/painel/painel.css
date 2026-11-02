@@ -1,0 +1,12 @@
+app-painel { display: block; }
+
+.painel-main { margin-left: 256px; min-height: 100vh; display: flex; flex-direction: column; }
+.painel-content { max-width: 1400px; width: 100%; margin: 0 auto; padding: 32px 34px; flex: 1; }
+
+@media (max-width: 991.98px) {
+  .painel-main { margin-left: 0; }
+  .painel-content { padding: 26px 20px; }
+}
+@media (max-width: 575.98px) {
+  .painel-content { padding: 22px 14px; }
+}

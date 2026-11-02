@@ -1,0 +1,12 @@
+app-erro-pagina { display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
+
+.erro-conteudo { max-width: 360px; }
+.erro-marca { width: 34px; height: 34px; border-radius: 11px; font-size: .95rem; margin-bottom: 36px; }
+.erro-codigo { font-size: 4.5rem; font-weight: 800; letter-spacing: -.06em; line-height: 1; margin: 0; color: var(--lilac); }
+.erro-titulo { font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; margin: 14px 0 6px; }
+.erro-mensagem { color: var(--muted); font-size: .9rem; line-height: 1.6; margin: 0 0 28px; }
+.erro-link {
+  display: inline-block; color: var(--lilac-d); background: var(--lilac); text-decoration: none;
+  font-size: .85rem; font-weight: 700; padding: .65rem 1.3rem; border-radius: 999px; transition: background .15s ease;
+}
+.erro-link:hover { background: #ddd2f3; color: var(--lilac-d); }

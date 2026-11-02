@@ -1,0 +1,8 @@
+app-modal-estoque { display: block; }
+
+.form-section { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+.form-section.mb-0 { margin-bottom: 0; }
+
+@media (max-width: 575.98px) {
+  .form-section { padding: 14px; }
+}

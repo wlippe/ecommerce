@@ -1,0 +1,29 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Catálogo" titulo="Cadastro de produtos" subtitulo="Organize os modelos exibidos na vitrine.">
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.onNovo()"><i class="bi bi-plus-lg me-2"></i>Adicionar produto</button>
+  </app-cabecalho-pagina>
+
+  <app-card-painel titulo="Produtos cadastrados" subtitulo="Demonstração visual — os dados ainda não são salvos" quebrar="true">
+    <card-acao>
+      <app-filtro-tabela filtro="$ctrl.filtro" opcoes="$ctrl.opcoes" icone="true"
+                         placeholder="Buscar produto..." rotulo-busca="Buscar produto"
+                         on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+    </card-acao>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque total</th><th>Situação</th><th></th></tr></thead>
+        <tbody>
+          <tr ng-repeat="p in $ctrl.linhas track by p.id">
+            <td><app-produto-celula nome="{{ p.name }}" detalhe="{{ p.sku }}" imagem="{{ p.image }}"></app-produto-celula></td>
+            <td>{{ p.category }}</td>
+            <td>{{ p.price | brl }}</td>
+            <td>{{ p.stock }} un.</td>
+            <td><app-status tipo="{{ p.situacao.tipo }}">{{ p.situacao.texto }}</app-status></td>
+            <td><button type="button" class="icon-btn" aria-label="Editar produto"><i class="bi bi-pencil"></i></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </app-card-painel>
+</section>

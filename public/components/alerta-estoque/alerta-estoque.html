@@ -1,0 +1,8 @@
+<div class="stock-row">
+  <div class="stock-symbol" ng-class="$ctrl.tipo"><i class="bi" ng-class="$ctrl.tipo === 'danger' ? 'bi-x-lg' : 'bi-exclamation'"></i></div>
+  <div class="stock-copy">
+    <strong>{{ $ctrl.nome }}</strong>
+    <span>{{ $ctrl.detalhe }}</span>
+  </div>
+  <div class="stock-count" ng-class="$ctrl.tipo">{{ $ctrl.quantidade }} un.</div>
+</div>

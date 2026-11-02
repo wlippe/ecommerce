@@ -1,0 +1,4 @@
+app-pilula { display: inline-block; }
+
+.manage-pill { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 13px; background: #fff; margin: 0 6px 6px 0; font-size: 12px; font-weight: 600; }
+.manage-pill button { border: 0; background: transparent; color: var(--rose-d); padding: 0 0 0 3px; }

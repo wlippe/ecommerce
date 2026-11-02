@@ -1,0 +1,6 @@
+app-paginacao { display: block; }
+
+.pagination .page-link { border: 0; border-radius: 12px !important; margin: 0 .18rem; color: var(--ink); background: transparent; min-width: 40px; height: 40px; display: grid; place-items: center; font-weight: 700; }
+.pagination .page-link:hover { background: var(--lilac); }
+.pagination .active .page-link { background: var(--lilac); color: #4a3a7a; }
+.pagination .disabled .page-link { color: #c6c1cc; background: transparent; }

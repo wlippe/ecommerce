@@ -1,0 +1,28 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Tamanhos e cores" subtitulo="Gerencie as opções usadas nos produtos e nas variações de estoque.">
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.onGerenciar()"><i class="bi bi-sliders me-2"></i>Gerenciar opções</button>
+  </app-cabecalho-pagina>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <app-card-painel class="h-100" titulo="Tamanhos cadastrados" subtitulo="Opções disponíveis para as camisetas" corpo-classe="py-3">
+        <card-acao><i class="bi bi-rulers fs-5 icone-lilac"></i></card-acao>
+        <div class="management-list">
+          <app-pilula ng-repeat="t in $ctrl.tamanhos track by $index" texto="{{ t }}"></app-pilula>
+          <span class="text-secondary small" ng-if="!$ctrl.tamanhos.length">Nenhum tamanho cadastrado.</span>
+        </div>
+      </app-card-painel>
+    </div>
+    <div class="col-lg-6">
+      <app-card-painel class="h-100" titulo="Cores cadastradas" subtitulo="Cores usadas na vitrine e no estoque" corpo-classe="py-3">
+        <card-acao><i class="bi bi-palette fs-5 icone-peach"></i></card-acao>
+        <div class="management-list">
+          <app-pilula ng-repeat="c in $ctrl.cores track by $index" texto="{{ c.name }}" cor="{{ c.hex }}"></app-pilula>
+          <span class="text-secondary small" ng-if="!$ctrl.cores.length">Nenhuma cor cadastrada.</span>
+        </div>
+      </app-card-painel>
+    </div>
+  </div>
+
+  <div class="alert mt-4 mb-0 alerta-info"><i class="bi bi-info-circle me-2"></i>Interface demonstrativa. Para persistir as opções, conecte os formulários ao backend.</div>
+</section>

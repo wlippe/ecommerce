@@ -1,0 +1,36 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.aoFechar()" tamanho="lg"
+           eyebrow="Inventário" titulo="Registrar movimentação de estoque"
+           descricao="Registre entradas, saídas ou correções de quantidade.">
+
+  <form id="formMovimentacao" class="form-section mb-0" ng-submit="$ctrl.enviar()">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="movProduto">Produto *</label>
+        <select id="movProduto" class="form-select" required ng-model="$ctrl.form.produto"
+                ng-options="p.name as p.name for p in $ctrl.produtos">
+          <option value="">Selecione um produto</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="movCor">Cor *</label>
+        <select id="movCor" class="form-select" required ng-model="$ctrl.form.cor" ng-options="c.name as c.name for c in $ctrl.cores"></select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="movTamanho">Tamanho *</label>
+        <select id="movTamanho" class="form-select" required ng-model="$ctrl.form.tamanho" ng-options="t for t in $ctrl.tamanhos"></select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="movTipo">Tipo de movimentação *</label>
+        <select id="movTipo" class="form-select" required ng-model="$ctrl.form.tipo" ng-options="t for t in $ctrl.tipos"></select>
+      </div>
+      <div class="col-md-4"><label class="form-label" for="movQtd">Quantidade *</label><input id="movQtd" type="number" min="1" class="form-control" required ng-model="$ctrl.form.quantidade"></div>
+      <div class="col-md-4"><label class="form-label" for="movRef">Referência / documento</label><input id="movRef" class="form-control" placeholder="Ex.: reposição de fornecedor" ng-model="$ctrl.form.referencia"></div>
+      <div class="col-12"><label class="form-label" for="movObs">Observações</label><textarea id="movObs" class="form-control" rows="3" placeholder="Informações adicionais (opcional)" ng-model="$ctrl.form.observacoes"></textarea></div>
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Cancelar</button>
+    <button type="submit" form="formMovimentacao" class="btn btn-accent">Registrar (demonstração)</button>
+  </modal-rodape>
+</app-modal>

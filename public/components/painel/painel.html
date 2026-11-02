@@ -1,0 +1,40 @@
+<app-painel-sidebar secao="$ctrl.secao" aberto="$ctrl.menuAberto" on-ir="$ctrl.ir(secao)"></app-painel-sidebar>
+
+<main class="painel-main">
+  <app-painel-topbar titulo="$ctrl.titulo" on-menu="$ctrl.alternarMenu()"></app-painel-topbar>
+
+  <div class="painel-content">
+    <!-- ng-show (e não ng-if): as seções continuam vivas ao trocar de aba e mantêm seus filtros -->
+    <app-secao-dashboard ng-show="$ctrl.secao === 'dashboard'"
+                         resumo="$ctrl.resumo" produtos="$ctrl.produtosRecentes" alertas="$ctrl.alertas"
+                         on-ir="$ctrl.ir(secao)" on-novo-produto="$ctrl.abrirModal('produto')"></app-secao-dashboard>
+
+    <app-secao-produtos ng-show="$ctrl.secao === 'produtos'"
+                        produtos="$ctrl.produtos" on-novo="$ctrl.abrirModal('produto')"></app-secao-produtos>
+
+    <app-secao-estoque ng-show="$ctrl.secao === 'estoque'"
+                       resumo="$ctrl.resumoEstoque" variacoes="$ctrl.variacoes"
+                       on-movimentar="$ctrl.abrirModal('estoque')"></app-secao-estoque>
+
+    <app-secao-atributos ng-show="$ctrl.secao === 'atributos'"
+                         tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
+                         on-gerenciar="$ctrl.abrirModal('atributos')"></app-secao-atributos>
+  </div>
+
+  <!-- mesmo componente das outras telas, no modo simples -->
+  <app-footer modo="simples" texto="Painel administrativo · Interface demonstrativa"></app-footer>
+</main>
+
+<app-modal-produto aberto="$ctrl.modais.produto" tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
+                   on-fechar="$ctrl.fecharModal('produto')" on-salvar="$ctrl.salvarProduto(produto)"
+                   on-gerenciar="$ctrl.gerenciarOpcoes()"></app-modal-produto>
+
+<app-modal-estoque aberto="$ctrl.modais.estoque" produtos="$ctrl.produtos" tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
+                   on-fechar="$ctrl.fecharModal('estoque')" on-registrar="$ctrl.registrarMovimentacao()"></app-modal-estoque>
+
+<app-modal-atributos aberto="$ctrl.modais.atributos" tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
+                     on-fechar="$ctrl.fecharModal('atributos')"
+                     on-add-tamanho="$ctrl.adicionarTamanho(nome)" on-remover-tamanho="$ctrl.removerTamanho(indice)"
+                     on-add-cor="$ctrl.adicionarCor(nome, hex)" on-remover-cor="$ctrl.removerCor(indice)"></app-modal-atributos>
+
+<app-toast notificacao="$ctrl.notificacao"></app-toast>

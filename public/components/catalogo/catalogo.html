@@ -1,0 +1,47 @@
+<app-navbar termo="$ctrl.filtros.termo" on-buscar="$ctrl.buscar(termo)"></app-navbar>
+
+<main class="container">
+  <app-hero></app-hero>
+
+  <app-filtros cores="$ctrl.coresDisponiveis" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros"
+               on-cor="$ctrl.alternarCor(nome)" on-tamanho="$ctrl.escolherTamanho(tamanho)"
+               on-limpar="$ctrl.limpar()"></app-filtros>
+
+  <section id="vitrine" aria-label="Vitrine de produtos">
+    <div class="results-head">
+      <div>
+        <h2 class="results-title">A coleção</h2>
+        <div class="results-count" aria-live="polite">{{ $ctrl.textoContagem() }}</div>
+      </div>
+
+      <div class="active-tags">
+        <button type="button" class="tag" ng-repeat="nome in $ctrl.filtros.cores track by nome"
+                ng-click="$ctrl.alternarCor(nome)" aria-label="Remover filtro {{ nome }}">
+          {{ nome }} <i class="bi bi-x"></i>
+        </button>
+        <button type="button" class="tag" ng-if="$ctrl.filtros.tamanho !== 'TODOS'"
+                ng-click="$ctrl.escolherTamanho('TODOS')" aria-label="Remover filtro tamanho {{ $ctrl.filtros.tamanho }}">
+          Tamanho {{ $ctrl.filtros.tamanho }} <i class="bi bi-x"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4" ng-if="$ctrl.itensPagina.length">
+      <div class="col" ng-repeat="produto in $ctrl.itensPagina track by produto.id">
+        <app-produto-card produto="produto" filtros="$ctrl.filtros" on-abrir="$ctrl.abrirProduto(produto)"></app-produto-card>
+      </div>
+    </div>
+
+    <app-estado-vazio ng-if="!$ctrl.carregando && !$ctrl.filtrados.length"
+                      sugestoes="$ctrl.sugestoes" on-abrir="$ctrl.abrirProduto(produto)"
+                      on-limpar="$ctrl.limpar()"></app-estado-vazio>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </section>
+</main>
+
+<app-footer></app-footer>
+
+<app-whatsapp-float mensagem="Olá! Tenho uma dúvida sobre as camisetas."></app-whatsapp-float>
+
+<app-produto-modal produto="$ctrl.produtoAtivo" filtros="$ctrl.filtros" on-fechar="$ctrl.fecharProduto()"></app-produto-modal>

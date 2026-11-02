@@ -1,0 +1,58 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.aoFechar()" tamanho="xl" rolavel="true"
+           eyebrow="Catálogo" titulo="Cadastrar produto"
+           descricao="Dados do produto, galeria de imagens e variações disponíveis.">
+
+  <form id="formProduto" ng-submit="$ctrl.enviar()">
+    <div class="form-section">
+      <div class="d-flex justify-content-between gap-2 mb-3">
+        <div>
+          <h3 class="form-section-title">Informações básicas</h3>
+          <div class="form-section-help">Nome, código, categoria e preços exibidos na loja.</div>
+        </div>
+        <span class="text-danger small">* Obrigatório</span>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="produtoNome">Nome do produto *</label><input id="produtoNome" class="form-control" name="nome" required placeholder="Ex.: Camiseta Essencial" ng-model="$ctrl.form.nome"></div>
+        <div class="col-md-3"><label class="form-label" for="produtoSku">Código / SKU</label><input id="produtoSku" class="form-control" name="sku" placeholder="Ex.: CAM-005" ng-model="$ctrl.form.sku"></div>
+        <div class="col-md-3"><label class="form-label" for="produtoCategoria">Categoria</label><select id="produtoCategoria" class="form-select" name="categoria" ng-model="$ctrl.form.categoria" ng-options="c for c in $ctrl.categorias"></select></div>
+        <div class="col-md-3"><label class="form-label" for="produtoPreco">Preço normal (R$) *</label><input id="produtoPreco" class="form-control" type="number" min="0" step=".01" name="preco" required placeholder="69,90" ng-model="$ctrl.form.preco"></div>
+        <div class="col-md-3"><label class="form-label" for="produtoPromo">Preço promocional (R$)</label><input id="produtoPromo" class="form-control" type="number" min="0" step=".01" name="preco_promocional" placeholder="Opcional" ng-model="$ctrl.form.precoPromocional"></div>
+        <div class="col-md-6">
+          <label class="form-label" for="produtoStatus">Situação na vitrine</label>
+          <select id="produtoStatus" class="form-select" name="status" ng-model="$ctrl.form.status">
+            <option value="ativo">Publicado</option>
+            <option value="rascunho">Rascunho / oculto</option>
+          </select>
+        </div>
+        <div class="col-12"><label class="form-label" for="produtoDescricao">Descrição</label><textarea id="produtoDescricao" class="form-control" name="descricao" rows="2" placeholder="Descrição breve do produto" ng-model="$ctrl.form.descricao"></textarea></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <h3 class="form-section-title">Galeria de imagens</h3>
+          <div class="form-section-help">Selecione várias imagens, visualize as miniaturas, remova fotos e escolha a capa.</div>
+        </div>
+        <app-status tipo="lilac" class="contagem-imagens">{{ $ctrl.imagens.length }} {{ $ctrl.imagens.length === 1 ? 'imagem' : 'imagens' }}</app-status>
+      </div>
+      <app-galeria-upload imagens="$ctrl.imagens" on-change="$ctrl.atualizarImagens(imagens)"></app-galeria-upload>
+    </div>
+
+    <div class="form-section mb-0">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <h3 class="form-section-title">Cores e tamanhos</h3>
+          <div class="form-section-help">Selecione as variações deste produto. Cada combinação terá seu próprio estoque.</div>
+        </div>
+        <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.onGerenciar()"><i class="bi bi-sliders me-1"></i>Gerenciar opções</button>
+      </div>
+      <app-variacoes-produto cores="$ctrl.cores" tamanhos="$ctrl.tamanhos" modelo="$ctrl.variacoes"></app-variacoes-produto>
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Cancelar</button>
+    <button type="submit" form="formProduto" class="btn btn-accent"><i class="bi bi-check2 me-2"></i>Salvar produto (demonstração)</button>
+  </modal-rodape>
+</app-modal>
