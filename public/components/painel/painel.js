@@ -20,13 +20,12 @@
   class PainelController {
 
     static get $inject() {
-      return ['$scope', '$location', '$window', '$timeout', '$q', 'AdminService'];
+      return ['$scope', '$location', '$window', '$q', 'AdminService'];
     }
 
-    constructor($scope, $location, $window, $timeout, $q, AdminService) {
+    constructor($scope, $location, $window, $q, AdminService) {
       this.$location = $location;
       this.$window = $window;
-      this.$timeout = $timeout;
       this.$q = $q;
       this.adminService = AdminService;
 
@@ -122,13 +121,6 @@
     editarProduto(produto) {
       this.produtoEmEdicao = produto;
       this.abrirModal('produto');
-    }
-
-    gerenciarOpcoes() {
-      this.modais.produto = false;
-      this.$timeout(() => {
-        this.modais.atributos = true;
-      }, 250);
     }
 
     avisar(texto) {

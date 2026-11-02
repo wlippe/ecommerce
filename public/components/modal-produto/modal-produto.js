@@ -2,18 +2,15 @@
   'use strict';
 
   angular
-    .module('luci.modal-produto', ['luci.modal', 'luci.status', 'luci.galeria-upload', 'luci.variacoes-produto'])
+    .module('luci.modal-produto', ['luci.modal', 'luci.status', 'luci.galeria-upload'])
     .component('appModalProduto', {
       templateUrl: '/public/components/modal-produto/modal-produto.html',
       bindings: {
         aberto: '<',
         produto: '<',
-        tamanhos: '<',
-        cores: '<',
         modelos: '<',
         onFechar: '&',
-        onSalvar: '&',
-        onGerenciar: '&'
+        onSalvar: '&'
       },
       controller: 'ModalProdutoController'
     });
@@ -50,7 +47,6 @@
         descricao: ''
       };
       this.imagens = [];
-      this.variacoes = {};
     }
 
     // Edição: só os dados básicos, no mesmo formato do cadastro.
@@ -83,12 +79,9 @@
         return;
       }
       this.salvando = true;
-      let produto = Object.assign({}, this.form);
+      const produto = Object.assign({}, this.form);
       if (!this.form.id) {
-        produto = Object.assign(produto, {
-          imagens: this.imagens.map((imagem) => imagem.file),
-          variacoes: angular.copy(this.variacoes)
-        });
+        produto.imagens = this.imagens.map((imagem) => imagem.file);
       }
       this.$q.when(this.onSalvar({ produto: produto }))
         .catch(angular.noop)

@@ -127,14 +127,6 @@
       this.anexar(formulario, 'status', produto.status);
       this.anexar(formulario, 'descricao', produto.descricao);
 
-      const variacoes = produto.variacoes || {};
-      (variacoes.cores || []).forEach((cor) => {
-        (variacoes.tamanhos || []).forEach((tamanho) => {
-          const quantidade = (variacoes.estoque || {})[cor + '|' + tamanho];
-          formulario.append('estoque[' + cor + '][' + tamanho + ']', String(quantidade || 0));
-        });
-      });
-
       (produto.imagens || []).forEach((arquivo) => formulario.append('imagens[]', arquivo));
       return this.postArquivos('/api/produtos/cadastrar', formulario);
     }

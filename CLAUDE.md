@@ -119,12 +119,12 @@ class ControllerCor extends ControllerPadrao {
 | Controller | Regras |
 |---|---|
 | `ControllerLogin` | só admin entra; e-mail inexistente gasta o mesmo tempo com um hash fictício (`HASH_FICTICIO`); hash antigo é refeito após o login |
-| `ControllerProduto` | `cadastrar` (produto + variações + imagens numa transação; se falhar, desfaz o banco e apaga os arquivos gravados), `alterar` (dados básicos: a tela envia todos os campos, pois a linha inteira é regravada), `remover` (o banco apaga em cascata; os arquivos são apagados aqui), `listar` |
+| `ControllerProduto` | `cadastrar` (produto + imagens numa transação, sem estoque; se falhar, desfaz o banco e apaga os arquivos gravados), `alterar` (dados básicos: a tela envia todos os campos, pois a linha inteira é regravada), `remover` (o banco apaga em cascata; os arquivos são apagados aqui), `listar` |
 | `ControllerEstoque` | `listar` (por produto, cor e ordem do tamanho), `movimentar` (trava a variação com `FOR UPDATE`; saldo por `ModelEstoqueMovimentacao::calcularSaldo`; saída não deixa negativo; entrada e ajuste criam a variação se não existir; grava o histórico com o saldo resultante) |
 | `ControllerDashboard` | `resumo` (`ModelResumoPainel`), `alertas` (todas as variações sem estoque ou com estoque baixo, da menor quantidade para a maior; o front mostra as primeiras e usa o tamanho da lista como total), `recentes` |
 | `ControllerHome` | catálogo: só produtos publicados |
 
-Regras de produto: SKU único (opcional); preço promocional menor que o preço normal; a modelagem chega pelo **nome** e precisa existir (opcional); status `ativo`/`rascunho`; até 10 imagens JPG/PNG/WEBP de até 5 MB (tipo conferido pelo conteúdo, nome gerado pelo servidor); estoque inicial `estoque[cor][tamanho] = quantidade` (nomes cadastrados, quantidade inteira ≥ 0).
+Regras de produto: SKU único (opcional); preço promocional menor que o preço normal; a modelagem chega pelo **nome** e precisa existir (opcional); status `ativo`/`rascunho`; até 10 imagens JPG/PNG/WEBP de até 5 MB (tipo conferido pelo conteúdo, nome gerado pelo servidor); o cadastro não recebe estoque: as quantidades entram só por movimentação (`POST /api/estoque/movimentar`), que cria a variação na primeira entrada e registra o histórico.
 
 ### API (rotas em `web.php`)
 
@@ -140,7 +140,7 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `POST /api/<opção>/salvar` | `::salvar` | admin | `id?`, `nome` (+ `hex` na cor, `ordem?` no tamanho) → o model salvo |
 | `POST /api/<opção>/remover` | `::remover` | admin | `id` → 204, ou 409 se em uso |
 | `GET /api/produtos` | `ControllerProduto::listar` | admin | `ModelProduto[]` |
-| `POST /api/produtos/cadastrar` | `::cadastrar` | admin | multipart: `nome`, `sku`, `modelo`, `preco`, `preco_promocional`, `status`, `descricao`, `estoque[cor][tamanho]`, `imagens[]` → 201 `ModelProduto` |
+| `POST /api/produtos/cadastrar` | `::cadastrar` | admin | multipart: `nome`, `sku`, `modelo`, `preco`, `preco_promocional`, `status`, `descricao`, `imagens[]` → 201 `ModelProduto` |
 | `POST /api/produtos/alterar` | `::alterar` | admin | `id` + dados básicos → `ModelProduto` |
 | `POST /api/produtos/remover` | `::remover` | admin | `id` → 204 |
 | `GET /api/estoque` | `ControllerEstoque::listar` | admin | `ModelProdutoVariacao[]` |

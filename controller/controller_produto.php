@@ -5,25 +5,20 @@ namespace Controller;
 use Exception;
 use Model\ModelProduto;
 use Model\ModelProdutoImagem;
-use Model\ModelProdutoVariacao;
-use Persistencia\PersistenciaCor;
 use Persistencia\PersistenciaModelo;
 use Persistencia\PersistenciaProduto;
 use Persistencia\PersistenciaProdutoImagem;
-use Persistencia\PersistenciaProdutoVariacao;
-use Persistencia\PersistenciaTamanho;
 use Utils\Conexao;
 use Utils\HttpStatus;
 use Utils\Log;
-use Utils\Sanitizacao;
 use Utils\Upload;
 use Utils\Validate;
 
 use const DIR_ROOT;
 
 /**
- * API de produtos do painel: listar, cadastrar (com variações e imagens numa transação),
- * alterar dados básicos e remover.
+ * API de produtos do painel: listar, cadastrar (com imagens numa transação), alterar dados básicos e remover.
+ * O estoque não entra aqui: é lançado por movimentação no ControllerEstoque, que cria as variações.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
@@ -45,14 +40,13 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * POST multipart: dados do produto, estoque[cor][tamanho] = quantidade e imagens[] (a primeira é a capa).
+     * POST multipart: dados do produto e imagens[] (a primeira é a capa).
      */
     public function cadastrar() {
         $validate = new Validate();
         $produto = $this->lerProduto($validate);
         $this->aplicarModelo($produto, $validate);
         $this->validarRegras($produto, $validate);
-        $variacoes = $this->lerVariacoes($validate);
         $imagens = $this->getRequest()->getArquivos("imagens");
         $this->validarImagens($imagens, $validate);
         if (!$validate->check()) {
@@ -60,7 +54,7 @@ class ControllerProduto extends ControllerPadrao {
             return;
         }
 
-        if (!$this->gravarProdutoCompleto($produto, $variacoes, $imagens)) {
+        if (!$this->gravarProdutoComImagens($produto, $imagens)) {
             $this->responderErro(self::MENSAGEM_ERRO_SALVAR, HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }
@@ -201,49 +195,6 @@ class ControllerProduto extends ControllerPadrao {
         }
     }
 
-    /**
-     * Converte estoque[cor][tamanho] = quantidade (formulário ou JSON) em variações, validando nomes e quantidades.
-     */
-    private function lerVariacoes($validate) {
-        $variacoes = [];
-        $estoque = $this->toMapa($this->getRequest()->getParametro("estoque"));
-        if ($estoque === null) {
-            return $variacoes;
-        }
-
-        $persistenciaCor = new PersistenciaCor();
-        $persistenciaTamanho = new PersistenciaTamanho();
-        foreach ($estoque as $nomeCor => $quantidades) {
-            $cor = $persistenciaCor->getByNome(Sanitizacao::texto($nomeCor));
-            $mapaTamanhos = $this->toMapa($quantidades);
-            if ($cor === null || $mapaTamanhos === null) {
-                $validate->addError("estoque", "Uma das cores selecionadas não está cadastrada.");
-                return [];
-            }
-
-            foreach ($mapaTamanhos as $nomeTamanho => $valor) {
-                $tamanho = $persistenciaTamanho->getByNome(Sanitizacao::texto($nomeTamanho));
-                if ($tamanho === null) {
-                    $validate->addError("estoque", "Um dos tamanhos selecionados não está cadastrado.");
-                    return [];
-                }
-
-                $quantidade = Sanitizacao::inteiro($valor);
-                if ($quantidade === null || $quantidade < 0) {
-                    $validate->addError("estoque", "Informe uma quantidade inteira, zero ou maior, para " . $cor->getNome() . " · " . $tamanho->getNome() . ".");
-                    return [];
-                }
-
-                $variacao = new ModelProdutoVariacao();
-                $variacao->setIdCor($cor->getId());
-                $variacao->setIdTamanho($tamanho->getId());
-                $variacao->setQuantidade($quantidade);
-                $variacoes[] = $variacao;
-            }
-        }
-        return $variacoes;
-    }
-
     private function validarImagens($imagens, $validate) {
         if (count($imagens) > self::LIMITE_IMAGENS) {
             $validate->addError("imagens", "Envie no máximo " . self::LIMITE_IMAGENS . " imagens.");
@@ -255,9 +206,9 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Grava produto, variações e imagens numa transação. Se algo falhar, desfaz o banco e apaga os arquivos gravados.
+     * Grava produto e imagens numa transação. Se algo falhar, desfaz o banco e apaga os arquivos gravados.
      */
-    private function gravarProdutoCompleto($produto, $variacoes, $imagens) {
+    private function gravarProdutoComImagens($produto, $imagens) {
         if (!Conexao::iniciarTransacao()) {
             return false;
         }
@@ -265,16 +216,8 @@ class ControllerProduto extends ControllerPadrao {
         $gravadas = [];
         try {
             $persistenciaProduto = new PersistenciaProduto();
-            $persistenciaVariacao = new PersistenciaProdutoVariacao();
             $persistenciaImagem = new PersistenciaProdutoImagem();
             $sucesso = $persistenciaProduto->insere($produto) !== null;
-
-            foreach ($variacoes as $variacao) {
-                if ($sucesso) {
-                    $variacao->setIdProduto($produto->getId());
-                    $sucesso = $persistenciaVariacao->insere($variacao) !== null;
-                }
-            }
 
             foreach ($imagens as $ordem => $arquivo) {
                 if ($sucesso) {
@@ -313,19 +256,6 @@ class ControllerProduto extends ControllerPadrao {
         $produto = $persistencia->getById($id);
         $persistencia->carregarRelacionamentos([$produto]);
         return $produto;
-    }
-
-    /**
-     * Mapa vindo do formulário (array) ou do JSON (stdClass); null se não for nenhum dos dois.
-     */
-    private function toMapa($valor) {
-        if (is_array($valor)) {
-            return $valor;
-        }
-        if (is_object($valor)) {
-            return get_object_vars($valor);
-        }
-        return null;
     }
 
     private function getDiretorioImagens() {
