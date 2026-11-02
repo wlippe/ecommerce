@@ -33,11 +33,11 @@
     }
 
     nomesDasCores() {
-      return (this.cores || []).map((cor) => cor.name);
+      return (this.cores || []).map((cor) => cor.nome);
     }
 
     nomesDosTamanhos() {
-      return (this.tamanhos || []).map((tamanho) => tamanho.name);
+      return (this.tamanhos || []).map((tamanho) => tamanho.nome);
     }
 
     iniciar() {

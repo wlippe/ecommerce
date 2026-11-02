@@ -1,13 +1,13 @@
 <app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.aoFechar()" tamanho="xl" rolavel="true"
-           eyebrow="Catálogo" titulo="Cadastrar produto"
-           descricao="Dados do produto, modelagem, galeria de imagens e variações disponíveis.">
+           eyebrow="Catálogo" titulo="{{ $ctrl.form.id ? 'Editar produto' : 'Cadastrar produto' }}"
+           descricao="{{ $ctrl.form.id ? 'Dados básicos do produto exibidos na loja.' : 'Dados do produto, modelagem, galeria de imagens e variações disponíveis.' }}">
 
   <form id="formProduto" ng-submit="$ctrl.enviar()">
     <div class="form-section">
       <div class="d-flex justify-content-between gap-2 mb-3">
         <div>
           <h3 class="form-section-title">Informações básicas</h3>
-          <div class="form-section-help">Nome, código, categoria, modelagem e preços exibidos na loja.</div>
+          <div class="form-section-help">Nome, código, modelagem e preços exibidos na loja.</div>
         </div>
         <span class="text-danger small">* Obrigatório</span>
       </div>
@@ -22,13 +22,6 @@
           <input id="produtoSku" class="form-control" name="sku" placeholder="Ex.: CAM-005" ng-model="$ctrl.form.sku">
         </div>
         <div class="col-md-3">
-          <label class="form-label" for="produtoCategoria">Categoria</label>
-          <select id="produtoCategoria" class="form-select" name="categoria" ng-model="$ctrl.form.categoria"
-                  ng-options="c.name as c.name for c in $ctrl.categorias">
-            <option value="">Sem categoria</option>
-          </select>
-        </div>
-        <div class="col-md-3">
           <label class="form-label" for="produtoPreco">Preço normal (R$) *</label>
           <input id="produtoPreco" class="form-control" type="number" min="0" step=".01" name="preco" required
                  placeholder="69,90" ng-model="$ctrl.form.preco">
@@ -41,7 +34,7 @@
         <div class="col-md-3">
           <label class="form-label" for="produtoModelo">Modelagem</label>
           <select id="produtoModelo" class="form-select" name="modelo" ng-model="$ctrl.form.modelo"
-                  ng-options="m.name as m.name for m in $ctrl.modelos">
+                  ng-options="m.nome as m.nome for m in $ctrl.modelos">
             <option value="">Sem modelagem</option>
           </select>
         </div>
@@ -60,7 +53,7 @@
       </div>
     </div>
 
-    <div class="form-section">
+    <div class="form-section" ng-if="!$ctrl.form.id">
       <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
         <div>
           <h3 class="form-section-title">Galeria de imagens</h3>
@@ -71,7 +64,11 @@
       <app-galeria-upload imagens="$ctrl.imagens" on-change="$ctrl.atualizarImagens(imagens)"></app-galeria-upload>
     </div>
 
-    <div class="form-section mb-0">
+    <div class="alert mb-0 alerta-info" ng-if="$ctrl.form.id">
+      <i class="bi bi-info-circle me-2"></i>Imagens e variações não são alteradas aqui. Para ajustar quantidades, use o Controle de estoque.
+    </div>
+
+    <div class="form-section mb-0" ng-if="!$ctrl.form.id">
       <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
         <div>
           <h3 class="form-section-title">Cores e tamanhos</h3>
@@ -85,6 +82,6 @@
 
   <modal-rodape>
     <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Cancelar</button>
-    <button type="submit" form="formProduto" class="btn btn-accent" ng-disabled="$ctrl.salvando"><i class="bi bi-check2 me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar produto' }}</button>
+    <button type="submit" form="formProduto" class="btn btn-accent" ng-disabled="$ctrl.salvando"><i class="bi bi-check2 me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : ($ctrl.form.id ? 'Salvar alterações' : 'Salvar produto') }}</button>
   </modal-rodape>
 </app-modal>

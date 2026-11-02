@@ -6,7 +6,7 @@ use Utils\HttpStatus;
 use Utils\Validate;
 
 /**
- * Base dos cadastros simples de opções (tamanho, cor, modelagem, categoria): listar, salvar e remover.
+ * Base dos cadastros simples de opções (tamanho, cor, modelagem): listar, salvar e remover.
  * Cada filho informa a persistência, o model e o tamanho do nome; campos extras entram em preencherModel.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026

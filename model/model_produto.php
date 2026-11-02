@@ -7,7 +7,7 @@ use ReturnTypeWillChange;
 
 /**
  * Produto da vitrine: dados básicos e preços. Imagens e variações ficam em tabelas próprias e são
- * carregadas em categoria/variacoes/imagens por PersistenciaProduto::carregarRelacionamentos.
+ * carregadas em modelo/variacoes/imagens por PersistenciaProduto::carregarRelacionamentos.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
@@ -21,7 +21,6 @@ class ModelProduto implements JsonSerializable {
     private $id;
     private $nome;
     private $sku;
-    private $idCategoria;
     private $idModelo;
     private $preco;
     private $precoPromocional;
@@ -31,7 +30,7 @@ class ModelProduto implements JsonSerializable {
     private $atualizadoEm;
 
     // Relacionamentos: não são colunas, a persistência não grava.
-    private $categoria = null;
+    private $modelo = null;
     private $variacoes = [];
     private $imagens = [];
 
@@ -59,15 +58,6 @@ class ModelProduto implements JsonSerializable {
 
     public function setSku($sku) {
         $this->sku = $sku;
-        return $this;
-    }
-
-    public function getIdCategoria() {
-        return $this->idCategoria;
-    }
-
-    public function setIdCategoria($idCategoria) {
-        $this->idCategoria = $idCategoria;
         return $this;
     }
 
@@ -134,12 +124,12 @@ class ModelProduto implements JsonSerializable {
         return $this;
     }
 
-    public function getCategoria() {
-        return $this->categoria;
+    public function getModelo() {
+        return $this->modelo;
     }
 
-    public function setCategoria($categoria) {
-        $this->categoria = $categoria;
+    public function setModelo($modelo) {
+        $this->modelo = $modelo;
         return $this;
     }
 
@@ -242,18 +232,18 @@ class ModelProduto implements JsonSerializable {
 
     /**
      * Formato único da API, usado pelo painel e pelo catálogo.
-     * colors traz o estoque por tamanho de cada cor: [{name, hex, stock: {"P": 3}}].
+     * cores traz o estoque por tamanho de cada cor: [{nome, hex, estoque: {"P": 3}}].
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
-        $nomeCategoria = null;
-        if ($this->categoria !== null) {
-            $nomeCategoria = $this->categoria->getNome();
+        $nomeModelo = null;
+        if ($this->modelo !== null) {
+            $nomeModelo = $this->modelo->getNome();
         }
 
-        $promoPrice = null;
+        $precoPromocional = null;
         if ($this->isPromocao()) {
-            $promoPrice = (float) $this->precoPromocional;
+            $precoPromocional = (float) $this->precoPromocional;
         }
 
         $imagens = [];
@@ -263,18 +253,18 @@ class ModelProduto implements JsonSerializable {
 
         return [
             "id" => (int) $this->id,
-            "name" => $this->nome,
+            "nome" => $this->nome,
             "sku" => $this->sku,
-            "category" => $nomeCategoria,
-            "color" => implode(", ", $this->getNomesCores()),
-            "price" => (float) $this->preco,
-            "promoPrice" => $promoPrice,
+            "modelo" => $nomeModelo,
+            "resumoCores" => implode(", ", $this->getNomesCores()),
+            "preco" => (float) $this->preco,
+            "precoPromocional" => $precoPromocional,
             "status" => $this->getStatusTexto(),
-            "stock" => $this->getEstoqueTotal(),
-            "image" => $this->getUrlCapa(),
-            "description" => $this->descricao,
-            "colors" => $this->getCoresComEstoque(),
-            "images" => $imagens
+            "estoqueTotal" => $this->getEstoqueTotal(),
+            "capa" => $this->getUrlCapa(),
+            "descricao" => $this->descricao,
+            "cores" => $this->getCoresComEstoque(),
+            "imagens" => $imagens
         ];
     }
 
@@ -292,17 +282,17 @@ class ModelProduto implements JsonSerializable {
             $chave = (int) $cor->getId();
             if (!isset($cores[$chave])) {
                 $cores[$chave] = [
-                    "name" => $cor->getNome(),
+                    "nome" => $cor->getNome(),
                     "hex" => $cor->getHex(),
-                    "stock" => []
+                    "estoque" => []
                 ];
             }
-            $cores[$chave]["stock"][$tamanho->getNome()] = (int) $variacao->getQuantidade();
+            $cores[$chave]["estoque"][$tamanho->getNome()] = (int) $variacao->getQuantidade();
         }
 
         $lista = [];
         foreach ($cores as $cor) {
-            $cor["stock"] = (object) $cor["stock"];
+            $cor["estoque"] = (object) $cor["estoque"];
             $lista[] = $cor;
         }
         return $lista;

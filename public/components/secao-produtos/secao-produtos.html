@@ -12,15 +12,15 @@
 
     <div class="table-responsive">
       <table class="table">
-        <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque total</th><th>Situação</th><th></th></tr></thead>
+        <thead><tr><th>Produto</th><th>Modelagem</th><th>Preço</th><th>Estoque total</th><th>Situação</th><th></th></tr></thead>
         <tbody>
           <tr ng-repeat="p in $ctrl.linhas track by p.id">
-            <td><app-produto-celula nome="{{ p.name }}" detalhe="{{ p.sku }}" imagem="{{ p.image }}"></app-produto-celula></td>
-            <td>{{ p.category }}</td>
-            <td>{{ p.price | brl }}</td>
-            <td>{{ p.stock }} un.</td>
+            <td><app-produto-celula nome="{{ p.nome }}" detalhe="{{ p.sku }}" imagem="{{ p.capa }}"></app-produto-celula></td>
+            <td>{{ p.modelo || '—' }}</td>
+            <td>{{ p.preco | brl }}</td>
+            <td>{{ p.estoqueTotal }} un.</td>
             <td><app-status tipo="{{ p.situacao.tipo }}">{{ p.situacao.texto }}</app-status></td>
-            <td><button type="button" class="icon-btn" aria-label="Editar produto"><i class="bi bi-pencil"></i></button></td>
+            <td><button type="button" class="icon-btn" aria-label="Editar produto" title="Editar" ng-click="$ctrl.onEditar({produto: p})"><i class="bi bi-pencil"></i></button></td>
           </tr>
         </tbody>
       </table>

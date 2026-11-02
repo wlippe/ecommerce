@@ -21,10 +21,10 @@
         <thead><tr><th>Produto</th><th>Cor</th><th>Tamanho</th><th>Quantidade</th><th>Situação</th><th>Ação</th></tr></thead>
         <tbody>
           <tr ng-repeat="v in $ctrl.linhas track by v.id">
-            <td><app-produto-celula nome="{{ v.name }}" detalhe="{{ v.sku }}"></app-produto-celula></td>
-            <td>{{ v.color }}</td>
-            <td>{{ v.size }}</td>
-            <td class="quantity">{{ v.qty }}</td>
+            <td><app-produto-celula nome="{{ v.nomeProduto }}" detalhe="{{ v.sku }}"></app-produto-celula></td>
+            <td>{{ v.cor }}</td>
+            <td>{{ v.tamanho }}</td>
+            <td class="quantity">{{ v.quantidade }}</td>
             <td><app-status tipo="{{ v.situacao.tipo }}">{{ v.situacao.texto }}</app-status></td>
             <td><button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.onMovimentar()">Ajustar</button></td>
           </tr>

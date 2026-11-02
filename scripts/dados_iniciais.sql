@@ -11,9 +11,6 @@ INSERT INTO modelo (nome) VALUES
 INSERT INTO cor (nome, hex) VALUES
     ('Preto', '#000000'), ('Branco', '#ffffff');
 
-INSERT INTO categoria (nome) VALUES
-    ('Básicas'), ('Minimalistas'), ('Estampadas'), ('Casual');
-
 -- Administrador inicial (tipo 0). A senha está só como hash do password_hash.
 INSERT INTO usuario (nome, email, senha, tipo) VALUES
     ('Lucineia Oliveira', 'lucineiaoliveiraa@hotmail.com', '$2y$10$XFewYIpcJsvSbiMIapw/HOpsqHfpgFQUvzVcw5LjC3tl273tQkpC.', 0);

@@ -38,7 +38,7 @@
     }
 
     aplicar() {
-      this.linhas = this.adminService.filtrar(this.variacoes || [], this.filtro);
+      this.linhas = this.adminService.filtrar(this.variacoes || [], this.filtro, 'nomeProduto');
     }
 
   }

@@ -23,7 +23,6 @@ class PersistenciaProduto extends PersistenciaPadrao {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("nome")->notNull();
         $this->addColuna("sku");
-        $this->addColuna("id_categoria", "idCategoria")->foreignKey();
         $this->addColuna("id_modelo", "idModelo")->foreignKey();
         $this->addColuna("preco")->notNull();
         $this->addColuna("preco_promocional", "precoPromocional");
@@ -56,22 +55,22 @@ class PersistenciaProduto extends PersistenciaPadrao {
     }
 
     /**
-     * Preenche categoria, variações (com cor, tamanho e o próprio produto) e imagens de cada produto da lista.
+     * Preenche modelagem, variações (com cor, tamanho e o próprio produto) e imagens de cada produto da lista.
      * Faz uma consulta por tabela, não uma por produto.
      */
     public function carregarRelacionamentos($produtos) {
-        $persistenciaCategoria = new PersistenciaCategoria();
+        $persistenciaModelo = new PersistenciaModelo();
         $persistenciaVariacao = new PersistenciaProdutoVariacao();
         $persistenciaImagem = new PersistenciaProdutoImagem();
-        $categorias = $persistenciaCategoria->getMapaPorId();
+        $modelos = $persistenciaModelo->getMapaPorId();
         $variacoes = $persistenciaVariacao->getAgrupadasPorProduto();
         $imagens = $persistenciaImagem->getAgrupadasPorProduto();
 
         foreach ($produtos as $produto) {
             $id = (int) $produto->getId();
-            $produto->setCategoria(null);
-            if ($produto->getIdCategoria() !== null && isset($categorias[(int) $produto->getIdCategoria()])) {
-                $produto->setCategoria($categorias[(int) $produto->getIdCategoria()]);
+            $produto->setModelo(null);
+            if ($produto->getIdModelo() !== null && isset($modelos[(int) $produto->getIdModelo()])) {
+                $produto->setModelo($modelos[(int) $produto->getIdModelo()]);
             }
 
             $produto->setVariacoes([]);

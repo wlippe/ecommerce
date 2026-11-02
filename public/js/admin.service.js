@@ -67,15 +67,15 @@
     }
 
     produtos() {
-      return this.get('/api/produtos').then((lista) => this.comSituacao(lista || [], 'stock'));
+      return this.get('/api/produtos').then((lista) => this.comSituacao(lista || [], 'estoqueTotal'));
     }
 
     recentes() {
-      return this.get('/api/painel/recentes').then((lista) => this.comSituacao(lista || [], 'stock'));
+      return this.get('/api/painel/recentes').then((lista) => this.comSituacao(lista || [], 'estoqueTotal'));
     }
 
     variacoes() {
-      return this.get('/api/estoque').then((lista) => this.comSituacao(lista || [], 'qty'));
+      return this.get('/api/estoque').then((lista) => this.comSituacao(lista || [], 'quantidade'));
     }
 
     resumo() {
@@ -88,16 +88,16 @@
         return {
           total: lista.length,
           itens: lista.slice(0, ALERTAS_EXIBIDOS).map((variacao) => ({
-            tipo: variacao.qty <= 0 ? 'danger' : 'warn',
-            nome: variacao.name,
-            detalhe: [variacao.sku, variacao.color, variacao.size].filter((parte) => parte).join(' · '),
-            quantidade: variacao.qty
+            tipo: variacao.quantidade <= 0 ? 'danger' : 'warn',
+            nome: variacao.nomeProduto,
+            detalhe: [variacao.sku, variacao.cor, variacao.tamanho].filter((parte) => parte).join(' · '),
+            quantidade: variacao.quantidade
           }))
         };
       });
     }
 
-    // tipo: 'tamanhos', 'cores', 'modelos' ou 'categorias' (mesmo nome da rota).
+    // tipo: 'tamanhos', 'cores' ou 'modelos' (mesmo nome da rota).
     opcoes(tipo) {
       return this.get('/api/' + tipo).then((lista) => lista || []);
     }
@@ -121,7 +121,6 @@
       const formulario = new FormData();
       this.anexar(formulario, 'nome', produto.nome);
       this.anexar(formulario, 'sku', produto.sku);
-      this.anexar(formulario, 'categoria', produto.categoria);
       this.anexar(formulario, 'modelo', produto.modelo);
       this.anexar(formulario, 'preco', produto.preco);
       this.anexar(formulario, 'preco_promocional', produto.precoPromocional);
@@ -138,6 +137,20 @@
 
       (produto.imagens || []).forEach((arquivo) => formulario.append('imagens[]', arquivo));
       return this.postArquivos('/api/produtos/cadastrar', formulario);
+    }
+
+    // Só os dados básicos: imagens e variações não mudam por aqui. Todos os campos vão, pois o servidor regrava a linha inteira.
+    alterarProduto(produto) {
+      return this.post('/api/produtos/alterar', {
+        id: produto.id,
+        nome: produto.nome,
+        sku: produto.sku,
+        modelo: produto.modelo,
+        preco: produto.preco,
+        preco_promocional: produto.precoPromocional,
+        status: produto.status,
+        descricao: produto.descricao
+      });
     }
 
     anexar(formulario, campo, valor) {
@@ -185,11 +198,12 @@
       return String(texto).toLocaleLowerCase('pt-BR');
     }
 
-    filtrar(lista, filtro) {
+    // campoNome: 'nome' nos produtos, 'nomeProduto' nas variações.
+    filtrar(lista, filtro, campoNome = 'nome') {
       const termo = this.normalizar(((filtro && filtro.termo) || '').trim());
       const situacao = (filtro && filtro.situacao) || '';
       return lista.filter((item) => {
-        return (!termo || this.normalizar(item.name).includes(termo)) &&
+        return (!termo || this.normalizar(item[campoNome]).includes(termo)) &&
           (!situacao || item.situacao.texto === situacao);
       });
     }

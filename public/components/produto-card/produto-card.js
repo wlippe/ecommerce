@@ -38,17 +38,17 @@
       }
 
       const filtrandoPorCor = !!(this.filtros && this.filtros.cores.length);
-      const casam = this.produtosService.coresCorrespondentes(produto, this.filtros).map((cor) => cor.name);
+      const casam = this.produtosService.coresCorrespondentes(produto, this.filtros).map((cor) => cor.nome);
 
       this.promo = this.produtosService.ehPromocao(produto);
 
-      this.pontos = produto.colors.slice(0, 5).map((cor) => ({
-        nome: cor.name,
+      this.pontos = produto.cores.slice(0, 5).map((cor) => ({
+        nome: cor.nome,
         hex: cor.hex,
-        match: filtrandoPorCor && casam.indexOf(cor.name) > -1
+        match: filtrandoPorCor && casam.indexOf(cor.nome) > -1
       }));
 
-      this.rotuloCores = produto.colors.length + (produto.colors.length === 1 ? ' cor' : ' cores');
+      this.rotuloCores = produto.cores.length + (produto.cores.length === 1 ? ' cor' : ' cores');
 
       this.opcoesTamanho = (this.tamanhos || []).map((nome) => ({
         nome: nome,

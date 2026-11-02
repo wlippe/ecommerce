@@ -67,10 +67,10 @@
     iniciar() {
       const produto = this.produto;
       const preferida = this.produtosService.coresCorrespondentes(produto, this.filtros)[0];
-      const comEstoque = produto.colors.find((cor) => this.estoqueCor(cor) > 0);
+      const comEstoque = produto.cores.find((cor) => this.estoqueCor(cor) > 0);
 
       this.promo = this.produtosService.ehPromocao(produto);
-      this.corSelecionada = preferida || comEstoque || produto.colors[0];
+      this.corSelecionada = preferida || comEstoque || produto.cores[0];
 
       const tamanhoFiltrado = this.filtros && this.filtros.tamanho;
       this.tamanhoSelecionado = null;
@@ -89,7 +89,7 @@
       if (!this.corSelecionada) {
         return 0;
       }
-      return this.corSelecionada.stock[tamanho] || 0;
+      return this.corSelecionada.estoque[tamanho] || 0;
     }
 
     selecionarCor(cor) {
@@ -112,12 +112,12 @@
       this.textoEstoque = 'Selecione uma cor.';
       if (cor) {
         const rotulo = disponiveis === 1 ? 'tamanho disponível' : 'tamanhos disponíveis';
-        this.textoEstoque = `${disponiveis} ${rotulo} na cor ${cor.name}.`;
+        this.textoEstoque = `${disponiveis} ${rotulo} na cor ${cor.nome}.`;
       }
 
-      let mensagem = 'Olá! Tenho interesse no produto ' + this.produto.name;
+      let mensagem = 'Olá! Tenho interesse no produto ' + this.produto.nome;
       if (cor) {
-        mensagem += ', cor ' + cor.name;
+        mensagem += ', cor ' + cor.nome;
       }
       if (this.tamanhoSelecionado) {
         mensagem += ', tamanho ' + this.tamanhoSelecionado;

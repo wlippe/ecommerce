@@ -23,9 +23,9 @@
             <thead><tr><th>Produto</th><th>Preço</th><th>Estoque</th><th>Situação</th></tr></thead>
             <tbody>
               <tr ng-repeat="p in $ctrl.produtos track by p.id">
-                <td><app-produto-celula nome="{{ p.name }}" detalhe="{{ p.sku }} · {{ p.color }}" imagem="{{ p.image }}"></app-produto-celula></td>
-                <td>{{ p.price | brl }}</td>
-                <td>{{ p.stock }} un.</td>
+                <td><app-produto-celula nome="{{ p.nome }}" detalhe="{{ p.sku }} · {{ p.resumoCores }}" imagem="{{ p.capa }}"></app-produto-celula></td>
+                <td>{{ p.preco | brl }}</td>
+                <td>{{ p.estoqueTotal }} un.</td>
                 <td><app-status tipo="{{ p.situacao.tipo }}">{{ p.situacao.texto }}</app-status></td>
               </tr>
             </tbody>

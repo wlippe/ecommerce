@@ -6,7 +6,6 @@ use Exception;
 use Model\ModelProduto;
 use Model\ModelProdutoImagem;
 use Model\ModelProdutoVariacao;
-use Persistencia\PersistenciaCategoria;
 use Persistencia\PersistenciaCor;
 use Persistencia\PersistenciaModelo;
 use Persistencia\PersistenciaProduto;
@@ -38,7 +37,7 @@ class ControllerProduto extends ControllerPadrao {
     const MENSAGEM_ERRO_SALVAR = "Não foi possível salvar o produto. Tente novamente.";
 
     /**
-     * GET: todos os produtos com categoria, variações e imagens.
+     * GET: todos os produtos com modelagem, variações e imagens.
      */
     public function listar() {
         $persistencia = new PersistenciaProduto();
@@ -51,7 +50,7 @@ class ControllerProduto extends ControllerPadrao {
     public function cadastrar() {
         $validate = new Validate();
         $produto = $this->lerProduto($validate);
-        $this->aplicarCategoriaModelo($produto, $validate);
+        $this->aplicarModelo($produto, $validate);
         $this->validarRegras($produto, $validate);
         $variacoes = $this->lerVariacoes($validate);
         $imagens = $this->getRequest()->getArquivos("imagens");
@@ -88,7 +87,7 @@ class ControllerProduto extends ControllerPadrao {
             return;
         }
 
-        $this->aplicarCategoriaModelo($produto, $validate);
+        $this->aplicarModelo($produto, $validate);
         $this->validarRegras($produto, $validate);
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
@@ -168,20 +167,9 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Troca os nomes de categoria e modelagem vindos da tela pelos ids; nome vazio deixa sem.
+     * Troca o nome da modelagem vindo da tela pelo id; nome vazio deixa sem modelagem.
      */
-    private function aplicarCategoriaModelo($produto, $validate) {
-        $nomeCategoria = $this->getTexto("categoria");
-        if ($nomeCategoria !== null) {
-            $persistencia = new PersistenciaCategoria();
-            $categoria = $persistencia->getByNome($nomeCategoria);
-            if ($categoria === null) {
-                $validate->addError("categoria", "Selecione uma categoria cadastrada.");
-            } else {
-                $produto->setIdCategoria($categoria->getId());
-            }
-        }
-
+    private function aplicarModelo($produto, $validate) {
         $nomeModelo = $this->getTexto("modelo");
         if ($nomeModelo !== null) {
             $persistencia = new PersistenciaModelo();
@@ -318,7 +306,7 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Busca o produto pelo id já com categoria, variações e imagens.
+     * Busca o produto pelo id já com modelagem, variações e imagens.
      */
     private function carregarProduto($id) {
         $persistencia = new PersistenciaProduto();

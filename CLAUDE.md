@@ -7,7 +7,7 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 - Back-end: PHP puro, sem frameworks e sem Composer. MVC + camada de persistência própria. PDO + MySQL.
 - Front-end: AngularJS 1.8.3 (CDN, componentes `.component`), Bootstrap 5.3.3 + Bootstrap Icons (CDN).
 - Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `scripts/`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY` e `Referrer-Policy` (`mod_headers`).
-- Banco: schema `luci`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelos, cores, categorias e o administrador inicial).
+- Banco: schema `luci`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelos, cores e o administrador inicial).
 - Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
 
 ## Fluxo de uma requisição
@@ -93,7 +93,7 @@ Todo controller da API estende `Controller\ControllerPadrao` (abstract) e tem m�
 - **Acesso direto:** `getRequest()` / `getResponse()`, `getIdUsuarioLogado()`.
 - **Usuário logado:** `ControllerPadrao::getUsuarioLogado()` (estático) carrega o usuário da sessão do banco, uma vez por requisição. O `ControllerRoute` usa esse método para conferir `isAdmin()`.
 
-Cadastros de opções (tamanho, cor, modelagem, categoria) estendem `ControllerAtributo` (abstract), que já implementa `listar`, `salvar` (cria sem id, altera com id, nome único) e `remover` (409 se em uso). O filho só informa `getPersistencia()`, `criarModel()`, `getTamanhoMaximoNome()` e `getRotulo()`, e pode sobrescrever `normalizarNome()` e `preencherModel()` para campos extras (hex da cor, ordem do tamanho).
+Cadastros de opções (tamanho, cor, modelagem) estendem `ControllerAtributo` (abstract), que já implementa `listar`, `salvar` (cria sem id, altera com id, nome único) e `remover` (409 se em uso). O filho só informa `getPersistencia()`, `criarModel()`, `getTamanhoMaximoNome()` e `getRotulo()`, e pode sobrescrever `normalizarNome()` e `preencherModel()` para campos extras (hex da cor, ordem do tamanho).
 
 Login e CSRF já são conferidos pelo `ControllerRoute` antes de chegar ao controller.
 
@@ -119,12 +119,12 @@ class ControllerCor extends ControllerPadrao {
 | Controller | Regras |
 |---|---|
 | `ControllerLogin` | só admin entra; e-mail inexistente gasta o mesmo tempo com um hash fictício (`HASH_FICTICIO`); hash antigo é refeito após o login |
-| `ControllerProduto` | `cadastrar` (produto + variações + imagens numa transação; se falhar, desfaz o banco e apaga os arquivos gravados), `alterar` (dados básicos), `remover` (o banco apaga em cascata; os arquivos são apagados aqui), `listar` |
+| `ControllerProduto` | `cadastrar` (produto + variações + imagens numa transação; se falhar, desfaz o banco e apaga os arquivos gravados), `alterar` (dados básicos: a tela envia todos os campos, pois a linha inteira é regravada), `remover` (o banco apaga em cascata; os arquivos são apagados aqui), `listar` |
 | `ControllerEstoque` | `listar` (por produto, cor e ordem do tamanho), `movimentar` (trava a variação com `FOR UPDATE`; saldo por `ModelEstoqueMovimentacao::calcularSaldo`; saída não deixa negativo; entrada e ajuste criam a variação se não existir; grava o histórico com o saldo resultante) |
 | `ControllerDashboard` | `resumo` (`ModelResumoPainel`), `alertas` (todas as variações sem estoque ou com estoque baixo, da menor quantidade para a maior; o front mostra as primeiras e usa o tamanho da lista como total), `recentes` |
 | `ControllerHome` | catálogo: só produtos publicados |
 
-Regras de produto: SKU único (opcional); preço promocional menor que o preço normal; categoria/modelagem chegam pelo **nome** e precisam existir; status `ativo`/`rascunho`; até 10 imagens JPG/PNG/WEBP de até 5 MB (tipo conferido pelo conteúdo, nome gerado pelo servidor); estoque inicial `estoque[cor][tamanho] = quantidade` (nomes cadastrados, quantidade inteira ≥ 0).
+Regras de produto: SKU único (opcional); preço promocional menor que o preço normal; a modelagem chega pelo **nome** e precisa existir (opcional); status `ativo`/`rascunho`; até 10 imagens JPG/PNG/WEBP de até 5 MB (tipo conferido pelo conteúdo, nome gerado pelo servidor); estoque inicial `estoque[cor][tamanho] = quantidade` (nomes cadastrados, quantidade inteira ≥ 0).
 
 ### API (rotas em `web.php`)
 
@@ -136,11 +136,11 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `POST /admin/sair` | `ControllerLogin::sair` | CSRF | → 302 `/admin/login` |
 | `GET /api/sessao/token` | `ControllerLogin::token` | público | token CSRF (string) |
 | `GET /api/catalogo/produtos` | `ControllerHome::produtos` | público | `ModelProduto[]` |
-| `GET /api/tamanhos`, `/api/cores`, `/api/modelos`, `/api/categorias` | `Controller<Opção>::listar` | público | `{id, name, hex?}[]` (models das opções) |
+| `GET /api/tamanhos`, `/api/cores`, `/api/modelos` | `Controller<Opção>::listar` | público | `{id, nome, hex?}[]` (models das opções) |
 | `POST /api/<opção>/salvar` | `::salvar` | admin | `id?`, `nome` (+ `hex` na cor, `ordem?` no tamanho) → o model salvo |
 | `POST /api/<opção>/remover` | `::remover` | admin | `id` → 204, ou 409 se em uso |
 | `GET /api/produtos` | `ControllerProduto::listar` | admin | `ModelProduto[]` |
-| `POST /api/produtos/cadastrar` | `::cadastrar` | admin | multipart: `nome`, `sku`, `categoria`, `modelo`, `preco`, `preco_promocional`, `status`, `descricao`, `estoque[cor][tamanho]`, `imagens[]` → 201 `ModelProduto` |
+| `POST /api/produtos/cadastrar` | `::cadastrar` | admin | multipart: `nome`, `sku`, `modelo`, `preco`, `preco_promocional`, `status`, `descricao`, `estoque[cor][tamanho]`, `imagens[]` → 201 `ModelProduto` |
 | `POST /api/produtos/alterar` | `::alterar` | admin | `id` + dados básicos → `ModelProduto` |
 | `POST /api/produtos/remover` | `::remover` | admin | `id` → 204 |
 | `GET /api/estoque` | `ControllerEstoque::listar` | admin | `ModelProdutoVariacao[]` |
@@ -149,13 +149,13 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `GET /api/usuarios/atual` | `ControllerUsuario::atual` | admin | `ModelUsuario` (sem senha) |
 | `POST /api/usuarios/cadastrar` | `::cadastrar` | admin | `nome`, `email`, `senha`, `tipo?` → 201 `ModelUsuario` |
 
-- Todo POST envia o token CSRF (cabeçalho `X-Token-Csrf` no `$http`, campo `token_csrf` em formulário).
+- Todo POST envia o token CSRF (cabeçalho `X-Token-Csrf` no `$http`, campo `token_csrf` em formulário). Token inválido: formulário nativo volta para `/admin/login?erro=sessao`; chamada que espera JSON (`HttpRequest::isEsperaJson`) recebe 403 com o cabeçalho `X-Token-Csrf-Invalido: 1`.
 - JSON inválido (inclusive fora de UTF-8) responde 400.
 - `->admin()` confere no banco se o usuário da sessão é administrador. Sem login: 401 (API) ou redireciona para o login (tela). Logado sem ser admin: 403 (API) ou redireciona para `/` (tela).
 - **Formato do JSON** (`jsonSerialize` dos models), com chaves no formato que o front já usa:
-  - `ModelProduto`: formato único para painel e catálogo: `{id, name, sku, category, color, price, promoPrice, status, stock, image, description, colors: [{name, hex, stock: {"P": 3}}], images}`.
-  - `ModelProdutoVariacao`: `{id, productId, name, sku, color, size, qty}`.
-  - Opções: `{id, name, hex?}`.
+  - `ModelProduto`: formato único para painel e catálogo: `{id, nome, sku, modelo, resumoCores, preco, precoPromocional, status, estoqueTotal, capa, descricao, cores: [{nome, hex, estoque: {"P": 3}}], imagens}`.
+  - `ModelProdutoVariacao`: `{id, idProduto, nomeProduto, sku, cor, tamanho, quantidade}`.
+  - Opções: `{id, nome, hex?}`.
   - `ModelUsuario`: sem senha.
 - **Administrador:** o inicial vem de `dados_iniciais.sql`. Outros usuários são criados pela rota `POST /api/usuarios/cadastrar` (só admin).
 
@@ -240,24 +240,24 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
 | `tamanho` | id, nome (6, único), ordem | `ModelTamanho` / `PersistenciaTamanho` | lista por `ordem` |
 | `modelo` | id, nome (30, único) — "Modelagem" na tela | `ModelModelo` / `PersistenciaModelo` | |
 | `cor` | id, nome (30, único), hex (`#rrggbb`) | `ModelCor` / `PersistenciaCor` | |
-| `categoria` | id, nome (50, único) | `ModelCategoria` / `PersistenciaCategoria` | |
 | `usuario` | id, nome, email (único), senha (hash), tipo, criado_em | `ModelUsuario` / `PersistenciaUsuario` | `TIPO_ADMIN = 0`, `TIPO_CLIENTE = 1`, `isAdmin()` |
-| `produto` | id, nome, sku (único, opcional), id_categoria, id_modelo, preco, preco_promocional, status, descricao, criado_em, atualizado_em | `ModelProduto` / `PersistenciaProduto` | `STATUS_RASCUNHO = 0`, `STATUS_PUBLICADO = 1`, `isPromocao()`, `getPrecoEfetivo()`, `getEstoqueTotal()`, `getUrlCapa()`; relacionamentos `categoria`, `variacoes`, `imagens` (não são colunas) |
+| `produto` | id, nome, sku (único, opcional), id_modelo, preco, preco_promocional, status, descricao, criado_em, atualizado_em | `ModelProduto` / `PersistenciaProduto` | `STATUS_RASCUNHO = 0`, `STATUS_PUBLICADO = 1`, `isPromocao()`, `getPrecoEfetivo()`, `getEstoqueTotal()`, `getUrlCapa()`; relacionamentos `modelo`, `variacoes`, `imagens` (não são colunas) |
 | `produto_imagem` | id, id_produto, arquivo (nome gerado no upload), ordem (0 = capa) | `ModelProdutoImagem` / `PersistenciaProdutoImagem` | `isCapa()` |
 | `produto_variacao` | id, id_produto, id_cor, id_tamanho, quantidade — único por produto × cor × tamanho | `ModelProdutoVariacao` / `PersistenciaProdutoVariacao` | `LIMITE_ESTOQUE_BAIXO = 5`, `isSemEstoque()`, `isEstoqueBaixo()`; relacionamentos `produto`, `cor`, `tamanho` |
 | `estoque_movimentacao` | id, id_variacao, id_usuario, tipo, quantidade, saldo_resultante, referencia, observacoes, criado_em | `ModelEstoqueMovimentacao` / `PersistenciaEstoqueMovimentacao` | `TIPO_ENTRADA = 1`, `TIPO_SAIDA = 2`, `TIPO_AJUSTE = 3`, `isTipoValido()`, `calcularSaldo($atual)`, `getQuantidadeMinima()` |
 
-- Apagar produto apaga em cascata imagens, variações e movimentações. Cor, tamanho, categoria e modelagem em uso não podem ser apagados (FK restrita).
+- Apagar produto apaga em cascata imagens, variações e movimentações. Cor, tamanho e modelagem em uso não podem ser apagados (FK restrita).
 - Estoque total, situação (Disponível / Estoque baixo / Sem estoque), resumo e alertas do painel são calculados a partir de `produto_variacao`, não têm coluna. O resumo é o `ModelResumoPainel`, um model sem tabela.
-- O front-end ainda usa chaves em inglês (`name`, `price`, `promoPrice`, `colors`, `stock`, `qty`...): o `jsonSerialize` dos models gera esse formato.
-- Ainda não existem: tabelas de token para "Manter conectado" e "Esqueci a senha"; tela de gestão de categorias; seletor de modelagem no cadastro de produto.
+- Tudo em português: tabelas, colunas, propriedades e as chaves do JSON (`jsonSerialize`). Siglas e termos técnicos ficam como estão (`sku`, `hex`, `status`). O produto não tem categoria: os atributos são modelagem, cor e tamanho.
+- Ainda não existem: tabelas de token para "Manter conectado" e "Esqueci a senha".
 
 ## Front-end: como funciona
 
 - Cada `view/*.html` carrega CDNs, o CSS de cada componente, os JS dos componentes e o módulo raiz, e declara um único elemento raiz (`<app-catalogo>`, `<app-painel>`, `<app-login>`, `<app-erro-pagina>`).
 - Módulos raiz em `public/js/*.app.js` apenas listam dependências. Todos os módulos usam o prefixo `luci.` (`luci.core`, `luci.navbar`, `luci.modal-produto`).
-- `core.module.js`: constante `CATALOGO_CONFIG` (tamanhos, WhatsApp, itens por página, imagem de fallback), filtro `brl`, diretiva `img-fallback`.
-- Serviços (`produtos.service.js`, `admin.service.js`) concentram regras de estoque, filtro e listagem. Hoje devolvem dados de exemplo; a troca pela API PHP é via `$http`.
+- `core.module.js`: constante `CATALOGO_CONFIG` (WhatsApp, itens por página, imagem de fallback), filtro `brl`, diretiva `img-fallback`. Tamanhos, cores e modelagens vêm da API.
+- `csrf.service.js`: `CsrfService` (busca e guarda o token) e `CsrfInterceptor` (anexa `X-Token-Csrf` em toda escrita do `$http` e, se o servidor recusar o token, renova e repete uma vez). Formulário nativo usa `<app-campo-csrf>`. Nenhum serviço ou componente trata o token por conta própria.
+- Serviços (`produtos.service.js`, `admin.service.js`) concentram regras de estoque, filtro e listagem e buscam os dados na API PHP via `$http` (respostas no formato `{data}`).
 - Componentes: view/container guarda o estado e repassa dados por bindings `<` e eventos `&` (`onXxx`); componentes filhos são apresentacionais. Estado de objetos/listas é sempre substituído por um novo (nunca mutado no lugar) para disparar `$onChanges`.
 - Cabeçalho de cada `.js` de componente documenta a tag e os bindings em 1–3 linhas.
 - Cores e raio em variáveis CSS de `estilo.css` (`--lilac`, `--mint`, `--peach`, `--ink`, `--muted`, `--radius`...). Use as variáveis, não valores soltos.
@@ -320,13 +320,14 @@ O projeto está em construção e será finalizado aos poucos; problemas existen
 2. ~~Roteador, autoloader, `ControllerPadrao`, `Sessao`, `Criptografia`~~ (feito).
 3. ~~Schema completo~~ (feito).
 4. ~~Models, persistências e controllers da API~~ (feito). Pendentes: edição de imagens e variações de um produto existente, histórico de movimentações por variação, limite de tentativas de login, "Manter conectado" e "Esqueci a senha".
-5. Trocar os dados fixos dos serviços Angular por `$http` nas rotas da API, mantendo a mesma forma de dados que os componentes já consomem.
+5. ~~Trocar os dados fixos dos serviços Angular por `$http` nas rotas da API~~ (feito). Pendentes na tela: "Ajustar" do estoque já preenchido com a variação.
 6. ~~Proteger `/admin/*` e as rotas de escrita por sessão e tipo de usuário~~ (feito no `ControllerRoute`).
 
 ## Regras de trabalho
 
 - Responda em pt-BR. Código, nomes de arquivos e comandos ficam como estão.
 - Nunca faça commit (nem push). Os commits são sempre do usuário.
+- A mensagem de commit sugerida deve ter de 5 a 8 palavras, somente.
 - Siga os padrões acima; não introduza framework, Composer, jQuery ou build step sem pedido explícito.
 - Não crie comentários longos nem documentação extra não pedida.
 - Antes de mexer em uma camada, leia os arquivos vizinhos para manter o mesmo estilo.

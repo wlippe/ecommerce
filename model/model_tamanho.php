@@ -50,7 +50,7 @@ class ModelTamanho implements JsonSerializable {
     public function jsonSerialize() {
         return [
             "id" => (int) $this->id,
-            "name" => $this->nome
+            "nome" => $this->nome
         ];
     }
 

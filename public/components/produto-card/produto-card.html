@@ -1,17 +1,17 @@
 <article class="product-card" role="button" tabindex="0"
-         aria-label="Ver detalhes de {{ $ctrl.produto.name }}"
+         aria-label="Ver detalhes de {{ $ctrl.produto.nome }}"
          ng-click="$ctrl.abrir()" ng-keydown="$ctrl.teclar($event)">
   <div class="product-image-wrap">
-    <img class="product-image" ng-src="{{ $ctrl.produto.images[0] }}" alt="{{ $ctrl.produto.name }}" loading="lazy" img-fallback>
+    <img class="product-image" ng-src="{{ $ctrl.produto.imagens[0] }}" alt="{{ $ctrl.produto.nome }}" loading="lazy" img-fallback>
     <span class="badge-offer" ng-if="$ctrl.promo">Oferta</span>
   </div>
 
   <div class="product-info">
-    <h3 class="product-name">{{ $ctrl.produto.name }}</h3>
+    <h3 class="product-name">{{ $ctrl.produto.nome }}</h3>
 
     <div>
-      <span class="price-now">{{ ($ctrl.promo ? $ctrl.produto.promoPrice : $ctrl.produto.price) | brl }}</span>
-      <span class="price-old" ng-if="$ctrl.promo">{{ $ctrl.produto.price | brl }}</span>
+      <span class="price-now">{{ ($ctrl.promo ? $ctrl.produto.precoPromocional : $ctrl.produto.preco) | brl }}</span>
+      <span class="price-old" ng-if="$ctrl.promo">{{ $ctrl.produto.preco | brl }}</span>
     </div>
 
     <div class="swatches">

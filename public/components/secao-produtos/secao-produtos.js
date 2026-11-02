@@ -7,7 +7,8 @@
       templateUrl: '/public/components/secao-produtos/secao-produtos.html',
       bindings: {
         produtos: '<',
-        onNovo: '&'
+        onNovo: '&',
+        onEditar: '&'
       },
       controller: 'SecaoProdutosController'
     });

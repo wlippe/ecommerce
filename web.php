@@ -7,7 +7,6 @@
  * @since 18/07/2023
  */
 
-use Controller\ControllerCategoria;
 use Controller\ControllerCor;
 use Controller\ControllerDashboard;
 use Controller\ControllerEstoque;
@@ -46,10 +45,6 @@ $rotas->post("/api/cores/remover", ControllerCor::class, "remover")->admin();
 $rotas->get("/api/modelos", ControllerModelo::class, "listar");
 $rotas->post("/api/modelos/salvar", ControllerModelo::class, "salvar")->admin();
 $rotas->post("/api/modelos/remover", ControllerModelo::class, "remover")->admin();
-
-$rotas->get("/api/categorias", ControllerCategoria::class, "listar");
-$rotas->post("/api/categorias/salvar", ControllerCategoria::class, "salvar")->admin();
-$rotas->post("/api/categorias/remover", ControllerCategoria::class, "remover")->admin();
 
 // Painel: produtos, estoque e visão geral
 $rotas->get("/api/produtos", ControllerProduto::class, "listar")->admin();

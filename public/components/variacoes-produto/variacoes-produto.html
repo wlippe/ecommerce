@@ -1,17 +1,17 @@
 <label class="form-label d-block">Cores disponíveis</label>
 <div class="mb-3">
-  <label class="choice-chip" ng-repeat="cor in $ctrl.cores track by cor.name">
-    <input type="checkbox" name="cores[]" value="{{ cor.name }}"
-           ng-checked="$ctrl.corMarcada(cor.name)" ng-click="$ctrl.alternarCor(cor.name)">
-    <i class="color-dot" ng-style="{background: cor.hex}"></i>{{ cor.name }}
+  <label class="choice-chip" ng-repeat="cor in $ctrl.cores track by cor.nome">
+    <input type="checkbox" name="cores[]" value="{{ cor.nome }}"
+           ng-checked="$ctrl.corMarcada(cor.nome)" ng-click="$ctrl.alternarCor(cor.nome)">
+    <i class="color-dot" ng-style="{background: cor.hex}"></i>{{ cor.nome }}
   </label>
 </div>
 
 <label class="form-label d-block">Tamanhos disponíveis</label>
 <div class="mb-4">
   <label class="choice-chip" ng-repeat="tam in $ctrl.tamanhos track by tam.id">
-    <input type="checkbox" name="tamanhos[]" value="{{ tam.name }}"
-           ng-checked="$ctrl.tamanhoMarcado(tam.name)" ng-click="$ctrl.alternarTamanho(tam.name)">{{ tam.name }}
+    <input type="checkbox" name="tamanhos[]" value="{{ tam.nome }}"
+           ng-checked="$ctrl.tamanhoMarcado(tam.nome)" ng-click="$ctrl.alternarTamanho(tam.nome)">{{ tam.nome }}
   </label>
 </div>
 

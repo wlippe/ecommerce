@@ -133,12 +133,12 @@ class ModelProdutoVariacao implements JsonSerializable {
 
         return [
             "id" => (int) $this->id,
-            "productId" => (int) $this->idProduto,
-            "name" => $nome,
+            "idProduto" => (int) $this->idProduto,
+            "nomeProduto" => $nome,
             "sku" => $sku,
-            "color" => $cor,
-            "size" => $tamanho,
-            "qty" => (int) $this->quantidade
+            "cor" => $cor,
+            "tamanho" => $tamanho,
+            "quantidade" => (int) $this->quantidade
         ];
     }
 

@@ -7,9 +7,9 @@
       templateUrl: '/public/components/modal-produto/modal-produto.html',
       bindings: {
         aberto: '<',
+        produto: '<',
         tamanhos: '<',
         cores: '<',
-        categorias: '<',
         modelos: '<',
         onFechar: '&',
         onSalvar: '&',
@@ -31,12 +31,18 @@
       this.reiniciar();
     }
 
+    $onChanges(mudancas) {
+      if (mudancas.produto && this.produto) {
+        this.preencher(this.produto);
+      }
+    }
+
     reiniciar() {
       this.imagens.forEach((imagem) => URL.revokeObjectURL(imagem.url));
       this.form = {
+        id: null,
         nome: '',
         sku: '',
-        categoria: null,
         modelo: null,
         preco: null,
         precoPromocional: null,
@@ -45,6 +51,21 @@
       };
       this.imagens = [];
       this.variacoes = {};
+    }
+
+    // Edição: só os dados básicos, no mesmo formato do cadastro.
+    preencher(produto) {
+      this.reiniciar();
+      this.form = {
+        id: produto.id,
+        nome: produto.nome,
+        sku: produto.sku || '',
+        modelo: produto.modelo,
+        preco: produto.preco,
+        precoPromocional: produto.precoPromocional,
+        status: produto.status,
+        descricao: produto.descricao || ''
+      };
     }
 
     aoFechar() {
@@ -62,10 +83,13 @@
         return;
       }
       this.salvando = true;
-      const produto = Object.assign({}, this.form, {
-        imagens: this.imagens.map((imagem) => imagem.file),
-        variacoes: angular.copy(this.variacoes)
-      });
+      let produto = Object.assign({}, this.form);
+      if (!this.form.id) {
+        produto = Object.assign(produto, {
+          imagens: this.imagens.map((imagem) => imagem.file),
+          variacoes: angular.copy(this.variacoes)
+        });
+      }
       this.$q.when(this.onSalvar({ produto: produto }))
         .catch(angular.noop)
         .finally(() => {

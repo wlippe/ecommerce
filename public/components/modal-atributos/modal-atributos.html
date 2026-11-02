@@ -17,7 +17,7 @@
            ng-class="{ 'management-item-editando': $ctrl.tamanhoEmEdicao === $index }">
 
         <div class="management-item-conteudo" ng-if="$ctrl.tamanhoEmEdicao !== $index">
-          <span class="management-item-texto">{{ t.name }}</span>
+          <span class="management-item-texto">{{ t.nome }}</span>
           <div class="management-item-acoes">
             <button type="button" class="btn btn-sm btn-icon" aria-label="Editar tamanho" title="Editar"
                     ng-click="$ctrl.iniciarEdicaoTamanho($index)"><i class="bi bi-pencil"></i></button>
@@ -59,7 +59,7 @@
 
         <div class="management-item-conteudo" ng-if="$ctrl.modelagemEmEdicao !== $index">
           <span class="management-item-icone"><i class="bi bi-tag"></i></span>
-          <span class="management-item-texto">{{ m.name }}</span>
+          <span class="management-item-texto">{{ m.nome }}</span>
           <div class="management-item-acoes">
             <button type="button" class="btn btn-sm btn-icon" aria-label="Editar modelagem" title="Editar"
                     ng-click="$ctrl.iniciarEdicaoModelagem($index)"><i class="bi bi-pencil"></i></button>
@@ -105,7 +105,7 @@
 
         <div class="management-item-conteudo" ng-if="$ctrl.corEmEdicao !== $index">
           <span class="management-item-amostra" ng-style="{ 'background-color': c.hex }"></span>
-          <span class="management-item-texto">{{ c.name }}</span>
+          <span class="management-item-texto">{{ c.nome }}</span>
           <small class="text-muted text-uppercase">{{ c.hex }}</small>
           <div class="management-item-acoes">
             <button type="button" class="btn btn-sm btn-icon" aria-label="Editar cor" title="Editar"

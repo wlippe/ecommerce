@@ -62,7 +62,7 @@
     iniciarEdicaoTamanho(indice) {
       this.cancelarEdicoes();
       this.tamanhoEmEdicao = indice;
-      this.tamanhoEditado = this.tamanhos[indice].name;
+      this.tamanhoEditado = this.tamanhos[indice].nome;
     }
 
     salvarEdicaoTamanho(indice) {
@@ -88,7 +88,7 @@
     iniciarEdicaoModelagem(indice) {
       this.cancelarEdicoes();
       this.modelagemEmEdicao = indice;
-      this.modelagemEditada = this.modelagens[indice].name;
+      this.modelagemEditada = this.modelagens[indice].nome;
     }
 
     salvarEdicaoModelagem(indice) {
@@ -114,7 +114,7 @@
     iniciarEdicaoCor(indice) {
       this.cancelarEdicoes();
       this.corEmEdicao = indice;
-      this.corEditada = { nome: this.cores[indice].name, hex: this.cores[indice].hex };
+      this.corEditada = { nome: this.cores[indice].nome, hex: this.cores[indice].hex };
     }
 
     salvarEdicaoCor(indice) {

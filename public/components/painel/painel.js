@@ -8,7 +8,7 @@
     atributos: 'Tamanhos e cores'
   };
 
-  const OPCOES = ['tamanhos', 'cores', 'modelos', 'categorias'];
+  const OPCOES = ['tamanhos', 'cores', 'modelos'];
 
   angular
     .module('luci.painel-view', ['luci.core'])
@@ -39,7 +39,6 @@
       this.tamanhos = [];
       this.cores = [];
       this.modelos = [];
-      this.categorias = [];
 
       this.usuario = null;
       this.iniciais = 'AD';
@@ -48,6 +47,7 @@
       this.titulo = SECOES.dashboard;
       this.menuAberto = false;
       this.modais = { produto: false, estoque: false, atributos: false };
+      this.produtoEmEdicao = null;
       this.notificacao = null;
 
       $scope.$on('$locationChangeSuccess', () => this.lerSecao());
@@ -109,6 +109,19 @@
 
     fecharModal(nome) {
       this.modais[nome] = false;
+      if (nome === 'produto') {
+        this.produtoEmEdicao = null;
+      }
+    }
+
+    novoProduto() {
+      this.produtoEmEdicao = null;
+      this.abrirModal('produto');
+    }
+
+    editarProduto(produto) {
+      this.produtoEmEdicao = produto;
+      this.abrirModal('produto');
     }
 
     gerenciarOpcoes() {
@@ -142,8 +155,15 @@
       });
     }
 
+    // Com id é edição dos dados básicos; sem id é cadastro completo (imagens e variações).
     salvarProduto(produto) {
-      return this.executar(this.adminService.cadastrarProduto(produto), 'Produto cadastrado.').then(() => {
+      let requisicao;
+      if (produto.id) {
+        requisicao = this.executar(this.adminService.alterarProduto(produto), 'Produto atualizado.');
+      } else {
+        requisicao = this.executar(this.adminService.cadastrarProduto(produto), 'Produto cadastrado.');
+      }
+      return requisicao.then(() => {
         this.modais.produto = false;
         this.carregarDados();
       });

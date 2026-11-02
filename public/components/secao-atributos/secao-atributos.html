@@ -8,7 +8,7 @@
       <app-card-painel class="h-100" titulo="Tamanhos cadastrados" subtitulo="Opções disponíveis para as camisetas" corpo-classe="py-3">
         <card-acao><i class="bi bi-rulers fs-5 icone-lilac"></i></card-acao>
         <div class="management-list">
-          <app-pilula ng-repeat="t in $ctrl.tamanhos track by t.id" texto="{{ t.name }}"></app-pilula>
+          <app-pilula ng-repeat="t in $ctrl.tamanhos track by t.id" texto="{{ t.nome }}"></app-pilula>
           <span class="text-secondary small" ng-if="!$ctrl.tamanhos.length">Nenhum tamanho cadastrado.</span>
         </div>
       </app-card-painel>
@@ -17,7 +17,7 @@
       <app-card-painel class="h-100" titulo="Cores cadastradas" subtitulo="Cores usadas na vitrine e no estoque" corpo-classe="py-3">
         <card-acao><i class="bi bi-palette fs-5 icone-peach"></i></card-acao>
         <div class="management-list">
-          <app-pilula ng-repeat="c in $ctrl.cores track by c.id" texto="{{ c.name }}" cor="{{ c.hex }}"></app-pilula>
+          <app-pilula ng-repeat="c in $ctrl.cores track by c.id" texto="{{ c.nome }}" cor="{{ c.hex }}"></app-pilula>
           <span class="text-secondary small" ng-if="!$ctrl.cores.length">Nenhuma cor cadastrada.</span>
         </div>
       </app-card-painel>

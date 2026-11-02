@@ -49,8 +49,8 @@
     }
 
     ajustarPadroes() {
-      const cores = (this.cores || []).map((cor) => cor.name);
-      const tamanhos = (this.tamanhos || []).map((tamanho) => tamanho.name);
+      const cores = (this.cores || []).map((cor) => cor.nome);
+      const tamanhos = (this.tamanhos || []).map((tamanho) => tamanho.nome);
       if (cores.indexOf(this.form.cor) === -1) {
         this.form.cor = cores[0] || null;
       }

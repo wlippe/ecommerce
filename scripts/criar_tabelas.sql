@@ -26,12 +26,6 @@ CREATE TABLE cor (
     CONSTRAINT uq_cor_nome UNIQUE (nome)
 ) ENGINE=InnoDB;
 
-CREATE TABLE categoria (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(50) NOT NULL,
-    CONSTRAINT uq_categoria_nome UNIQUE (nome)
-) ENGINE=InnoDB;
-
 -- Usuários (tipo: 0 admin, 1 cliente)
 
 CREATE TABLE usuario (
@@ -50,7 +44,6 @@ CREATE TABLE produto (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     sku VARCHAR(30) NULL,
-    id_categoria INT NULL,
     id_modelo INT NULL,
     preco DECIMAL(10,2) NOT NULL,
     preco_promocional DECIMAL(10,2) NULL,
@@ -59,7 +52,6 @@ CREATE TABLE produto (
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_produto_sku UNIQUE (sku),
-    CONSTRAINT fk_produto_categoria FOREIGN KEY (id_categoria) REFERENCES categoria(id),
     CONSTRAINT fk_produto_modelo FOREIGN KEY (id_modelo) REFERENCES modelo(id),
     CONSTRAINT ck_produto_preco CHECK (preco >= 0),
     CONSTRAINT ck_produto_preco_promocional CHECK (preco_promocional IS NULL OR preco_promocional >= 0)
