@@ -19,7 +19,7 @@ class ModelResumoPainel implements JsonSerializable {
     private $semEstoque = 0;
     private $variacoesBaixas = 0;
     private $variacoesSem = 0;
-    private $limite = ModelProdutoVariacao::LIMITE_ESTOQUE_BAIXO;
+    private $limite = ModelVariacao::LIMITE_ESTOQUE_BAIXO;
 
     public function getProdutos() {
         return $this->produtos;

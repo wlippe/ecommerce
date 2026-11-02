@@ -8,7 +8,7 @@ namespace Model;
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ModelEstoqueMovimentacao {
+class ModelEstoque {
 
     const TIPO_ENTRADA = 1;
     const TIPO_SAIDA = 2;

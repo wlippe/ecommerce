@@ -60,8 +60,8 @@ class PersistenciaProduto extends PersistenciaPadrao {
      */
     public function carregarRelacionamentos($produtos) {
         $persistenciaModelo = new PersistenciaModelo();
-        $persistenciaVariacao = new PersistenciaProdutoVariacao();
-        $persistenciaImagem = new PersistenciaProdutoImagem();
+        $persistenciaVariacao = new PersistenciaVariacao();
+        $persistenciaImagem = new PersistenciaImagem();
         $ids = [];
         foreach ($produtos as $produto) {
             $ids[] = (int) $produto->getId();

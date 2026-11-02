@@ -11,7 +11,7 @@ use ReturnTypeWillChange;
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ModelProdutoVariacao implements JsonSerializable {
+class ModelVariacao implements JsonSerializable {
 
     const LIMITE_ESTOQUE_BAIXO = 5;
     const QUANTIDADE_MAXIMA = 999999;

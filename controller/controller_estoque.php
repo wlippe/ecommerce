@@ -2,13 +2,13 @@
 
 namespace Controller;
 
-use Model\ModelEstoqueMovimentacao;
-use Model\ModelProdutoVariacao;
+use Model\ModelEstoque;
+use Model\ModelVariacao;
 use Persistencia\PersistenciaCor;
-use Persistencia\PersistenciaEstoqueMovimentacao;
+use Persistencia\PersistenciaEstoque;
 use Persistencia\PersistenciaProduto;
-use Persistencia\PersistenciaProdutoVariacao;
 use Persistencia\PersistenciaTamanho;
+use Persistencia\PersistenciaVariacao;
 use Throwable;
 use Utils\Conexao;
 use Utils\HttpStatus;
@@ -109,13 +109,13 @@ class ControllerEstoque extends ControllerPadrao {
     private function lerMovimentacao($validate) {
         $tipo = $this->getInteiro("tipo");
         if ($tipo === null) {
-            $tipo = ModelEstoqueMovimentacao::getTipoPorDescricao($this->getTexto("tipo"));
+            $tipo = ModelEstoque::getTipoPorDescricao($this->getTexto("tipo"));
         }
         $quantidade = $this->getInteiro("quantidade");
         $referencia = $this->getTexto("referencia");
         $observacoes = $this->getTexto("observacoes");
 
-        $movimentacao = new ModelEstoqueMovimentacao();
+        $movimentacao = new ModelEstoque();
         $movimentacao->setTipo($tipo);
         $movimentacao->setQuantidade($quantidade);
         $movimentacao->setReferencia($referencia);
@@ -123,12 +123,12 @@ class ControllerEstoque extends ControllerPadrao {
         $movimentacao->setIdUsuario($this->getIdUsuarioLogado());
 
         $validate->required("tipo", $tipo)->required("quantidade", $quantidade);
-        if ($tipo !== null && !ModelEstoqueMovimentacao::isTipoValido($tipo)) {
+        if ($tipo !== null && !ModelEstoque::isTipoValido($tipo)) {
             $validate->addError("tipo", "Selecione entrada, saída ou ajuste de inventário.");
         }
-        if ($tipo !== null && ModelEstoqueMovimentacao::isTipoValido($tipo)) {
+        if ($tipo !== null && ModelEstoque::isTipoValido($tipo)) {
             $validate->minValor("quantidade", $quantidade, $movimentacao->getQuantidadeMinima());
-            $validate->maxValor("quantidade", $quantidade, ModelProdutoVariacao::QUANTIDADE_MAXIMA);
+            $validate->maxValor("quantidade", $quantidade, ModelVariacao::QUANTIDADE_MAXIMA);
         }
         $validate->max("referencia", $referencia, self::TAMANHO_REFERENCIA)->max("observacoes", $observacoes, self::TAMANHO_OBSERVACOES);
         return $movimentacao;
@@ -144,7 +144,7 @@ class ControllerEstoque extends ControllerPadrao {
         }
 
         try {
-            $persistenciaVariacao = new PersistenciaProdutoVariacao();
+            $persistenciaVariacao = new PersistenciaVariacao();
             $criada = true;
             if (!$movimentacao->isSaida()) {
                 $criada = $persistenciaVariacao->criarSeNaoExistir($produto->getId(), $cor->getId(), $tamanho->getId());
@@ -163,8 +163,8 @@ class ControllerEstoque extends ControllerPadrao {
                 if ($saldo < 0) {
                     $validate->addError("quantidade", "A saída (" . $movimentacao->getQuantidade() . ") é maior que o estoque atual ($atual).");
                 }
-                if ($saldo > ModelProdutoVariacao::QUANTIDADE_MAXIMA) {
-                    $validate->addError("quantidade", "O estoque resultante passa do limite de " . ModelProdutoVariacao::QUANTIDADE_MAXIMA . " unidades.");
+                if ($saldo > ModelVariacao::QUANTIDADE_MAXIMA) {
+                    $validate->addError("quantidade", "O estoque resultante passa do limite de " . ModelVariacao::QUANTIDADE_MAXIMA . " unidades.");
                 }
             }
 
@@ -172,8 +172,8 @@ class ControllerEstoque extends ControllerPadrao {
                 $variacao->setQuantidade($saldo);
                 $movimentacao->setIdVariacao($variacao->getId());
                 $movimentacao->setSaldoResultante($saldo);
-                $persistenciaMovimentacao = new PersistenciaEstoqueMovimentacao();
-                if ($persistenciaVariacao->altera($variacao) && $persistenciaMovimentacao->insere($movimentacao) !== null && Conexao::confirmarTransacao()) {
+                $persistenciaEstoque = new PersistenciaEstoque();
+                if ($persistenciaVariacao->altera($variacao) && $persistenciaEstoque->insere($movimentacao) !== null && Conexao::confirmarTransacao()) {
                     return $variacao;
                 }
             }

@@ -2,21 +2,21 @@
 
 namespace Persistencia;
 
-use Model\ModelProdutoImagem;
+use Model\ModelImagem;
 
 /**
  * Persistência das imagens dos produtos.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class PersistenciaProdutoImagem extends PersistenciaPadrao {
+class PersistenciaImagem extends PersistenciaPadrao {
 
     public function getModelClass() {
-        return ModelProdutoImagem::class;
+        return ModelImagem::class;
     }
 
     public function getTable() {
-        return "produto_imagem";
+        return "imagem";
     }
 
     public function setRelacionamento() {
@@ -30,7 +30,7 @@ class PersistenciaProdutoImagem extends PersistenciaPadrao {
      * Retorna as imagens do produto com a capa primeiro.
      */
     public function getByProduto($idProduto) {
-        $sql = "SELECT * FROM produto_imagem WHERE id_produto = :id_produto ORDER BY ordem, id";
+        $sql = "SELECT * FROM imagem WHERE id_produto = :id_produto ORDER BY ordem, id";
         return $this->getModelsBySql($sql, [":id_produto" => (int) $idProduto]);
     }
 
@@ -44,7 +44,7 @@ class PersistenciaProdutoImagem extends PersistenciaPadrao {
         }
 
         $parametros = $this->getParametrosIds($idsProduto);
-        $sql = "SELECT * FROM produto_imagem WHERE id_produto IN (" . implode(", ", array_keys($parametros)) . ")"
+        $sql = "SELECT * FROM imagem WHERE id_produto IN (" . implode(", ", array_keys($parametros)) . ")"
             . " ORDER BY id_produto, ordem, id";
         foreach ($this->getModelsBySql($sql, $parametros) as $imagem) {
             $mapa[(int) $imagem->getIdProduto()][] = $imagem;

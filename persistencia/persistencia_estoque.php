@@ -2,21 +2,21 @@
 
 namespace Persistencia;
 
-use Model\ModelEstoqueMovimentacao;
+use Model\ModelEstoque;
 
 /**
  * Persistência do histórico de movimentações de estoque.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class PersistenciaEstoqueMovimentacao extends PersistenciaPadrao {
+class PersistenciaEstoque extends PersistenciaPadrao {
 
     public function getModelClass() {
-        return ModelEstoqueMovimentacao::class;
+        return ModelEstoque::class;
     }
 
     public function getTable() {
-        return "estoque_movimentacao";
+        return "estoque";
     }
 
     public function setRelacionamento() {
@@ -35,7 +35,7 @@ class PersistenciaEstoqueMovimentacao extends PersistenciaPadrao {
      * Retorna o histórico da variação, da movimentação mais recente para a mais antiga.
      */
     public function getByVariacao($idVariacao) {
-        $sql = "SELECT * FROM estoque_movimentacao WHERE id_variacao = :id_variacao ORDER BY criado_em DESC, id DESC";
+        $sql = "SELECT * FROM estoque WHERE id_variacao = :id_variacao ORDER BY criado_em DESC, id DESC";
         return $this->getModelsBySql($sql, [":id_variacao" => (int) $idVariacao]);
     }
 

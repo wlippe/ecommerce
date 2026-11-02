@@ -59,31 +59,31 @@ CREATE TABLE produto (
 
 -- Imagens do produto (ordem 0 = capa; arquivo é o nome gerado no upload)
 
-CREATE TABLE produto_imagem (
+CREATE TABLE imagem (
     id INT AUTO_INCREMENT PRIMARY KEY,
     id_produto INT NOT NULL,
     arquivo VARCHAR(100) NOT NULL,
     ordem INT NOT NULL DEFAULT 0,
-    CONSTRAINT fk_produto_imagem_produto FOREIGN KEY (id_produto) REFERENCES produto(id) ON DELETE CASCADE
+    CONSTRAINT fk_imagem_produto FOREIGN KEY (id_produto) REFERENCES produto(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Variações: estoque por produto x cor x tamanho
 
-CREATE TABLE produto_variacao (
+CREATE TABLE variacao (
     id INT AUTO_INCREMENT PRIMARY KEY,
     id_produto INT NOT NULL,
     id_cor INT NOT NULL,
     id_tamanho INT NOT NULL,
     quantidade INT UNSIGNED NOT NULL DEFAULT 0,
-    CONSTRAINT uq_produto_variacao UNIQUE (id_produto, id_cor, id_tamanho),
-    CONSTRAINT fk_produto_variacao_produto FOREIGN KEY (id_produto) REFERENCES produto(id) ON DELETE CASCADE,
-    CONSTRAINT fk_produto_variacao_cor FOREIGN KEY (id_cor) REFERENCES cor(id),
-    CONSTRAINT fk_produto_variacao_tamanho FOREIGN KEY (id_tamanho) REFERENCES tamanho(id)
+    CONSTRAINT uq_variacao UNIQUE (id_produto, id_cor, id_tamanho),
+    CONSTRAINT fk_variacao_produto FOREIGN KEY (id_produto) REFERENCES produto(id) ON DELETE CASCADE,
+    CONSTRAINT fk_variacao_cor FOREIGN KEY (id_cor) REFERENCES cor(id),
+    CONSTRAINT fk_variacao_tamanho FOREIGN KEY (id_tamanho) REFERENCES tamanho(id)
 ) ENGINE=InnoDB;
 
--- Movimentações de estoque (tipo: 1 entrada, 2 saída, 3 ajuste de inventário)
+-- Estoque: movimentações das variações (tipo: 1 entrada, 2 saída, 3 ajuste de inventário)
 
-CREATE TABLE estoque_movimentacao (
+CREATE TABLE estoque (
     id INT AUTO_INCREMENT PRIMARY KEY,
     id_variacao INT NOT NULL,
     id_usuario INT NOT NULL,
@@ -93,19 +93,19 @@ CREATE TABLE estoque_movimentacao (
     referencia VARCHAR(100) NULL,
     observacoes TEXT NULL,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_estoque_movimentacao_variacao FOREIGN KEY (id_variacao) REFERENCES produto_variacao(id) ON DELETE CASCADE,
-    CONSTRAINT fk_estoque_movimentacao_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
-    CONSTRAINT ck_estoque_movimentacao_tipo CHECK (tipo IN (1, 2, 3))
+    CONSTRAINT fk_estoque_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE CASCADE,
+    CONSTRAINT fk_estoque_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
+    CONSTRAINT ck_estoque_tipo CHECK (tipo IN (1, 2, 3))
 ) ENGINE=InnoDB;
 
--- Tentativas de login que falharam (bloqueio de 15 minutos após repetidas falhas)
+-- Histórico de logins no painel (sucessos e falhas). Falhas repetidas bloqueiam por 15 minutos
 
-CREATE TABLE tentativa_login (
+CREATE TABLE login (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(150) NOT NULL,
     ip VARCHAR(45) NOT NULL,
+    sucesso TINYINT(1) NOT NULL DEFAULT 0,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX ix_tentativa_login_email_ip (email, ip, criado_em),
-    INDEX ix_tentativa_login_ip (ip, criado_em),
-    INDEX ix_tentativa_login_criado_em (criado_em)
+    INDEX ix_login_email_ip (email, ip, sucesso, criado_em),
+    INDEX ix_login_ip (ip, sucesso, criado_em)
 ) ENGINE=InnoDB;

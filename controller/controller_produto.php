@@ -2,11 +2,11 @@
 
 namespace Controller;
 
+use Model\ModelImagem;
 use Model\ModelProduto;
-use Model\ModelProdutoImagem;
+use Persistencia\PersistenciaImagem;
 use Persistencia\PersistenciaModelo;
 use Persistencia\PersistenciaProduto;
-use Persistencia\PersistenciaProdutoImagem;
 use Throwable;
 use Utils\Conexao;
 use Utils\HttpStatus;
@@ -113,7 +113,7 @@ class ControllerProduto extends ControllerPadrao {
             return;
         }
 
-        $persistenciaImagem = new PersistenciaProdutoImagem();
+        $persistenciaImagem = new PersistenciaImagem();
         $imagens = $persistenciaImagem->getByProduto($id);
         if (!$persistencia->delete($produto)) {
             $this->responderErro("Não foi possível remover o produto. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
@@ -213,7 +213,7 @@ class ControllerProduto extends ControllerPadrao {
         $gravadas = [];
         try {
             $persistenciaProduto = new PersistenciaProduto();
-            $persistenciaImagem = new PersistenciaProdutoImagem();
+            $persistenciaImagem = new PersistenciaImagem();
             $sucesso = $persistenciaProduto->insere($produto) !== null;
 
             foreach ($imagens as $ordem => $arquivo) {
@@ -223,7 +223,7 @@ class ControllerProduto extends ControllerPadrao {
                 }
                 if ($sucesso) {
                     $gravadas[] = $nome;
-                    $imagem = new ModelProdutoImagem();
+                    $imagem = new ModelImagem();
                     $imagem->setIdProduto($produto->getId());
                     $imagem->setArquivo($nome);
                     $imagem->setOrdem($ordem);
@@ -258,7 +258,7 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     private function getDiretorioImagens() {
-        return DIR_ROOT . ModelProdutoImagem::PASTA;
+        return DIR_ROOT . ModelImagem::PASTA;
     }
 
 }

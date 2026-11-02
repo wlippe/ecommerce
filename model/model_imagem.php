@@ -7,7 +7,7 @@ namespace Model;
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ModelProdutoImagem {
+class ModelImagem {
 
     const ORDEM_CAPA = 0;
     const PASTA = "/public/img/produto";

@@ -2,7 +2,7 @@
 
 namespace Persistencia;
 
-use Model\ModelProdutoVariacao;
+use Model\ModelVariacao;
 use Utils\Query;
 
 /**
@@ -10,14 +10,14 @@ use Utils\Query;
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class PersistenciaProdutoVariacao extends PersistenciaPadrao {
+class PersistenciaVariacao extends PersistenciaPadrao {
 
     public function getModelClass() {
-        return ModelProdutoVariacao::class;
+        return ModelVariacao::class;
     }
 
     public function getTable() {
-        return "produto_variacao";
+        return "variacao";
     }
 
     public function setRelacionamento() {
@@ -43,7 +43,7 @@ class PersistenciaProdutoVariacao extends PersistenciaPadrao {
         $tamanhos = $persistenciaTamanho->getMapaPorId();
 
         $parametros = $this->getParametrosIds($idsProduto);
-        $sql = "SELECT * FROM produto_variacao WHERE id_produto IN (" . implode(", ", array_keys($parametros)) . ")"
+        $sql = "SELECT * FROM variacao WHERE id_produto IN (" . implode(", ", array_keys($parametros)) . ")"
             . " ORDER BY id_produto, id_cor, id_tamanho";
         foreach ($this->getModelsBySql($sql, $parametros) as $variacao) {
             $this->carregarCorTamanho($variacao, $cores, $tamanhos);
@@ -69,7 +69,7 @@ class PersistenciaProdutoVariacao extends PersistenciaPadrao {
      * Retorna as variações do produto.
      */
     public function getByProduto($idProduto) {
-        $sql = "SELECT * FROM produto_variacao WHERE id_produto = :id_produto ORDER BY id_cor, id_tamanho";
+        $sql = "SELECT * FROM variacao WHERE id_produto = :id_produto ORDER BY id_cor, id_tamanho";
         return $this->getModelsBySql($sql, [":id_produto" => (int) $idProduto]);
     }
 
@@ -78,7 +78,7 @@ class PersistenciaProdutoVariacao extends PersistenciaPadrao {
      * evitando chave duplicada quando duas entradas da mesma variação chegam juntas.
      */
     public function criarSeNaoExistir($idProduto, $idCor, $idTamanho) {
-        $sql = "INSERT INTO produto_variacao (id_produto, id_cor, id_tamanho, quantidade)"
+        $sql = "INSERT INTO variacao (id_produto, id_cor, id_tamanho, quantidade)"
             . " VALUES (:id_produto, :id_cor, :id_tamanho, 0) ON DUPLICATE KEY UPDATE id = id";
         $query = new Query();
         return $query->executeSql($sql, [
@@ -93,7 +93,7 @@ class PersistenciaProdutoVariacao extends PersistenciaPadrao {
      * Com $bloquear, trava a linha até o fim da transação (SELECT ... FOR UPDATE), para movimentar estoque.
      */
     public function getByProdutoCorTamanho($idProduto, $idCor, $idTamanho, $bloquear = false) {
-        $sql = "SELECT * FROM produto_variacao WHERE id_produto = :id_produto AND id_cor = :id_cor AND id_tamanho = :id_tamanho";
+        $sql = "SELECT * FROM variacao WHERE id_produto = :id_produto AND id_cor = :id_cor AND id_tamanho = :id_tamanho";
         if ($bloquear) {
             $sql .= " FOR UPDATE";
         }

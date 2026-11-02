@@ -2,8 +2,8 @@
 
 namespace Controller;
 
-use Model\ModelTentativaLogin;
-use Persistencia\PersistenciaTentativaLogin;
+use Model\ModelLogin;
+use Persistencia\PersistenciaLogin;
 use Persistencia\PersistenciaUsuario;
 use Utils\Criptografia;
 use Utils\Sessao;
@@ -42,12 +42,12 @@ class ControllerLogin extends ControllerPadrao {
             return;
         }
 
-        $emailTentativa = mb_substr((string) $email, 0, ModelTentativaLogin::TAMANHO_EMAIL);
+        $emailLogin = mb_substr((string) $email, 0, ModelLogin::TAMANHO_EMAIL);
         $ip = $this->getRequest()->getIp();
-        $persistenciaTentativa = new PersistenciaTentativaLogin();
-        $falhasEmailIp = $persistenciaTentativa->contarRecentesPorEmailIp($emailTentativa, $ip);
-        $falhasIp = $persistenciaTentativa->contarRecentesPorIp($ip);
-        if (ModelTentativaLogin::isBloqueado($falhasEmailIp, $falhasIp)) {
+        $persistenciaLogin = new PersistenciaLogin();
+        $falhasEmailIp = $persistenciaLogin->contarFalhasRecentesPorEmailIp($emailLogin, $ip);
+        $falhasIp = $persistenciaLogin->contarFalhasRecentesPorIp($ip);
+        if (ModelLogin::isBloqueado($falhasEmailIp, $falhasIp)) {
             $this->redirecionar(self::ROTA_LOGIN_BLOQUEADO);
             return;
         }
@@ -59,11 +59,13 @@ class ControllerLogin extends ControllerPadrao {
         }
         if ($usuario === null) {
             Criptografia::verificarSenha($senha, self::HASH_FICTICIO);
-            $this->registrarFalha($persistenciaTentativa, $emailTentativa, $ip);
+            $this->registrarLogin($persistenciaLogin, $emailLogin, $ip, false);
+            $this->redirecionar(self::ROTA_LOGIN_ERRO);
             return;
         }
         if (!Criptografia::verificarSenha($senha, $usuario->getSenha()) || !$usuario->isAdmin()) {
-            $this->registrarFalha($persistenciaTentativa, $emailTentativa, $ip);
+            $this->registrarLogin($persistenciaLogin, $emailLogin, $ip, false);
+            $this->redirecionar(self::ROTA_LOGIN_ERRO);
             return;
         }
 
@@ -71,21 +73,20 @@ class ControllerLogin extends ControllerPadrao {
             $usuario->setSenha(Criptografia::gerarHash($senha));
             $persistencia->altera($usuario);
         }
-        $persistenciaTentativa->removerPorEmailIp($emailTentativa, $ip);
+        $this->registrarLogin($persistenciaLogin, $emailLogin, $ip, true);
         Sessao::iniciarUsuario($usuario->getId());
         $this->redirecionar(self::ROTA_PAINEL);
     }
 
     /**
-     * Grava a falha, limpa as que já saíram da janela de bloqueio e volta para o login com erro.
+     * Grava o login no histórico (e-mail, IP e se deu certo); dia e hora vêm do banco.
      */
-    private function registrarFalha($persistenciaTentativa, $email, $ip) {
-        $tentativa = new ModelTentativaLogin();
-        $tentativa->setEmail($email);
-        $tentativa->setIp($ip);
-        $persistenciaTentativa->insere($tentativa);
-        $persistenciaTentativa->removerAntigas();
-        $this->redirecionar(self::ROTA_LOGIN_ERRO);
+    private function registrarLogin($persistenciaLogin, $email, $ip, $sucesso) {
+        $login = new ModelLogin();
+        $login->setEmail($email);
+        $login->setIp($ip);
+        $login->setSucesso($sucesso);
+        $persistenciaLogin->insere($login);
     }
 
     /**

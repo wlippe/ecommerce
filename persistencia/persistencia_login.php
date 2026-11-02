@@ -1,0 +1,76 @@
+<?php
+
+namespace Persistencia;
+
+use Model\ModelLogin;
+use Utils\Query;
+
+/**
+ * Persistência do histórico de logins (sucessos e falhas), usado também no limite de tentativas.
+ * As datas são comparadas no próprio banco (NOW()), o mesmo relógio que grava criado_em.
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
+class PersistenciaLogin extends PersistenciaPadrao {
+
+    public function getModelClass() {
+        return ModelLogin::class;
+    }
+
+    public function getTable() {
+        return "login";
+    }
+
+    public function setRelacionamento() {
+        $this->addColuna("id")->primaryKey()->autoIncrement();
+        $this->addColuna("email")->notNull();
+        $this->addColuna("ip")->notNull();
+        $this->addColuna("sucesso")->notNull();
+        $this->addColuna("criado_em", "criadoEm")->somenteLeitura();
+    }
+
+    /**
+     * Falhas do e-mail no IP dentro da janela de bloqueio, contadas a partir do último sucesso do par.
+     */
+    public function contarFalhasRecentesPorEmailIp($email, $ip) {
+        $sql = "SELECT COUNT(*) AS total FROM login"
+            . " WHERE email = :email AND ip = :ip AND sucesso = 0"
+            . " AND criado_em >= NOW() - INTERVAL :minutos MINUTE"
+            . " AND id > (SELECT COALESCE(MAX(id), 0) FROM login WHERE email = :email_sucesso AND ip = :ip_sucesso AND sucesso = 1)";
+        return $this->contar($sql, [
+            ":email" => (string) $email,
+            ":ip" => (string) $ip,
+            ":minutos" => ModelLogin::MINUTOS_BLOQUEIO,
+            ":email_sucesso" => (string) $email,
+            ":ip_sucesso" => (string) $ip
+        ]);
+    }
+
+    /**
+     * Falhas do IP, em qualquer e-mail, dentro da janela de bloqueio, contadas a partir do último sucesso do IP.
+     */
+    public function contarFalhasRecentesPorIp($ip) {
+        $sql = "SELECT COUNT(*) AS total FROM login"
+            . " WHERE ip = :ip AND sucesso = 0"
+            . " AND criado_em >= NOW() - INTERVAL :minutos MINUTE"
+            . " AND id > (SELECT COALESCE(MAX(id), 0) FROM login WHERE ip = :ip_sucesso AND sucesso = 1)";
+        return $this->contar($sql, [
+            ":ip" => (string) $ip,
+            ":minutos" => ModelLogin::MINUTOS_BLOQUEIO,
+            ":ip_sucesso" => (string) $ip
+        ]);
+    }
+
+    /**
+     * Executa um SELECT COUNT(*) AS total e devolve o número (0 se falhar).
+     */
+    private function contar($sql, $parametros) {
+        $query = new Query();
+        $linha = $query->fetch($sql, $parametros);
+        if ($linha === null) {
+            return 0;
+        }
+        return (int) $linha["total"];
+    }
+
+}

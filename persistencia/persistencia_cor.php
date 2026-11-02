@@ -45,7 +45,7 @@ class PersistenciaCor extends PersistenciaPadrao {
      */
     public function isEmUso($id) {
         $query = new Query();
-        $linha = $query->fetch("SELECT 1 FROM produto_variacao WHERE id_cor = :id LIMIT 1", [":id" => (int) $id]);
+        $linha = $query->fetch("SELECT 1 FROM variacao WHERE id_cor = :id LIMIT 1", [":id" => (int) $id]);
         return $linha !== null;
     }
 

@@ -2,8 +2,8 @@
 
 namespace Controller;
 
-use Model\ModelProdutoVariacao;
 use Model\ModelResumoPainel;
+use Model\ModelVariacao;
 use Persistencia\PersistenciaProduto;
 
 /**
@@ -33,7 +33,7 @@ class ControllerDashboard extends ControllerPadrao {
             $unidades += $total;
             if ($total <= 0) {
                 $produtosSem++;
-            } else if ($total <= ModelProdutoVariacao::LIMITE_ESTOQUE_BAIXO) {
+            } else if ($total <= ModelVariacao::LIMITE_ESTOQUE_BAIXO) {
                 $produtosBaixos++;
             }
 
