@@ -19,17 +19,17 @@
         </div>
         <div class="col-md-3">
           <label class="form-label" for="produtoSku">Código / SKU</label>
-          <input id="produtoSku" class="form-control" name="sku" placeholder="Ex.: CAM-005" ng-model="$ctrl.form.sku">
+          <input id="produtoSku" class="form-control" name="sku" maxlength="30" placeholder="Ex.: CAM-005" mascara-codigo ng-model="$ctrl.form.sku">
         </div>
         <div class="col-md-3">
           <label class="form-label" for="produtoPreco">Preço normal (R$) *</label>
-          <input id="produtoPreco" class="form-control" type="number" min="0" step=".01" name="preco" required
-                 placeholder="69,90" ng-model="$ctrl.form.preco">
+          <input id="produtoPreco" class="form-control" inputmode="numeric" name="preco" required
+                 placeholder="0,00" mascara-moeda ng-model="$ctrl.form.preco">
         </div>
         <div class="col-md-3">
           <label class="form-label" for="produtoPromo">Preço promocional (R$)</label>
-          <input id="produtoPromo" class="form-control" type="number" min="0" step=".01" name="preco_promocional"
-                 placeholder="Opcional" ng-model="$ctrl.form.precoPromocional">
+          <input id="produtoPromo" class="form-control" inputmode="numeric" name="preco_promocional"
+                 placeholder="Opcional" mascara-moeda ng-model="$ctrl.form.precoPromocional">
         </div>
         <div class="col-md-3">
           <label class="form-label" for="produtoModelo">Modelagem</label>

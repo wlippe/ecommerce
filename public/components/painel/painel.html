@@ -32,7 +32,8 @@
                    on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-produto>
 
 <app-modal-estoque aberto="$ctrl.modais.estoque" variacao="$ctrl.variacaoEmAjuste" produtos="$ctrl.produtos" tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
-                   on-fechar="$ctrl.fecharModal('estoque')" on-registrar="$ctrl.registrarMovimentacao(movimentacao)"></app-modal-estoque>
+                   on-fechar="$ctrl.fecharModal('estoque')" on-registrar="$ctrl.registrarMovimentacao(movimentacao)"
+                   on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-estoque>
 
 <app-modal-atributos aberto="$ctrl.modais.atributos" tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelos" cores="$ctrl.cores"
                      on-fechar="$ctrl.fecharModal('atributos')"

@@ -7,7 +7,7 @@
     <form class="d-flex gap-2 mb-3" ng-submit="$ctrl.adicionarTamanho()">
       <div class="col-sm-4">
         <input class="form-control" placeholder="Novo tamanho (ex.: PP)" maxlength="6" required aria-label="Novo tamanho"
-               ng-model="$ctrl.novoTamanho">
+               mascara-codigo ng-model="$ctrl.novoTamanho">
       </div>
       <button class="btn btn-accent text-nowrap" type="submit"><i class="bi bi-plus-lg me-1"></i>Adicionar</button>
     </form>
@@ -30,7 +30,7 @@
               ng-submit="$ctrl.salvarEdicaoTamanho($index)"
               ng-keydown="$event.keyCode === 27 && $ctrl.cancelarEdicaoTamanho()">
           <input class="form-control form-control-sm" maxlength="6" required
-                 aria-label="Editar tamanho" ng-model="$ctrl.tamanhoEditado">
+                 aria-label="Editar tamanho" mascara-codigo ng-model="$ctrl.tamanhoEditado">
           <div class="management-item-acoes">
             <button type="submit" class="btn btn-sm btn-icon btn-icon-sucesso" aria-label="Salvar edição" title="Salvar"><i class="bi bi-check-lg"></i></button>
             <button type="button" class="btn btn-sm btn-icon" aria-label="Cancelar edição" title="Cancelar"

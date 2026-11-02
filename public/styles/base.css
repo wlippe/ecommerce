@@ -103,3 +103,15 @@ body {
     transition: none !important;
   }
 }
+
+/* Campos numéricos sem as setas de aumentar/diminuir. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

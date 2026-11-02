@@ -14,7 +14,8 @@
         tamanhos: '<',
         cores: '<',
         onFechar: '&',
-        onRegistrar: '&'
+        onRegistrar: '&',
+        onAviso: '&'
       },
       controller: 'ModalEstoqueController'
     });
@@ -93,6 +94,11 @@
 
     enviar() {
       if (this.salvando) {
+        return;
+      }
+      const minima = this.quantidadeMinima();
+      if (this.form.quantidade === null || this.form.quantidade < minima) {
+        this.onAviso({ tipo: 'alerta', texto: 'Informe uma quantidade de pelo menos ' + minima + '.' });
         return;
       }
       this.salvando = true;
