@@ -1,22 +1,23 @@
 <?php
 
-namespace App\Model;
+namespace Model;
 
 /**
- * Modelo de usuário da aplicação.
+ * Usuário da aplicação (administrador ou cliente); a senha guardada é sempre o hash.
  * @author Walter Felipe Bachmann
  * @since 19/07/2023
  */
 class ModelUsuario {
 
+    const TIPO_ADMIN = 0;
+    const TIPO_CLIENTE = 1;
+
     private $id;
     private $nome;
     private $email;
     private $senha;
-    private $tipo;
-
-    const TIPO_ADMIN   = 0;
-    const TIPO_CLIENTE = 1;
+    private $tipo = self::TIPO_CLIENTE;
+    private $criadoEm;
 
     public function getId() {
         return $this->id;
@@ -31,46 +32,60 @@ class ModelUsuario {
         return $this->nome;
     }
 
-    public function setNome($value) {
-        $this->nome = $value;
+    public function setNome($nome) {
+        $this->nome = $nome;
+        return $this;
     }
 
     public function getEmail() {
         return $this->email;
     }
 
-    public function setEmail($email): void {
+    public function setEmail($email) {
         $this->email = $email;
+        return $this;
     }
 
     public function getSenha() {
         return $this->senha;
     }
 
-    public function setSenha($value) {
-        $this->senha = $value;
+    public function setSenha($senha) {
+        $this->senha = $senha;
+        return $this;
     }
 
     public function getTipo() {
         return $this->tipo;
     }
 
-    public function setTipo($value) {
-        $this->tipo = $value;
+    public function setTipo($tipo) {
+        $this->tipo = $tipo;
+        return $this;
+    }
+
+    public function getCriadoEm() {
+        return $this->criadoEm;
+    }
+
+    public function setCriadoEm($criadoEm) {
+        $this->criadoEm = $criadoEm;
+        return $this;
     }
 
     public function isAdmin() {
-        return $this->getTipo() == self::TIPO_ADMIN;
+        return (int) $this->tipo === self::TIPO_ADMIN;
     }
 
     public function isCliente() {
-        return $this->getTipo() == self::TIPO_CLIENTE;
+        return (int) $this->tipo === self::TIPO_CLIENTE;
     }
 
     public function getTipoDescricao() {
         if ($this->isAdmin()) {
             return "Administrador";
-        } else if ($this->isCliente()) {
+        }
+        if ($this->isCliente()) {
             return "Cliente";
         }
         return "";

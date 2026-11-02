@@ -16,6 +16,7 @@ class Coluna {
     private $primaryKey = false;
     private $foreignKey = false;
     private $autoIncrement = false;
+    private $somenteLeitura = false;
 
     public function getNomeBanco() {
         return $this->nomeBanco;
@@ -78,6 +79,18 @@ class Coluna {
 
     public function isAutoIncrement() {
         return $this->autoIncrement;
+    }
+
+    /**
+     * Coluna preenchida pelo banco (DEFAULT/ON UPDATE): é lida no select, mas fica fora do insert e do update.
+     */
+    public function somenteLeitura() {
+        $this->somenteLeitura = true;
+        return $this;
+    }
+
+    public function isSomenteLeitura() {
+        return $this->somenteLeitura;
     }
 
 }

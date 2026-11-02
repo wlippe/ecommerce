@@ -2,6 +2,11 @@
 
 namespace Model;
 
+/**
+ * Cor disponível para as variações dos produtos, com o tom em hexadecimal (#rrggbb).
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
 class ModelCor {
 
     private $id;

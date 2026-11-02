@@ -173,7 +173,7 @@ abstract class PersistenciaPadrao implements Persistencia {
         foreach ($this->colunas as $coluna) {
             $nomeModel = $coluna->getNomeModel();
             $getter = $this->getGetter($nomeModel);
-            if ($coluna->isAutoIncrement() || !method_exists($model, $getter)) {
+            if ($coluna->isAutoIncrement() || $coluna->isSomenteLeitura() || !method_exists($model, $getter)) {
                 continue;
             }
 
@@ -213,7 +213,7 @@ abstract class PersistenciaPadrao implements Persistencia {
         $parametros = [];
 
         foreach ($this->colunas as $coluna) {
-            if ($coluna->isPrimaryKey()) {
+            if ($coluna->isPrimaryKey() || $coluna->isSomenteLeitura()) {
                 continue;
             }
 
@@ -265,8 +265,15 @@ abstract class PersistenciaPadrao implements Persistencia {
         }
 
         $sql = "SELECT * FROM " . $this->getTable() . " WHERE $coluna = :$coluna";
+        return $this->getModelBySql($sql, [":$coluna" => $valor]);
+    }
+
+    /**
+     * Retorna como modelo o primeiro registro do SQL informado, ou null.
+     */
+    protected function getModelBySql($sql, $parametros = []) {
         $query = new Query();
-        $linha = $query->fetch($sql, [":$coluna" => $valor]);
+        $linha = $query->fetch($sql, $parametros);
         if ($linha !== null) {
             return $this->montarModel($linha);
         }

@@ -2,6 +2,11 @@
 
 namespace Model;
 
+/**
+ * Modelagem da camiseta (tipo de corte: T-shirt, Oversize, Slim...).
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
 class ModelModelo {
 
     private $id;

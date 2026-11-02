@@ -5,8 +5,9 @@ namespace Persistencia;
 use Model\ModelCor;
 
 /**
- * Persistencia de dados dos modelos de roupas.
+ * Persistência das cores das variações.
  * @author Walter Felipe Bachmann
+ * @since 02/11/2026
  */
 class PersistenciaCor extends PersistenciaPadrao {
 
@@ -18,10 +19,24 @@ class PersistenciaCor extends PersistenciaPadrao {
         return "cor";
     }
 
-    public function setRelacionamento() {   
+    public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
-        $this->addColuna("nome");
-        $this->addColuna("hex");
+        $this->addColuna("nome")->notNull();
+        $this->addColuna("hex")->notNull();
+    }
+
+    /**
+     * Retorna todas as cores em ordem alfabética.
+     */
+    public function getAllModels() {
+        return $this->getModelsBySql("SELECT * FROM cor ORDER BY nome");
+    }
+
+    /**
+     * Busca a cor pelo nome (usado para impedir duplicados).
+     */
+    public function getByNome($nome) {
+        return $this->getModelByColumnValue("nome", $nome);
     }
 
 }

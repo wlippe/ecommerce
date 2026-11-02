@@ -59,7 +59,7 @@ Classe com propriedades `private`, getters e setters (setters retornam `$this`).
 
 ### Persistência
 - `Persistencia` (interface) exige `getModelClass()`, `getTable()`, `setRelacionamento()`.
-- `PersistenciaPadrao` (abstract) faz o CRUD genérico a partir do mapeamento de colunas: `insere`, `altera`, `delete`, `getAllModels`, `getModelsBySql`, `getModelByColumnValue` (protected).
+- `PersistenciaPadrao` (abstract) faz o CRUD genérico a partir do mapeamento de colunas: `insere`, `altera`, `delete`, `getAllModels` (públicos) e `getModelsBySql`, `getModelBySql`, `getModelByColumnValue` (protected).
 - Cada persistência concreta só declara o mapeamento:
 
 ```php
@@ -69,7 +69,7 @@ public function setRelacionamento() {
 }
 ```
 
-`addColuna($nomeBanco, $nomeModel = null)`: o segundo parâmetro é o nome da propriedade no model quando difere da coluna. `getGetter`/`getSetter` (privados na `PersistenciaPadrao`) derivam `getXxx`/`setXxx` do nome do model.
+`addColuna($nomeBanco, $nomeModel = null)`: o segundo parâmetro é o nome da propriedade no model quando difere da coluna (`addColuna("preco_promocional", "precoPromocional")`). Colunas preenchidas pelo banco (`criado_em`, `atualizado_em`) usam `->somenteLeitura()`: são lidas, mas ficam fora do insert/update. Chaves estrangeiras usam `->foreignKey()`. Valores padrão (status, tipo, quantidade, ordem) ficam na inicialização da propriedade do model, pois o `insere` exige valor nas colunas `notNull`. `getGetter`/`getSetter` (privados na `PersistenciaPadrao`) derivam `getXxx`/`setXxx` do nome do model.
 
 - Consultas específicas viram métodos da própria persistência, sempre com SQL parametrizado (`:param`) via `Utils\Query` (`fetch`, `fetchAll`, `executeSql`, `executeInsert`). Nunca concatene valores no SQL.
 - `Utils\Conexao::get()` devolve o PDO da requisição (uma conexão só, utf8mb4, fetch assoc, exceptions, prepares reais). O `Query` não fecha a conexão a cada SQL, o que permite transações. Erros de conexão/SQL vão para `Utils\Log`; o `Query` devolve `false`/`null` em vez de lançar exceção.
@@ -103,7 +103,7 @@ class ControllerCor extends ControllerPadrao {
 ```
 
 ### Persistência: visibilidade
-`getModelsBySql` e `getModelByColumnValue` são `protected`: SQL só existe dentro da persistência, nunca no controller.
+`getModelsBySql`, `getModelBySql` e `getModelByColumnValue` são `protected`: SQL só existe dentro da persistência, nunca no controller. Listas com ordem própria sobrescrevem `getAllModels()` (ex.: tamanhos por `ordem`, cores por `nome`). Buscas específicas seguem o padrão `getById`, `getByNome`, `getByEmail`, `getBySku`, `getByProduto`...
 
 ### Utils (mapeamento)
 
@@ -111,7 +111,7 @@ class ControllerCor extends ControllerPadrao {
 |---|---|---|---|
 | `Conexao` | `conexao.php` | Conexão PDO única por requisição e transações | `get()`, `iniciarTransacao()`, `confirmarTransacao()`, `desfazerTransacao()`, `isTransacaoAtiva()`, `close()` (desfaz transação aberta) |
 | `Query` | `query.php` | Executa SQL parametrizado; bind com tipo PDO automático (null/bool/int/string) | `fetch` (linha ou `null`), `fetchAll` (linhas ou `null`), `executeSql` (`bool`), `executeInsert` (id ou `null`) |
-| `Coluna` | `coluna.php` | Mapeamento coluna ↔ propriedade usado pela `PersistenciaPadrao` | `primaryKey()`, `autoIncrement()`, `notNull()`, `foreignKey()`, `setTamanho()` |
+| `Coluna` | `coluna.php` | Mapeamento coluna ↔ propriedade usado pela `PersistenciaPadrao` | `primaryKey()`, `autoIncrement()`, `notNull()`, `foreignKey()`, `somenteLeitura()`, `setTamanho()` |
 | `Log` | `log.php` | Grava erros em `logs/error_log.txt` (pasta bloqueada por `.htaccess` e fora do git) | `Log::erro($mensagem, $ex = null)` |
 | `Sanitizacao` | `sanitizacao.php` | Limpa e converte a entrada; inválido vira `null` | `texto`, `inteiro`, `decimal` (aceita `10,5` e `1.234,56`), `email`, `booleano` |
 | `Validate` | `validate.php` | Validação encadeável; um erro por campo (mantém o primeiro) | `required`, `email`, `min`, `max`, `password`, `addError`, `check()`, `getErrors()` (mapa campo => mensagem) |
@@ -174,7 +174,24 @@ Regras das utilitárias:
 Utilitárias ainda a criar: `Upload` (imagens do produto: validar tipo real com `finfo`, tamanho, gerar nome com `Criptografia::gerarToken`, gravar em `public/img/produto/`), quando o cadastro de imagens for implementado.
 
 ### Banco de dados
-Tabelas atuais em `.sql`: `modelo(id, nome)`, `tamanho(id, nome)`, `cor(id, nome, hex)`. Domínio previsto: usuário (admin/cliente), produto (nome, SKU, categoria, preço, preço promocional, situação, descrição), imagens do produto, variações (produto × cor × tamanho com quantidade de estoque).
+Schema `luci` (utf8mb4, InnoDB), script completo em `.sql`. Colunas em snake_case; chave estrangeira `id_<tabela>`.
+
+| Tabela | Colunas | Model / Persistência | Regras no model |
+|---|---|---|---|
+| `tamanho` | id, nome (6, único), ordem | `ModelTamanho` / `PersistenciaTamanho` | lista por `ordem` |
+| `modelo` | id, nome (30, único) — "Modelagem" na tela | `ModelModelo` / `PersistenciaModelo` | |
+| `cor` | id, nome (30, único), hex (`#rrggbb`) | `ModelCor` / `PersistenciaCor` | |
+| `categoria` | id, nome (50, único) | `ModelCategoria` / `PersistenciaCategoria` | |
+| `usuario` | id, nome, email (único), senha (hash), tipo, criado_em | `ModelUsuario` / `PersistenciaUsuario` | `TIPO_ADMIN = 0`, `TIPO_CLIENTE = 1`, `isAdmin()` |
+| `produto` | id, nome, sku (único, opcional), id_categoria, id_modelo, preco, preco_promocional, status, descricao, criado_em, atualizado_em | `ModelProduto` / `PersistenciaProduto` | `STATUS_RASCUNHO = 0`, `STATUS_PUBLICADO = 1`, `isPromocao()`, `getPrecoEfetivo()` |
+| `produto_imagem` | id, id_produto, arquivo (nome gerado no upload), ordem (0 = capa) | `ModelProdutoImagem` / `PersistenciaProdutoImagem` | `isCapa()` |
+| `produto_variacao` | id, id_produto, id_cor, id_tamanho, quantidade — único por produto × cor × tamanho | `ModelProdutoVariacao` / `PersistenciaProdutoVariacao` | `LIMITE_ESTOQUE_BAIXO = 5`, `isSemEstoque()`, `isEstoqueBaixo()` |
+| `estoque_movimentacao` | id, id_variacao, id_usuario, tipo, quantidade, saldo_resultante, referencia, observacoes, criado_em | `ModelEstoqueMovimentacao` / `PersistenciaEstoqueMovimentacao` | `TIPO_ENTRADA = 1`, `TIPO_SAIDA = 2`, `TIPO_AJUSTE = 3`, `isTipoValido()` |
+
+- Apagar produto apaga em cascata imagens, variações e movimentações. Cor, tamanho, categoria e modelagem em uso não podem ser apagados (FK restrita).
+- Estoque total, situação (Disponível / Estoque baixo / Sem estoque), resumo e alertas do painel são calculados a partir de `produto_variacao`, não têm coluna.
+- O front-end ainda usa chaves em inglês (`name`, `price`, `promoPrice`, `colors`, `stock`, `qty`...): os DTOs de resposta geram esse formato até os serviços Angular serem ajustados.
+- Ainda não existem: tabelas de token para "Manter conectado" e "Esqueci a senha"; tela de gestão de categorias; seletor de modelagem no cadastro de produto.
 
 ## Front-end: como funciona
 
