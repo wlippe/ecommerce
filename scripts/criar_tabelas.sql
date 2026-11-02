@@ -104,7 +104,7 @@ CREATE TABLE login (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(150) NOT NULL,
     ip VARCHAR(45) NOT NULL,
-    sucesso TINYINT(1) NOT NULL DEFAULT 0,
+    sucesso TINYINT NOT NULL DEFAULT 0,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX ix_login_email_ip (email, ip, sucesso, criado_em),
     INDEX ix_login_ip (ip, sucesso, criado_em)
