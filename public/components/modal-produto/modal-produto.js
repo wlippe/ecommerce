@@ -10,6 +10,7 @@
         tamanhos: '<',
         cores: '<',
         categorias: '<',
+        modelos: '<',
         onFechar: '&',
         onSalvar: '&',
         onGerenciar: '&'
@@ -36,6 +37,7 @@
         nome: '',
         sku: '',
         categoria: null,
+        modelo: null,
         preco: null,
         precoPromocional: null,
         status: 'ativo',

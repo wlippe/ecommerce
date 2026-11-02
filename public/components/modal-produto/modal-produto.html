@@ -1,13 +1,13 @@
 <app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.aoFechar()" tamanho="xl" rolavel="true"
            eyebrow="Catálogo" titulo="Cadastrar produto"
-           descricao="Dados do produto, galeria de imagens e variações disponíveis.">
+           descricao="Dados do produto, modelagem, galeria de imagens e variações disponíveis.">
 
   <form id="formProduto" ng-submit="$ctrl.enviar()">
     <div class="form-section">
       <div class="d-flex justify-content-between gap-2 mb-3">
         <div>
           <h3 class="form-section-title">Informações básicas</h3>
-          <div class="form-section-help">Nome, código, categoria e preços exibidos na loja.</div>
+          <div class="form-section-help">Nome, código, categoria, modelagem e preços exibidos na loja.</div>
         </div>
         <span class="text-danger small">* Obrigatório</span>
       </div>
@@ -38,7 +38,14 @@
           <input id="produtoPromo" class="form-control" type="number" min="0" step=".01" name="preco_promocional"
                  placeholder="Opcional" ng-model="$ctrl.form.precoPromocional">
         </div>
-        <div class="col-md-6">
+        <div class="col-md-3">
+          <label class="form-label" for="produtoModelo">Modelagem</label>
+          <select id="produtoModelo" class="form-select" name="modelo" ng-model="$ctrl.form.modelo"
+                  ng-options="m.name as m.name for m in $ctrl.modelos">
+            <option value="">Sem modelagem</option>
+          </select>
+        </div>
+        <div class="col-md-3">
           <label class="form-label" for="produtoStatus">Situação na vitrine</label>
           <select id="produtoStatus" class="form-select" name="status" ng-model="$ctrl.form.status">
             <option value="ativo">Publicado</option>

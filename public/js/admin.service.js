@@ -122,6 +122,7 @@
       this.anexar(formulario, 'nome', produto.nome);
       this.anexar(formulario, 'sku', produto.sku);
       this.anexar(formulario, 'categoria', produto.categoria);
+      this.anexar(formulario, 'modelo', produto.modelo);
       this.anexar(formulario, 'preco', produto.preco);
       this.anexar(formulario, 'preco_promocional', produto.precoPromocional);
       this.anexar(formulario, 'status', produto.status);
