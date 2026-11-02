@@ -18,6 +18,7 @@ class Route {
     private $view;
     private $controller;
     private $method;
+    private $admin = false;
 
     public function getRoute() {
         return $this->route;
@@ -62,6 +63,28 @@ class Route {
     public function setMethod($method) {
         $this->method = $method;
         return $this;
+    }
+
+    /**
+     * Marca a rota como restrita ao administrador logado.
+     */
+    public function admin() {
+        $this->admin = true;
+        return $this;
+    }
+
+    public function isAdmin() {
+        return $this->admin;
+    }
+
+    /**
+     * Indica se a rota atende o método HTTP: GET e VIEW atendem GET/HEAD, POST atende POST.
+     */
+    public function isMetodoAceito($metodo) {
+        if ($this->type === self::TYPE_POST) {
+            return $metodo === "POST";
+        }
+        return $metodo === "GET" || $metodo === "HEAD";
     }
 
 }

@@ -1,17 +1,20 @@
 <?php
 
 /**
- * Arquivo de mapeamento de rotas do site.
+ * Mapeamento das rotas da aplicação: telas (view) e API (get/post).
+ * Rotas marcadas com ->admin() exigem usuário logado; todo POST exige token CSRF.
  * @author Walter Felipe Bachmann
  * @since 18/07/2023
  */
 
-$oRoute = new Controller\ControllerRoute();
+use Controller\ControllerRoute;
 
-$oRoute->view("/", "view/view_catalogo.html");
-$oRoute->view("/admin/dashboard", "view/view_dashboard.html");
-$oRoute->view("/admin/login", "view/view_login.html");
+$rotas = new ControllerRoute();
 
-$oRoute->fallback("view/view_404.html");
+$rotas->view("/", "view/view_catalogo.html");
+$rotas->view("/admin/login", "view/view_login.html");
+$rotas->view("/admin/dashboard", "view/view_dashboard.html")->admin();
 
-$oRoute->process();
+$rotas->fallback("view/view_404.html");
+
+$rotas->process();

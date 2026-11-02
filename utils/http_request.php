@@ -11,6 +11,7 @@ namespace Utils;
 class HttpRequest {
 
     const CONTENT_TYPE_JSON = "application/json";
+    const PREFIXO_API = "/api";
 
     private $server;
     private $query;
@@ -58,6 +59,14 @@ class HttpRequest {
 
         $caminho = "/" . trim(rawurldecode($caminho), "/");
         return $caminho;
+    }
+
+    /**
+     * Indica se a requisição é para a API (caminho começando em /api).
+     */
+    public function isApi() {
+        $caminho = $this->getCaminho();
+        return $caminho === self::PREFIXO_API || str_starts_with($caminho, self::PREFIXO_API . "/");
     }
 
     /**

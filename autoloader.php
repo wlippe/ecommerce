@@ -1,24 +1,44 @@
 <?php
 
 /**
- * Registra a função responsável por carregar as classes com namespace.
+ * Carrega as classes do projeto: Namespace\NomeClasse vira namespace/nome_classe.php.
  * @author Walter Felipe Bachmann
- * @since 27 de Out. de 2026
+ * @since 27/10/2026
  */
+class Autoloader {
 
-spl_autoload_register(function ($sClassName) {
-    $sFileAdress = __DIR__ . "\\" . toSnakeCase($sClassName). ".php";
-    $sFileAdress = str_replace("\\", DIRECTORY_SEPARATOR, $sFileAdress);
-    require_once $sFileAdress;
-});
+    const NAMESPACES = ["Controller", "Model", "Persistencia", "Utils"];
 
-/**
- * Processa o namespace para o padrão de nomeclatura adotada.
- */
-function toSnakeCase($sClassName) {
-    $aPath = explode("\\", $sClassName);
-    foreach ($aPath as $key => $path) {
-      $aPath[$key] = strtolower(lcfirst(preg_replace("/(?<!^)[A-Z]/", "_$0", $path)));
+    /**
+     * Registra o carregamento automático no PHP.
+     */
+    public static function registrar() {
+        spl_autoload_register(self::carregar(...));
     }
-    return implode("\\", $aPath);
+
+    /**
+     * Inclui o arquivo da classe; ignora namespaces de fora do projeto e nomes inválidos.
+     */
+    public static function carregar($classe) {
+        $partes = explode("\\", $classe);
+        if (count($partes) !== 2 || !in_array($partes[0], self::NAMESPACES, true)) {
+            return;
+        }
+        if (!preg_match("/^[A-Za-z0-9]+$/", $partes[1])) {
+            return;
+        }
+
+        $arquivo = __DIR__ . "/" . self::toSnakeCase($partes[0]) . "/" . self::toSnakeCase($partes[1]) . ".php";
+        if (is_file($arquivo)) {
+            require_once $arquivo;
+        }
+    }
+
+    /**
+     * Converte PascalCase em snake_case minúsculo: "PersistenciaCor" vira "persistencia_cor".
+     */
+    private static function toSnakeCase($nome) {
+        return strtolower(preg_replace("/(?<!^)[A-Z]/", "_$0", $nome));
+    }
+
 }

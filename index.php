@@ -1,16 +1,20 @@
 <?php
 
 /**
- * Arquivo principal de gerenciamento do site.
+ * Ponto de entrada único da aplicação: configura o ambiente e processa a rota pedida.
  * @author Walter Felipe Bachmann
- * @since 27 de Out. de 2026
+ * @since 27/10/2026
  */
 
-date_default_timezone_set("America/Sao_Paulo");
+use Utils\Sessao;
+use Utils\TratamentoErro;
 
-// Define a função de auto carregamento das classes.
-require_once "autoloader.php";
-// Carrega as configurações do projeto.
-require_once "config.php";
-// Define e processa as rotas.
-require_once "web.php";
+require_once __DIR__ . "/config.php";
+require_once __DIR__ . "/autoloader.php";
+
+date_default_timezone_set(TIMEZONE);
+Autoloader::registrar();
+TratamentoErro::registrar();
+Sessao::iniciar();
+
+require_once __DIR__ . "/web.php";

@@ -6,17 +6,35 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 
 - Back-end: PHP puro, sem frameworks e sem Composer. MVC + camada de persistência própria. PDO + MySQL.
 - Front-end: AngularJS 1.8.3 (CDN, componentes `.component`), Bootstrap 5.3.3 + Bootstrap Icons (CDN).
-- Servidor: Apache com `.htaccess` (reescreve tudo que não é arquivo/diretório para `index.php?url=...`).
-- Banco: schema `loja_luci` (script em `.sql`). Credenciais em `config.php` (constantes `DB_*`, `DIR_ROOT`), bloqueado via `.htaccess`.
+- Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `.sql`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY` e `Referrer-Policy` (`mod_headers`).
+- Banco: schema `luci` (script em `.sql`).
+- Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
 
 ## Fluxo de uma requisição
 
-`index.php` → `autoloader.php` → `config.php` → `web.php` (declara rotas e chama `process()`).
+`index.php` → `config.php` → `autoloader.php` (`Autoloader::registrar()`) → `TratamentoErro::registrar()` → `Sessao::iniciar()` → `web.php` (declara as rotas e chama `process()`).
 
-- `web.php` usa `Controller\ControllerRoute`: `view($rota, $arquivo)`, `get(...)`, `post(...)`, `fallback($view)`, `process()`.
-- Rotas de view fazem `include_once` do HTML em `view/` (`/`, `/admin/dashboard`, `/admin/login`, fallback 404).
-- Rotas `get`/`post` instanciam `Controller\ControllerXxx` e chamam o método informado.
-- `Utils\Route` é o modelo de uma rota (tipo GET/POST/VIEW, view, controller, método).
+- `Autoloader` só carrega os namespaces `Controller`, `Model`, `Persistencia` e `Utils`, e só inclui arquivo que existe.
+- `Utils\TratamentoErro` captura avisos, exceções e erros fatais não tratados: grava no `Log` e responde 500 com mensagem genérica (JSON nas rotas `/api`).
+- `web.php` usa `Controller\ControllerRoute`:
+
+```php
+$rotas->view("/", "view/view_catalogo.html");
+$rotas->view("/admin/dashboard", "view/view_dashboard.html")->admin();
+$rotas->get("/api/cores", ControllerCor::class, "listar");
+$rotas->post("/api/cores", ControllerCor::class, "salvar")->admin();
+$rotas->fallback("view/view_404.html");
+$rotas->process();
+```
+
+- O `ControllerRoute` compara o caminho da URL (`HttpRequest::getCaminho()`: sem query string e sem `/` final) e o método HTTP. `view` e `get` atendem GET/HEAD; `post` atende POST. Mesmo caminho pode ter um `view`/`get` e um `post`.
+- Antes de executar a rota, o roteador aplica, nesta ordem:
+  - caminho existe, mas o método não → 405;
+  - caminho não existe → 404 (JSON em `/api`, senão a tela de fallback);
+  - `->admin()` sem login → tela redireciona para `/admin/login`, API responde 401;
+  - todo `post` exige token CSRF válido (cabeçalho `X-Token-Csrf` ou campo `token_csrf`), senão 403.
+- Rotas `view` incluem o arquivo a partir de `DIR_ROOT`. Rotas `get`/`post` instanciam o controller, que precisa estender `ControllerPadrao`, e chamam o método público informado. Rota mal configurada vai para o log e responde 500.
+- `Utils\Route` é o modelo de uma rota (tipo GET/POST/VIEW, caminho, view, controller, método, `admin()`).
 
 ## Estrutura de pastas e nomenclatura
 
@@ -57,7 +75,35 @@ public function setRelacionamento() {
 - `Utils\Conexao::get()` devolve o PDO da requisição (uma conexão só, utf8mb4, fetch assoc, exceptions, prepares reais). O `Query` não fecha a conexão a cada SQL, o que permite transações. Erros de conexão/SQL vão para `Utils\Log`; o `Query` devolve `false`/`null` em vez de lançar exceção.
 
 ### Controller
-Métodos públicos sem parâmetro, que leem a entrada (`HttpRequest::getParametro`), sanitizam (`Sanitizacao`), validam com `Utils\Validate` e respondem com `HttpResponse`. Fluxo: sanitizar → validar → montar model → persistir → responder. A senha é gravada com hash (`Criptografia::gerarHash`), nunca em texto puro.
+Todo controller da API estende `Controller\ControllerPadrao` (abstract) e tem métodos públicos sem parâmetro. Fluxo: ler já sanitizado → validar com `Utils\Validate` → montar model → chamar regra/persistência → responder. A senha é gravada com hash (`Criptografia::gerarHash`), nunca em texto puro.
+
+`ControllerPadrao` oferece:
+- **Leitura do corpo** (JSON ou formulário), já sanitizada: `getTexto`, `getInteiro`, `getDecimal`, `getEmail`, `getBooleano`.
+- **Leitura da query string:** `getQueryTexto`, `getQueryInteiro`.
+- **Respostas:** `responderSucesso`, `responderCriado` (201), `responderSemConteudo` (204), `responderErro`, `responderErroValidacao($validate)` (422 com os erros por campo), `responderNaoEncontrado`.
+- **Acesso direto:** `getRequest()` / `getResponse()`, para casos especiais.
+
+Login e CSRF já são conferidos pelo `ControllerRoute` antes de chegar ao controller.
+
+```php
+class ControllerCor extends ControllerPadrao {
+
+    public function salvar() {
+        $nome = $this->getTexto("nome");
+        $validate = new Validate();
+        $validate->required("nome", $nome)->max("nome", $nome, 50);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+        // monta o model, persiste e responde com responderCriado(...)
+    }
+
+}
+```
+
+### Persistência: visibilidade
+`getModelsBySql` e `getModelByColumnValue` são `protected`: SQL só existe dentro da persistência, nunca no controller.
 
 ### Utils (mapeamento)
 
@@ -69,7 +115,7 @@ Métodos públicos sem parâmetro, que leem a entrada (`HttpRequest::getParametr
 | `Log` | `log.php` | Grava erros em `logs/error_log.txt` (pasta bloqueada por `.htaccess` e fora do git) | `Log::erro($mensagem, $ex = null)` |
 | `Sanitizacao` | `sanitizacao.php` | Limpa e converte a entrada; inválido vira `null` | `texto`, `inteiro`, `decimal` (aceita `10,5` e `1.234,56`), `email`, `booleano` |
 | `Validate` | `validate.php` | Validação encadeável; um erro por campo (mantém o primeiro) | `required`, `email`, `min`, `max`, `password`, `addError`, `check()`, `getErrors()` (mapa campo => mensagem) |
-| `HttpRequest` | `http_request.php` | Lê a requisição atual (valores crus) | `getMetodo`, `isGet`, `isPost`, `getCaminho` (path sem query e sem `/` final), `getQuery`, `getParametro` (JSON ou POST), `getJson` (objeto ou `null`), `getHeader`, `getContentType` |
+| `HttpRequest` | `http_request.php` | Lê a requisição atual (valores crus) | `getMetodo`, `isGet`, `isPost`, `getCaminho` (path sem query e sem `/` final), `isApi` (caminho em `/api`), `getQuery`, `getParametro` (JSON ou POST), `getJson` (objeto ou `null`), `getHeader`, `getContentType` |
 | `HttpResponse` | `http_response.php` | Envia a resposta JSON padrão, uma vez por requisição | `sucesso($dados, $status, $meta)`, `erro($mensagem, $status, $detalhes)`, `semConteudo()`, `setHeader()` |
 | `RespostaSucesso` / `RespostaErro` | `resposta_sucesso.php` / `resposta_erro.php` | Objetos de resposta: `{data, meta}` e `{error:{code, message, details}}` | getters/setters + `jsonSerialize()` |
 | `HttpStatus` | `http_status.php` | Constantes de status HTTP | `OK`, `CREATED`, `NO_CONTENT`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `UNPROCESSABLE_ENTITY`... |
@@ -78,7 +124,8 @@ Métodos públicos sem parâmetro, que leem a entrada (`HttpRequest::getParametr
 | `Sessao` | `sessao.php` | Sessão com cookie seguro (httponly, samesite, secure em HTTPS), expiração por inatividade e CSRF | `iniciar`, `get`/`set`/`remover`, `iniciarUsuario($id)` (regenera id), `getIdUsuario`, `isLogado`, `encerrar`, `getTokenCsrf`, `validarTokenCsrf` |
 | `DateUtils` | `date_utils.php` | Datas no formato do banco | `currentDate`, `currentTime`, `currentDateTime`, constantes `FORMATO_*` |
 | `StringBuilder` | `string_builder.php` | Concatenação encadeada (ignora só `null`) | `newInstance`, `append`, `appendSeparator`, `toString` |
-| `Route` | `route.php` | Modelo de uma rota do `ControllerRoute` | `TYPE_GET`, `TYPE_POST`, `TYPE_VIEW` + getters/setters |
+| `Route` | `route.php` | Modelo de uma rota do `ControllerRoute` | `TYPE_GET`, `TYPE_POST`, `TYPE_VIEW`, `admin()`/`isAdmin()`, `isMetodoAceito($metodo)` + getters/setters |
+| `TratamentoErro` | `tratamento_erro.php` | Tratadores globais de erro/exceção/erro fatal (registrados no `index.php`) | `registrar()` |
 
 Exemplo de leitura, validação e resposta em um controller:
 
@@ -193,7 +240,7 @@ Tabelas atuais em `.sql`: `modelo(id, nome)`, `tamanho(id, nome)`, `cor(id, nome
 O projeto está em construção e será finalizado aos poucos; problemas existentes são corrigidos conforme avançamos, não de uma vez.
 
 1. Corrigir o roteador e o autoloader (namespaces) e padronizar tudo em `Controller\`, `Model\`, `Persistencia\`, `Utils\`.
-2. Criar `ControllerPadrao` (leitura de parâmetros com `HttpRequest` + `Sanitizacao`, resposta via `HttpResponse`, exigir login/admin e CSRF). `Sessao` e `Criptografia` já existem em `utils/`.
+2. ~~Roteador, autoloader, `ControllerPadrao`, `Sessao`, `Criptografia`~~ (feito). Falta o `ControllerRoute` conferir `ModelUsuario::isAdmin()` no banco nas rotas `->admin()`; hoje confere só se há login (TODO no `process()`).
 3. Fechar o schema (`.sql`): usuario, produto, produto_imagem, produto_variacao (produto, cor, tamanho, quantidade) reaproveitando `modelo`, `tamanho`, `cor`.
 4. Um model + persistência + controller por entidade, registrando as rotas `get`/`post` em `web.php` (ex.: `/api/produtos`).
 5. Trocar os dados fixos dos serviços Angular por `$http` nas rotas da API, mantendo a mesma forma de dados que os componentes já consomem.

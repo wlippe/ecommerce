@@ -4,3 +4,6 @@ public/img/produto/
 # Logs da aplicação
 logs/*
 !logs/.htaccess
+
+# Configuração local com credenciais (modelo em config.exemplo.php)
+config.php

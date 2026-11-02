@@ -2,138 +2,126 @@
 
 namespace Controller;
 
+use Utils\HttpRequest;
+use Utils\HttpResponse;
+use Utils\HttpStatus;
+use Utils\Log;
 use Utils\Route;
+use Utils\Sessao;
+
+use const DIR_ROOT;
 
 /**
- * Controlador responsável por gerenciar as requisições da aplicação.
+ * Roteador da aplicação: registra as rotas, aplica as proteções (login e CSRF) e despacha a requisição.
  * @author Walter Felipe Bachmann
- * @since 27 de Out. de 2026
+ * @since 27/10/2026
  */
 class ControllerRoute {
 
+    const ROTA_LOGIN = "/admin/login";
+    const HEADER_TOKEN_CSRF = "X-Token-Csrf";
+    const CAMPO_TOKEN_CSRF = "token_csrf";
+
     private $routes = [];
+    private $fallback = null;
+    private $request;
 
-    private $fallback;
+    public function __construct() {
+        $this->request = new HttpRequest();
+    }
 
     /**
-     * Adiciona uma requisição do tipo Get, passando a super global $_GET como parametro na função.
+     * Registra uma rota GET da API, que chama $controller->$method().
      */
-    public function get($route, $controller, $method) {
-        $route = new Route();
-        $route->setType(Route::TYPE_GET);
+    public function get($caminho, $controller, $method) {
+        $route = $this->criarRoute(Route::TYPE_GET, $caminho);
         $route->setController($controller);
         $route->setMethod($method);
-        $route->setRoute($route);
-        $this->addRoutes($route);
         return $route;
     }
 
     /**
-     * Adiciona uma requisição do tipo Post, passando a super global $_POST como parametro na função.
+     * Registra uma rota POST da API, que chama $controller->$method(); exige token CSRF.
      */
-    public function post($route, $controller, $method) {
-        $route = new Route();
-        $route->setType(Route::TYPE_POST);
+    public function post($caminho, $controller, $method) {
+        $route = $this->criarRoute(Route::TYPE_POST, $caminho);
         $route->setController($controller);
         $route->setMethod($method);
-        $route->setRoute($route);
-        $this->addRoutes($route);
         return $route;
     }
 
     /**
-     * Adiciona uma requisição do tipo View
+     * Registra uma tela: o arquivo (relativo à raiz do projeto) é incluído na resposta.
      */
-    public function view($rota, $view) {
-        $route = new Route();
-        $route->setType(Route::TYPE_VIEW);
+    public function view($caminho, $view) {
+        $route = $this->criarRoute(Route::TYPE_VIEW, $caminho);
         $route->setView($view);
-        $route->setRoute($rota);
-        $this->addRoutes($route);
         return $route;
     }
 
     /**
-     * Adiciona uma View de contingencia, para quando a requisição não existir.
+     * Define a tela de página não encontrada (404).
      */
     public function fallback($view) {
         $route = new Route();
         $route->setType(Route::TYPE_VIEW);
         $route->setView($view);
         $this->fallback = $route;
-        $this->addRoutes($route);
         return $route;
     }
 
     /**
-     * Adiciona uma requisição na lista de requisições disponíveis.
-     */
-    private function addRoutes(Route $route) {
-        return $this->routes[] = $route;
-    }
-
-    /**
-     * Método a ser chamado para processar as requisição.
+     * Encontra a rota do caminho/método pedido, aplica as proteções e a executa.
      */
     public function process() {
-        $route = $this->getRequestedRouteModel();
-        if ($route instanceof Route) {
-            $this->processRouteRequest($route);
-        } else {
-            $this->processRouteFallback();
+        $caminho = $this->request->getCaminho();
+        $metodo = $this->request->getMetodo();
+
+        $route = $this->getRoute($caminho, $metodo);
+        if ($route === null) {
+            if ($this->existeCaminho($caminho)) {
+                $this->responderErro("Método não permitido.", HttpStatus::METHOD_NOT_ALLOWED);
+                return;
+            }
+            $this->processNaoEncontrado();
+            return;
         }
+
+        // TODO: conferir também ModelUsuario::isAdmin() no banco quando o usuário for implementado.
+        if ($route->isAdmin() && !Sessao::isLogado()) {
+            $this->processNaoAutorizado($route);
+            return;
+        }
+
+        if ($route->getType() === Route::TYPE_POST && !$this->isTokenCsrfValido()) {
+            $this->responderErro("Sessão expirada. Recarregue a página e tente novamente.", HttpStatus::FORBIDDEN);
+            return;
+        }
+
+        if ($route->getType() === Route::TYPE_VIEW) {
+            $this->processView($route);
+            return;
+        }
+        $this->processController($route);
     }
 
     /**
-     * Faz o processamento das requisição de acordo com o tipo.
+     * Cria a rota com o caminho normalizado ("/admin/" vira "/admin") e adiciona na lista.
      */
-    private function processRouteRequest(Route $route) {
-        $type = $route->getType();
-        switch ($type) {
-            case Route::TYPE_GET:
-                $this->processRequest($route, $_GET);
-                break;
-            case Route::TYPE_POST:
-                if ($this->validatePostMethod()) {
-                    $this->processRequest($route, $_POST);
-                } else {
-                    $this->processRouteFallback();
-                }
-                break;
-            case Route::TYPE_VIEW:
-                $view = $route->getView();
-                include_once $view;
-        }
+    private function criarRoute($tipo, $caminho) {
+        $route = new Route();
+        $route->setType($tipo);
+        $route->setRoute("/" . trim($caminho, "/"));
+        $this->routes[] = $route;
+        return $route;
     }
 
     /**
-     * Processa a requisição de contingencia.
+     * Retorna a rota com o caminho e o método pedidos, ou null.
      */
-    private function processRouteFallback() {
-        $route = $this->fallback;
-        if ($route instanceof Route) {
-            $view = $route->getView();
-            include_once $view;
-        }
-    }
-
-    /**
-     * Retorna a requisição enviada através da url.
-     */
-    private function getUrlParameter() {
-        if (isset($_SERVER["REQUEST_URI"])) {
-            return filter_var($_SERVER["REQUEST_URI"], FILTER_SANITIZE_URL);
-        }
-        return "";
-    }
-
-    /**
-     * Percorre as requisições existentes e retorna o modelo da rota que foi requisitado.
-     */
-    private function getRequestedRouteModel() {
-        $route = $this->getUrlParameter();
+    private function getRoute($caminho, $metodo) {
         foreach ($this->routes as $route) {
-            if ($route->getRoute() == $route) {
+            if ($route->getRoute() === $caminho && $route->isMetodoAceito($metodo)) {
                 return $route;
             }
         }
@@ -141,24 +129,96 @@ class ControllerRoute {
     }
 
     /**
-     * Processa a requisição passando o $_GET/$_POST para o controlador.
-     * @param Route $route
+     * Indica se o caminho existe para algum método (para responder 405 em vez de 404).
      */
-    private function processRequest(Route $route, $Request) {
-        $sController = $route->getController();
-        $Controller = new $sController();
-        $method = $route->getMethod();
-        $Controller->$method();
+    private function existeCaminho($caminho) {
+        foreach ($this->routes as $route) {
+            if ($route->getRoute() === $caminho) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
-     * Verifica se a requisição é do tipo POST
+     * Confere o token CSRF enviado no cabeçalho X-Token-Csrf ou no campo token_csrf do formulário/JSON.
      */
-    private function validatePostMethod() {
-        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-            return die("Método POST não suportado.");
-        } 
-        return true;
+    private function isTokenCsrfValido() {
+        $token = $this->request->getHeader(self::HEADER_TOKEN_CSRF);
+        if ($token === null) {
+            $token = $this->request->getParametro(self::CAMPO_TOKEN_CSRF);
+        }
+        return Sessao::validarTokenCsrf($token);
+    }
+
+    /**
+     * Instancia o controller da rota e chama o método; rota mal configurada vai para o Log.
+     */
+    private function processController($route) {
+        $classe = $route->getController();
+        $metodo = $route->getMethod();
+        if (!class_exists($classe) || !is_subclass_of($classe, ControllerPadrao::class)) {
+            Log::erro("Rota " . $route->getRoute() . ": controller $classe inexistente ou não estende ControllerPadrao.");
+            $this->responderErro(HttpResponse::MENSAGEM_ERRO_INTERNO, HttpStatus::INTERNAL_SERVER_ERROR);
+            return;
+        }
+
+        $controller = new $classe();
+        if (!is_callable([$controller, $metodo])) {
+            Log::erro("Rota " . $route->getRoute() . ": método $classe::$metodo inexistente ou não público.");
+            $this->responderErro(HttpResponse::MENSAGEM_ERRO_INTERNO, HttpStatus::INTERNAL_SERVER_ERROR);
+            return;
+        }
+        $controller->$metodo();
+    }
+
+    /**
+     * Inclui o arquivo da tela; arquivo inexistente vai para o Log e responde 500.
+     */
+    private function processView($route) {
+        $arquivo = DIR_ROOT . "/" . $route->getView();
+        if (!is_file($arquivo)) {
+            Log::erro("Rota " . $route->getRoute() . ": view $arquivo não encontrada.");
+            $this->responderErro(HttpResponse::MENSAGEM_ERRO_INTERNO, HttpStatus::INTERNAL_SERVER_ERROR);
+            return;
+        }
+        include $arquivo;
+    }
+
+    /**
+     * Responde 404: JSON nas rotas /api, senão a tela de fallback.
+     */
+    private function processNaoEncontrado() {
+        if ($this->request->isApi() || $this->fallback === null) {
+            $this->responderErro("Recurso não encontrado.", HttpStatus::NOT_FOUND);
+            return;
+        }
+        http_response_code(HttpStatus::NOT_FOUND);
+        $this->processView($this->fallback);
+    }
+
+    /**
+     * Sem login: tela redireciona para o login, API responde 401.
+     */
+    private function processNaoAutorizado($route) {
+        if ($route->getType() === Route::TYPE_VIEW) {
+            header("Location: " . self::ROTA_LOGIN, true, 302);
+            return;
+        }
+        $this->responderErro("Faça login para continuar.", HttpStatus::UNAUTHORIZED);
+    }
+
+    /**
+     * Erro em JSON nas rotas /api; nas telas, só o status e a mensagem genérica.
+     */
+    private function responderErro($mensagem, $status) {
+        if ($this->request->isApi()) {
+            $response = new HttpResponse();
+            $response->erro($mensagem, $status);
+            return;
+        }
+        http_response_code($status);
+        echo htmlspecialchars($mensagem, ENT_QUOTES, "UTF-8");
     }
 
 }

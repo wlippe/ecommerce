@@ -283,7 +283,7 @@ abstract class PersistenciaPadrao implements Persistencia {
     /**
      * Retorna como modelos os registros do SQL informado.
      */
-    public function getModelsBySql($sql, $parametros = []) {
+    protected function getModelsBySql($sql, $parametros = []) {
         $query = new Query();
         $linhas = $query->fetchAll($sql, $parametros);
         $models = [];
