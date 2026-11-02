@@ -1,37 +1,48 @@
-// <app-secao-produtos>: seção "Cadastro de produtos" (tabela com busca e filtro de situação).
-(function () {
+(() => {
   'use strict';
 
   angular
-    .module('luci.secao-produtos', ['luci.core'])   // luci.core: AdminService e filtro brl
+    .module('luci.secao-produtos', ['luci.core'])
     .component('appSecaoProdutos', {
       templateUrl: '/public/components/secao-produtos/secao-produtos.html',
       bindings: {
         produtos: '<',
         onNovo: '&'
       },
-      controller: SecaoProdutosController
+      controller: 'SecaoProdutosController'
     });
 
-  SecaoProdutosController.$inject = ['AdminService'];
-  function SecaoProdutosController(AdminService) {
-    var ctrl = this;
+  class SecaoProdutosController {
 
-    ctrl.filtro = { termo: '', situacao: '' };
-    ctrl.opcoes = AdminService.opcoesSituacaoProdutos();
-    ctrl.linhas = [];
-
-    ctrl.$onChanges = function (mudancas) {
-      if (mudancas.produtos) { aplicar(); }
-    };
-
-    ctrl.filtrar = function (filtro) {
-      ctrl.filtro = filtro;
-      aplicar();
-    };
-
-    function aplicar() {
-      ctrl.linhas = AdminService.filtrar(ctrl.produtos || [], ctrl.filtro);
+    static get $inject() {
+      return ['AdminService'];
     }
+
+    constructor(AdminService) {
+      this.adminService = AdminService;
+      this.filtro = { termo: '', situacao: '' };
+      this.opcoes = AdminService.opcoesSituacaoProdutos();
+      this.linhas = [];
+    }
+
+    $onChanges(mudancas) {
+      if (mudancas.produtos) {
+        this.aplicar();
+      }
+    }
+
+    filtrar(filtro) {
+      this.filtro = filtro;
+      this.aplicar();
+    }
+
+    aplicar() {
+      this.linhas = this.adminService.filtrar(this.produtos || [], this.filtro);
+    }
+
   }
+
+  angular
+    .module('luci.secao-produtos')
+    .controller('SecaoProdutosController', SecaoProdutosController);
 })();

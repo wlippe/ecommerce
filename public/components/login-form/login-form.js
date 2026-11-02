@@ -1,7 +1,4 @@
-// <app-login-form erro="true|false" mensagem="...">: formulário de login.
-// Envia um POST normal para autenticar.php (a validação real é do servidor).
-// Aqui ficam só o botão de mostrar/ocultar senha e o alerta de erro.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -9,18 +6,25 @@
     .component('appLoginForm', {
       templateUrl: '/public/components/login-form/login-form.html',
       bindings: {
-        erro: '<',        // true mostra o alerta
-        mensagem: '@?'    // texto do alerta (opcional)
+        erro: '<',
+        mensagem: '@?'
       },
-      controller: LoginFormController
+      controller: 'LoginFormController'
     });
 
-  function LoginFormController() {
-    var ctrl = this;
-    ctrl.mostrarSenha = false;
+  class LoginFormController {
 
-    ctrl.alternarSenha = function () {
-      ctrl.mostrarSenha = !ctrl.mostrarSenha;
-    };
+    constructor() {
+      this.mostrarSenha = false;
+    }
+
+    alternarSenha() {
+      this.mostrarSenha = !this.mostrarSenha;
+    }
+
   }
+
+  angular
+    .module('luci.login-form')
+    .controller('LoginFormController', LoginFormController);
 })();

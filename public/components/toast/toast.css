@@ -1,3 +1,7 @@
-app-toast { display: block; }
+app-toast {
+  display: block;
+}
 
-.toast { border-radius: 14px; }
+.toast {
+  border-radius: 14px;
+}

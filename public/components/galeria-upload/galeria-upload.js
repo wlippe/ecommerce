@@ -1,7 +1,4 @@
-// <app-galeria-upload imagens="[...]" on-change="fn(imagens)">: seleção de várias imagens (clique ou arrastar),
-// miniaturas, remover e escolher a capa (a primeira da lista).
-// Cada imagem é { id, file, url }. O componente não guarda a lista: devolve uma lista nova ao pai.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -10,95 +7,114 @@
       templateUrl: '/public/components/galeria-upload/galeria-upload.html',
       bindings: {
         imagens: '<',
-        onChange: '&'    // onChange({imagens})
+        onChange: '&'
       },
-      controller: GaleriaUploadController
+      controller: 'GaleriaUploadController'
     });
 
-  GaleriaUploadController.$inject = ['$element', '$scope'];
-  function GaleriaUploadController($element, $scope) {
-    var ctrl = this;
-    var input = null;
-    var zona = null;
+  class GaleriaUploadController {
 
-    ctrl.arrastando = false;
-
-    ctrl.$postLink = function () {
-      input = $element[0].querySelector('input[type="file"]');
-      zona = $element[0].querySelector('.image-dropzone');
-
-      input.addEventListener('change', aoSelecionar);
-      zona.addEventListener('dragover', aoArrastar);
-      zona.addEventListener('dragleave', aoSair);
-      zona.addEventListener('drop', aoSoltar);
-    };
-
-    ctrl.$onDestroy = function () {
-      if (!input) { return; }
-      input.removeEventListener('change', aoSelecionar);
-      zona.removeEventListener('dragover', aoArrastar);
-      zona.removeEventListener('dragleave', aoSair);
-      zona.removeEventListener('drop', aoSoltar);
-    };
-
-    // Eventos nativos acontecem fora do AngularJS: $applyAsync avisa o ciclo de atualização.
-    function aoSelecionar(evento) {
-      var arquivos = Array.prototype.slice.call(evento.target.files || []);
-      input.value = '';   // permite escolher o mesmo arquivo de novo
-      $scope.$applyAsync(function () { adicionar(arquivos); });
+    static get $inject() {
+      return ['$element', '$scope'];
     }
 
-    function aoArrastar(evento) {
+    constructor($element, $scope) {
+      this.$element = $element;
+      this.$scope = $scope;
+      this.input = null;
+      this.zona = null;
+      this.arrastando = false;
+
+      this.aoSelecionar = this.aoSelecionar.bind(this);
+      this.aoArrastar = this.aoArrastar.bind(this);
+      this.aoSair = this.aoSair.bind(this);
+      this.aoSoltar = this.aoSoltar.bind(this);
+    }
+
+    $postLink() {
+      this.input = this.$element[0].querySelector('input[type="file"]');
+      this.zona = this.$element[0].querySelector('.image-dropzone');
+
+      this.input.addEventListener('change', this.aoSelecionar);
+      this.zona.addEventListener('dragover', this.aoArrastar);
+      this.zona.addEventListener('dragleave', this.aoSair);
+      this.zona.addEventListener('drop', this.aoSoltar);
+    }
+
+    $onDestroy() {
+      if (!this.input) {
+        return;
+      }
+      this.input.removeEventListener('change', this.aoSelecionar);
+      this.zona.removeEventListener('dragover', this.aoArrastar);
+      this.zona.removeEventListener('dragleave', this.aoSair);
+      this.zona.removeEventListener('drop', this.aoSoltar);
+    }
+
+    aoSelecionar(evento) {
+      const arquivos = Array.from(evento.target.files || []);
+      this.input.value = '';
+      this.$scope.$applyAsync(() => this.adicionar(arquivos));
+    }
+
+    aoArrastar(evento) {
       evento.preventDefault();
-      $scope.$applyAsync(function () { ctrl.arrastando = true; });
-    }
-
-    function aoSair() {
-      $scope.$applyAsync(function () { ctrl.arrastando = false; });
-    }
-
-    function aoSoltar(evento) {
-      evento.preventDefault();
-      var arquivos = Array.prototype.slice.call(evento.dataTransfer.files || []);
-      $scope.$applyAsync(function () {
-        ctrl.arrastando = false;
-        adicionar(arquivos);
+      this.$scope.$applyAsync(() => {
+        this.arrastando = true;
       });
     }
 
-    function adicionar(arquivos) {
-      var novas = arquivos
-        .filter(function (arquivo) { return arquivo.type.indexOf('image/') === 0; })
-        .map(function (arquivo) {
-          return {
-            id: Date.now() + '-' + Math.random().toString(36).slice(2),
-            file: arquivo,
-            url: URL.createObjectURL(arquivo)
-          };
-        });
+    aoSair() {
+      this.$scope.$applyAsync(() => {
+        this.arrastando = false;
+      });
+    }
+
+    aoSoltar(evento) {
+      evento.preventDefault();
+      const arquivos = Array.from(evento.dataTransfer.files || []);
+      this.$scope.$applyAsync(() => {
+        this.arrastando = false;
+        this.adicionar(arquivos);
+      });
+    }
+
+    adicionar(arquivos) {
+      const novas = arquivos
+        .filter((arquivo) => arquivo.type.indexOf('image/') === 0)
+        .map((arquivo) => ({
+          id: Date.now() + '-' + Math.random().toString(36).slice(2),
+          file: arquivo,
+          url: URL.createObjectURL(arquivo)
+        }));
       if (novas.length) {
-        ctrl.onChange({ imagens: (ctrl.imagens || []).concat(novas) });
+        this.onChange({ imagens: [...(this.imagens || []), ...novas] });
       }
     }
 
-    ctrl.abrirSeletor = function () {
-      input.click();
-    };
+    abrirSeletor() {
+      this.input.click();
+    }
 
-    ctrl.teclar = function (evento) {
+    teclar(evento) {
       if (evento.key === 'Enter' || evento.key === ' ') {
         evento.preventDefault();
-        ctrl.abrirSeletor();
+        this.abrirSeletor();
       }
-    };
+    }
 
-    ctrl.remover = function (imagem) {
+    remover(imagem) {
       URL.revokeObjectURL(imagem.url);
-      ctrl.onChange({ imagens: ctrl.imagens.filter(function (item) { return item.id !== imagem.id; }) });
-    };
+      this.onChange({ imagens: this.imagens.filter((item) => item.id !== imagem.id) });
+    }
 
-    ctrl.definirCapa = function (imagem) {
-      ctrl.onChange({ imagens: [imagem].concat(ctrl.imagens.filter(function (item) { return item.id !== imagem.id; })) });
-    };
+    definirCapa(imagem) {
+      this.onChange({ imagens: [imagem, ...this.imagens.filter((item) => item.id !== imagem.id)] });
+    }
+
   }
+
+  angular
+    .module('luci.galeria-upload')
+    .controller('GaleriaUploadController', GaleriaUploadController);
 })();

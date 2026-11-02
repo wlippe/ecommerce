@@ -1,5 +1,19 @@
-app-secao-atributos { display: block; }
+app-secao-atributos {
+  display: block;
+}
 
-.icone-lilac { color: var(--lilac-d); }
-.icone-peach { color: var(--peach-d); }
-.alerta-info { background: var(--sky); border: 0; border-radius: 14px; color: var(--sky-d); font-size: 12px; }
+.icone-lilac {
+  color: var(--lilac-d);
+}
+
+.icone-peach {
+  color: var(--peach-d);
+}
+
+.alerta-info {
+  background: var(--sky);
+  border: 0;
+  border-radius: 14px;
+  color: var(--sky-d);
+  font-size: 12px;
+}

@@ -1,12 +1,7 @@
-// <app-painel>: view principal do dashboard. Guarda o estado (seção atual, menu, modais, tamanhos e cores)
-// e monta os demais componentes, que só recebem dados e avisam eventos.
-//
-// A seção atual vem do endereço (dashboard.html#!/produtos), então o botão voltar do navegador
-// e links diretos para uma seção funcionam.
-(function () {
+(() => {
   'use strict';
 
-  var SECOES = {
+  const SECOES = {
     dashboard: 'Visão geral',
     produtos: 'Cadastro de produtos',
     estoque: 'Controle de estoque',
@@ -17,82 +12,109 @@
     .module('luci.painel-view', ['luci.core'])
     .component('appPainel', {
       templateUrl: '/public/components/painel/painel.html',
-      controller: PainelController
+      controller: 'PainelController'
     });
 
-  PainelController.$inject = ['$scope', '$location', '$window', '$timeout', 'AdminService'];
-  function PainelController($scope, $location, $window, $timeout, AdminService) {
-    var ctrl = this;
+  class PainelController {
 
-    // --- Dados (de exemplo) ------------------------------------------------
-    ctrl.produtos = AdminService.produtos();
-    ctrl.produtosRecentes = ctrl.produtos;
-    ctrl.variacoes = AdminService.variacoes();
-    ctrl.resumo = AdminService.resumo();
-    ctrl.resumoEstoque = AdminService.resumoEstoque();
-    ctrl.alertas = AdminService.alertas();
-
-    // Tamanhos e cores são sempre substituídos por listas novas (nunca alterados no lugar),
-    // assim todos os componentes filhos percebem a mudança.
-    ctrl.tamanhos = AdminService.tamanhos();
-    ctrl.cores = AdminService.cores();
-
-    // --- Seção atual -------------------------------------------------------
-    ctrl.secao = 'dashboard';
-    ctrl.titulo = SECOES.dashboard;
-    ctrl.menuAberto = false;
-
-    function lerSecao() {
-      var id = ($location.path() || '').replace('/', '');
-      ctrl.secao = SECOES[id] ? id : 'dashboard';
-      ctrl.titulo = SECOES[ctrl.secao];
+    static get $inject() {
+      return ['$scope', '$location', '$window', '$timeout', 'AdminService'];
     }
 
-    ctrl.$onInit = lerSecao;
-    $scope.$on('$locationChangeSuccess', lerSecao);   // botão voltar/avançar e links diretos
+    constructor($scope, $location, $window, $timeout, AdminService) {
+      this.$location = $location;
+      this.$window = $window;
+      this.$timeout = $timeout;
+      this.adminService = AdminService;
 
-    ctrl.ir = function (id) {
-      if (!SECOES[id]) { id = 'dashboard'; }
-      ctrl.menuAberto = false;
-      $location.path('/' + id);
-      lerSecao();
-      $window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+      this.produtos = AdminService.produtos();
+      this.produtosRecentes = this.produtos;
+      this.variacoes = AdminService.variacoes();
+      this.resumo = AdminService.resumo();
+      this.resumoEstoque = AdminService.resumoEstoque();
+      this.alertas = AdminService.alertas();
 
-    ctrl.alternarMenu = function () {
-      ctrl.menuAberto = !ctrl.menuAberto;
-    };
+      this.tamanhos = AdminService.tamanhos();
+      this.cores = AdminService.cores();
 
-    // --- Modais ------------------------------------------------------------
-    ctrl.modais = { produto: false, estoque: false, atributos: false };
+      this.secao = 'dashboard';
+      this.titulo = SECOES.dashboard;
+      this.menuAberto = false;
+      this.modais = { produto: false, estoque: false, atributos: false };
+      this.notificacao = null;
 
-    ctrl.abrirModal = function (nome) { ctrl.modais[nome] = true; };
-    ctrl.fecharModal = function (nome) { ctrl.modais[nome] = false; };
+      $scope.$on('$locationChangeSuccess', () => this.lerSecao());
+    }
 
-    // Do formulário de produto para o gerenciador de opções (espera o primeiro fechar).
-    ctrl.gerenciarOpcoes = function () {
-      ctrl.modais.produto = false;
-      $timeout(function () { ctrl.modais.atributos = true; }, 250);
-    };
+    $onInit() {
+      this.lerSecao();
+    }
 
-    // --- Avisos ------------------------------------------------------------
-    ctrl.notificacao = null;
-    function avisar(texto) { ctrl.notificacao = { texto: texto }; }
+    lerSecao() {
+      const id = (this.$location.path() || '').replace('/', '');
+      this.secao = SECOES[id] ? id : 'dashboard';
+      this.titulo = SECOES[this.secao];
+    }
 
-    ctrl.salvarProduto = function (produto) {
-      ctrl.modais.produto = false;
-      avisar('Formulário demonstrativo: ' + produto.imagens.length + ' imagem(ns) selecionada(s). Conecte ao backend para salvar.');
-    };
+    ir(id) {
+      this.menuAberto = false;
+      this.$location.path('/' + (SECOES[id] ? id : 'dashboard'));
+      this.lerSecao();
+      this.$window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    ctrl.registrarMovimentacao = function () {
-      ctrl.modais.estoque = false;
-      avisar('Movimentação demonstrativa. Nenhuma quantidade foi alterada.');
-    };
+    alternarMenu() {
+      this.menuAberto = !this.menuAberto;
+    }
 
-    // --- Tamanhos e cores --------------------------------------------------
-    ctrl.adicionarTamanho = function (nome) { ctrl.tamanhos = AdminService.adicionarTamanho(ctrl.tamanhos, nome); };
-    ctrl.removerTamanho = function (indice) { ctrl.tamanhos = AdminService.removerItem(ctrl.tamanhos, indice); };
-    ctrl.adicionarCor = function (nome, hex) { ctrl.cores = AdminService.adicionarCor(ctrl.cores, nome, hex); };
-    ctrl.removerCor = function (indice) { ctrl.cores = AdminService.removerItem(ctrl.cores, indice); };
+    abrirModal(nome) {
+      this.modais[nome] = true;
+    }
+
+    fecharModal(nome) {
+      this.modais[nome] = false;
+    }
+
+    gerenciarOpcoes() {
+      this.modais.produto = false;
+      this.$timeout(() => {
+        this.modais.atributos = true;
+      }, 250);
+    }
+
+    avisar(texto) {
+      this.notificacao = { texto: texto };
+    }
+
+    salvarProduto(produto) {
+      this.modais.produto = false;
+      this.avisar(`Formulário demonstrativo: ${produto.imagens.length} imagem(ns) selecionada(s). Conecte ao backend para salvar.`);
+    }
+
+    registrarMovimentacao() {
+      this.modais.estoque = false;
+      this.avisar('Movimentação demonstrativa. Nenhuma quantidade foi alterada.');
+    }
+
+    adicionarTamanho(nome) {
+      this.tamanhos = this.adminService.adicionarTamanho(this.tamanhos, nome);
+    }
+
+    removerTamanho(indice) {
+      this.tamanhos = this.adminService.removerItem(this.tamanhos, indice);
+    }
+
+    adicionarCor(nome, hex) {
+      this.cores = this.adminService.adicionarCor(this.cores, nome, hex);
+    }
+
+    removerCor(indice) {
+      this.cores = this.adminService.removerItem(this.cores, indice);
+    }
+
   }
+
+  angular
+    .module('luci.painel-view')
+    .controller('PainelController', PainelController);
 })();

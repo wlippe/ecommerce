@@ -1,5 +1,4 @@
-// <app-login-intro>: painel de apresentação à esquerda do login (conteúdo estático).
-(function () {
+(() => {
   'use strict';
 
   angular

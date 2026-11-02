@@ -1,7 +1,10 @@
-(function () {
+(() => {
   'use strict';
 
-  angular.module('luci.modal-atributos', ['luci.modal', 'luci.pilula'])
+  const COR_PADRAO = '#b9a8e8';
+
+  angular
+    .module('luci.modal-atributos', ['luci.modal', 'luci.pilula'])
     .component('appModalAtributos', {
       templateUrl: '/public/components/modal-atributos/modal-atributos.html',
       bindings: {
@@ -9,37 +12,34 @@
         tamanhos: '<',
         cores: '<',
         onFechar: '&',
-        onAddTamanho: '&',       // onAddTamanho({nome})
-        onRemoverTamanho: '&',   // onRemoverTamanho({indice})
-        onAddCor: '&',           // onAddCor({nome, hex})
-        onRemoverCor: '&'        // onRemoverCor({indice})
+        onAddTamanho: '&',
+        onRemoverTamanho: '&',
+        onAddCor: '&',
+        onRemoverCor: '&'
       },
-      controller: ModalAtributosController
+      controller: 'ModalAtributosController'
     });
 
-  function ModalAtributosController() {
-    var ctrl = this;
-    var COR_PADRAO = '#b9a8e8';
+  class ModalAtributosController {
 
-    ctrl.novoTamanho = '';
-    ctrl.novaCor = { 
-      nome: '', 
-      hex: COR_PADRAO
-    };
+    constructor() {
+      this.novoTamanho = '';
+      this.novaCor = { nome: '', hex: COR_PADRAO };
+    }
 
-    ctrl.adicionarTamanho = function () {
-      ctrl.onAddTamanho({ 
-        nome: ctrl.novoTamanho 
-      });
-      ctrl.novoTamanho = '';
-    };
+    adicionarTamanho() {
+      this.onAddTamanho({ nome: this.novoTamanho });
+      this.novoTamanho = '';
+    }
 
-    ctrl.adicionarCor = function () {
-      ctrl.onAddCor({ 
-        nome: ctrl.novaCor.nome, 
-        hex: ctrl.novaCor.hex 
-      });
-      ctrl.novaCor.nome = '';   // a cor escolhida continua, como no original
-    };
+    adicionarCor() {
+      this.onAddCor({ nome: this.novaCor.nome, hex: this.novaCor.hex });
+      this.novaCor.nome = '';
+    }
+
   }
+
+  angular
+    .module('luci.modal-atributos')
+    .controller('ModalAtributosController', ModalAtributosController);
 })();

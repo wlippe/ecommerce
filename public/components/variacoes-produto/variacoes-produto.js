@@ -1,15 +1,4 @@
-// <app-variacoes-produto cores="[{name, hex}]" tamanhos="['P', ...]" modelo="obj">
-// Escolha das cores e tamanhos do produto + estoque inicial de cada combinação.
-//
-// `modelo` é um objeto do pai que este componente PREENCHE e altera no lugar:
-//   modelo.cores     -> nomes das cores marcadas
-//   modelo.tamanhos  -> tamanhos marcados
-//   modelo.estoque   -> { 'Cor|Tamanho': quantidade }
-// Para reiniciar (tudo marcado, estoque zerado), o pai passa um objeto novo (ex.: {}).
-//
-// Quando as cores/tamanhos cadastrados mudam, o que já estava marcado continua marcado,
-// e as opções novas entram marcadas.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -21,91 +10,110 @@
         tamanhos: '<',
         modelo: '<'
       },
-      controller: VariacoesProdutoController
+      controller: 'VariacoesProdutoController'
     });
 
-  function VariacoesProdutoController() {
-    var ctrl = this;
-    var coresAnteriores = [];
-    var tamanhosAnteriores = [];
+  class VariacoesProdutoController {
 
-    ctrl.celulas = [];
+    constructor() {
+      this.coresAnteriores = [];
+      this.tamanhosAnteriores = [];
+      this.celulas = [];
+    }
 
-    ctrl.$onChanges = function (mudancas) {
-      if (!ctrl.modelo) { return; }
-      if (mudancas.modelo) {
-        iniciar();
-      } else if (mudancas.cores || mudancas.tamanhos) {
-        sincronizar();
+    $onChanges(mudancas) {
+      if (!this.modelo) {
+        return;
       }
-    };
-
-    function nomesDasCores() {
-      return (ctrl.cores || []).map(function (c) { return c.name; });
+      if (mudancas.modelo) {
+        this.iniciar();
+      } else if (mudancas.cores || mudancas.tamanhos) {
+        this.sincronizar();
+      }
     }
 
-    function iniciar() {
-      coresAnteriores = nomesDasCores();
-      tamanhosAnteriores = (ctrl.tamanhos || []).slice();
-      ctrl.modelo.cores = coresAnteriores.slice();
-      ctrl.modelo.tamanhos = tamanhosAnteriores.slice();
-      ctrl.modelo.estoque = {};
-      montar();
+    nomesDasCores() {
+      return (this.cores || []).map((cor) => cor.name);
     }
 
-    function sincronizar() {
-      var cores = nomesDasCores();
-      var tamanhos = (ctrl.tamanhos || []).slice();
-      var marcadasCores = ctrl.modelo.cores;
-      var marcadosTamanhos = ctrl.modelo.tamanhos;
+    iniciar() {
+      this.coresAnteriores = this.nomesDasCores();
+      this.tamanhosAnteriores = (this.tamanhos || []).slice();
+      this.modelo.cores = this.coresAnteriores.slice();
+      this.modelo.tamanhos = this.tamanhosAnteriores.slice();
+      this.modelo.estoque = {};
+      this.montar();
+    }
 
-      ctrl.modelo.cores = cores.filter(function (nome) {
-        return marcadasCores.indexOf(nome) > -1 || coresAnteriores.indexOf(nome) === -1;
+    sincronizar() {
+      const cores = this.nomesDasCores();
+      const tamanhos = (this.tamanhos || []).slice();
+      const coresMarcadas = this.modelo.cores;
+      const tamanhosMarcados = this.modelo.tamanhos;
+
+      this.modelo.cores = cores.filter((nome) => {
+        return coresMarcadas.indexOf(nome) > -1 || this.coresAnteriores.indexOf(nome) === -1;
       });
-      ctrl.modelo.tamanhos = tamanhos.filter(function (tam) {
-        return marcadosTamanhos.indexOf(tam) > -1 || tamanhosAnteriores.indexOf(tam) === -1;
+      this.modelo.tamanhos = tamanhos.filter((tamanho) => {
+        return tamanhosMarcados.indexOf(tamanho) > -1 || this.tamanhosAnteriores.indexOf(tamanho) === -1;
       });
-      coresAnteriores = cores;
-      tamanhosAnteriores = tamanhos;
-      montar();
+      this.coresAnteriores = cores;
+      this.tamanhosAnteriores = tamanhos;
+      this.montar();
     }
 
-    // Uma célula de estoque para cada combinação cor x tamanho marcada.
-    function montar() {
-      ctrl.celulas = [];
-      nomesDasCores().forEach(function (cor) {
-        if (ctrl.modelo.cores.indexOf(cor) === -1) { return; }
-        (ctrl.tamanhos || []).forEach(function (tamanho) {
-          if (ctrl.modelo.tamanhos.indexOf(tamanho) === -1) { return; }
-          var chave = cor + '|' + tamanho;
-          if (ctrl.modelo.estoque[chave] === undefined) { ctrl.modelo.estoque[chave] = 0; }
-          ctrl.celulas.push({ chave: chave, cor: cor, tamanho: tamanho });
+    montar() {
+      this.celulas = [];
+      this.nomesDasCores().forEach((cor) => {
+        if (this.modelo.cores.indexOf(cor) === -1) {
+          return;
+        }
+        (this.tamanhos || []).forEach((tamanho) => {
+          if (this.modelo.tamanhos.indexOf(tamanho) === -1) {
+            return;
+          }
+          const chave = cor + '|' + tamanho;
+          if (this.modelo.estoque[chave] === undefined) {
+            this.modelo.estoque[chave] = 0;
+          }
+          this.celulas.push({ chave: chave, cor: cor, tamanho: tamanho });
         });
       });
     }
 
-    ctrl.corMarcada = function (nome) {
-      return !!ctrl.modelo && !!ctrl.modelo.cores && ctrl.modelo.cores.indexOf(nome) > -1;
-    };
+    corMarcada(nome) {
+      return !!this.modelo && !!this.modelo.cores && this.modelo.cores.indexOf(nome) > -1;
+    }
 
-    ctrl.tamanhoMarcado = function (tamanho) {
-      return !!ctrl.modelo && !!ctrl.modelo.tamanhos && ctrl.modelo.tamanhos.indexOf(tamanho) > -1;
-    };
+    tamanhoMarcado(tamanho) {
+      return !!this.modelo && !!this.modelo.tamanhos && this.modelo.tamanhos.indexOf(tamanho) > -1;
+    }
 
-    ctrl.alternarCor = function (nome) {
-      var estava = ctrl.corMarcada(nome);
-      ctrl.modelo.cores = nomesDasCores().filter(function (n) {
-        return n === nome ? !estava : ctrl.modelo.cores.indexOf(n) > -1;
+    alternarCor(nome) {
+      const estava = this.corMarcada(nome);
+      this.modelo.cores = this.nomesDasCores().filter((cor) => {
+        if (cor === nome) {
+          return !estava;
+        }
+        return this.modelo.cores.indexOf(cor) > -1;
       });
-      montar();
-    };
+      this.montar();
+    }
 
-    ctrl.alternarTamanho = function (tamanho) {
-      var estava = ctrl.tamanhoMarcado(tamanho);
-      ctrl.modelo.tamanhos = (ctrl.tamanhos || []).filter(function (t) {
-        return t === tamanho ? !estava : ctrl.modelo.tamanhos.indexOf(t) > -1;
+    alternarTamanho(tamanho) {
+      const estava = this.tamanhoMarcado(tamanho);
+      this.modelo.tamanhos = (this.tamanhos || []).filter((item) => {
+        if (item === tamanho) {
+          return !estava;
+        }
+        return this.modelo.tamanhos.indexOf(item) > -1;
       });
-      montar();
-    };
+      this.montar();
+    }
+
   }
+
+  angular
+    .module('luci.variacoes-produto')
+    .controller('VariacoesProdutoController', VariacoesProdutoController);
 })();

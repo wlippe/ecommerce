@@ -2,11 +2,13 @@
            eyebrow="Configurações" titulo="Gerenciar tamanhos, modelagens e cores"
            descricao="As opções cadastradas ficam disponíveis nos formulários de produto e estoque.">
 
-  <!-- TAMANHOS -->
   <div class="form-section">
     <h3 class="form-section-title mb-3">Tamanhos</h3>
     <form class="d-flex gap-2 mb-3" ng-submit="$ctrl.adicionarTamanho()">
-      <div class="col-sm-4"><input class="form-control" placeholder="Novo tamanho (ex.: PP)" maxlength="6" required aria-label="Novo tamanho" ng-model="$ctrl.novoTamanho"></div>
+      <div class="col-sm-4">
+        <input class="form-control" placeholder="Novo tamanho (ex.: PP)" maxlength="6" required aria-label="Novo tamanho"
+               ng-model="$ctrl.novoTamanho">
+      </div>
       <button class="btn btn-accent text-nowrap" type="submit"><i class="bi bi-plus-lg me-1"></i>Adicionar</button>
     </form>
 
@@ -40,12 +42,14 @@
     </div>
   </div>
 
-  <!-- MODELAGENS -->
   <div class="form-section">
     <h3 class="form-section-title mb-1">Modelagens</h3>
     <p class="text-muted small mb-3">Tipo de corte da camisa, como Oversize, T-shirt, Slim ou Regular.</p>
     <form class="d-flex gap-2 mb-3" ng-submit="$ctrl.adicionarModelagem()">
-      <div class="col-sm-5"><input class="form-control" placeholder="Nova modelagem (ex.: Oversize)" maxlength="30" required aria-label="Nova modelagem" ng-model="$ctrl.novaModelagem"></div>
+      <div class="col-sm-5">
+        <input class="form-control" placeholder="Nova modelagem (ex.: Oversize)" maxlength="30" required aria-label="Nova modelagem"
+               ng-model="$ctrl.novaModelagem">
+      </div>
       <button class="btn btn-accent text-nowrap" type="submit"><i class="bi bi-plus-lg me-1"></i>Adicionar</button>
     </form>
 
@@ -80,13 +84,19 @@
     </div>
   </div>
 
-  <!-- CORES -->
   <div class="form-section mb-0">
     <h3 class="form-section-title mb-3">Cores</h3>
     <form class="row g-2 mb-3" ng-submit="$ctrl.adicionarCor()">
-      <div class="col-sm-4"><input class="form-control" placeholder="Nome da cor (ex.: Azul-marinho)" maxlength="30" required aria-label="Nome da cor" ng-model="$ctrl.novaCor.nome"></div>
-      <div class="col-sm-1"><input type="color" class="form-control form-control-color w-100" aria-label="Escolher cor" ng-model="$ctrl.novaCor.hex"></div>
-      <div class="col-sm-2 d-grid"><button class="btn btn-accent" type="submit"><i class="bi bi-plus-lg me-1"></i>Adicionar</button></div>
+      <div class="col-sm-4">
+        <input class="form-control" placeholder="Nome da cor (ex.: Azul-marinho)" maxlength="30" required aria-label="Nome da cor"
+               ng-model="$ctrl.novaCor.nome">
+      </div>
+      <div class="col-sm-1">
+        <input type="color" class="form-control form-control-color w-100" aria-label="Escolher cor" ng-model="$ctrl.novaCor.hex">
+      </div>
+      <div class="col-sm-2 d-grid">
+        <button class="btn btn-accent" type="submit"><i class="bi bi-plus-lg me-1"></i>Adicionar</button>
+      </div>
     </form>
 
     <div class="management-list-cards">
@@ -95,7 +105,7 @@
 
         <div class="management-item-conteudo" ng-if="$ctrl.corEmEdicao !== $index">
           <span class="management-item-amostra" ng-style="{ 'background-color': c.hex }"></span>
-          <span class="management-item-texto">{{ c.nome }}</span>
+          <span class="management-item-texto">{{ c.name }}</span>
           <small class="text-muted text-uppercase">{{ c.hex }}</small>
           <div class="management-item-acoes">
             <button type="button" class="btn btn-sm btn-icon" aria-label="Editar cor" title="Editar"

@@ -1,5 +1,4 @@
-// <app-cabecalho-pagina eyebrow="" titulo="" subtitulo="">: título da seção + botões de ação (conteúdo interno).
-(function () {
+(() => {
   'use strict';
 
   angular

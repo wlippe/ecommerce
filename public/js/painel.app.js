@@ -1,5 +1,4 @@
-// Módulo raiz do painel (dashboard.html): junta o core, o footer das outras telas e os componentes do painel.
-(function () {
+(() => {
   'use strict';
 
   angular.module('luci.painel', [

@@ -1,6 +1,4 @@
-// <app-produto-modal produto="p" filtros="..." on-fechar="fn()">: detalhes do produto num modal Bootstrap.
-// Abre sozinho quando `produto` recebe um valor e avisa o pai (onFechar) quando o modal termina de fechar.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -8,99 +6,130 @@
     .component('appProdutoModal', {
       templateUrl: '/public/components/produto-modal/produto-modal.html',
       bindings: {
-        produto: '<',    // produto aberto (null = fechado)
-        filtros: '<',    // usado para já abrir na cor/tamanho que o usuário filtrou
+        produto: '<',
+        filtros: '<',
         onFechar: '&'
       },
-      controller: ProdutoModalController
+      controller: 'ProdutoModalController'
     });
 
-  ProdutoModalController.$inject = ['$element', '$scope', 'ProdutosService', 'CATALOGO_CONFIG'];
-  function ProdutoModalController($element, $scope, ProdutosService, cfg) {
-    var ctrl = this;
-    var elementoModal = null;
-    var modal = null;
+  class ProdutoModalController {
 
-    ctrl.tamanhos = cfg.tamanhos;
-    ctrl.corSelecionada = null;
-    ctrl.tamanhoSelecionado = null;
-    ctrl.promo = false;
-    ctrl.textoEstoque = '';
-    ctrl.link = '#';
+    static get $inject() {
+      return ['$element', '$scope', 'ProdutosService', 'CATALOGO_CONFIG'];
+    }
 
-    ctrl.$postLink = function () {
-      elementoModal = $element[0].querySelector('.modal');
-      modal = bootstrap.Modal.getOrCreateInstance(elementoModal);
-      elementoModal.addEventListener('hidden.bs.modal', aoFechar);
-    };
+    constructor($element, $scope, ProdutosService, config) {
+      this.$element = $element;
+      this.$scope = $scope;
+      this.produtosService = ProdutosService;
+      this.config = config;
 
-    ctrl.$onChanges = function (mudancas) {
-      if (mudancas.produto && ctrl.produto) {
-        iniciar();
-        if (modal) { modal.show(); }
+      this.elementoModal = null;
+      this.modal = null;
+      this.tamanhos = config.tamanhos;
+      this.corSelecionada = null;
+      this.tamanhoSelecionado = null;
+      this.promo = false;
+      this.textoEstoque = '';
+      this.link = '#';
+      this.aoFechar = this.aoFechar.bind(this);
+    }
+
+    $postLink() {
+      this.elementoModal = this.$element[0].querySelector('.modal');
+      this.modal = bootstrap.Modal.getOrCreateInstance(this.elementoModal);
+      this.elementoModal.addEventListener('hidden.bs.modal', this.aoFechar);
+    }
+
+    $onChanges(mudancas) {
+      if (mudancas.produto && this.produto) {
+        this.iniciar();
+        if (this.modal) {
+          this.modal.show();
+        }
       }
-    };
-
-    ctrl.$onDestroy = function () {
-      if (elementoModal) { elementoModal.removeEventListener('hidden.bs.modal', aoFechar); }
-      if (modal) { modal.dispose(); }
-    };
-
-    // Bootstrap fecha por conta própria (X, ESC, clique fora): o pai precisa ficar sabendo.
-    function aoFechar() {
-      $scope.$applyAsync(function () { ctrl.onFechar(); });
     }
 
-    function iniciar() {
-      var produto = ctrl.produto;
-      var preferida = ProdutosService.coresCorrespondentes(produto, ctrl.filtros)[0];
-      var comEstoque = produto.colors.filter(function (c) { return ProdutosService.estoqueCor(c) > 0; })[0];
-
-      ctrl.promo = ProdutosService.ehPromocao(produto);
-      ctrl.corSelecionada = preferida || comEstoque || produto.colors[0];
-
-      var tamanhoFiltrado = ctrl.filtros && ctrl.filtros.tamanho;
-      ctrl.tamanhoSelecionado = (tamanhoFiltrado && tamanhoFiltrado !== 'TODOS' && ctrl.qtd(tamanhoFiltrado) > 0)
-        ? tamanhoFiltrado
-        : null;
-
-      atualizar();
-    }
-
-    ctrl.estoqueCor = ProdutosService.estoqueCor;
-
-    ctrl.qtd = function (tamanho) {
-      return ctrl.corSelecionada ? (ctrl.corSelecionada.stock[tamanho] || 0) : 0;
-    };
-
-    ctrl.selecionarCor = function (cor) {
-      ctrl.corSelecionada = cor;
-      if (ctrl.tamanhoSelecionado && ctrl.qtd(ctrl.tamanhoSelecionado) <= 0) {
-        ctrl.tamanhoSelecionado = null;
+    $onDestroy() {
+      if (this.elementoModal) {
+        this.elementoModal.removeEventListener('hidden.bs.modal', this.aoFechar);
       }
-      atualizar();
-    };
-
-    ctrl.selecionarTamanho = function (tamanho) {
-      ctrl.tamanhoSelecionado = tamanho;
-      atualizar();
-    };
-
-    // Texto de estoque e link do WhatsApp dependem da cor/tamanho escolhidos.
-    function atualizar() {
-      var produto = ctrl.produto;
-      var cor = ctrl.corSelecionada;
-      var disponiveis = cfg.tamanhos.filter(function (t) { return ctrl.qtd(t) > 0; }).length;
-
-      ctrl.textoEstoque = cor
-        ? disponiveis + (disponiveis === 1 ? ' tamanho disponível' : ' tamanhos disponíveis') + ' na cor ' + cor.name + '.'
-        : 'Selecione uma cor.';
-
-      var mensagem = 'Olá! Tenho interesse no produto ' + produto.name +
-        (cor ? ', cor ' + cor.name : '') +
-        (ctrl.tamanhoSelecionado ? ', tamanho ' + ctrl.tamanhoSelecionado : '') + '.';
-
-      ctrl.link = 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(mensagem);
+      if (this.modal) {
+        this.modal.dispose();
+      }
     }
+
+    aoFechar() {
+      this.$scope.$applyAsync(() => this.onFechar());
+    }
+
+    iniciar() {
+      const produto = this.produto;
+      const preferida = this.produtosService.coresCorrespondentes(produto, this.filtros)[0];
+      const comEstoque = produto.colors.find((cor) => this.estoqueCor(cor) > 0);
+
+      this.promo = this.produtosService.ehPromocao(produto);
+      this.corSelecionada = preferida || comEstoque || produto.colors[0];
+
+      const tamanhoFiltrado = this.filtros && this.filtros.tamanho;
+      this.tamanhoSelecionado = null;
+      if (tamanhoFiltrado && tamanhoFiltrado !== 'TODOS' && this.qtd(tamanhoFiltrado) > 0) {
+        this.tamanhoSelecionado = tamanhoFiltrado;
+      }
+
+      this.atualizar();
+    }
+
+    estoqueCor(cor) {
+      return this.produtosService.estoqueCor(cor);
+    }
+
+    qtd(tamanho) {
+      if (!this.corSelecionada) {
+        return 0;
+      }
+      return this.corSelecionada.stock[tamanho] || 0;
+    }
+
+    selecionarCor(cor) {
+      this.corSelecionada = cor;
+      if (this.tamanhoSelecionado && this.qtd(this.tamanhoSelecionado) <= 0) {
+        this.tamanhoSelecionado = null;
+      }
+      this.atualizar();
+    }
+
+    selecionarTamanho(tamanho) {
+      this.tamanhoSelecionado = tamanho;
+      this.atualizar();
+    }
+
+    atualizar() {
+      const cor = this.corSelecionada;
+      const disponiveis = this.config.tamanhos.filter((tamanho) => this.qtd(tamanho) > 0).length;
+
+      this.textoEstoque = 'Selecione uma cor.';
+      if (cor) {
+        const rotulo = disponiveis === 1 ? 'tamanho disponível' : 'tamanhos disponíveis';
+        this.textoEstoque = `${disponiveis} ${rotulo} na cor ${cor.name}.`;
+      }
+
+      let mensagem = 'Olá! Tenho interesse no produto ' + this.produto.name;
+      if (cor) {
+        mensagem += ', cor ' + cor.name;
+      }
+      if (this.tamanhoSelecionado) {
+        mensagem += ', tamanho ' + this.tamanhoSelecionado;
+      }
+      mensagem += '.';
+
+      this.link = 'https://wa.me/' + this.config.whatsapp + '?text=' + encodeURIComponent(mensagem);
+    }
+
   }
+
+  angular
+    .module('luci.produto-modal')
+    .controller('ProdutoModalController', ProdutoModalController);
 })();

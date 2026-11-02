@@ -1,6 +1,4 @@
-// <app-erro-pagina codigo="404" titulo="..." mensagem="..." link-texto="..." link-href="/">
-// Página de erro centralizada. Serve para 404, 403, 500 etc. trocando só os textos.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -14,8 +12,18 @@
         linkTexto: '@',
         linkHref: '@?'
       },
-      controller: function () {
-        this.$onInit = function () { this.linkHref = this.linkHref || './'; };
-      }
+      controller: 'ErroPaginaController'
     });
+
+  class ErroPaginaController {
+
+    $onInit() {
+      this.linkHref = this.linkHref || './';
+    }
+
+  }
+
+  angular
+    .module('luci.erro-pagina')
+    .controller('ErroPaginaController', ErroPaginaController);
 })();

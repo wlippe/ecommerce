@@ -1,5 +1,6 @@
-(function () {
+(() => {
   'use strict';
+
   angular
     .module('luci.alerta-estoque', [])
     .component('appAlertaEstoque', {

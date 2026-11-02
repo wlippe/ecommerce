@@ -5,21 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Painel administrativo | Veste</title>
 
-  <!-- Fontes e bibliotecas -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-  <!-- CSS: base compartilhado + ajustes do painel -->
   <link rel="stylesheet" href="/public/css/estilo.css">
   <link rel="stylesheet" href="/public/css/admin.css">
 
-  <!-- CSS: componente reaproveitado das outras telas -->
   <link rel="stylesheet" href="/public/components/footer/footer.css">
 
-  <!-- CSS: componentes compartilhados do painel -->
   <link rel="stylesheet" href="/public/components/modal/modal.css">
   <link rel="stylesheet" href="/public/components/toast/toast.css">
   <link rel="stylesheet" href="/public/components/status/status.css">
@@ -32,7 +28,6 @@
   <link rel="stylesheet" href="/public/components/alerta-estoque/alerta-estoque.css">
   <link rel="stylesheet" href="/public/components/pilula/pilula.css">
 
-  <!-- CSS: layout e seções -->
   <link rel="stylesheet" href="/public/components/painel-sidebar/painel-sidebar.css">
   <link rel="stylesheet" href="/public/components/painel-topbar/painel-topbar.css">
   <link rel="stylesheet" href="/public/components/secao-dashboard/secao-dashboard.css">
@@ -40,33 +35,26 @@
   <link rel="stylesheet" href="/public/components/secao-estoque/secao-estoque.css">
   <link rel="stylesheet" href="/public/components/secao-atributos/secao-atributos.css">
 
-  <!-- CSS: modais -->
   <link rel="stylesheet" href="/public/components/galeria-upload/galeria-upload.css">
   <link rel="stylesheet" href="/public/components/variacoes-produto/variacoes-produto.css">
   <link rel="stylesheet" href="/public/components/modal-produto/modal-produto.css">
   <link rel="stylesheet" href="/public/components/modal-estoque/modal-estoque.css">
   <link rel="stylesheet" href="/public/components/modal-atributos/modal-atributos.css">
 
-  <!-- CSS: view principal -->
   <link rel="stylesheet" href="/public/components/painel/painel.css">
 </head>
 <body>
 
-  <!-- View principal do painel -->
   <app-painel></app-painel>
 
-  <!-- Bibliotecas -->
   <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-  <!-- Core (reaproveitado): constantes, filtro brl, img-fallback. AdminService é novo. -->
   <script src="/public/js/core.module.js"></script>
   <script src="/public/js/admin.service.js"></script>
 
-  <!-- Componente reaproveitado das outras telas -->
   <script src="/public/components/footer/footer.js"></script>
 
-  <!-- Componentes compartilhados do painel -->
   <script src="/public/components/modal/modal.js"></script>
   <script src="/public/components/toast/toast.js"></script>
   <script src="/public/components/status/status.js"></script>
@@ -79,7 +67,6 @@
   <script src="/public/components/alerta-estoque/alerta-estoque.js"></script>
   <script src="/public/components/pilula/pilula.js"></script>
 
-  <!-- Layout e seções -->
   <script src="/public/components/painel-sidebar/painel-sidebar.js"></script>
   <script src="/public/components/painel-topbar/painel-topbar.js"></script>
   <script src="/public/components/secao-dashboard/secao-dashboard.js"></script>
@@ -87,14 +74,12 @@
   <script src="/public/components/secao-estoque/secao-estoque.js"></script>
   <script src="/public/components/secao-atributos/secao-atributos.js"></script>
 
-  <!-- Modais -->
   <script src="/public/components/galeria-upload/galeria-upload.js"></script>
   <script src="/public/components/variacoes-produto/variacoes-produto.js"></script>
   <script src="/public/components/modal-produto/modal-produto.js"></script>
   <script src="/public/components/modal-estoque/modal-estoque.js"></script>
   <script src="/public/components/modal-atributos/modal-atributos.js"></script>
 
-  <!-- View principal e módulo raiz -->
   <script src="/public/components/painel/painel.js"></script>
   <script src="/public/js/painel.app.js"></script>
 </body>

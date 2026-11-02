@@ -1,8 +1,31 @@
-app-filtro-tabela { display: block; }
+app-filtro-tabela {
+  display: block;
+}
 
-.busca-icone { max-width: 250px; }
-.busca-icone .input-group-text { background: #fff; border: 1.5px solid var(--line); border-right: 0; border-radius: 12px 0 0 12px; }
-.busca-icone .form-control { border-left: 0; border-radius: 0 12px 12px 0; }
-.busca-simples { max-width: 220px; }
-.filtro-situacao { max-width: 175px; }
-.busca-icone ~ .filtro-situacao { max-width: 150px; }
+.busca-icone {
+  max-width: 250px;
+}
+
+.busca-icone .input-group-text {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+}
+
+.busca-icone .form-control {
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+}
+
+.busca-simples {
+  max-width: 220px;
+}
+
+.filtro-situacao {
+  max-width: 175px;
+}
+
+.busca-icone ~ .filtro-situacao {
+  max-width: 150px;
+}

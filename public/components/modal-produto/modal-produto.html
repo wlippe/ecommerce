@@ -12,11 +12,30 @@
         <span class="text-danger small">* Obrigatório</span>
       </div>
       <div class="row g-3">
-        <div class="col-md-6"><label class="form-label" for="produtoNome">Nome do produto *</label><input id="produtoNome" class="form-control" name="nome" required placeholder="Ex.: Camiseta Essencial" ng-model="$ctrl.form.nome"></div>
-        <div class="col-md-3"><label class="form-label" for="produtoSku">Código / SKU</label><input id="produtoSku" class="form-control" name="sku" placeholder="Ex.: CAM-005" ng-model="$ctrl.form.sku"></div>
-        <div class="col-md-3"><label class="form-label" for="produtoCategoria">Categoria</label><select id="produtoCategoria" class="form-select" name="categoria" ng-model="$ctrl.form.categoria" ng-options="c for c in $ctrl.categorias"></select></div>
-        <div class="col-md-3"><label class="form-label" for="produtoPreco">Preço normal (R$) *</label><input id="produtoPreco" class="form-control" type="number" min="0" step=".01" name="preco" required placeholder="69,90" ng-model="$ctrl.form.preco"></div>
-        <div class="col-md-3"><label class="form-label" for="produtoPromo">Preço promocional (R$)</label><input id="produtoPromo" class="form-control" type="number" min="0" step=".01" name="preco_promocional" placeholder="Opcional" ng-model="$ctrl.form.precoPromocional"></div>
+        <div class="col-md-6">
+          <label class="form-label" for="produtoNome">Nome do produto *</label>
+          <input id="produtoNome" class="form-control" name="nome" required placeholder="Ex.: Camiseta Essencial"
+                 ng-model="$ctrl.form.nome">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="produtoSku">Código / SKU</label>
+          <input id="produtoSku" class="form-control" name="sku" placeholder="Ex.: CAM-005" ng-model="$ctrl.form.sku">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="produtoCategoria">Categoria</label>
+          <select id="produtoCategoria" class="form-select" name="categoria" ng-model="$ctrl.form.categoria"
+                  ng-options="c for c in $ctrl.categorias"></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="produtoPreco">Preço normal (R$) *</label>
+          <input id="produtoPreco" class="form-control" type="number" min="0" step=".01" name="preco" required
+                 placeholder="69,90" ng-model="$ctrl.form.preco">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="produtoPromo">Preço promocional (R$)</label>
+          <input id="produtoPromo" class="form-control" type="number" min="0" step=".01" name="preco_promocional"
+                 placeholder="Opcional" ng-model="$ctrl.form.precoPromocional">
+        </div>
         <div class="col-md-6">
           <label class="form-label" for="produtoStatus">Situação na vitrine</label>
           <select id="produtoStatus" class="form-select" name="status" ng-model="$ctrl.form.status">
@@ -24,7 +43,11 @@
             <option value="rascunho">Rascunho / oculto</option>
           </select>
         </div>
-        <div class="col-12"><label class="form-label" for="produtoDescricao">Descrição</label><textarea id="produtoDescricao" class="form-control" name="descricao" rows="2" placeholder="Descrição breve do produto" ng-model="$ctrl.form.descricao"></textarea></div>
+        <div class="col-12">
+          <label class="form-label" for="produtoDescricao">Descrição</label>
+          <textarea id="produtoDescricao" class="form-control" name="descricao" rows="2"
+                    placeholder="Descrição breve do produto" ng-model="$ctrl.form.descricao"></textarea>
+        </div>
       </div>
     </div>
 

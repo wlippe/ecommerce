@@ -1,8 +1,4 @@
-// <app-modal-produto aberto="bool" tamanhos="[]" cores="[]" on-fechar="fn()" on-salvar="fn(produto)" on-gerenciar="fn()">
-// Modal "Cadastrar produto": dados básicos, galeria de imagens e variações (cores x tamanhos com estoque inicial).
-// Ao terminar de fechar, o formulário volta ao estado inicial.
-// Demonstração: não salva nada; entrega o produto montado em on-salvar para o pai ligar ao backend.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -14,41 +10,56 @@
         tamanhos: '<',
         cores: '<',
         onFechar: '&',
-        onSalvar: '&',      // onSalvar({produto})
-        onGerenciar: '&'    // vai para o modal de tamanhos e cores
+        onSalvar: '&',
+        onGerenciar: '&'
       },
-      controller: ModalProdutoController
+      controller: 'ModalProdutoController'
     });
 
-  function ModalProdutoController() {
-    var ctrl = this;
+  class ModalProdutoController {
 
-    ctrl.categorias = ['Básicas', 'Minimalistas', 'Estampadas', 'Casual'];
-    reiniciar();
-
-    function reiniciar() {
-      (ctrl.imagens || []).forEach(function (imagem) { URL.revokeObjectURL(imagem.url); });
-      ctrl.form = { nome: '', sku: '', categoria: ctrl.categorias[0], preco: null, precoPromocional: null, status: 'ativo', descricao: '' };
-      ctrl.imagens = [];
-      ctrl.variacoes = {};   // objeto novo: <app-variacoes-produto> recomeça com tudo marcado
+    constructor() {
+      this.categorias = ['Básicas', 'Minimalistas', 'Estampadas', 'Casual'];
+      this.imagens = [];
+      this.reiniciar();
     }
 
-    ctrl.aoFechar = function () {
-      reiniciar();
-      ctrl.onFechar();
-    };
+    reiniciar() {
+      this.imagens.forEach((imagem) => URL.revokeObjectURL(imagem.url));
+      this.form = {
+        nome: '',
+        sku: '',
+        categoria: this.categorias[0],
+        preco: null,
+        precoPromocional: null,
+        status: 'ativo',
+        descricao: ''
+      };
+      this.imagens = [];
+      this.variacoes = {};
+    }
 
-    ctrl.atualizarImagens = function (imagens) {
-      ctrl.imagens = imagens;
-    };
+    aoFechar() {
+      this.reiniciar();
+      this.onFechar();
+    }
 
-    ctrl.enviar = function () {
-      ctrl.onSalvar({
-        produto: angular.extend({}, ctrl.form, {
-          imagens: ctrl.imagens.map(function (imagem) { return imagem.file; }),   // a primeira é a capa
-          variacoes: angular.copy(ctrl.variacoes)
+    atualizarImagens(imagens) {
+      this.imagens = imagens;
+    }
+
+    enviar() {
+      this.onSalvar({
+        produto: Object.assign({}, this.form, {
+          imagens: this.imagens.map((imagem) => imagem.file),
+          variacoes: angular.copy(this.variacoes)
         })
       });
-    };
+    }
+
   }
+
+  angular
+    .module('luci.modal-produto')
+    .controller('ModalProdutoController', ModalProdutoController);
 })();

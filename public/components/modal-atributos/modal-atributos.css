@@ -1,5 +1,15 @@
-.management-list-cards { display: grid; gap: .5rem; }
-.management-list-compacta { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+app-modal-atributos {
+  display: block;
+}
+
+.management-list-cards {
+  display: grid;
+  gap: .5rem;
+}
+
+.management-list-compacta {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
 
 .management-item {
   border: 1px solid var(--bs-border-color);
@@ -8,21 +18,69 @@
   background: var(--bs-body-bg);
   transition: border-color .15s, box-shadow .15s;
 }
-.management-item:hover { border-color: var(--bs-secondary-color); }
-.management-item-editando { border-color: var(--bs-primary); box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .15); }
 
-.management-item-conteudo { display: flex; align-items: center; gap: .75rem; margin: 0; }
-.management-item-icone { color: var(--bs-secondary-color); }
-.management-item-texto { flex: 1; font-weight: 500; }
-.management-item-acoes { display: flex; gap: .25rem; margin-left: auto; }
+.management-item:hover {
+  border-color: var(--bs-secondary-color);
+}
+
+.management-item-editando {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .15);
+}
+
+.management-item-conteudo {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 0;
+}
+
+.management-item-icone {
+  color: var(--bs-secondary-color);
+}
+
+.management-item-texto {
+  flex: 1;
+  font-weight: 500;
+}
+
+.management-item-acoes {
+  display: flex;
+  gap: .25rem;
+  margin-left: auto;
+}
 
 .management-item-amostra {
-  width: 1.5rem; height: 1.5rem; border-radius: 50%;
-  border: 1px solid var(--bs-border-color); flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--bs-border-color);
+  flex-shrink: 0;
 }
-.management-item-cor-input { width: 2.5rem; height: 2rem; padding: .15rem; flex-shrink: 0; }
 
-.btn-icon { border: 0; background: transparent; color: var(--bs-secondary-color); border-radius: .5rem; }
-.btn-icon:hover { background: var(--bs-tertiary-bg); color: var(--bs-body-color); }
-.btn-icon-perigo:hover { color: var(--bs-danger); }
-.btn-icon-sucesso { color: var(--bs-success); }
+.management-item-cor-input {
+  width: 2.5rem;
+  height: 2rem;
+  padding: .15rem;
+  flex-shrink: 0;
+}
+
+.btn-icon {
+  border: 0;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  border-radius: .5rem;
+}
+
+.btn-icon:hover {
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+.btn-icon-perigo:hover {
+  color: var(--bs-danger);
+}
+
+.btn-icon-sucesso {
+  color: var(--bs-success);
+}

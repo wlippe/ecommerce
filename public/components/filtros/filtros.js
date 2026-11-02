@@ -1,6 +1,4 @@
-// <app-filtros>: chips de cor e tamanho + botão "Limpar".
-// Não guarda estado: só mostra o que o pai mandou e avisa o que o usuário clicou.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -8,32 +6,39 @@
     .component('appFiltros', {
       templateUrl: '/public/components/filtros/filtros.html',
       bindings: {
-        cores: '<',       // [{nome, hex}] cores disponíveis no catálogo
-        tamanhos: '<',    // ['PP', 'P', ...]
-        filtros: '<',     // {termo, cores: [], tamanho}
-        onCor: '&',       // onCor({nome})
-        onTamanho: '&',   // onTamanho({tamanho})
+        cores: '<',
+        tamanhos: '<',
+        filtros: '<',
+        onCor: '&',
+        onTamanho: '&',
         onLimpar: '&'
       },
-      controller: FiltrosController
+      controller: 'FiltrosController'
     });
 
-  function FiltrosController() {
-    var ctrl = this;
-    ctrl.opcoesTamanho = ['TODOS'];
+  class FiltrosController {
 
-    ctrl.$onChanges = function (mudancas) {
+    constructor() {
+      this.opcoesTamanho = ['TODOS'];
+    }
+
+    $onChanges(mudancas) {
       if (mudancas.tamanhos) {
-        ctrl.opcoesTamanho = ['TODOS'].concat(ctrl.tamanhos || []);
+        this.opcoesTamanho = ['TODOS', ...(this.tamanhos || [])];
       }
-    };
+    }
 
-    ctrl.corAtiva = function (nome) {
-      return !!ctrl.filtros && ctrl.filtros.cores.indexOf(nome) > -1;
-    };
+    corAtiva(nome) {
+      return !!this.filtros && this.filtros.cores.indexOf(nome) > -1;
+    }
 
-    ctrl.tamanhoAtivo = function (tamanho) {
-      return !!ctrl.filtros && ctrl.filtros.tamanho === tamanho;
-    };
+    tamanhoAtivo(tamanho) {
+      return !!this.filtros && this.filtros.tamanho === tamanho;
+    }
+
   }
+
+  angular
+    .module('luci.filtros')
+    .controller('FiltrosController', FiltrosController);
 })();

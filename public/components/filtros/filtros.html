@@ -1,19 +1,5 @@
 <section class="filters" aria-label="Filtros do catálogo">
   <div class="row g-4 align-items-start">
-    <!--
-    <div class="col-lg-6">
-      <div class="filter-label">Cor</div>
-      <div class="chips" role="group" aria-label="Filtrar por cor">
-        <button type="button" class="chip"
-                ng-repeat="cor in $ctrl.cores track by cor.nome"
-                ng-class="{active: $ctrl.corAtiva(cor.nome)}"
-                aria-pressed="{{ $ctrl.corAtiva(cor.nome) }}"
-                ng-click="$ctrl.onCor({nome: cor.nome})">
-          <span class="swatch" ng-style="{background: cor.hex}"></span>{{ cor.nome }}<i class="bi bi-check2"></i>
-        </button>
-      </div>
-    </div>
-    -->
     <div class="col-lg-4">
       <div class="filter-label">Tamanho</div>
       <div class="chips" role="group" aria-label="Filtrar por tamanho">
@@ -24,12 +10,5 @@
                 ng-click="$ctrl.onTamanho({tamanho: tam})">{{ tam === 'TODOS' ? 'Todos' : tam }}</button>
       </div>
     </div>
-    <!--
-    <div class="col-lg-2 text-lg-end pt-lg-4">
-      <button type="button" class="btn-clear" ng-click="$ctrl.onLimpar()">
-        <i class="bi bi-arrow-counterclockwise me-1"></i>Limpar
-      </button>
-    </div>
-    -->
   </div>
 </section>

@@ -1,6 +1,30 @@
-app-catalogo { display: block; }
+app-catalogo {
+  display: block;
+}
 
-.results-head { margin: 2rem 0 1rem; display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
-.results-title { font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; margin: 0; }
-.results-count { color: var(--muted); font-size: .88rem; }
-.active-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+.results-head {
+  margin: 2rem 0 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.results-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  margin: 0;
+}
+
+.results-count {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.active-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}

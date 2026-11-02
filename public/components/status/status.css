@@ -1,7 +1,34 @@
-app-status { display: inline-block; }
+app-status {
+  display: inline-block;
+}
 
-.status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
-.status-ok { background: var(--mint); color: var(--mint-d); }
-.status-low { background: var(--peach); color: var(--peach-d); }
-.status-out { background: var(--rose); color: var(--rose-d); }
-.status-lilac { background: var(--lilac); color: #4a3a7a; }
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-ok {
+  background: var(--mint);
+  color: var(--mint-d);
+}
+
+.status-low {
+  background: var(--peach);
+  color: var(--peach-d);
+}
+
+.status-out {
+  background: var(--rose);
+  color: var(--rose-d);
+}
+
+.status-lilac {
+  background: var(--lilac);
+  color: #4a3a7a;
+}

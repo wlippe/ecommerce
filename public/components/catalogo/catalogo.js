@@ -1,111 +1,121 @@
-// <app-catalogo>: view principal. Guarda o estado (filtros, página, produto aberto)
-// e monta os demais componentes, que só recebem dados e avisam eventos.
-(function () {
+(() => {
   'use strict';
 
   angular
     .module('luci.catalogo', ['luci.core'])
     .component('appCatalogo', {
       templateUrl: '/public/components/catalogo/catalogo.html',
-      controller: CatalogoController
+      controller: 'CatalogoController'
     });
 
-  CatalogoController.$inject = ['$element', 'ProdutosService', 'CATALOGO_CONFIG'];
-  
-  function CatalogoController($element, ProdutosService, cfg) {
-    var ctrl = this;
+  class CatalogoController {
 
-    ctrl.tamanhos = cfg.tamanhos;
-    ctrl.carregando = true;
-    ctrl.produtos = [];
-    ctrl.coresDisponiveis = [];
+    static get $inject() {
+      return ['$element', 'ProdutosService', 'CATALOGO_CONFIG'];
+    }
 
-    // `filtros` é sempre substituído por um objeto novo (nunca alterado no lugar),
-    // assim os componentes filhos percebem a mudança via bindings '<'.
-    ctrl.filtros = { termo: '', cores: [], tamanho: 'TODOS' };
+    constructor($element, ProdutosService, config) {
+      this.$element = $element;
+      this.produtosService = ProdutosService;
+      this.config = config;
 
-    ctrl.pagina = 1;
-    ctrl.totalPaginas = 1;
-    ctrl.filtrados = [];
-    ctrl.itensPagina = [];
-    ctrl.sugestoes = [];
-    ctrl.produtoAtivo = null;
+      this.tamanhos = config.tamanhos;
+      this.carregando = true;
+      this.produtos = [];
+      this.coresDisponiveis = [];
 
-    ctrl.$onInit = function () {
-      ProdutosService.listar()
-        .then(function (lista) {
-          ctrl.produtos = lista;
-          ctrl.coresDisponiveis = ProdutosService.coresDoCatalogo(lista);
-          atualizar();
+      this.filtros = { termo: '', cores: [], tamanho: 'TODOS' };
+
+      this.pagina = 1;
+      this.totalPaginas = 1;
+      this.filtrados = [];
+      this.itensPagina = [];
+      this.sugestoes = [];
+      this.produtoAtivo = null;
+    }
+
+    $onInit() {
+      this.produtosService.listar()
+        .then((lista) => {
+          this.produtos = lista;
+          this.coresDisponiveis = this.produtosService.coresDoCatalogo(lista);
+          this.atualizar();
         })
-        .finally(function () {
-          ctrl.carregando = false;
+        .finally(() => {
+          this.carregando = false;
         });
-    };
-
-    // --- Filtros -----------------------------------------------------------
-
-    function definirFiltros(parcial) {
-      ctrl.filtros = angular.extend({}, ctrl.filtros, parcial);
-      ctrl.pagina = 1;
-      atualizar();
     }
 
-    ctrl.buscar = function (termo) {
-      definirFiltros({ termo: termo });
-    };
-
-    ctrl.alternarCor = function (nome) {
-      var cores = ctrl.filtros.cores;
-      definirFiltros({
-        cores: cores.indexOf(nome) > -1
-          ? cores.filter(function (c) { return c !== nome; })
-          : cores.concat(nome)
-      });
-    };
-
-    ctrl.escolherTamanho = function (tamanho) {
-      definirFiltros({ tamanho: tamanho });
-    };
-
-    ctrl.limpar = function () {
-      definirFiltros({ termo: '', cores: [], tamanho: 'TODOS' });
-    };
-
-    // --- Lista e paginação -------------------------------------------------
-
-    function atualizar() {
-      ctrl.filtrados = ProdutosService.filtrar(ctrl.produtos, ctrl.filtros);
-      ctrl.totalPaginas = Math.max(1, Math.ceil(ctrl.filtrados.length / cfg.porPagina));
-      ctrl.pagina = Math.min(ctrl.pagina, ctrl.totalPaginas);
-
-      var inicio = (ctrl.pagina - 1) * cfg.porPagina;
-      ctrl.itensPagina = ctrl.filtrados.slice(inicio, inicio + cfg.porPagina);
-      ctrl.sugestoes = ctrl.filtrados.length ? [] : ProdutosService.sugestoes(ctrl.produtos, ctrl.filtrados, 3);
+    definirFiltros(parcial) {
+      this.filtros = Object.assign({}, this.filtros, parcial);
+      this.pagina = 1;
+      this.atualizar();
     }
 
-    ctrl.irParaPagina = function (numero) {
-      ctrl.pagina = numero;
-      atualizar();
+    buscar(termo) {
+      this.definirFiltros({ termo: termo });
+    }
 
-      var vitrine = $element[0].querySelector('#vitrine');
-      if (vitrine) { vitrine.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    };
+    alternarCor(nome) {
+      const cores = this.filtros.cores;
+      if (cores.indexOf(nome) > -1) {
+        this.definirFiltros({ cores: cores.filter((cor) => cor !== nome) });
+      } else {
+        this.definirFiltros({ cores: [...cores, nome] });
+      }
+    }
 
-    ctrl.textoContagem = function () {
-      if (ctrl.carregando) { return 'Carregando…'; }
-      var n = ctrl.filtrados.length;
-      return n + (n === 1 ? ' produto encontrado' : ' produtos encontrados');
-    };
+    escolherTamanho(tamanho) {
+      this.definirFiltros({ tamanho: tamanho });
+    }
 
-    // --- Modal de detalhes -------------------------------------------------
+    limpar() {
+      this.definirFiltros({ termo: '', cores: [], tamanho: 'TODOS' });
+    }
 
-    ctrl.abrirProduto = function (produto) {
-      ctrl.produtoAtivo = produto;
-    };
+    atualizar() {
+      const porPagina = this.config.porPagina;
+      this.filtrados = this.produtosService.filtrar(this.produtos, this.filtros);
+      this.totalPaginas = Math.max(1, Math.ceil(this.filtrados.length / porPagina));
+      this.pagina = Math.min(this.pagina, this.totalPaginas);
 
-    ctrl.fecharProduto = function () {
-      ctrl.produtoAtivo = null;
-    };
+      const inicio = (this.pagina - 1) * porPagina;
+      this.itensPagina = this.filtrados.slice(inicio, inicio + porPagina);
+      this.sugestoes = [];
+      if (!this.filtrados.length) {
+        this.sugestoes = this.produtosService.sugestoes(this.produtos, this.filtrados, 3);
+      }
+    }
+
+    irParaPagina(numero) {
+      this.pagina = numero;
+      this.atualizar();
+
+      const vitrine = this.$element[0].querySelector('#vitrine');
+      if (vitrine) {
+        vitrine.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    textoContagem() {
+      if (this.carregando) {
+        return 'Carregando…';
+      }
+      const total = this.filtrados.length;
+      return total + (total === 1 ? ' produto encontrado' : ' produtos encontrados');
+    }
+
+    abrirProduto(produto) {
+      this.produtoAtivo = produto;
+    }
+
+    fecharProduto() {
+      this.produtoAtivo = null;
+    }
+
   }
+
+  angular
+    .module('luci.catalogo')
+    .controller('CatalogoController', CatalogoController);
 })();

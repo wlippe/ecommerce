@@ -1,7 +1,9 @@
-(function () {
+(() => {
   'use strict';
 
-  angular.module('luci.card-painel', []).component('appCardPainel', {
+  angular
+    .module('luci.card-painel', [])
+    .component('appCardPainel', {
       templateUrl: '/public/components/card-painel/card-painel.html',
       transclude: { acao: '?cardAcao' },
       bindings: {
@@ -10,12 +12,14 @@
         quebrar: '@?',
         corpoClasse: '@?'
       },
-      controller: CardPainelController
+      controller: 'CardPainelController'
     });
 
-  //CardPainelController.$inject = ['$transclude'];
-
   class CardPainelController {
+
+    static get $inject() {
+      return ['$transclude'];
+    }
 
     constructor($transclude) {
       this.temAcao = $transclude.isSlotFilled('acao');
@@ -23,4 +27,7 @@
 
   }
 
+  angular
+    .module('luci.card-painel')
+    .controller('CardPainelController', CardPainelController);
 })();

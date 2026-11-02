@@ -1,38 +1,49 @@
-// <app-secao-estoque>: seção "Controle de estoque" (números + tabela de estoque por cor e tamanho).
-(function () {
+(() => {
   'use strict';
 
   angular
-    .module('luci.secao-estoque', ['luci.core'])   // luci.core: AdminService
+    .module('luci.secao-estoque', ['luci.core'])
     .component('appSecaoEstoque', {
       templateUrl: '/public/components/secao-estoque/secao-estoque.html',
       bindings: {
-        resumo: '<',          // { unidades, variacoesBaixas, variacoesSem, limite }
+        resumo: '<',
         variacoes: '<',
-        onMovimentar: '&'     // abre o modal de movimentação (botão do topo e "Ajustar")
+        onMovimentar: '&'
       },
-      controller: SecaoEstoqueController
+      controller: 'SecaoEstoqueController'
     });
 
-  SecaoEstoqueController.$inject = ['AdminService'];
-  function SecaoEstoqueController(AdminService) {
-    var ctrl = this;
+  class SecaoEstoqueController {
 
-    ctrl.filtro = { termo: '', situacao: '' };
-    ctrl.opcoes = AdminService.opcoesSituacaoEstoque();
-    ctrl.linhas = [];
-
-    ctrl.$onChanges = function (mudancas) {
-      if (mudancas.variacoes) { aplicar(); }
-    };
-
-    ctrl.filtrar = function (filtro) {
-      ctrl.filtro = filtro;
-      aplicar();
-    };
-
-    function aplicar() {
-      ctrl.linhas = AdminService.filtrar(ctrl.variacoes || [], ctrl.filtro);
+    static get $inject() {
+      return ['AdminService'];
     }
+
+    constructor(AdminService) {
+      this.adminService = AdminService;
+      this.filtro = { termo: '', situacao: '' };
+      this.opcoes = AdminService.opcoesSituacaoEstoque();
+      this.linhas = [];
+    }
+
+    $onChanges(mudancas) {
+      if (mudancas.variacoes) {
+        this.aplicar();
+      }
+    }
+
+    filtrar(filtro) {
+      this.filtro = filtro;
+      this.aplicar();
+    }
+
+    aplicar() {
+      this.linhas = this.adminService.filtrar(this.variacoes || [], this.filtro);
+    }
+
   }
+
+  angular
+    .module('luci.secao-estoque')
+    .controller('SecaoEstoqueController', SecaoEstoqueController);
 })();

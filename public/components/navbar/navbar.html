@@ -1,20 +1,10 @@
 <nav class="navbar" ng-class="{'navbar-admin': $ctrl.admin}">
   <div class="container py-1 gap-3">
 
-    <!-- Modo catálogo (padrão): marca + busca -->
     <a class="navbar-brand d-flex align-items-center gap-3 m-0" href="./" aria-label="Veste, página inicial" ng-if="!$ctrl.admin">
       <span class="brand-mark">In.</span><span class="brand-name">Incamtum</span>
     </a>
-    <!--
-    <div class="search-wrap ms-auto" ng-if="!$ctrl.admin">
-      <i class="bi bi-search"></i>
-      <input class="form-control search-input" type="search"
-             placeholder="Buscar camiseta ou cor" aria-label="Buscar"
-             ng-model="$ctrl.valor" ng-change="$ctrl.alterou()">
-    </div>
-    -->
 
-    <!-- Modo admin: link de voltar + rótulo da área -->
     <a class="back-link" ng-href="{{ $ctrl.voltarHref || './' }}" ng-if="$ctrl.admin">
       <i class="bi bi-arrow-left"></i>
       <span>{{ $ctrl.voltarTexto || 'Voltar' }}</span>

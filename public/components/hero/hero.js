@@ -1,5 +1,4 @@
-// <app-hero>: faixa de apresentação do catálogo (conteúdo estático).
-(function () {
+(() => {
   'use strict';
 
   angular

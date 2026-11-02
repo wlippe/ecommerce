@@ -4,7 +4,6 @@
   <app-painel-topbar titulo="$ctrl.titulo" on-menu="$ctrl.alternarMenu()"></app-painel-topbar>
 
   <div class="painel-content">
-    <!-- ng-show (e não ng-if): as seções continuam vivas ao trocar de aba e mantêm seus filtros -->
     <app-secao-dashboard ng-show="$ctrl.secao === 'dashboard'"
                          resumo="$ctrl.resumo" produtos="$ctrl.produtosRecentes" alertas="$ctrl.alertas"
                          on-ir="$ctrl.ir(secao)" on-novo-produto="$ctrl.abrirModal('produto')"></app-secao-dashboard>
@@ -21,7 +20,6 @@
                          on-gerenciar="$ctrl.abrirModal('atributos')"></app-secao-atributos>
   </div>
 
-  <!-- mesmo componente das outras telas, no modo simples -->
   <app-footer modo="simples" texto="Painel administrativo · Interface demonstrativa"></app-footer>
 </main>
 

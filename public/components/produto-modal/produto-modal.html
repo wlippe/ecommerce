@@ -6,12 +6,11 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
       </div>
 
-      <!-- ng-if recria o conteúdo a cada abertura (galeria sempre começa na primeira foto) -->
       <div class="modal-body p-0" ng-if="$ctrl.produto">
         <div class="row g-0">
           <div class="col-lg-6">
             <div class="detail-img p-3 pt-0">
-              <div id="detailCarousel" class="carousel slide h-100" data-bs-ride="false" style="border-radius:20px;overflow:hidden">
+              <div id="detailCarousel" class="carousel slide h-100 detail-carousel" data-bs-ride="false">
                 <div class="carousel-inner">
                   <div class="carousel-item" ng-repeat="src in $ctrl.produto.images track by $index" ng-class="{active: $first}">
                     <img ng-src="{{ src }}" alt="{{ $ctrl.produto.name }} — imagem {{ $index + 1 }}" img-fallback>
@@ -31,7 +30,7 @@
 
           <div class="col-lg-6">
             <div class="detail-info">
-              <h2 id="modalProductName" class="h3 fw-bold mb-2" style="letter-spacing:-.03em">{{ $ctrl.produto.name }}</h2>
+              <h2 id="modalProductName" class="h3 fw-bold mb-2 detail-titulo">{{ $ctrl.produto.name }}</h2>
 
               <div class="mb-4">
                 <span class="h4 fw-bold">{{ ($ctrl.promo ? $ctrl.produto.promoPrice : $ctrl.produto.price) | brl }}</span>
@@ -46,7 +45,7 @@
                           ng-class="{selected: $ctrl.corSelecionada.name === cor.name}"
                           ng-disabled="$ctrl.estoqueCor(cor) <= 0"
                           ng-click="$ctrl.selecionarCor(cor)">
-                    <span class="dot me-2" ng-style="{background: cor.hex}" style="vertical-align:middle"></span>{{ cor.name }}
+                    <span class="dot me-2" ng-style="{background: cor.hex}"></span>{{ cor.name }}
                   </button>
                 </div>
               </div>

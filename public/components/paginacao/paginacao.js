@@ -1,5 +1,4 @@
-// <app-paginacao pagina="n" total="n" on-mudar="fn(pagina)">: botões de página.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -7,27 +6,35 @@
     .component('appPaginacao', {
       templateUrl: '/public/components/paginacao/paginacao.html',
       bindings: {
-        pagina: '<',     // página atual (1..total)
-        total: '<',      // total de páginas
-        onMudar: '&'     // onMudar({pagina})
+        pagina: '<',
+        total: '<',
+        onMudar: '&'
       },
-      controller: PaginacaoController
+      controller: 'PaginacaoController'
     });
 
-  function PaginacaoController() {
-    var ctrl = this;
-    ctrl.paginas = [];
+  class PaginacaoController {
 
-    ctrl.$onChanges = function (mudancas) {
+    constructor() {
+      this.paginas = [];
+    }
+
+    $onChanges(mudancas) {
       if (mudancas.total) {
-        ctrl.paginas = [];
-        for (var i = 1; i <= ctrl.total; i++) { ctrl.paginas.push(i); }
+        this.paginas = Array.from({ length: this.total || 0 }, (item, indice) => indice + 1);
       }
-    };
+    }
 
-    ctrl.ir = function (numero) {
-      if (numero < 1 || numero > ctrl.total || numero === ctrl.pagina) { return; }
-      ctrl.onMudar({ pagina: numero });
-    };
+    ir(numero) {
+      if (numero < 1 || numero > this.total || numero === this.pagina) {
+        return;
+      }
+      this.onMudar({ pagina: numero });
+    }
+
   }
+
+  angular
+    .module('luci.paginacao')
+    .controller('PaginacaoController', PaginacaoController);
 })();

@@ -1,6 +1,4 @@
-// <app-whatsapp-float mensagem="...">: botão flutuante do WhatsApp.
-// O número vem de CATALOGO_CONFIG.whatsapp (ou do atributo numero="...").
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -11,16 +9,27 @@
         numero: '@?',
         mensagem: '@?'
       },
-      controller: WhatsappFloatController
+      controller: 'WhatsappFloatController'
     });
 
-  WhatsappFloatController.$inject = ['CATALOGO_CONFIG'];
-  function WhatsappFloatController(cfg) {
-    var ctrl = this;
+  class WhatsappFloatController {
 
-    ctrl.$onChanges = function () {
-      var texto = ctrl.mensagem ? '?text=' + encodeURIComponent(ctrl.mensagem) : '';
-      ctrl.href = 'https://wa.me/' + (ctrl.numero || cfg.whatsapp) + texto;
-    };
+    static get $inject() {
+      return ['CATALOGO_CONFIG'];
+    }
+
+    constructor(config) {
+      this.config = config;
+    }
+
+    $onChanges() {
+      const texto = this.mensagem ? '?text=' + encodeURIComponent(this.mensagem) : '';
+      this.href = 'https://wa.me/' + (this.numero || this.config.whatsapp) + texto;
+    }
+
   }
+
+  angular
+    .module('luci.whatsapp-float')
+    .controller('WhatsappFloatController', WhatsappFloatController);
 })();

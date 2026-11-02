@@ -1,5 +1,4 @@
-// Módulo raiz: apenas junta o core e todos os componentes.
-(function () {
+(() => {
   'use strict';
 
   angular.module('luci', [

@@ -1,4 +1,3 @@
-/* Base compartilhada: variáveis, tipografia e utilitários usados por mais de um componente */
 :root {
   --bg: #fbf8f5;
   --surface: #ffffff;
@@ -18,7 +17,9 @@
   --shadow: 0 10px 30px rgba(80, 60, 110, .08);
 }
 
-* { -webkit-tap-highlight-color: transparent; }
+* {
+  -webkit-tap-highlight-color: transparent;
+}
 
 body {
   background: var(--bg);
@@ -27,33 +28,78 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-:focus-visible { outline: 3px solid var(--lilac-d); outline-offset: 2px; }
+:focus-visible {
+  outline: 3px solid var(--lilac-d);
+  outline-offset: 2px;
+}
 
-[ng-cloak], .ng-cloak { display: none !important; }
+[ng-cloak],
+.ng-cloak {
+  display: none !important;
+}
 
-/* Marca (navbar e footer) */
 .brand-mark {
-  display: inline-grid; place-items: center;
-  width: 36px; height: 36px; border-radius: 12px;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
   background: linear-gradient(135deg, var(--lilac), var(--peach));
-  color: var(--ink); font-weight: 800;
+  color: var(--ink);
+  font-weight: 800;
 }
-.brand-name { font-weight: 800; letter-spacing: -.04em; font-size: 1.3rem; color: var(--ink); }
 
-/* Rótulos (hero, filtros e modal) */
-.eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .68rem; font-weight: 700; color: var(--lilac-d); }
-.filter-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .6rem; }
+.brand-name {
+  font-weight: 800;
+  letter-spacing: -.04em;
+  font-size: 1.3rem;
+  color: var(--ink);
+}
 
-/* Tag (filtros ativos e selo de oferta no modal) */
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--lilac-d);
+}
+
+.filter-label {
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+  margin-bottom: .6rem;
+}
+
 .tag {
-  display: inline-flex; align-items: center; gap: .35rem;
-  background: var(--mint); color: var(--mint-d);
-  font-size: .76rem; font-weight: 700; padding: .28rem .65rem;
-  border-radius: 999px; border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: var(--mint);
+  color: var(--mint-d);
+  font-size: .76rem;
+  font-weight: 700;
+  padding: .28rem .65rem;
+  border-radius: 999px;
+  border: 0;
 }
-.tag .bi { font-size: .85rem; }
 
-/* Bolinha de cor (card e modal) */
-.dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .12); display: inline-block; }
+.tag .bi {
+  font-size: .85rem;
+}
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .12);
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

@@ -1,6 +1,4 @@
-// <app-modal-estoque aberto="bool" produtos="[]" tamanhos="[]" cores="[]" on-fechar="fn()" on-registrar="fn(movimentacao)">
-// Modal "Registrar movimentação de estoque" (entrada, saída ou ajuste). Demonstração: não altera quantidades.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -9,50 +7,69 @@
       templateUrl: '/public/components/modal-estoque/modal-estoque.html',
       bindings: {
         aberto: '<',
-        produtos: '<',     // [{name, ...}] para o seletor de produto
+        produtos: '<',
         tamanhos: '<',
-        cores: '<',        // [{name, hex}]
+        cores: '<',
         onFechar: '&',
-        onRegistrar: '&'   // onRegistrar({movimentacao})
+        onRegistrar: '&'
       },
-      controller: ModalEstoqueController
+      controller: 'ModalEstoqueController'
     });
 
-  function ModalEstoqueController() {
-    var ctrl = this;
+  class ModalEstoqueController {
 
-    ctrl.tipos = ['Entrada', 'Saída', 'Ajuste de inventário'];
-    ctrl.form = {};
-
-    ctrl.$onChanges = function (mudancas) {
-      // Cor e tamanho precisam sempre existir nas listas atuais
-      if (mudancas.cores || mudancas.tamanhos) { ajustarPadroes(); }
-    };
-
-    function novoForm() {
-      return { produto: null, cor: null, tamanho: null, tipo: ctrl.tipos[0], quantidade: 1, referencia: '', observacoes: '' };
+    constructor() {
+      this.tipos = ['Entrada', 'Saída', 'Ajuste de inventário'];
+      this.form = {};
+      this.reiniciar();
     }
 
-    function ajustarPadroes() {
-      var nomes = (ctrl.cores || []).map(function (c) { return c.name; });
-      if (nomes.indexOf(ctrl.form.cor) === -1) { ctrl.form.cor = nomes[0] || null; }
-      if ((ctrl.tamanhos || []).indexOf(ctrl.form.tamanho) === -1) { ctrl.form.tamanho = (ctrl.tamanhos || [])[0] || null; }
+    $onChanges(mudancas) {
+      if (mudancas.cores || mudancas.tamanhos) {
+        this.ajustarPadroes();
+      }
     }
 
-    function reiniciar() {
-      ctrl.form = novoForm();
-      ajustarPadroes();
+    novoForm() {
+      return {
+        produto: null,
+        cor: null,
+        tamanho: null,
+        tipo: this.tipos[0],
+        quantidade: 1,
+        referencia: '',
+        observacoes: ''
+      };
     }
 
-    reiniciar();
+    ajustarPadroes() {
+      const cores = (this.cores || []).map((cor) => cor.name);
+      const tamanhos = this.tamanhos || [];
+      if (cores.indexOf(this.form.cor) === -1) {
+        this.form.cor = cores[0] || null;
+      }
+      if (tamanhos.indexOf(this.form.tamanho) === -1) {
+        this.form.tamanho = tamanhos[0] || null;
+      }
+    }
 
-    ctrl.aoFechar = function () {
-      reiniciar();
-      ctrl.onFechar();
-    };
+    reiniciar() {
+      this.form = this.novoForm();
+      this.ajustarPadroes();
+    }
 
-    ctrl.enviar = function () {
-      ctrl.onRegistrar({ movimentacao: angular.copy(ctrl.form) });
-    };
+    aoFechar() {
+      this.reiniciar();
+      this.onFechar();
+    }
+
+    enviar() {
+      this.onRegistrar({ movimentacao: angular.copy(this.form) });
+    }
+
   }
+
+  angular
+    .module('luci.modal-estoque')
+    .controller('ModalEstoqueController', ModalEstoqueController);
 })();

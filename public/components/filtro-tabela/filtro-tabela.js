@@ -1,6 +1,4 @@
-// <app-filtro-tabela filtro="{termo, situacao}" opcoes="[{valor, rotulo}]" placeholder="" rotulo-busca="" icone="true" on-change="fn(filtro)">
-// Busca por nome + seleção de situação, acima de uma tabela. Não filtra nada: devolve o filtro novo ao pai.
-(function () {
+(() => {
   'use strict';
 
   angular
@@ -8,34 +6,41 @@
     .component('appFiltroTabela', {
       templateUrl: '/public/components/filtro-tabela/filtro-tabela.html',
       bindings: {
-        filtro: '<',          // { termo, situacao } atual
-        opcoes: '<',          // opções do seletor; a primeira (valor '') significa "todas"
+        filtro: '<',
+        opcoes: '<',
         placeholder: '@',
-        rotuloBusca: '@',     // aria-label do campo de busca
-        icone: '@?',          // 'true' mostra a lupa dentro do campo
-        onChange: '&'         // onChange({filtro})
+        rotuloBusca: '@',
+        icone: '@?',
+        onChange: '&'
       },
-      controller: FiltroTabelaController
+      controller: 'FiltroTabelaController'
     });
 
-  function FiltroTabelaController() {
-    var ctrl = this;
-    ctrl.termo = '';
-    ctrl.situacao = '';
-    ctrl.comIcone = false;
+  class FiltroTabelaController {
 
-    ctrl.$onChanges = function (mudancas) {
-      if (mudancas.filtro && ctrl.filtro) {
-        ctrl.termo = ctrl.filtro.termo || '';
-        ctrl.situacao = ctrl.filtro.situacao || '';
+    constructor() {
+      this.termo = '';
+      this.situacao = '';
+      this.comIcone = false;
+    }
+
+    $onChanges(mudancas) {
+      if (mudancas.filtro && this.filtro) {
+        this.termo = this.filtro.termo || '';
+        this.situacao = this.filtro.situacao || '';
       }
       if (mudancas.icone) {
-        ctrl.comIcone = ctrl.icone === 'true';
+        this.comIcone = this.icone === 'true';
       }
-    };
+    }
 
-    ctrl.alterou = function () {
-      ctrl.onChange({ filtro: { termo: ctrl.termo || '', situacao: ctrl.situacao || '' } });
-    };
+    alterou() {
+      this.onChange({ filtro: { termo: this.termo || '', situacao: this.situacao || '' } });
+    }
+
   }
+
+  angular
+    .module('luci.filtro-tabela')
+    .controller('FiltroTabelaController', FiltroTabelaController);
 })();

@@ -1,7 +1,32 @@
-app-produto-celula { display: block; }
+app-produto-celula {
+  display: block;
+}
 
-.produto-celula { display: flex; align-items: center; gap: 12px; }
-.produto-celula.com-imagem { min-width: 190px; }
-.produto-thumb { width: 40px; height: 46px; object-fit: cover; border-radius: 10px; background: var(--lilac); }
-.produto-nome { font-size: 12.5px; font-weight: 700; }
-.produto-sku { color: var(--muted); font-size: 10.5px; margin-top: 3px; }
+.produto-celula {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.produto-celula.com-imagem {
+  min-width: 190px;
+}
+
+.produto-thumb {
+  width: 40px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--lilac);
+}
+
+.produto-nome {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.produto-sku {
+  color: var(--muted);
+  font-size: 10.5px;
+  margin-top: 3px;
+}
