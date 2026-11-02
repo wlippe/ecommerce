@@ -1,0 +1,33 @@
+app-secao-conta {
+  display: block;
+}
+
+.icone-conta {
+  color: var(--lilac-d);
+}
+
+.campo-senha {
+  position: relative;
+}
+
+.campo-senha .form-control {
+  padding-right: 46px;
+}
+
+.alternar-senha {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-radius: 10px;
+  line-height: 1;
+}
+
+.alternar-senha:hover {
+  background: var(--lilac);
+  color: var(--ink);
+}

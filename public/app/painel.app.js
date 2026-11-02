@@ -21,6 +21,7 @@
     'luci.secao-produtos',
     'luci.secao-estoque',
     'luci.secao-atributos',
+    'luci.secao-conta',
     'luci.galeria-upload',
     'luci.modal-produto',
     'luci.modal-estoque',

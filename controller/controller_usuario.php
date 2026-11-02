@@ -3,13 +3,16 @@
 namespace Controller;
 
 use Model\ModelUsuario;
+use Persistencia\PersistenciaToken;
 use Persistencia\PersistenciaUsuario;
+use Utils\Cookie;
 use Utils\Criptografia;
 use Utils\HttpStatus;
+use Utils\Sessao;
 use Utils\Validate;
 
 /**
- * API de usuários (só administrador): usuário logado e cadastro de novos usuários.
+ * API de usuários (só administrador): usuário logado, a própria conta (nome e senha) e cadastro de novos usuários.
  * @author Walter Felipe Bachmann
  * @since 19/07/2023
  */
@@ -67,6 +70,67 @@ class ControllerUsuario extends ControllerPadrao {
             return;
         }
         $this->responderCriado($usuario);
+    }
+
+    /**
+     * POST (campo nome): altera o nome do usuário logado.
+     */
+    public function alterarNome() {
+        $nome = $this->getTexto("nome");
+        $validate = new Validate();
+        $validate->required("nome", $nome)->max("nome", $nome, self::TAMANHO_NOME);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $usuario = self::getUsuarioLogado();
+        $usuario->setNome($nome);
+        $persistencia = new PersistenciaUsuario();
+        if (!$persistencia->altera($usuario)) {
+            $this->responderErro("Não foi possível alterar o nome. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
+            return;
+        }
+        $this->responderSucesso($usuario);
+    }
+
+    /**
+     * POST (campos senha_atual, senha e confirmacao): troca a senha do usuário logado.
+     * Desconecta os outros navegadores (sessões e "Manter conectado") e mantém este logado.
+     */
+    public function alterarSenha() {
+        $senhaAtual = $this->getRequest()->getParametro("senha_atual");
+        $senha = $this->getRequest()->getParametro("senha");
+        $confirmacao = $this->getRequest()->getParametro("confirmacao");
+        $usuario = self::getUsuarioLogado();
+
+        $validate = new Validate();
+        if (!is_string($senhaAtual) || !Criptografia::verificarSenha($senhaAtual, $usuario->getSenha())) {
+            $validate->addError("senha_atual", "A senha atual não confere.");
+        }
+        $validate->required("senha", $senha)->password("senha", $senha);
+        if (!is_string($senha) || $senha !== $confirmacao) {
+            $validate->addError("confirmacao", "As senhas não conferem.");
+        }
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $usuario->setSenha(Criptografia::gerarHash($senha));
+        $persistencia = new PersistenciaUsuario();
+        if (!$persistencia->altera($usuario)) {
+            $this->responderErro("Não foi possível alterar a senha. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
+            return;
+        }
+
+        $persistenciaToken = new PersistenciaToken();
+        $persistenciaToken->removerPorUsuario($usuario->getId());
+        Sessao::atualizarAssinatura($usuario->getAssinaturaSessao());
+        if (Cookie::get(self::COOKIE_CONECTADO) !== null) {
+            self::manterConectado($usuario);
+        }
+        $this->responderSemConteudo();
     }
 
 }

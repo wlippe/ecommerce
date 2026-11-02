@@ -19,6 +19,18 @@
       return this.api.get('/api/usuarios/atual');
     }
 
+    alterarNome(nome) {
+      return this.api.post('/api/usuarios/alterar-nome', { nome: nome });
+    }
+
+    alterarSenha(senhas) {
+      return this.api.post('/api/usuarios/alterar-senha', {
+        senha_atual: senhas.atual,
+        senha: senhas.nova,
+        confirmacao: senhas.confirmacao
+      });
+    }
+
     sair() {
       return this.api.post('/admin/sair', {});
     }

@@ -128,6 +128,7 @@ class ControllerCor extends ControllerPadrao {
 | `ControllerEstoque` | `listar` (por produto, cor e ordem do tamanho), `movimentar` (trava a variação com `FOR UPDATE`; saldo por `ModelEstoque::calcularSaldo`; saída não deixa negativo; entrada e ajuste criam a variação se não existir; grava o histórico com o saldo resultante) |
 | `ControllerDashboard` | `resumo` (`ModelResumo`), `alertas` (todas as variações sem estoque ou com estoque baixo, da menor quantidade para a maior; o front mostra as primeiras e usa o tamanho da lista como total), `recentes` |
 | `ControllerHome` | catálogo: só produtos publicados |
+| `ControllerUsuario` | `alterarNome` e `alterarSenha` mexem só no usuário logado; trocar a senha exige a senha atual + `Validate::password` + confirmação, apaga todos os tokens do usuário (desconecta os outros navegadores), atualiza a assinatura da sessão atual (`Sessao::atualizarAssinatura`) e, se este navegador usava "Manter conectado", gera um token novo |
 
 Regras de produto: SKU único (opcional); preço promocional menor que o preço normal; a modelagem chega pelo **nome** e precisa existir (opcional); status `ativo`/`rascunho`; até 10 imagens JPG/PNG/WEBP de até 5 MB (tipo conferido pelo conteúdo, nome gerado pelo servidor); o cadastro não recebe estoque: as quantidades entram só por movimentação (`POST /api/estoque/movimentar`), que cria a variação na primeira entrada e registra o histórico.
 
@@ -156,6 +157,8 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `GET /api/painel/resumo` / `alertas` / `recentes` | `ControllerDashboard` | admin | `ModelResumo` / `ModelVariacao[]` / `ModelProduto[]` |
 | `GET /api/usuarios/atual` | `ControllerUsuario::atual` | admin | `ModelUsuario` (sem senha) |
 | `POST /api/usuarios/cadastrar` | `::cadastrar` | admin | `nome`, `email`, `senha`, `tipo?` → 201 `ModelUsuario` |
+| `POST /api/usuarios/alterar-nome` | `::alterarNome` | admin | `nome` → `ModelUsuario` (o usuário logado) |
+| `POST /api/usuarios/alterar-senha` | `::alterarSenha` | admin | `senha_atual`, `senha`, `confirmacao` → 204 |
 
 - Todo POST envia o token CSRF (cabeçalho `X-Token-Csrf` no `$http`, campo `token_csrf` em formulário). Token inválido: formulário nativo volta para `/admin/login?erro=sessao`; chamada que espera JSON (`HttpRequest::isEsperaJson`) recebe 403 com o cabeçalho `X-Token-Csrf-Invalido: 1`.
 - JSON inválido (inclusive fora de UTF-8) responde 400.
@@ -186,7 +189,7 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `HttpStatus` | `http_status.php` | Constantes de status HTTP | `OK`, `CREATED`, `NO_CONTENT`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `UNPROCESSABLE_ENTITY`... |
 | `Json` | `json.php` | `json_encode`/`json_decode` com as opções do projeto | `encode` (mantém acentos, lança `JsonException`), `decode` (objetos `stdClass` ou `null`) |
 | `Criptografia` | `criptografia.php` | Senhas e tokens | `gerarHash`, `verificarSenha`, `precisaNovoHash`, `gerarToken`, `hashToken` (SHA-256 para guardar tokens no banco), `compararToken` (tempo constante) |
-| `Sessao` | `sessao.php` | Sessão com cookie seguro (httponly, samesite, secure em HTTPS), expiração por inatividade e CSRF; só é criada quando algo é gravado | `retomar` (só com cookie), `iniciar` (cria), `get`/`set`/`remover`, `iniciarUsuario($id, $assinatura)` (regenera id; a assinatura da senha derruba a sessão se a senha mudar), `getIdUsuario`, `getAssinatura`, `isLogado`, `encerrar`, `getTokenCsrf`, `validarTokenCsrf` |
+| `Sessao` | `sessao.php` | Sessão com cookie seguro (httponly, samesite, secure em HTTPS), expiração por inatividade e CSRF; só é criada quando algo é gravado | `retomar` (só com cookie), `iniciar` (cria), `get`/`set`/`remover`, `iniciarUsuario($id, $assinatura)` (regenera id; a assinatura da senha derruba a sessão se a senha mudar), `atualizarAssinatura` (após trocar a senha, mantém esta sessão), `getIdUsuario`, `getAssinatura`, `isLogado`, `encerrar`, `getTokenCsrf`, `validarTokenCsrf` |
 | `Cookie` | `cookie.php` | Cookies com httponly, samesite=Lax e secure em HTTPS | `get`, `set($nome, $valor, $segundos)`, `remover` |
 | `Mail` | `mail.php` | E-mail em texto puro UTF-8 pela função `mail()` do PHP, remetente do `config.php` (o servidor precisa ter envio configurado) | `setPara`, `setAssunto`, `setMensagem`, `enviar()` (`false` + Log se falhar) |
 | `DateUtils` | `date_utils.php` | Datas no formato do banco | `currentDate`, `currentTime`, `currentDateTime`, `currentDateTimeMaisMinutos`, constantes `FORMATO_*`. A conexão usa o mesmo fuso do PHP (`SET time_zone`), então `NOW()` do banco e as datas do PHP batem |
@@ -271,7 +274,7 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
 - `core.module.js`: constante `CATALOGO_CONFIG` (WhatsApp lido da `<meta name="whatsapp">` que a `view_catalogo.html` preenche com a constante `WHATSAPP` do `config.php`, itens por página, imagem de fallback), filtro `brl`, diretiva `img-fallback`. Tamanhos, cores e modelagens vêm da API.
 - `csrf.service.js`: `CsrfService` (busca e guarda o token) e `CsrfInterceptor` (anexa `X-Token-Csrf` em toda escrita do `$http` e, se o servidor recusar o token, renova e repete uma vez). Formulário nativo usa `<app-campo-csrf>`. Nenhum serviço ou componente trata o token por conta própria.
 - `api.service.js`: `ApiService` (`get`, `post`, `postArquivos`), devolve só o `data` das respostas `{data}`, manda para `/admin/login` no 401 e monta a mensagem de erro (`mensagemErro`). Nenhum serviço usa `$http` direto.
-- Serviços em `public/services/`: `CatalogoService` (vitrine: produtos publicados, filtros, estoque por cor/tamanho), `ProdutoService` (listar, cadastrar, alterar), `EstoqueService` (variações, movimentar, situação, filtro das tabelas), `AtributoService` (tamanhos, cores e modelagens), `PainelService` (usuário atual, sair, resumo, alertas, recentes).
+- Serviços em `public/services/`: `CatalogoService` (vitrine: produtos publicados, filtros, estoque por cor/tamanho), `ProdutoService` (listar, cadastrar, alterar), `EstoqueService` (variações, movimentar, situação, filtro das tabelas), `AtributoService` (tamanhos, cores e modelagens), `PainelService` (usuário atual, alterar nome e senha, sair, resumo, alertas, recentes).
 - Componentes: view/container guarda o estado e repassa dados por bindings `<` e eventos `&` (`onXxx`); componentes filhos são apresentacionais. Estado de objetos/listas é sempre substituído por um novo (nunca mutado no lugar) para disparar `$onChanges`.
 - Cabeçalho de cada `.js` de componente documenta a tag e os bindings em 1–3 linhas.
 - Cores e raio em variáveis CSS de `public/styles/base.css` (`--lilac`, `--mint`, `--peach`, `--ink`, `--muted`, `--radius`...). Use as variáveis, não valores soltos.

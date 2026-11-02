@@ -19,6 +19,9 @@
     <app-secao-atributos ng-show="$ctrl.secao === 'atributos'"
                          tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
                          on-gerenciar="$ctrl.abrirModal('atributos')"></app-secao-atributos>
+
+    <app-secao-conta ng-show="$ctrl.secao === 'conta'" usuario="$ctrl.usuario"
+                     on-salvar-nome="$ctrl.salvarNome(nome)" on-salvar-senha="$ctrl.salvarSenha(senhas)"></app-secao-conta>
   </div>
 
   <app-footer modo="simples" texto="Painel administrativo"></app-footer>

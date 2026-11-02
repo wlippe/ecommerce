@@ -1,0 +1,70 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Configurações" titulo="Minha conta" subtitulo="Altere o nome exibido no painel e a sua senha de acesso."></app-cabecalho-pagina>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <app-card-painel class="h-100" titulo="Dados da conta" subtitulo="Nome exibido no painel">
+        <card-acao><i class="bi bi-person fs-5 icone-conta"></i></card-acao>
+        <form ng-submit="$ctrl.salvarNome()">
+          <div class="mb-3">
+            <label class="form-label" for="contaNome">Nome *</label>
+            <input id="contaNome" class="form-control" maxlength="100" autocomplete="name" required ng-model="$ctrl.nome">
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="contaEmail">E-mail</label>
+            <input id="contaEmail" class="form-control" type="email" readonly value="{{ $ctrl.usuario.email }}">
+          </div>
+          <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isNomeAlterado() || $ctrl.salvandoNome">
+            {{ $ctrl.salvandoNome ? 'Salvando…' : 'Salvar nome' }}
+          </button>
+        </form>
+      </app-card-painel>
+    </div>
+
+    <div class="col-lg-6">
+      <app-card-painel class="h-100" titulo="Alterar senha" subtitulo="Os outros navegadores conectados serão desconectados">
+        <card-acao><i class="bi bi-shield-lock fs-5 icone-conta"></i></card-acao>
+        <form ng-submit="$ctrl.salvarSenha()">
+          <div class="mb-3">
+            <label class="form-label" for="contaSenhaAtual">Senha atual *</label>
+            <div class="campo-senha">
+              <input id="contaSenhaAtual" class="form-control" type="password" ng-attr-type="{{ $ctrl.mostrar.atual ? 'text' : 'password' }}"
+                     autocomplete="current-password" maxlength="72" required ng-model="$ctrl.senhas.atual">
+              <button class="alternar-senha" type="button" ng-click="$ctrl.alternar('atual')"
+                      aria-label="{{ $ctrl.mostrar.atual ? 'Ocultar senha' : 'Mostrar senha' }}" aria-pressed="{{ $ctrl.mostrar.atual }}">
+                <i class="bi" ng-class="$ctrl.mostrar.atual ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="contaSenhaNova">Nova senha *</label>
+            <div class="campo-senha">
+              <input id="contaSenhaNova" class="form-control" type="password" ng-attr-type="{{ $ctrl.mostrar.nova ? 'text' : 'password' }}"
+                     autocomplete="new-password" minlength="8" maxlength="72" required ng-model="$ctrl.senhas.nova">
+              <button class="alternar-senha" type="button" ng-click="$ctrl.alternar('nova')"
+                      aria-label="{{ $ctrl.mostrar.nova ? 'Ocultar senha' : 'Mostrar senha' }}" aria-pressed="{{ $ctrl.mostrar.nova }}">
+                <i class="bi" ng-class="$ctrl.mostrar.nova ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+            </div>
+            <div class="form-text">No mínimo 8 caracteres, com letra maiúscula, minúscula e número.</div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="contaSenhaConfirmacao">Repita a nova senha *</label>
+            <div class="campo-senha">
+              <input id="contaSenhaConfirmacao" class="form-control" type="password" ng-attr-type="{{ $ctrl.mostrar.confirmacao ? 'text' : 'password' }}"
+                     autocomplete="new-password" maxlength="72" required ng-model="$ctrl.senhas.confirmacao">
+              <button class="alternar-senha" type="button" ng-click="$ctrl.alternar('confirmacao')"
+                      aria-label="{{ $ctrl.mostrar.confirmacao ? 'Ocultar senha' : 'Mostrar senha' }}" aria-pressed="{{ $ctrl.mostrar.confirmacao }}">
+                <i class="bi" ng-class="$ctrl.mostrar.confirmacao ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+            </div>
+            <div class="form-text text-danger" ng-if="$ctrl.senhas.confirmacao && !$ctrl.isSenhasIguais()">As senhas não conferem.</div>
+          </div>
+          <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.senhas.atual || !$ctrl.isSenhasIguais() || $ctrl.salvandoSenha">
+            {{ $ctrl.salvandoSenha ? 'Salvando…' : 'Alterar senha' }}
+          </button>
+        </form>
+      </app-card-painel>
+    </div>
+  </div>
+</section>

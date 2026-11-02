@@ -93,6 +93,15 @@ class Sessao {
     }
 
     /**
+     * Após trocar a senha: troca o id da sessão e grava a assinatura nova, mantendo o usuário logado e o token CSRF.
+     */
+    public static function atualizarAssinatura($assinatura) {
+        self::iniciar();
+        session_regenerate_id(true);
+        self::set(self::CHAVE_ASSINATURA, $assinatura);
+    }
+
+    /**
      * Retorna o id do usuário logado, ou null.
      */
     public static function getIdUsuario() {

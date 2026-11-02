@@ -5,7 +5,8 @@
     dashboard: 'Visão geral',
     produtos: 'Cadastro de produtos',
     estoque: 'Controle de estoque',
-    atributos: 'Tamanhos e cores'
+    atributos: 'Tamanhos e cores',
+    conta: 'Minha conta'
   };
 
   const OPCOES = ['tamanhos', 'cores', 'modelos'];
@@ -194,6 +195,17 @@
     atualizarOpcao(tipo) {
       this.carregarOpcao(tipo);
       this.carregarDados();
+    }
+
+    salvarNome(nome) {
+      return this.executar(this.painelService.alterarNome(nome), 'Nome atualizado.').then((usuario) => {
+        this.usuario = usuario;
+        this.iniciais = this.painelService.iniciais(usuario && usuario.nome);
+      });
+    }
+
+    salvarSenha(senhas) {
+      return this.executar(this.painelService.alterarSenha(senhas), 'Senha alterada.');
     }
 
     sair() {

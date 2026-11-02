@@ -69,6 +69,8 @@ $rotas->get("/api/painel/recentes", ControllerDashboard::class, "recentes")->adm
 // Usuários
 $rotas->get("/api/usuarios/atual", ControllerUsuario::class, "atual")->admin();
 $rotas->post("/api/usuarios/cadastrar", ControllerUsuario::class, "cadastrar")->admin();
+$rotas->post("/api/usuarios/alterar-nome", ControllerUsuario::class, "alterarNome")->admin();
+$rotas->post("/api/usuarios/alterar-senha", ControllerUsuario::class, "alterarSenha")->admin();
 
 $rotas->fallback("view/view_404.html");
 
