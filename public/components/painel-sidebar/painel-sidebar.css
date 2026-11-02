@@ -75,13 +75,13 @@ app-painel-sidebar {
 }
 
 .side-link:hover {
-  background: #f7f3fb;
+  background: var(--orange-soft);
   color: var(--ink);
 }
 
 .side-link.active {
-  background: var(--lilac);
-  color: #4a3a7a;
+  background: var(--orange);
+  color: var(--orange-ink);
 }
 
 .sidebar-bottom {
@@ -102,8 +102,8 @@ app-painel-sidebar {
 }
 
 .store-link:hover {
-  background: var(--mint);
-  color: var(--mint-d);
+  background: var(--pink);
+  color: var(--pink-d);
 }
 
 .admin-mini {

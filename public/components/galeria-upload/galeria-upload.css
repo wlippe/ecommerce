@@ -3,24 +3,24 @@ app-galeria-upload {
 }
 
 .image-dropzone {
-  border: 2px dashed #d9cfe9;
+  border: 2px dashed var(--orange-line);
   border-radius: 18px;
   padding: 24px;
   text-align: center;
-  background: #fcfaff;
+  background: var(--orange-soft);
   cursor: pointer;
   transition: .15s;
 }
 
 .image-dropzone:hover,
 .image-dropzone.dragover {
-  border-color: var(--lilac-d);
-  background: var(--lilac);
+  border-color: var(--orange-d);
+  background: var(--orange);
 }
 
 .image-dropzone i {
   font-size: 26px;
-  color: var(--lilac-d);
+  color: var(--orange-d);
 }
 
 .image-dropzone strong {
@@ -60,7 +60,7 @@ app-galeria-upload {
   height: 125px;
   object-fit: cover;
   display: block;
-  background: var(--lilac);
+  background: var(--orange);
 }
 
 .image-caption {
@@ -75,7 +75,7 @@ app-galeria-upload {
 
 .image-caption .set-cover,
 .capa-atual {
-  color: var(--lilac-d);
+  color: var(--orange-d);
 }
 
 .remove-image {
@@ -96,7 +96,7 @@ app-galeria-upload {
   top: 7px;
   left: 7px;
   border-radius: 999px;
-  background: var(--lilac-d);
+  background: var(--orange-d);
   color: #fff;
   padding: 4px 8px;
   font-size: 9px;

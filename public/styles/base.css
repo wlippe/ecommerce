@@ -4,13 +4,20 @@
   --ink: #2f2a36;
   --muted: #8a8593;
   --line: #eee8e4;
-  --lilac: #e9e1f8;
-  --lilac-d: #7b64b8;
+  --orange: #ffe4d1;
+  --orange-d: #e8620f;
+  --orange-h: #c9520a;
+  --orange-ink: #9c3f0a;
+  --orange-rgb: 232, 98, 15;
+  --orange-soft: #fff6ef;
+  --orange-line: #f8d4bd;
+  --pink: #ffdfeb;
+  --pink-d: #d9467c;
+  --gradient: linear-gradient(120deg, var(--orange) 0%, var(--pink) 100%);
   --mint: #dcf2e6;
   --mint-d: #3f8a68;
   --peach: #fde4d8;
   --peach-d: #b8643f;
-  --sky: #dcecfa;
   --rose: #fbe0e4;
   --rose-d: #b4495c;
   --radius: 20px;
@@ -29,7 +36,7 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--lilac-d);
+  outline: 3px solid var(--orange-d);
   outline-offset: 2px;
 }
 
@@ -44,7 +51,7 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--lilac), var(--peach));
+  background: var(--gradient);
   color: var(--ink);
   font-weight: 800;
 }
@@ -61,7 +68,7 @@ body {
   letter-spacing: .14em;
   font-size: .68rem;
   font-weight: 700;
-  color: var(--lilac-d);
+  color: var(--orange-d);
 }
 
 .filter-label {
@@ -77,8 +84,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: .35rem;
-  background: var(--mint);
-  color: var(--mint-d);
+  background: var(--orange);
+  color: var(--orange-ink);
   font-size: .76rem;
   font-weight: 700;
   padding: .28rem .65rem;
@@ -96,6 +103,40 @@ body {
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, .12);
   display: inline-block;
+}
+
+.btn-accent {
+  background: var(--orange-d);
+  border: 1px solid var(--orange-d);
+  color: #fff;
+}
+
+.btn-accent:hover,
+.btn-accent:focus-visible {
+  background: var(--orange-h);
+  border-color: var(--orange-h);
+  color: #fff;
+}
+
+/* Cor principal do Bootstrap (checkbox, foco dos campos e links) em laranja. */
+:root {
+  --bs-primary: var(--orange-d);
+  --bs-primary-rgb: var(--orange-rgb);
+  --bs-link-color: var(--orange-d);
+  --bs-link-color-rgb: var(--orange-rgb);
+  --bs-link-hover-color: var(--orange-h);
+}
+
+.form-check-input:checked {
+  background-color: var(--orange-d);
+  border-color: var(--orange-d);
+}
+
+.form-check-input:focus,
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--orange-line);
+  box-shadow: 0 0 0 .25rem rgba(var(--orange-rgb), .18);
 }
 
 @media (prefers-reduced-motion: reduce) {

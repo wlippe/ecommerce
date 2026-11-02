@@ -2,8 +2,8 @@ app-secao-atributos {
   display: block;
 }
 
-.icone-lilac {
-  color: var(--lilac-d);
+.icone-orange {
+  color: var(--orange-d);
 }
 
 .icone-peach {
@@ -11,9 +11,9 @@ app-secao-atributos {
 }
 
 .alerta-info {
-  background: var(--sky);
+  background: var(--gradient);
   border: 0;
   border-radius: 14px;
-  color: var(--sky-d);
+  color: var(--orange-ink);
   font-size: 12px;
 }

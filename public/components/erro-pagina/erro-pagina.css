@@ -24,7 +24,7 @@ app-erro-pagina {
   letter-spacing: -.06em;
   line-height: 1;
   margin: 0;
-  color: var(--lilac);
+  color: var(--orange);
 }
 
 .erro-titulo {
@@ -43,8 +43,8 @@ app-erro-pagina {
 
 .erro-link {
   display: inline-block;
-  color: var(--lilac-d);
-  background: var(--lilac);
+  color: var(--orange-d);
+  background: var(--orange);
   text-decoration: none;
   font-size: .85rem;
   font-weight: 700;
@@ -54,6 +54,6 @@ app-erro-pagina {
 }
 
 .erro-link:hover {
-  background: #ddd2f3;
-  color: var(--lilac-d);
+  background: var(--orange-line);
+  color: var(--orange-d);
 }

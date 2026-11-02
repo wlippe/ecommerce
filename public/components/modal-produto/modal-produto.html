@@ -59,7 +59,7 @@
           <h3 class="form-section-title">Galeria de imagens</h3>
           <div class="form-section-help">Selecione várias imagens, visualize as miniaturas, remova fotos e escolha a capa.</div>
         </div>
-        <app-status tipo="lilac" class="contagem-imagens">{{ $ctrl.imagens.length }} {{ $ctrl.imagens.length === 1 ? 'imagem' : 'imagens' }}</app-status>
+        <app-status tipo="orange" class="contagem-imagens">{{ $ctrl.imagens.length }} {{ $ctrl.imagens.length === 1 ? 'imagem' : 'imagens' }}</app-status>
       </div>
       <app-galeria-upload imagens="$ctrl.imagens" on-change="$ctrl.atualizarImagens(imagens)"
                           on-aviso="$ctrl.onAviso({tipo: tipo, texto: texto})"></app-galeria-upload>

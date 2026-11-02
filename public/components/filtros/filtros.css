@@ -33,14 +33,14 @@ app-filtros {
 }
 
 .chip:hover {
-  border-color: #d9cfe9;
-  background: #faf7fe;
+  border-color: var(--orange-line);
+  background: var(--orange-soft);
 }
 
 .chip.active {
-  background: var(--lilac);
-  border-color: var(--lilac-d);
-  color: #4a3a7a;
+  background: var(--orange);
+  border-color: var(--orange-d);
+  color: var(--orange-ink);
 }
 
 .chip .swatch {

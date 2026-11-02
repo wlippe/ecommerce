@@ -5,8 +5,8 @@
   </app-cabecalho-pagina>
 
   <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3"><app-card-estatistica tom="lilac" icone="bi-box-seam" rotulo="Produtos cadastrados" valor="$ctrl.resumo.produtos" nota="No catálogo da loja"></app-card-estatistica></div>
-    <div class="col-6 col-xl-3"><app-card-estatistica tom="mint" icone="bi-boxes" rotulo="Unidades em estoque" valor="$ctrl.resumo.unidades" nota="Somatório de todos os tamanhos"></app-card-estatistica></div>
+    <div class="col-6 col-xl-3"><app-card-estatistica tom="orange" icone="bi-box-seam" rotulo="Produtos cadastrados" valor="$ctrl.resumo.produtos" nota="No catálogo da loja"></app-card-estatistica></div>
+    <div class="col-6 col-xl-3"><app-card-estatistica tom="pink" icone="bi-boxes" rotulo="Unidades em estoque" valor="$ctrl.resumo.unidades" nota="Somatório de todos os tamanhos"></app-card-estatistica></div>
     <div class="col-6 col-xl-3"><app-card-estatistica tom="peach" icone="bi-exclamation-triangle" rotulo="Estoque baixo" valor="$ctrl.resumo.baixo" nota="Produtos com poucas unidades"></app-card-estatistica></div>
     <div class="col-6 col-xl-3"><app-card-estatistica tom="rose" icone="bi-slash-circle" rotulo="Sem estoque" valor="$ctrl.resumo.semEstoque" nota="Produtos indisponíveis"></app-card-estatistica></div>
   </div>
@@ -46,8 +46,8 @@
       </app-card-painel>
 
       <app-card-painel titulo="Ações rápidas" subtitulo="Atalhos para tarefas comuns" corpo-classe="pb-3">
-        <app-acao-rapida icone="bi-plus-lg" tom="lilac" titulo="Cadastrar produto" descricao="Adicionar um novo modelo ao catálogo" on-click="$ctrl.onNovoProduto()"></app-acao-rapida>
-        <app-acao-rapida icone="bi-arrow-left-right" tom="mint" titulo="Atualizar estoque" descricao="Conferir quantidades por tamanho" on-click="$ctrl.onIr({secao: 'estoque'})"></app-acao-rapida>
+        <app-acao-rapida icone="bi-plus-lg" tom="orange" titulo="Cadastrar produto" descricao="Adicionar um novo modelo ao catálogo" on-click="$ctrl.onNovoProduto()"></app-acao-rapida>
+        <app-acao-rapida icone="bi-arrow-left-right" tom="pink" titulo="Atualizar estoque" descricao="Conferir quantidades por tamanho" on-click="$ctrl.onIr({secao: 'estoque'})"></app-acao-rapida>
       </app-card-painel>
     </div>
   </div>

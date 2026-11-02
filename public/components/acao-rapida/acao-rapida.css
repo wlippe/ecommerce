@@ -16,7 +16,7 @@ app-acao-rapida {
 
 .quick-action:hover {
   border-color: transparent;
-  background: #faf7fe;
+  background: var(--orange-soft);
   transform: translateX(2px);
 }
 
@@ -31,14 +31,14 @@ app-acao-rapida {
   flex: 0 0 auto;
 }
 
-.quick-icon.tom-lilac {
-  background: var(--lilac);
-  color: var(--lilac-d);
+.quick-icon.tom-orange {
+  background: var(--orange);
+  color: var(--orange-d);
 }
 
-.quick-icon.tom-mint {
-  background: var(--mint);
-  color: var(--mint-d);
+.quick-icon.tom-pink {
+  background: var(--pink);
+  color: var(--pink-d);
 }
 
 .quick-action strong {

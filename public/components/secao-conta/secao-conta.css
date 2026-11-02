@@ -3,7 +3,7 @@ app-secao-conta {
 }
 
 .icone-conta {
-  color: var(--lilac-d);
+  color: var(--orange-d);
 }
 
 .campo-senha {
@@ -28,6 +28,6 @@ app-secao-conta {
 }
 
 .alternar-senha:hover {
-  background: var(--lilac);
+  background: var(--orange);
   color: var(--ink);
 }

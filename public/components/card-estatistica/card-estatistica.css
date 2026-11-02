@@ -13,12 +13,12 @@ app-card-estatistica {
   overflow: hidden;
 }
 
-.stat-card.tone-lilac {
-  background: linear-gradient(160deg, #fff 40%, var(--lilac));
+.stat-card.tone-orange {
+  background: linear-gradient(160deg, #fff 40%, var(--orange));
 }
 
-.stat-card.tone-mint {
-  background: linear-gradient(160deg, #fff 40%, var(--mint));
+.stat-card.tone-pink {
+  background: linear-gradient(160deg, #fff 40%, var(--pink));
 }
 
 .stat-card.tone-peach {
@@ -53,12 +53,12 @@ app-card-estatistica {
   font-size: 18px;
 }
 
-.tone-lilac .stat-icon {
-  color: var(--lilac-d);
+.tone-orange .stat-icon {
+  color: var(--orange-d);
 }
 
-.tone-mint .stat-icon {
-  color: var(--mint-d);
+.tone-pink .stat-icon {
+  color: var(--pink-d);
 }
 
 .tone-peach .stat-icon {

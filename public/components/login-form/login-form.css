@@ -46,7 +46,7 @@ app-login-form {
 }
 
 .field-wrap:focus-within > .bi {
-  color: var(--lilac-d);
+  color: var(--orange-d);
 }
 
 .login-form .form-control {
@@ -65,9 +65,9 @@ app-login-form {
 }
 
 .login-form .form-control:focus {
-  border-color: var(--lilac-d);
+  border-color: var(--orange-d);
   background: #fff;
-  box-shadow: 0 0 0 .25rem rgba(123, 100, 184, .14);
+  box-shadow: 0 0 0 .25rem rgba(var(--orange-rgb), .14);
 }
 
 .password-toggle {
@@ -84,8 +84,8 @@ app-login-form {
 }
 
 .password-toggle:hover {
-  background: var(--lilac);
-  color: #4a3a7a;
+  background: var(--orange);
+  color: var(--orange-ink);
 }
 
 .form-check-input {
@@ -95,13 +95,13 @@ app-login-form {
 }
 
 .form-check-input:checked {
-  background-color: var(--lilac-d);
-  border-color: var(--lilac-d);
+  background-color: var(--orange-d);
+  border-color: var(--orange-d);
 }
 
 .form-check-input:focus {
-  box-shadow: 0 0 0 .22rem rgba(123, 100, 184, .18);
-  border-color: var(--lilac-d);
+  box-shadow: 0 0 0 .22rem rgba(var(--orange-rgb), .18);
+  border-color: var(--orange-d);
 }
 
 .form-check-label {
@@ -111,14 +111,14 @@ app-login-form {
 }
 
 .forgot-link {
-  color: var(--lilac-d);
+  color: var(--orange-d);
   font-size: .82rem;
   font-weight: 700;
   text-decoration: none;
 }
 
 .forgot-link:hover {
-  color: #4a3a7a;
+  color: var(--orange-ink);
   text-decoration: underline;
 }
 
@@ -126,19 +126,19 @@ app-login-form {
   min-height: 52px;
   border: 0;
   border-radius: 14px;
-  background: var(--lilac-d);
+  background: var(--orange-d);
   color: #fff;
   font-size: .93rem;
   font-weight: 700;
   transition: background .15s, transform .15s, box-shadow .15s;
-  box-shadow: 0 10px 24px rgba(123, 100, 184, .28);
+  box-shadow: 0 10px 24px rgba(var(--orange-rgb), .28);
 }
 
 .login-btn:hover {
-  background: #6a54a5;
+  background: var(--orange-h);
   color: #fff;
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(123, 100, 184, .34);
+  box-shadow: 0 14px 28px rgba(var(--orange-rgb), .34);
 }
 
 .login-btn:active {
@@ -146,7 +146,7 @@ app-login-form {
 }
 
 .login-btn:focus-visible {
-  outline: 3px solid rgba(123, 100, 184, .4);
+  outline: 3px solid rgba(var(--orange-rgb), .4);
   outline-offset: 3px;
 }
 
@@ -162,7 +162,7 @@ app-login-form {
 }
 
 .help-text i {
-  color: var(--mint-d);
+  color: var(--orange-d);
 }
 
 @media (max-width: 700px) {

@@ -4,7 +4,7 @@
   </app-cabecalho-pagina>
 
   <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-4"><app-card-estatistica tom="mint" rotulo="Unidades em estoque" valor="$ctrl.resumo.unidades" nota="Em todas as variações"></app-card-estatistica></div>
+    <div class="col-6 col-lg-4"><app-card-estatistica tom="pink" rotulo="Unidades em estoque" valor="$ctrl.resumo.unidades" nota="Em todas as variações"></app-card-estatistica></div>
     <div class="col-6 col-lg-4"><app-card-estatistica tom="peach" rotulo="Variações com estoque baixo" valor="$ctrl.resumo.variacoesBaixas" nota="Limite de alerta: {{ $ctrl.resumo.limite }} unidades"></app-card-estatistica></div>
     <div class="col-12 col-lg-4"><app-card-estatistica tom="rose" rotulo="Variações sem estoque" valor="$ctrl.resumo.variacoesSem" nota="Tamanho/cor indisponível"></app-card-estatistica></div>
   </div>

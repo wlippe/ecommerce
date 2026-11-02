@@ -35,8 +35,8 @@ app-navbar {
 }
 
 .search-input:focus {
-  border-color: var(--lilac-d);
-  box-shadow: 0 0 0 .22rem rgba(123, 100, 184, .15);
+  border-color: var(--orange-d);
+  box-shadow: 0 0 0 .22rem rgba(var(--orange-rgb), .15);
 }
 
 .navbar-admin {
@@ -63,13 +63,13 @@ app-navbar {
 }
 
 .back-link:hover {
-  color: #4a3a7a;
-  background: var(--lilac);
+  color: var(--orange-ink);
+  background: var(--orange);
 }
 
 .secure-label {
-  color: var(--mint-d);
-  background: var(--mint);
+  color: var(--pink-d);
+  background: var(--pink);
   font-size: .74rem;
   font-weight: 700;
   display: flex;

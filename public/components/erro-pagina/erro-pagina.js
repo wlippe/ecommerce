@@ -18,7 +18,7 @@
   class ErroPaginaController {
 
     $onInit() {
-      this.linkHref = this.linkHref || './';
+      this.linkHref = this.linkHref || '/';
     }
 
   }

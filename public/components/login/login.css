@@ -9,36 +9,6 @@ app-login {
   display: grid;
   place-items: center;
   padding: 48px 24px 64px;
-  position: relative;
-  overflow: hidden;
-}
-
-.login-main::before {
-  content: "";
-  position: absolute;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  background: var(--lilac);
-  opacity: .45;
-  left: -140px;
-  top: -120px;
-  filter: blur(10px);
-  pointer-events: none;
-}
-
-.login-main::after {
-  content: "";
-  position: absolute;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  background: var(--peach);
-  opacity: .5;
-  right: -120px;
-  bottom: -100px;
-  filter: blur(10px);
-  pointer-events: none;
 }
 
 .login-layout {
@@ -50,8 +20,6 @@ app-login {
   border-radius: 30px;
   overflow: hidden;
   box-shadow: 0 24px 70px rgba(80, 60, 110, .12);
-  position: relative;
-  z-index: 1;
 }
 
 @media (max-width: 700px) {

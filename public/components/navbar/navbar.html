@@ -1,11 +1,11 @@
 <nav class="navbar" ng-class="{'navbar-admin': $ctrl.admin}">
   <div class="container py-1 gap-3">
 
-    <a class="navbar-brand d-flex align-items-center gap-3 m-0" href="./" aria-label="Veste, página inicial" ng-if="!$ctrl.admin">
+    <a class="navbar-brand d-flex align-items-center gap-3 m-0" href="/" aria-label="Veste, página inicial" ng-if="!$ctrl.admin">
       <span class="brand-mark">In.</span><span class="brand-name">Incamtum</span>
     </a>
 
-    <a class="back-link" ng-href="{{ $ctrl.voltarHref || './' }}" ng-if="$ctrl.admin">
+    <a class="back-link" ng-href="{{ $ctrl.voltarHref || '/' }}" ng-if="$ctrl.admin">
       <i class="bi bi-arrow-left"></i>
       <span>{{ $ctrl.voltarTexto || 'Voltar' }}</span>
     </a>

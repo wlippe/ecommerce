@@ -282,7 +282,7 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
   - Não use `alert()`, `.alert`/caixa de mensagem no formulário nem mensagem que some sem aviso. Ficam inline só as dicas de campo (ex.: "As senhas não conferem" abaixo da confirmação) e textos fixos de ajuda.
 - Campos com máscara são texto, não `type="number"`: dinheiro `<input inputmode="numeric" mascara-moeda>`, quantidade `<input inputmode="numeric" mascara-inteiro>`, código (SKU, tamanho) `<input mascara-codigo>`. Mínimos que o HTML não confere mais (ex.: quantidade ≥ 1) são checados no envio e avisados por toast. Campos `type="number"` que restarem ficam sem as setas (`base.css`).
 - Cabeçalho de cada `.js` de componente documenta a tag e os bindings em 1–3 linhas.
-- Cores e raio em variáveis CSS de `public/styles/base.css` (`--lilac`, `--mint`, `--peach`, `--ink`, `--muted`, `--radius`...). Use as variáveis, não valores soltos.
+- Cores e raio em variáveis CSS de `public/styles/base.css` (`--orange`/`--orange-d` (cor principal: botões, hover, foco), `--pink`, `--gradient` (degradê laranja → rosa dos blocos de destaque), `--ink`, `--muted`, `--radius`...; o verde `--mint` fica só no status "Disponível"). Use as variáveis, não valores soltos.
 - Login, recuperação e redefinição de senha: formulários HTML com `action` e POST nativo para o PHP (Angular não intercepta). As três telas usam `view_login.html`; o `<app-login>` escolhe `<app-login-form>`, `<app-recuperar-senha>` ou `<app-redefinir-senha>` pelo caminho e monta o aviso pela query string, exibido no `<app-toast>`.
 
 ## Padrão de código

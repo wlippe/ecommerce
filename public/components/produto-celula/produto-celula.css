@@ -17,7 +17,7 @@ app-produto-celula {
   height: 46px;
   object-fit: cover;
   border-radius: 10px;
-  background: var(--lilac);
+  background: var(--orange);
 }
 
 .produto-nome {

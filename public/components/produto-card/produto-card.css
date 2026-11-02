@@ -23,7 +23,7 @@ app-produto-card {
 .product-image-wrap {
   position: relative;
   aspect-ratio: 4 / 4.6;
-  background: var(--lilac);
+  background: var(--orange);
   overflow: hidden;
   margin: 8px;
   border-radius: 15px;
@@ -87,7 +87,7 @@ app-produto-card {
 }
 
 .dot.match {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--lilac-d);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--orange-d);
 }
 
 .swatch-count {

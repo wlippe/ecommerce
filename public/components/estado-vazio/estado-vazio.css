@@ -4,7 +4,7 @@ app-estado-vazio {
 
 .empty-state {
   background: var(--surface);
-  border: 2px dashed #e6dfef;
+  border: 2px dashed var(--orange-line);
   border-radius: 24px;
   padding: 3rem 1.5rem;
   text-align: center;
@@ -14,8 +14,8 @@ app-estado-vazio {
   width: 64px;
   height: 64px;
   border-radius: 20px;
-  background: var(--lilac);
-  color: var(--lilac-d);
+  background: var(--orange);
+  color: var(--orange-d);
   display: grid;
   place-items: center;
   margin: 0 auto 1rem;
@@ -36,7 +36,7 @@ app-estado-vazio {
 }
 
 .suggestion:hover {
-  border-color: var(--lilac-d);
+  border-color: var(--orange-d);
 }
 
 .suggestion img {

@@ -1,5 +1,4 @@
 :root {
-  --sky-d: #3f78a8;
   --radius: 18px;
   --shadow: 0 10px 30px rgba(80, 60, 110, .07);
 }
@@ -20,9 +19,6 @@ a {
 }
 
 .btn-accent {
-  background: var(--lilac-d);
-  border: 1px solid var(--lilac-d);
-  color: #fff;
   border-radius: 12px;
   padding: 10px 16px;
   font-size: 12.5px;
@@ -31,9 +27,6 @@ a {
 }
 
 .btn-accent:hover {
-  background: #6a54a5;
-  border-color: #6a54a5;
-  color: #fff;
   transform: translateY(-1px);
 }
 
@@ -48,9 +41,9 @@ a {
 }
 
 .btn-outline-soft:hover {
-  background: var(--lilac);
+  background: var(--orange);
   border-color: transparent;
-  color: #4a3a7a;
+  color: var(--orange-ink);
 }
 
 .icon-btn {
@@ -67,19 +60,19 @@ a {
 }
 
 .icon-btn:hover {
-  background: var(--lilac);
-  color: #4a3a7a;
+  background: var(--orange);
+  color: var(--orange-ink);
   border-color: transparent;
 }
 
 .text-link {
-  color: var(--lilac-d);
+  color: var(--orange-d);
   font-size: 12px;
   font-weight: 700;
 }
 
 .text-link:hover {
-  color: #4a3a7a;
+  color: var(--orange-ink);
 }
 
 .avatar {
@@ -117,8 +110,8 @@ a {
 
 .form-control:focus,
 .form-select:focus {
-  border-color: var(--lilac-d);
-  box-shadow: 0 0 0 .22rem rgba(123, 100, 184, .15);
+  border-color: var(--orange-d);
+  box-shadow: 0 0 0 .22rem rgba(var(--orange-rgb), .15);
 }
 
 .color-dot {

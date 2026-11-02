@@ -16,12 +16,12 @@ app-paginacao {
 }
 
 .pagination .page-link:hover {
-  background: var(--lilac);
+  background: var(--orange);
 }
 
 .pagination .active .page-link {
-  background: var(--lilac);
-  color: #4a3a7a;
+  background: var(--orange);
+  color: var(--orange-ink);
 }
 
 .pagination .disabled .page-link {

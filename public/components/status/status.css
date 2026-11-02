@@ -28,7 +28,7 @@ app-status {
   color: var(--rose-d);
 }
 
-.status-lilac {
-  background: var(--lilac);
-  color: #4a3a7a;
+.status-orange {
+  background: var(--orange);
+  color: var(--orange-ink);
 }
