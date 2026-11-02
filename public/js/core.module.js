@@ -11,7 +11,6 @@
   angular
     .module('luci.core', [])
     .constant('CATALOGO_CONFIG', {
-      tamanhos: ['PP', 'P', 'M', 'G', 'GG'],
       whatsapp: '5547991042195',
       porPagina: 8,
       imagemFallback: SEM_IMAGEM

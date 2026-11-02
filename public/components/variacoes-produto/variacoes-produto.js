@@ -36,9 +36,13 @@
       return (this.cores || []).map((cor) => cor.name);
     }
 
+    nomesDosTamanhos() {
+      return (this.tamanhos || []).map((tamanho) => tamanho.name);
+    }
+
     iniciar() {
       this.coresAnteriores = this.nomesDasCores();
-      this.tamanhosAnteriores = (this.tamanhos || []).slice();
+      this.tamanhosAnteriores = this.nomesDosTamanhos();
       this.modelo.cores = this.coresAnteriores.slice();
       this.modelo.tamanhos = this.tamanhosAnteriores.slice();
       this.modelo.estoque = {};
@@ -47,7 +51,7 @@
 
     sincronizar() {
       const cores = this.nomesDasCores();
-      const tamanhos = (this.tamanhos || []).slice();
+      const tamanhos = this.nomesDosTamanhos();
       const coresMarcadas = this.modelo.cores;
       const tamanhosMarcados = this.modelo.tamanhos;
 
@@ -68,7 +72,7 @@
         if (this.modelo.cores.indexOf(cor) === -1) {
           return;
         }
-        (this.tamanhos || []).forEach((tamanho) => {
+        this.nomesDosTamanhos().forEach((tamanho) => {
           if (this.modelo.tamanhos.indexOf(tamanho) === -1) {
             return;
           }
@@ -102,7 +106,7 @@
 
     alternarTamanho(tamanho) {
       const estava = this.tamanhoMarcado(tamanho);
-      this.modelo.tamanhos = (this.tamanhos || []).filter((item) => {
+      this.modelo.tamanhos = this.nomesDosTamanhos().filter((item) => {
         if (item === tamanho) {
           return !estava;
         }

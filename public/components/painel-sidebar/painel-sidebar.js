@@ -8,7 +8,10 @@
       bindings: {
         secao: '<',
         aberto: '<',
-        onIr: '&'
+        usuario: '<',
+        iniciais: '<',
+        onIr: '&',
+        onSair: '&'
       },
       controller: 'PainelSidebarController'
     });

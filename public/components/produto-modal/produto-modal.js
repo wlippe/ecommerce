@@ -7,6 +7,7 @@
       templateUrl: '/public/components/produto-modal/produto-modal.html',
       bindings: {
         produto: '<',
+        tamanhos: '<',
         filtros: '<',
         onFechar: '&'
       },
@@ -27,7 +28,6 @@
 
       this.elementoModal = null;
       this.modal = null;
-      this.tamanhos = config.tamanhos;
       this.corSelecionada = null;
       this.tamanhoSelecionado = null;
       this.promo = false;
@@ -107,7 +107,7 @@
 
     atualizar() {
       const cor = this.corSelecionada;
-      const disponiveis = this.config.tamanhos.filter((tamanho) => this.qtd(tamanho) > 0).length;
+      const disponiveis = (this.tamanhos || []).filter((tamanho) => this.qtd(tamanho) > 0).length;
 
       this.textoEstoque = 'Selecione uma cor.';
       if (cor) {

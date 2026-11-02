@@ -21,7 +21,7 @@
     </div>
 
     <div class="size-row" aria-label="Tamanhos disponíveis">
-      <span class="size-chip" ng-repeat="t in $ctrl.tamanhos track by t.nome"
+      <span class="size-chip" ng-repeat="t in $ctrl.opcoesTamanho track by t.nome"
             ng-class="{off: !t.disponivel}" title="{{ t.disponivel ? 'Disponível' : 'Indisponível' }}">{{ t.nome }}</span>
     </div>
   </div>

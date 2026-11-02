@@ -2,7 +2,7 @@
   'use strict';
 
   angular
-    .module('luci.login-form', [])
+    .module('luci.login-form', ['luci.campo-csrf'])
     .component('appLoginForm', {
       templateUrl: '/public/components/login-form/login-form.html',
       bindings: {

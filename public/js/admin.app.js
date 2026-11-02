@@ -2,6 +2,8 @@
   'use strict';
 
   angular.module('luci.admin', [
+    'luci.core',
+    'luci.campo-csrf',
     'luci.navbar',
     'luci.footer',
     'luci.login-intro',

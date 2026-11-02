@@ -19,8 +19,11 @@ use const DIR_ROOT;
 class ControllerRoute {
 
     const ROTA_LOGIN = "/admin/login";
+    const ROTA_LOGIN_SESSAO_EXPIRADA = "/admin/login?erro=sessao";
     const HEADER_TOKEN_CSRF = "X-Token-Csrf";
+    const HEADER_TOKEN_CSRF_INVALIDO = "X-Token-Csrf-Invalido";
     const CAMPO_TOKEN_CSRF = "token_csrf";
+    const MENSAGEM_TOKEN_CSRF_INVALIDO = "Sessão expirada. Recarregue a página e tente novamente.";
 
     private $routes = [];
     private $fallback = null;
@@ -100,7 +103,7 @@ class ControllerRoute {
         }
 
         if ($route->getType() === Route::TYPE_POST && !$this->isTokenCsrfValido()) {
-            $this->responderErro("Sessão expirada. Recarregue a página e tente novamente.", HttpStatus::FORBIDDEN);
+            $this->processTokenCsrfInvalido();
             return;
         }
 
@@ -159,6 +162,20 @@ class ControllerRoute {
             $token = $this->request->getParametro(self::CAMPO_TOKEN_CSRF);
         }
         return Sessao::validarTokenCsrf($token);
+    }
+
+    /**
+     * Token CSRF ausente ou inválido. Formulário nativo volta para o login com aviso de sessão expirada;
+     * chamada que espera JSON recebe 403 com o cabeçalho X-Token-Csrf-Invalido, para o front renovar o token.
+     */
+    private function processTokenCsrfInvalido() {
+        if (!$this->request->isEsperaJson()) {
+            header("Location: " . self::ROTA_LOGIN_SESSAO_EXPIRADA, true, 302);
+            return;
+        }
+        $response = new HttpResponse();
+        $response->setHeader(self::HEADER_TOKEN_CSRF_INVALIDO, "1");
+        $response->erro(self::MENSAGEM_TOKEN_CSRF_INVALIDO, HttpStatus::FORBIDDEN);
     }
 
     /**

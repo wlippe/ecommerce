@@ -7,6 +7,7 @@
       templateUrl: '/public/components/painel-topbar/painel-topbar.html',
       bindings: {
         titulo: '<',
+        iniciais: '<',
         onMenu: '&'
       },
       controller: 'PainelTopbarController'

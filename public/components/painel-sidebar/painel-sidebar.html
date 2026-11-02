@@ -21,14 +21,14 @@
   </nav>
 
   <div class="sidebar-bottom">
-    <a class="store-link" href="./"><i class="bi bi-arrow-up-right-square"></i>Visualizar catálogo</a>
+    <a class="store-link" href="/"><i class="bi bi-arrow-up-right-square"></i>Visualizar catálogo</a>
     <div class="admin-mini">
-      <div class="avatar">AD</div>
+      <div class="avatar">{{ $ctrl.iniciais }}</div>
       <div class="flex-grow-1">
-        <div class="admin-name">Administrador</div>
+        <div class="admin-name">{{ $ctrl.usuario.nome || 'Administrador' }}</div>
         <div class="admin-role">Acesso administrativo</div>
       </div>
-      <a href="login.html" class="text-secondary" aria-label="Sair" title="Sair"><i class="bi bi-box-arrow-right"></i></a>
+      <button type="button" class="btn btn-link p-0 text-secondary" aria-label="Sair" title="Sair" ng-click="$ctrl.onSair()"><i class="bi bi-box-arrow-right"></i></button>
     </div>
   </div>
 </aside>

@@ -28,7 +28,7 @@
 
     <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4" ng-if="$ctrl.itensPagina.length">
       <div class="col" ng-repeat="produto in $ctrl.itensPagina track by produto.id">
-        <app-produto-card produto="produto" filtros="$ctrl.filtros" on-abrir="$ctrl.abrirProduto(produto)"></app-produto-card>
+        <app-produto-card produto="produto" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" on-abrir="$ctrl.abrirProduto(produto)"></app-produto-card>
       </div>
     </div>
 
@@ -44,4 +44,4 @@
 
 <app-whatsapp-float mensagem="Olá! Tenho uma dúvida sobre as camisetas."></app-whatsapp-float>
 
-<app-produto-modal produto="$ctrl.produtoAtivo" filtros="$ctrl.filtros" on-fechar="$ctrl.fecharProduto()"></app-produto-modal>
+<app-produto-modal produto="$ctrl.produtoAtivo" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" on-fechar="$ctrl.fecharProduto()"></app-produto-modal>

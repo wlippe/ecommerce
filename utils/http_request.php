@@ -103,6 +103,18 @@ class HttpRequest {
     }
 
     /**
+     * Indica se quem chamou espera JSON: rota da API ou cabeçalho Accept com application/json ($http).
+     * Formulário nativo do navegador pede text/html.
+     */
+    public function isEsperaJson() {
+        if ($this->isApi()) {
+            return true;
+        }
+        $accept = $this->getHeader("Accept");
+        return $accept !== null && str_contains(strtolower($accept), self::CONTENT_TYPE_JSON);
+    }
+
+    /**
      * Retorna o parâmetro da query string (?nome=valor), ou null.
      */
     public function getQuery($nome) {

@@ -18,8 +18,14 @@
 
   class ModalEstoqueController {
 
-    constructor() {
+    static get $inject() {
+      return ['$q'];
+    }
+
+    constructor($q) {
+      this.$q = $q;
       this.tipos = ['Entrada', 'Saída', 'Ajuste de inventário'];
+      this.salvando = false;
       this.form = {};
       this.reiniciar();
     }
@@ -44,7 +50,7 @@
 
     ajustarPadroes() {
       const cores = (this.cores || []).map((cor) => cor.name);
-      const tamanhos = this.tamanhos || [];
+      const tamanhos = (this.tamanhos || []).map((tamanho) => tamanho.name);
       if (cores.indexOf(this.form.cor) === -1) {
         this.form.cor = cores[0] || null;
       }
@@ -64,7 +70,15 @@
     }
 
     enviar() {
-      this.onRegistrar({ movimentacao: angular.copy(this.form) });
+      if (this.salvando) {
+        return;
+      }
+      this.salvando = true;
+      this.$q.when(this.onRegistrar({ movimentacao: angular.copy(this.form) }))
+        .catch(angular.noop)
+        .finally(() => {
+          this.salvando = false;
+        });
     }
 
   }

@@ -8,6 +8,8 @@
     atributos: 'Tamanhos e cores'
   };
 
+  const OPCOES = ['tamanhos', 'cores', 'modelos', 'categorias'];
+
   angular
     .module('luci.painel-view', ['luci.core'])
     .component('appPainel', {
@@ -18,24 +20,29 @@
   class PainelController {
 
     static get $inject() {
-      return ['$scope', '$location', '$window', '$timeout', 'AdminService'];
+      return ['$scope', '$location', '$window', '$timeout', '$q', 'AdminService'];
     }
 
-    constructor($scope, $location, $window, $timeout, AdminService) {
+    constructor($scope, $location, $window, $timeout, $q, AdminService) {
       this.$location = $location;
       this.$window = $window;
       this.$timeout = $timeout;
+      this.$q = $q;
       this.adminService = AdminService;
 
-      this.produtos = AdminService.produtos();
-      this.produtosRecentes = this.produtos;
-      this.variacoes = AdminService.variacoes();
-      this.resumo = AdminService.resumo();
-      this.resumoEstoque = AdminService.resumoEstoque();
-      this.alertas = AdminService.alertas();
+      this.produtos = [];
+      this.produtosRecentes = [];
+      this.variacoes = [];
+      this.resumo = {};
+      this.alertas = { total: 0, itens: [] };
 
-      this.tamanhos = AdminService.tamanhos();
-      this.cores = AdminService.cores();
+      this.tamanhos = [];
+      this.cores = [];
+      this.modelos = [];
+      this.categorias = [];
+
+      this.usuario = null;
+      this.iniciais = 'AD';
 
       this.secao = 'dashboard';
       this.titulo = SECOES.dashboard;
@@ -48,6 +55,35 @@
 
     $onInit() {
       this.lerSecao();
+      this.carregarDados();
+      OPCOES.forEach((tipo) => this.carregarOpcao(tipo));
+      this.adminService.usuarioAtual().then((usuario) => {
+        this.usuario = usuario;
+        this.iniciais = this.adminService.iniciais(usuario && usuario.nome);
+      }).catch(angular.noop);
+    }
+
+    // Produtos, estoque, resumo e alertas mudam juntos a cada cadastro ou movimentação.
+    carregarDados() {
+      return this.$q.all([
+        this.adminService.produtos(),
+        this.adminService.recentes(),
+        this.adminService.variacoes(),
+        this.adminService.resumo(),
+        this.adminService.alertas()
+      ]).then((respostas) => {
+        this.produtos = respostas[0];
+        this.produtosRecentes = respostas[1];
+        this.variacoes = respostas[2];
+        this.resumo = respostas[3] || {};
+        this.alertas = respostas[4];
+      }).catch((resposta) => this.avisarErro(resposta));
+    }
+
+    carregarOpcao(tipo) {
+      return this.adminService.opcoes(tipo).then((lista) => {
+        this[tipo] = lista;
+      }).catch((resposta) => this.avisarErro(resposta));
     }
 
     lerSecao() {
@@ -86,30 +122,60 @@
       this.notificacao = { texto: texto };
     }
 
+    avisarErro(resposta) {
+      if (resposta && resposta.status === 401) {
+        return;
+      }
+      this.avisar(this.adminService.mensagemErro(resposta));
+    }
+
+    // As ações devolvem a promessa para o modal saber se pode limpar o formulário.
+    executar(promessa, mensagem) {
+      return promessa.then((resultado) => {
+        if (mensagem) {
+          this.avisar(mensagem);
+        }
+        return resultado;
+      }).catch((resposta) => {
+        this.avisarErro(resposta);
+        return this.$q.reject(resposta);
+      });
+    }
+
     salvarProduto(produto) {
-      this.modais.produto = false;
-      this.avisar(`Formulário demonstrativo: ${produto.imagens.length} imagem(ns) selecionada(s). Conecte ao backend para salvar.`);
+      return this.executar(this.adminService.cadastrarProduto(produto), 'Produto cadastrado.').then(() => {
+        this.modais.produto = false;
+        this.carregarDados();
+      });
     }
 
-    registrarMovimentacao() {
-      this.modais.estoque = false;
-      this.avisar('Movimentação demonstrativa. Nenhuma quantidade foi alterada.');
+    registrarMovimentacao(movimentacao) {
+      return this.executar(this.adminService.movimentarEstoque(movimentacao), 'Movimentação registrada.').then(() => {
+        this.modais.estoque = false;
+        this.carregarDados();
+      });
     }
 
-    adicionarTamanho(nome) {
-      this.tamanhos = this.adminService.adicionarTamanho(this.tamanhos, nome);
+    salvarOpcao(tipo, item) {
+      return this.executar(this.adminService.salvarOpcao(tipo, item)).then(() => this.atualizarOpcao(tipo));
     }
 
-    removerTamanho(indice) {
-      this.tamanhos = this.adminService.removerItem(this.tamanhos, indice);
+    removerOpcao(tipo, item) {
+      return this.executar(this.adminService.removerOpcao(tipo, item)).then(() => this.atualizarOpcao(tipo));
     }
 
-    adicionarCor(nome, hex) {
-      this.cores = this.adminService.adicionarCor(this.cores, nome, hex);
+    // Renomear cor ou tamanho muda os nomes exibidos nos produtos e no estoque.
+    atualizarOpcao(tipo) {
+      this.carregarOpcao(tipo);
+      this.carregarDados();
     }
 
-    removerCor(indice) {
-      this.cores = this.adminService.removerItem(this.cores, indice);
+    sair() {
+      this.adminService.sair()
+        .then(() => {
+          this.$window.location.href = '/admin/login';
+        })
+        .catch((resposta) => this.avisarErro(resposta));
     }
 
   }

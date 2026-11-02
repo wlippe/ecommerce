@@ -24,7 +24,9 @@
         <div class="col-md-3">
           <label class="form-label" for="produtoCategoria">Categoria</label>
           <select id="produtoCategoria" class="form-select" name="categoria" ng-model="$ctrl.form.categoria"
-                  ng-options="c for c in $ctrl.categorias"></select>
+                  ng-options="c.name as c.name for c in $ctrl.categorias">
+            <option value="">Sem categoria</option>
+          </select>
         </div>
         <div class="col-md-3">
           <label class="form-label" for="produtoPreco">Preço normal (R$) *</label>
@@ -76,6 +78,6 @@
 
   <modal-rodape>
     <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Cancelar</button>
-    <button type="submit" form="formProduto" class="btn btn-accent"><i class="bi bi-check2 me-2"></i>Salvar produto (demonstração)</button>
+    <button type="submit" form="formProduto" class="btn btn-accent" ng-disabled="$ctrl.salvando"><i class="bi bi-check2 me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar produto' }}</button>
   </modal-rodape>
 </app-modal>

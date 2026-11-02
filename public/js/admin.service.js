@@ -1,116 +1,169 @@
 (() => {
   'use strict';
 
-  const FOTO = 'https://images.unsplash.com/';
   const LIMITE_ESTOQUE_BAIXO = 5;
-
-  const PRODUTOS = [
-    {
-      id: 1,
-      name: 'Camiseta Essencial',
-      sku: 'CAM-001',
-      color: 'Off-white',
-      category: 'Básicas',
-      price: 69.90,
-      stock: 24,
-      image: FOTO + 'photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=100&q=80'
-    },
-    {
-      id: 2,
-      name: 'T-shirt Minimal',
-      sku: 'CAM-002',
-      color: 'Preto',
-      category: 'Minimalistas',
-      price: 79.90,
-      stock: 3,
-      image: FOTO + 'photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=100&q=80'
-    },
-    {
-      id: 3,
-      name: 'Camiseta Urban',
-      sku: 'CAM-003',
-      color: 'Cinza',
-      category: 'Estampadas',
-      price: 89.90,
-      stock: 0,
-      image: FOTO + 'photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=100&q=80'
-    },
-    {
-      id: 4,
-      name: 'Camiseta Relax',
-      sku: 'CAM-004',
-      color: 'Areia',
-      category: 'Casual',
-      price: 74.90,
-      stock: 18,
-      image: FOTO + 'photo-1562157873-818bc0726f68?auto=format&fit=crop&w=100&q=80'
-    }
-  ];
-
-  const VARIACOES = [
-    { id: 1, name: 'Camiseta Essencial', sku: 'CAM-001', color: 'Off-white', size: 'P', qty: 8 },
-    { id: 2, name: 'Camiseta Essencial', sku: 'CAM-001', color: 'Off-white', size: 'M', qty: 10 },
-    { id: 3, name: 'Camiseta Essencial', sku: 'CAM-001', color: 'Off-white', size: 'GG', qty: 3 },
-    { id: 4, name: 'T-shirt Minimal', sku: 'CAM-002', color: 'Preto', size: 'G', qty: 2 },
-    { id: 5, name: 'Camiseta Urban', sku: 'CAM-003', color: 'Cinza', size: 'M', qty: 0 }
-  ];
-
-  const CORES = [
-    { name: 'Off-white', hex: '#f2eee5' },
-    { name: 'Preto', hex: '#222222' },
-    { name: 'Cinza', hex: '#999999' },
-    { name: 'Verde', hex: '#687a61' }
-  ];
-
-  const RESUMO = { produtos: 48, unidades: 326, baixo: 5, semEstoque: 2 };
-
-  const RESUMO_ESTOQUE = { unidades: 326, variacoesBaixas: 8, variacoesSem: 4, limite: LIMITE_ESTOQUE_BAIXO };
-
-  const ALERTAS = {
-    total: 7,
-    itens: [
-      { tipo: 'danger', nome: 'Camiseta Urban', detalhe: 'CAM-003 · Cinza', quantidade: 0 },
-      { tipo: 'warn', nome: 'T-shirt Minimal', detalhe: 'CAM-002 · Preto', quantidade: 3 },
-      { tipo: 'warn', nome: 'Camiseta Básica', detalhe: 'CAM-009 · Verde', quantidade: 4 }
-    ]
-  };
+  const ALERTAS_EXIBIDOS = 3;
+  const MENSAGEM_ERRO = 'Não foi possível concluir a operação. Tente novamente.';
 
   class AdminService {
 
     static get $inject() {
-      return ['CATALOGO_CONFIG'];
+      return ['$http', '$q', '$window'];
     }
 
-    constructor(config) {
-      this.config = config;
+    constructor($http, $q, $window) {
+      this.$http = $http;
+      this.$q = $q;
+      this.$window = $window;
+    }
+
+    // Respostas da API vêm como {data}; o token CSRF é anexado pelo CsrfInterceptor.
+    get(url) {
+      return this.responder(this.$http.get(url));
+    }
+
+    post(url, dados) {
+      return this.responder(this.$http.post(url, dados));
+    }
+
+    // FormData vai como está: o navegador monta o multipart com o boundary.
+    postArquivos(url, formulario) {
+      return this.responder(this.$http.post(url, formulario, {
+        headers: { 'Content-Type': undefined },
+        transformRequest: angular.identity
+      }));
+    }
+
+    responder(requisicao) {
+      return requisicao
+        .then((resposta) => resposta.data && resposta.data.data)
+        .catch((resposta) => this.tratarFalha(resposta));
+    }
+
+    // Sessão expirada (401) volta para o login.
+    tratarFalha(resposta) {
+      if (resposta && resposta.status === 401) {
+        this.$window.location.href = '/admin/login';
+      }
+      return this.$q.reject(resposta);
+    }
+
+    // Mensagem amigável a partir do erro da API: primeiro erro de campo, senão a mensagem geral.
+    mensagemErro(resposta) {
+      const erro = resposta && resposta.data && resposta.data.error;
+      if (!erro) {
+        return MENSAGEM_ERRO;
+      }
+      const detalhes = erro.details ? Object.keys(erro.details).map((campo) => erro.details[campo]) : [];
+      return detalhes[0] || erro.message || MENSAGEM_ERRO;
+    }
+
+    usuarioAtual() {
+      return this.get('/api/usuarios/atual');
+    }
+
+    sair() {
+      return this.post('/admin/sair', {});
     }
 
     produtos() {
-      return this.comSituacao(PRODUTOS, 'stock');
+      return this.get('/api/produtos').then((lista) => this.comSituacao(lista || [], 'stock'));
+    }
+
+    recentes() {
+      return this.get('/api/painel/recentes').then((lista) => this.comSituacao(lista || [], 'stock'));
     }
 
     variacoes() {
-      return this.comSituacao(VARIACOES, 'qty');
-    }
-
-    tamanhos() {
-      return this.config.tamanhos.slice();
-    }
-
-    cores() {
-      return CORES.map((cor) => Object.assign({}, cor));
+      return this.get('/api/estoque').then((lista) => this.comSituacao(lista || [], 'qty'));
     }
 
     resumo() {
-      return Object.assign({}, RESUMO);
-    }
-
-    resumoEstoque() {
-      return Object.assign({}, RESUMO_ESTOQUE);
+      return this.get('/api/painel/resumo');
     }
 
     alertas() {
-      return ALERTAS;
+      return this.get('/api/painel/alertas').then((lista) => {
+        lista = lista || [];
+        return {
+          total: lista.length,
+          itens: lista.slice(0, ALERTAS_EXIBIDOS).map((variacao) => ({
+            tipo: variacao.qty <= 0 ? 'danger' : 'warn',
+            nome: variacao.name,
+            detalhe: [variacao.sku, variacao.color, variacao.size].filter((parte) => parte).join(' · '),
+            quantidade: variacao.qty
+          }))
+        };
+      });
+    }
+
+    // tipo: 'tamanhos', 'cores', 'modelos' ou 'categorias' (mesmo nome da rota).
+    opcoes(tipo) {
+      return this.get('/api/' + tipo).then((lista) => lista || []);
+    }
+
+    salvarOpcao(tipo, item) {
+      const dados = { nome: item.nome };
+      if (item.id) {
+        dados.id = item.id;
+      }
+      if (item.hex) {
+        dados.hex = item.hex;
+      }
+      return this.post('/api/' + tipo + '/salvar', dados);
+    }
+
+    removerOpcao(tipo, item) {
+      return this.post('/api/' + tipo + '/remover', { id: item.id });
+    }
+
+    cadastrarProduto(produto) {
+      const formulario = new FormData();
+      this.anexar(formulario, 'nome', produto.nome);
+      this.anexar(formulario, 'sku', produto.sku);
+      this.anexar(formulario, 'categoria', produto.categoria);
+      this.anexar(formulario, 'preco', produto.preco);
+      this.anexar(formulario, 'preco_promocional', produto.precoPromocional);
+      this.anexar(formulario, 'status', produto.status);
+      this.anexar(formulario, 'descricao', produto.descricao);
+
+      const variacoes = produto.variacoes || {};
+      (variacoes.cores || []).forEach((cor) => {
+        (variacoes.tamanhos || []).forEach((tamanho) => {
+          const quantidade = (variacoes.estoque || {})[cor + '|' + tamanho];
+          formulario.append('estoque[' + cor + '][' + tamanho + ']', String(quantidade || 0));
+        });
+      });
+
+      (produto.imagens || []).forEach((arquivo) => formulario.append('imagens[]', arquivo));
+      return this.postArquivos('/api/produtos/cadastrar', formulario);
+    }
+
+    anexar(formulario, campo, valor) {
+      if (valor !== null && valor !== undefined && valor !== '') {
+        formulario.append(campo, String(valor));
+      }
+    }
+
+    movimentarEstoque(movimentacao) {
+      return this.post('/api/estoque/movimentar', {
+        id_produto: movimentacao.produto,
+        cor: movimentacao.cor,
+        tamanho: movimentacao.tamanho,
+        tipo: movimentacao.tipo,
+        quantidade: movimentacao.quantidade,
+        referencia: movimentacao.referencia,
+        observacoes: movimentacao.observacoes
+      });
+    }
+
+    iniciais(nome) {
+      const partes = String(nome || '').trim().split(/\s+/).filter((parte) => parte);
+      if (!partes.length) {
+        return 'AD';
+      }
+      const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
+      return (partes[0][0] + ultima).toUpperCase();
     }
 
     situacao(quantidade) {
@@ -155,28 +208,6 @@
         { valor: 'Estoque baixo', rotulo: rotulos[1] },
         { valor: 'Sem estoque', rotulo: rotulos[2] }
       ];
-    }
-
-    adicionarTamanho(lista, nome) {
-      const valor = String(nome || '').trim().toUpperCase();
-      const existe = lista.some((tamanho) => tamanho.toLowerCase() === valor.toLowerCase());
-      if (!valor || existe) {
-        return lista;
-      }
-      return [...lista, valor];
-    }
-
-    adicionarCor(lista, nome, hex) {
-      const valor = String(nome || '').trim();
-      const existe = lista.some((cor) => cor.name.toLowerCase() === valor.toLowerCase());
-      if (!valor || existe) {
-        return lista;
-      }
-      return [...lista, { name: valor, hex: hex }];
-    }
-
-    removerItem(lista, indice) {
-      return lista.filter((item, i) => i !== indice);
     }
 
   }

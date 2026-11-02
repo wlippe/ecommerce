@@ -9,6 +9,7 @@
         aberto: '<',
         tamanhos: '<',
         cores: '<',
+        categorias: '<',
         onFechar: '&',
         onSalvar: '&',
         onGerenciar: '&'
@@ -18,9 +19,14 @@
 
   class ModalProdutoController {
 
-    constructor() {
-      this.categorias = ['Básicas', 'Minimalistas', 'Estampadas', 'Casual'];
+    static get $inject() {
+      return ['$q'];
+    }
+
+    constructor($q) {
+      this.$q = $q;
       this.imagens = [];
+      this.salvando = false;
       this.reiniciar();
     }
 
@@ -29,7 +35,7 @@
       this.form = {
         nome: '',
         sku: '',
-        categoria: this.categorias[0],
+        categoria: null,
         preco: null,
         precoPromocional: null,
         status: 'ativo',
@@ -48,13 +54,21 @@
       this.imagens = imagens;
     }
 
+    // Em caso de erro o formulário continua preenchido para correção.
     enviar() {
-      this.onSalvar({
-        produto: Object.assign({}, this.form, {
-          imagens: this.imagens.map((imagem) => imagem.file),
-          variacoes: angular.copy(this.variacoes)
-        })
+      if (this.salvando) {
+        return;
+      }
+      this.salvando = true;
+      const produto = Object.assign({}, this.form, {
+        imagens: this.imagens.map((imagem) => imagem.file),
+        variacoes: angular.copy(this.variacoes)
       });
+      this.$q.when(this.onSalvar({ produto: produto }))
+        .catch(angular.noop)
+        .finally(() => {
+          this.salvando = false;
+        });
     }
 
   }

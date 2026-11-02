@@ -1,4 +1,4 @@
-<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg"
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.aoFechar()" tamanho="lg"
            eyebrow="Configurações" titulo="Gerenciar tamanhos, modelagens e cores"
            descricao="As opções cadastradas ficam disponíveis nos formulários de produto e estoque.">
 
@@ -13,11 +13,11 @@
     </form>
 
     <div class="management-list-cards management-list-compacta">
-      <div class="management-item" ng-repeat="t in $ctrl.tamanhos track by $index"
+      <div class="management-item" ng-repeat="t in $ctrl.tamanhos track by t.id"
            ng-class="{ 'management-item-editando': $ctrl.tamanhoEmEdicao === $index }">
 
         <div class="management-item-conteudo" ng-if="$ctrl.tamanhoEmEdicao !== $index">
-          <span class="management-item-texto">{{ t }}</span>
+          <span class="management-item-texto">{{ t.name }}</span>
           <div class="management-item-acoes">
             <button type="button" class="btn btn-sm btn-icon" aria-label="Editar tamanho" title="Editar"
                     ng-click="$ctrl.iniciarEdicaoTamanho($index)"><i class="bi bi-pencil"></i></button>
@@ -54,12 +54,12 @@
     </form>
 
     <div class="management-list-cards">
-      <div class="management-item" ng-repeat="m in $ctrl.modelagens track by $index"
+      <div class="management-item" ng-repeat="m in $ctrl.modelagens track by m.id"
            ng-class="{ 'management-item-editando': $ctrl.modelagemEmEdicao === $index }">
 
         <div class="management-item-conteudo" ng-if="$ctrl.modelagemEmEdicao !== $index">
           <span class="management-item-icone"><i class="bi bi-tag"></i></span>
-          <span class="management-item-texto">{{ m }}</span>
+          <span class="management-item-texto">{{ m.name }}</span>
           <div class="management-item-acoes">
             <button type="button" class="btn btn-sm btn-icon" aria-label="Editar modelagem" title="Editar"
                     ng-click="$ctrl.iniciarEdicaoModelagem($index)"><i class="bi bi-pencil"></i></button>
@@ -100,7 +100,7 @@
     </form>
 
     <div class="management-list-cards">
-      <div class="management-item" ng-repeat="c in $ctrl.cores track by $index"
+      <div class="management-item" ng-repeat="c in $ctrl.cores track by c.id"
            ng-class="{ 'management-item-editando': $ctrl.corEmEdicao === $index }">
 
         <div class="management-item-conteudo" ng-if="$ctrl.corEmEdicao !== $index">

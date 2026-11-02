@@ -11,15 +11,16 @@
   class CatalogoController {
 
     static get $inject() {
-      return ['$element', 'ProdutosService', 'CATALOGO_CONFIG'];
+      return ['$element', '$q', 'ProdutosService', 'CATALOGO_CONFIG'];
     }
 
-    constructor($element, ProdutosService, config) {
+    constructor($element, $q, ProdutosService, config) {
       this.$element = $element;
+      this.$q = $q;
       this.produtosService = ProdutosService;
       this.config = config;
 
-      this.tamanhos = config.tamanhos;
+      this.tamanhos = [];
       this.carregando = true;
       this.produtos = [];
       this.coresDisponiveis = [];
@@ -35,8 +36,10 @@
     }
 
     $onInit() {
-      this.produtosService.listar()
-        .then((lista) => {
+      this.$q.all([this.produtosService.listar(), this.produtosService.tamanhos()])
+        .then((respostas) => {
+          const lista = respostas[0];
+          this.tamanhos = respostas[1];
           this.produtos = lista;
           this.coresDisponiveis = this.produtosService.coresDoCatalogo(lista);
           this.atualizar();

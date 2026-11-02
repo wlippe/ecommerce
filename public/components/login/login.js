@@ -1,6 +1,10 @@
 (() => {
   'use strict';
 
+  const ERRO_CREDENCIAIS = '1';
+  const ERRO_SESSAO = 'sessao';
+  const MENSAGEM_SESSAO = 'Sua sessão expirou. Tente entrar novamente.';
+
   angular
     .module('luci.login', ['luci.navbar', 'luci.footer', 'luci.login-intro', 'luci.login-form'])
     .component('appLogin', {
@@ -19,7 +23,15 @@
 
     constructor($window) {
       const parametros = new URLSearchParams($window.location.search);
-      this.erro = parametros.get('erro') === '1';
+      this.codigoErro = parametros.get('erro');
+      this.erro = this.codigoErro === ERRO_CREDENCIAIS || this.codigoErro === ERRO_SESSAO;
+    }
+
+    // ?erro=sessao vem do servidor quando o token CSRF do formulário expirou.
+    $onInit() {
+      if (this.codigoErro === ERRO_SESSAO && !this.mensagem) {
+        this.mensagem = MENSAGEM_SESSAO;
+      }
     }
 
   }

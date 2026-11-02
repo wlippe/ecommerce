@@ -7,6 +7,7 @@
       templateUrl: '/public/components/produto-card/produto-card.html',
       bindings: {
         produto: '<',
+        tamanhos: '<',
         filtros: '<',
         onAbrir: '&'
       },
@@ -16,16 +17,16 @@
   class ProdutoCardController {
 
     static get $inject() {
-      return ['ProdutosService', 'CATALOGO_CONFIG'];
+      return ['ProdutosService'];
     }
 
-    constructor(ProdutosService, config) {
+    constructor(ProdutosService) {
       this.produtosService = ProdutosService;
-      this.config = config;
+      this.opcoesTamanho = [];
     }
 
     $onChanges(mudancas) {
-      if (mudancas.produto || mudancas.filtros) {
+      if (mudancas.produto || mudancas.tamanhos || mudancas.filtros) {
         this.montar();
       }
     }
@@ -49,7 +50,7 @@
 
       this.rotuloCores = produto.colors.length + (produto.colors.length === 1 ? ' cor' : ' cores');
 
-      this.tamanhos = this.config.tamanhos.map((nome) => ({
+      this.opcoesTamanho = (this.tamanhos || []).map((nome) => ({
         nome: nome,
         disponivel: this.produtosService.temTamanho(produto, nome)
       }));

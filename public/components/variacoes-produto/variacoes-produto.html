@@ -9,9 +9,9 @@
 
 <label class="form-label d-block">Tamanhos disponíveis</label>
 <div class="mb-4">
-  <label class="choice-chip" ng-repeat="tam in $ctrl.tamanhos track by tam">
-    <input type="checkbox" name="tamanhos[]" value="{{ tam }}"
-           ng-checked="$ctrl.tamanhoMarcado(tam)" ng-click="$ctrl.alternarTamanho(tam)">{{ tam }}
+  <label class="choice-chip" ng-repeat="tam in $ctrl.tamanhos track by tam.id">
+    <input type="checkbox" name="tamanhos[]" value="{{ tam.name }}"
+           ng-checked="$ctrl.tamanhoMarcado(tam.name)" ng-click="$ctrl.alternarTamanho(tam.name)">{{ tam.name }}
   </label>
 </div>
 
