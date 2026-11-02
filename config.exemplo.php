@@ -25,5 +25,8 @@ const URL_SITE = "https://www.seudominio.com.br";
 const EMAIL_REMETENTE = "nao-responda@seudominio.com.br";
 const NOME_REMETENTE = "Veste";
 
+// Celular do WhatsApp da loja, só dígitos com DDI e DDD (ex.: 5547999999999).
+const WHATSAPP = "";
+
 // IPs de proxies/balanceadores na frente do servidor. Só deles o X-Forwarded-For/Proto é aceito.
 const PROXIES_CONFIAVEIS = [];

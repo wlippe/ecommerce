@@ -8,10 +8,13 @@
     '</svg>'
   );
 
+  // O número vem do config.php, escrito pela view na meta "whatsapp".
+  const META_WHATSAPP = document.querySelector('meta[name="whatsapp"]');
+
   angular
     .module('luci.core', [])
     .constant('CATALOGO_CONFIG', {
-      whatsapp: '5547991042195',
+      whatsapp: META_WHATSAPP ? META_WHATSAPP.content : '',
       porPagina: 8,
       imagemFallback: SEM_IMAGEM
     })

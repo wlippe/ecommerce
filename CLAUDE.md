@@ -8,7 +8,7 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 - Front-end: AngularJS 1.8.3 (CDN, componentes `.component`), Bootstrap 5.3.3 + Bootstrap Icons (CDN).
 - Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `scripts/`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Content-Security-Policy` (scripts só do site e dos CDNs, sem inline e sem eval; as views usam `ng-csp="no-unsafe-eval"`) e HSTS em HTTPS (`mod_headers`). Scripts e CSS de CDN levam `integrity` (SRI) + `crossorigin="anonymous"`: ao trocar a versão, recalcule o hash. O site precisa ficar na raiz do domínio (`/public/...` é caminho absoluto). Limite de upload: o `.htaccess` define `upload_max_filesize`/`post_max_size` só com mod_php; com PHP-FPM, configure no `php.ini`.
 - Banco: schema `luci`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelos, cores e o administrador inicial).
-- Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`, `URL_SITE` para os links dos e-mails, `EMAIL_REMETENTE`/`NOME_REMETENTE`, `PROXIES_CONFIAVEIS`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
+- Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`, `URL_SITE` para os links dos e-mails, `EMAIL_REMETENTE`/`NOME_REMETENTE`, `WHATSAPP` (celular da loja, só dígitos), `PROXIES_CONFIAVEIS`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
 
 ## Fluxo de uma requisição
 
@@ -265,7 +265,7 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
 
 - Cada `view/*.html` carrega CDNs, o CSS de cada componente, os JS dos componentes e o módulo raiz, e declara um único elemento raiz (`<app-catalogo>`, `<app-painel>`, `<app-login>`, `<app-erro-pagina>`).
 - Módulos raiz em `public/js/*.app.js` apenas listam dependências. Todos os módulos usam o prefixo `luci.` (`luci.core`, `luci.navbar`, `luci.modal-produto`).
-- `core.module.js`: constante `CATALOGO_CONFIG` (WhatsApp, itens por página, imagem de fallback), filtro `brl`, diretiva `img-fallback`. Tamanhos, cores e modelagens vêm da API.
+- `core.module.js`: constante `CATALOGO_CONFIG` (WhatsApp lido da `<meta name="whatsapp">` que a `view_catalogo.html` preenche com a constante `WHATSAPP` do `config.php`, itens por página, imagem de fallback), filtro `brl`, diretiva `img-fallback`. Tamanhos, cores e modelagens vêm da API.
 - `csrf.service.js`: `CsrfService` (busca e guarda o token) e `CsrfInterceptor` (anexa `X-Token-Csrf` em toda escrita do `$http` e, se o servidor recusar o token, renova e repete uma vez). Formulário nativo usa `<app-campo-csrf>`. Nenhum serviço ou componente trata o token por conta própria.
 - Serviços (`produtos.service.js`, `admin.service.js`) concentram regras de estoque, filtro e listagem e buscam os dados na API PHP via `$http` (respostas no formato `{data}`).
 - Componentes: view/container guarda o estado e repassa dados por bindings `<` e eventos `&` (`onXxx`); componentes filhos são apresentacionais. Estado de objetos/listas é sempre substituído por um novo (nunca mutado no lugar) para disparar `$onChanges`.
