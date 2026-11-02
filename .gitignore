@@ -7,3 +7,6 @@ logs/*
 
 # Configuração local com credenciais (modelo em config.exemplo.php)
 config.php
+
+# Administrador real com o hash da senha
+scripts/admin.sql
