@@ -4,6 +4,7 @@ namespace Utils;
 
 use ErrorException;
 
+use const DIR_ROOT;
 use const EXIBIR_ERROS;
 
 /**
@@ -14,6 +15,15 @@ use const EXIBIR_ERROS;
 class TratamentoErro {
 
     const ERROS_FATAIS = E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR;
+    const VIEW_ERRO_INTERNO = "view/view_500.html";
+
+    // Formulários nativos (POST): para onde voltar quando der erro; o link de redefinição não é repassado.
+    const DESTINOS_FORMULARIO = [
+        "/admin/login" => "/admin/login?erro=interno",
+        "/admin/sair" => "/admin/login?erro=interno",
+        "/admin/recuperar-senha" => "/admin/recuperar-senha?erro=interno",
+        "/admin/redefinir-senha" => "/admin/recuperar-senha?erro=interno"
+    ];
 
     /**
      * Registra os tratadores no PHP; a exibição na tela depende de EXIBIR_ERROS no config.php.
@@ -43,11 +53,11 @@ class TratamentoErro {
     }
 
     /**
-     * Exceção que ninguém capturou: grava no Log e responde 500 (JSON nas rotas /api).
+     * Exceção que ninguém capturou: grava no Log e responde 500.
      */
     public static function tratarExcecao($ex) {
         Log::erro("Exceção não tratada", $ex);
-        self::responderErroInterno();
+        self::responderErro();
     }
 
     /**
@@ -59,19 +69,42 @@ class TratamentoErro {
             return;
         }
         Log::erro("Erro fatal", new ErrorException($erro["message"], 0, $erro["type"], $erro["file"], $erro["line"]));
-        self::responderErroInterno();
+        self::responderErro();
     }
 
-    private static function responderErroInterno() {
+    /**
+     * Descarta a saída parcial e responde: JSON para quem espera JSON, formulário nativo volta à tela com
+     * ?erro=interno, demais casos recebem a tela de erro (view_500.html) com o status informado.
+     */
+    public static function responderErro($status = HttpStatus::INTERNAL_SERVER_ERROR) {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
         $request = new HttpRequest();
-        if ($request->isApi()) {
+        if ($request->isEsperaJson()) {
             $response = new HttpResponse();
-            $response->erro(HttpResponse::MENSAGEM_ERRO_INTERNO, HttpStatus::INTERNAL_SERVER_ERROR);
+            $response->erro(HttpResponse::MENSAGEM_ERRO_INTERNO, $status);
             return;
         }
 
-        if (!headers_sent()) {
-            http_response_code(HttpStatus::INTERNAL_SERVER_ERROR);
+        if (headers_sent()) {
+            echo HttpResponse::MENSAGEM_ERRO_INTERNO;
+            return;
+        }
+
+        header_remove("Location");
+        $caminho = $request->getCaminho();
+        if ($request->isPost() && isset(self::DESTINOS_FORMULARIO[$caminho])) {
+            header("Location: " . self::DESTINOS_FORMULARIO[$caminho], true, 302);
+            return;
+        }
+
+        http_response_code($status);
+        $arquivo = DIR_ROOT . "/" . self::VIEW_ERRO_INTERNO;
+        if (is_file($arquivo)) {
+            include $arquivo;
+            return;
         }
         echo HttpResponse::MENSAGEM_ERRO_INTERNO;
     }

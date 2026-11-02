@@ -9,6 +9,9 @@
 use Utils\Sessao;
 use Utils\TratamentoErro;
 
+// Buffer de saída: em caso de erro, o TratamentoErro descarta a saída parcial e responde do zero.
+ob_start();
+
 require_once __DIR__ . "/config.php";
 require_once __DIR__ . "/autoloader.php";
 

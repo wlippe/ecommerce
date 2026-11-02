@@ -15,7 +15,7 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 `index.php` → `config.php` → `autoloader.php` (`Autoloader::registrar()`) → `TratamentoErro::registrar()` → `Sessao::retomar()` (só retoma a sessão se o navegador mandou o cookie) → `web.php` (declara as rotas e chama `process()`).
 
 - `Autoloader` só carrega os namespaces `Controller`, `Model`, `Persistencia` e `Utils`, e só inclui arquivo que existe.
-- `Utils\TratamentoErro` captura avisos, exceções e erros fatais não tratados: grava no `Log` e responde 500 com mensagem genérica (JSON nas rotas `/api`).
+- `Utils\TratamentoErro` captura avisos, exceções e erros fatais não tratados: grava no `Log`, descarta a saída parcial (o `index.php` liga `ob_start()`) e responde 500: JSON para quem espera JSON, formulário nativo do login/senha volta à tela com `?erro=interno` (toast), telas recebem `view_500.html`.
 - `web.php` usa `Controller\ControllerRoute`:
 
 ```php
@@ -29,7 +29,7 @@ $rotas->process();
 
 - O `ControllerRoute` compara o caminho da URL (`HttpRequest::getCaminho()`: sem query string e sem `/` final) e o método HTTP. `view` e `get` atendem GET/HEAD; `post` atende POST. Mesmo caminho pode ter um `view`/`get` e um `post`.
 - Antes de executar a rota, o roteador aplica, nesta ordem:
-  - caminho existe, mas o método não → 405;
+  - caminho existe, mas o método não → 405 para quem espera JSON; nas telas, a página não encontrada;
   - caminho não existe → 404 (JSON em `/api`, senão a tela de fallback);
   - `->admin()` sem login → tela redireciona para `/admin/login`, API responde 401;
   - todo `post` exige token CSRF válido (cabeçalho `X-Token-Csrf` ou campo `token_csrf`), senão 403.

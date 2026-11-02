@@ -8,6 +8,7 @@ use Utils\HttpStatus;
 use Utils\Log;
 use Utils\Route;
 use Utils\Sessao;
+use Utils\TratamentoErro;
 
 use const DIR_ROOT;
 
@@ -82,7 +83,8 @@ class ControllerRoute {
 
         $route = $this->getRoute($caminho, $metodo);
         if ($route === null) {
-            if ($this->existeCaminho($caminho)) {
+            // Nas telas, método errado (ex.: GET em rota só POST) mostra a página não encontrada.
+            if ($this->existeCaminho($caminho) && $this->request->isEsperaJson()) {
                 $this->responderErro("Método não permitido.", HttpStatus::METHOD_NOT_ALLOWED);
                 return;
             }
@@ -252,16 +254,15 @@ class ControllerRoute {
     }
 
     /**
-     * Erro em JSON nas rotas /api; nas telas, só o status e a mensagem genérica.
+     * Erro em JSON para quem espera JSON; nas telas, a resposta padrão do TratamentoErro (tela de erro ou volta ao formulário).
      */
     private function responderErro($mensagem, $status) {
-        if ($this->request->isApi()) {
+        if ($this->request->isEsperaJson()) {
             $response = new HttpResponse();
             $response->erro($mensagem, $status);
             return;
         }
-        http_response_code($status);
-        echo htmlspecialchars($mensagem, ENT_QUOTES, "UTF-8");
+        TratamentoErro::responderErro($status);
     }
 
 }
