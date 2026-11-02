@@ -1,13 +1,20 @@
 (() => {
   'use strict';
 
+  // <app-galeria-upload imagens="[...]" on-change="fn(imagens)" on-aviso="fn(tipo, texto)">: seleção das imagens do produto.
+  // Arquivos fora do padrão do servidor (JPG/PNG/WEBP, até 5 MB, até 10 imagens) são recusados com aviso.
+  const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp'];
+  const TAMANHO_MAXIMO = 5 * 1024 * 1024;
+  const LIMITE_IMAGENS = 10;
+
   angular
     .module('luci.galeria-upload', [])
     .component('appGaleriaUpload', {
       templateUrl: '/public/components/galeria-upload/galeria-upload.html',
       bindings: {
         imagens: '<',
-        onChange: '&'
+        onChange: '&',
+        onAviso: '&'
       },
       controller: 'GaleriaUploadController'
     });
@@ -80,8 +87,18 @@
     }
 
     adicionar(arquivos) {
-      const novas = arquivos
-        .filter((arquivo) => arquivo.type.indexOf('image/') === 0)
+      const validos = arquivos.filter((arquivo) => TIPOS_ACEITOS.indexOf(arquivo.type) > -1 && arquivo.size <= TAMANHO_MAXIMO);
+      const vagas = Math.max(0, LIMITE_IMAGENS - (this.imagens || []).length);
+      if (validos.length < arquivos.length) {
+        const recusados = arquivos.length - validos.length;
+        const rotulo = recusados === 1 ? '1 arquivo recusado' : recusados + ' arquivos recusados';
+        this.onAviso({ tipo: 'alerta', texto: rotulo + ': use imagens JPG, PNG ou WEBP de até 5 MB.' });
+      }
+      if (validos.length > vagas) {
+        this.onAviso({ tipo: 'alerta', texto: 'Cada produto pode ter até ' + LIMITE_IMAGENS + ' imagens.' });
+      }
+
+      const novas = validos.slice(0, vagas)
         .map((arquivo) => ({
           id: Date.now() + '-' + Math.random().toString(36).slice(2),
           file: arquivo,

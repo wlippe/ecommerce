@@ -28,7 +28,8 @@
 </main>
 
 <app-modal-produto aberto="$ctrl.modais.produto" produto="$ctrl.produtoEmEdicao" modelos="$ctrl.modelos"
-                   on-fechar="$ctrl.fecharModal('produto')" on-salvar="$ctrl.salvarProduto(produto)"></app-modal-produto>
+                   on-fechar="$ctrl.fecharModal('produto')" on-salvar="$ctrl.salvarProduto(produto)"
+                   on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-produto>
 
 <app-modal-estoque aberto="$ctrl.modais.estoque" variacao="$ctrl.variacaoEmAjuste" produtos="$ctrl.produtos" tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
                    on-fechar="$ctrl.fecharModal('estoque')" on-registrar="$ctrl.registrarMovimentacao(movimentacao)"></app-modal-estoque>

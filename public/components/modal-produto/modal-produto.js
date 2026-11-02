@@ -10,7 +10,8 @@
         produto: '<',
         modelos: '<',
         onFechar: '&',
-        onSalvar: '&'
+        onSalvar: '&',
+        onAviso: '&'
       },
       controller: 'ModalProdutoController'
     });

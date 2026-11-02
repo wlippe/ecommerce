@@ -276,9 +276,13 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
 - `api.service.js`: `ApiService` (`get`, `post`, `postArquivos`), devolve só o `data` das respostas `{data}`, manda para `/admin/login` no 401 e monta a mensagem de erro (`mensagemErro`). Nenhum serviço usa `$http` direto.
 - Serviços em `public/services/`: `CatalogoService` (vitrine: produtos publicados, filtros, estoque por cor/tamanho), `ProdutoService` (listar, cadastrar, alterar), `EstoqueService` (variações, movimentar, situação, filtro das tabelas), `AtributoService` (tamanhos, cores e modelagens), `PainelService` (usuário atual, alterar nome e senha, sair, resumo, alertas, recentes).
 - Componentes: view/container guarda o estado e repassa dados por bindings `<` e eventos `&` (`onXxx`); componentes filhos são apresentacionais. Estado de objetos/listas é sempre substituído por um novo (nunca mutado no lugar) para disparar `$onChanges`.
+- **Toast é o padrão de retorno ao usuário em todo o sistema** (regra fixa: aplique sempre, sem esperar pedido):
+  - Toda ação ou evento que precise de retorno ao usuário (sucesso ao salvar/remover, erro de API ou rede, arquivo recusado, recurso indisponível, aviso vindo da query string) usa o `<app-toast notificacao="{tipo, texto}">`, com a cor do Bootstrap por tipo: `sucesso` (verde), `alerta` (laranja: regra violada, 422/409, sessão expirada, login incorreto), `erro` (vermelho: falha) e `info` (azul, padrão). Objeto novo reabre o toast; `elevado="true"` sobe o toast acima do botão do WhatsApp (catálogo).
+  - Cada tela tem um só `<app-toast>`, no container (`<app-painel>`, `<app-catalogo>`, `<app-login>`), que expõe `avisar(texto, tipo)`. Componentes filhos não têm toast próprio: emitem `onAviso({tipo, texto})` e o container exibe.
+  - Não use `alert()`, `.alert`/caixa de mensagem no formulário nem mensagem que some sem aviso. Ficam inline só as dicas de campo (ex.: "As senhas não conferem" abaixo da confirmação) e textos fixos de ajuda.
 - Cabeçalho de cada `.js` de componente documenta a tag e os bindings em 1–3 linhas.
 - Cores e raio em variáveis CSS de `public/styles/base.css` (`--lilac`, `--mint`, `--peach`, `--ink`, `--muted`, `--radius`...). Use as variáveis, não valores soltos.
-- Login, recuperação e redefinição de senha: formulários HTML com `action` e POST nativo para o PHP (Angular não intercepta). As três telas usam `view_login.html`; o `<app-login>` escolhe `<app-login-form>`, `<app-recuperar-senha>` ou `<app-redefinir-senha>` pelo caminho e monta o aviso pela query string.
+- Login, recuperação e redefinição de senha: formulários HTML com `action` e POST nativo para o PHP (Angular não intercepta). As três telas usam `view_login.html`; o `<app-login>` escolhe `<app-login-form>`, `<app-recuperar-senha>` ou `<app-redefinir-senha>` pelo caminho e monta o aviso pela query string, exibido no `<app-toast>`.
 
 ## Padrão de código
 

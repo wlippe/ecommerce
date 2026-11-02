@@ -1,8 +1,10 @@
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div class="toast border-0 shadow-sm" role="status">
+<div class="toast-container position-fixed end-0 p-3" ng-class="$ctrl.elevado === 'true' ? 'toast-elevado' : 'bottom-0'">
+  <div class="toast border-0 shadow-sm" ng-class="$ctrl.tipo.classe"
+       role="{{ $ctrl.urgente ? 'alert' : 'status' }}" aria-live="{{ $ctrl.urgente ? 'assertive' : 'polite' }}" aria-atomic="true">
     <div class="d-flex">
-      <div class="toast-body"><i class="bi bi-info-circle me-2"></i><span>{{ $ctrl.texto }}</span></div>
-      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button>
+      <div class="toast-body"><i class="bi me-2" ng-class="$ctrl.tipo.icone"></i><span>{{ $ctrl.texto }}</span></div>
+      <button type="button" class="btn-close me-2 m-auto" ng-class="{'btn-close-white': $ctrl.tipo.fecharClaro}"
+              data-bs-dismiss="toast" aria-label="Fechar"></button>
     </div>
   </div>
 </div>

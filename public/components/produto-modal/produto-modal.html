@@ -64,7 +64,8 @@
 
               <div class="info-box"><i class="bi bi-box-seam"></i><div>Opções desabilitadas estão sem estoque no momento.</div></div>
 
-              <a class="btn btn-whats w-100 mt-4" ng-href="{{ $ctrl.link }}" target="_blank" rel="noopener noreferrer">
+              <a class="btn btn-whats w-100 mt-4" ng-href="{{ $ctrl.link }}" target="_blank" rel="noopener noreferrer"
+                 ng-click="$ctrl.consultar($event)">
                 <i class="bi bi-whatsapp me-2"></i>Consultar pelo WhatsApp
               </a>
             </div>

@@ -9,7 +9,8 @@
         produto: '<',
         tamanhos: '<',
         filtros: '<',
-        onFechar: '&'
+        onFechar: '&',
+        onAviso: '&'
       },
       controller: 'ProdutoModalController'
     });
@@ -103,6 +104,14 @@
     selecionarTamanho(tamanho) {
       this.tamanhoSelecionado = tamanho;
       this.atualizar();
+    }
+
+    // Sem número configurado (WHATSAPP do config.php) o link não abre e o visitante é avisado.
+    consultar(evento) {
+      if (!this.config.whatsapp) {
+        evento.preventDefault();
+        this.onAviso({ tipo: 'erro', texto: 'WhatsApp indisponível no momento. Tente novamente mais tarde.' });
+      }
     }
 
     atualizar() {

@@ -2,7 +2,7 @@
   'use strict';
 
   angular
-    .module('luci.catalogo', ['luci.core'])
+    .module('luci.catalogo', ['luci.core', 'luci.toast'])
     .component('appCatalogo', {
       templateUrl: '/public/components/catalogo/catalogo.html',
       controller: 'CatalogoController'
@@ -34,6 +34,7 @@
       this.itensPagina = [];
       this.sugestoes = [];
       this.produtoAtivo = null;
+      this.notificacao = null;
     }
 
     $onInit() {
@@ -47,6 +48,7 @@
         })
         .catch(() => {
           this.erroCarregar = true;
+          this.avisar('Não foi possível carregar os produtos. Recarregue a página.', 'erro');
         })
         .finally(() => {
           this.carregando = false;
@@ -113,6 +115,11 @@
       }
       const total = this.filtrados.length;
       return total + (total === 1 ? ' produto encontrado' : ' produtos encontrados');
+    }
+
+    // tipo: 'sucesso', 'alerta', 'erro' ou 'info' (cor do toast).
+    avisar(texto, tipo) {
+      this.notificacao = { tipo: tipo || 'info', texto: texto };
     }
 
     abrirProduto(produto) {

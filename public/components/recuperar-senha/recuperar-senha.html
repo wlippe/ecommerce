@@ -3,11 +3,6 @@
   <h2 id="recuperarTitulo" class="form-title">Esqueceu a senha?</h2>
   <p class="form-subtitle">Informe o e-mail cadastrado e enviaremos um link para você criar uma nova senha.</p>
 
-  <div class="form-alert" role="alert" ng-if="$ctrl.aviso" ng-class="{'form-alert-sucesso': $ctrl.aviso.tipo === 'sucesso'}">
-    <i class="bi me-1" ng-class="$ctrl.aviso.tipo === 'sucesso' ? 'bi-check-circle' : 'bi-exclamation-circle'"></i>
-    <span>{{ $ctrl.aviso.texto }}</span>
-  </div>
-
   <form class="login-form" action="/admin/recuperar-senha" method="post">
     <app-campo-csrf></app-campo-csrf>
     <div class="mb-4">

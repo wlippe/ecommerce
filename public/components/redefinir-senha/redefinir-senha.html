@@ -3,11 +3,6 @@
   <h2 id="redefinirTitulo" class="form-title">Criar nova senha</h2>
   <p class="form-subtitle">Use no mínimo 8 caracteres, com letra maiúscula, minúscula e número.</p>
 
-  <div class="form-alert" role="alert" ng-if="$ctrl.aviso">
-    <i class="bi bi-exclamation-circle me-1"></i>
-    <span>{{ $ctrl.aviso.texto }}</span>
-  </div>
-
   <form class="login-form" action="/admin/redefinir-senha" method="post" ng-if="$ctrl.token">
     <app-campo-csrf></app-campo-csrf>
     <input type="hidden" name="token" value="{{ $ctrl.token }}">

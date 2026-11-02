@@ -7,7 +7,8 @@
       templateUrl: '/public/components/whatsapp-float/whatsapp-float.html',
       bindings: {
         numero: '@?',
-        mensagem: '@?'
+        mensagem: '@?',
+        onAviso: '&'
       },
       controller: 'WhatsappFloatController'
     });
@@ -20,6 +21,14 @@
 
     constructor(config) {
       this.config = config;
+    }
+
+    // Sem número configurado o link não abre e o visitante é avisado.
+    abrir(evento) {
+      if (!this.numero && !this.config.whatsapp) {
+        evento.preventDefault();
+        this.onAviso({ tipo: 'erro', texto: 'WhatsApp indisponível no momento. Tente novamente mais tarde.' });
+      }
     }
 
     $onChanges() {

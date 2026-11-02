@@ -165,22 +165,6 @@ app-login-form {
   color: var(--mint-d);
 }
 
-.form-alert {
-  border: 0;
-  background: var(--rose);
-  color: var(--rose-d);
-  border-radius: 14px;
-  font-size: .84rem;
-  font-weight: 600;
-  padding: 12px 14px;
-  margin-bottom: 18px;
-}
-
-.form-alert-sucesso {
-  background: var(--mint);
-  color: var(--mint-d);
-}
-
 @media (max-width: 700px) {
   .form-panel {
     padding: 30px 28px 34px;

@@ -61,7 +61,8 @@
         </div>
         <app-status tipo="lilac" class="contagem-imagens">{{ $ctrl.imagens.length }} {{ $ctrl.imagens.length === 1 ? 'imagem' : 'imagens' }}</app-status>
       </div>
-      <app-galeria-upload imagens="$ctrl.imagens" on-change="$ctrl.atualizarImagens(imagens)"></app-galeria-upload>
+      <app-galeria-upload imagens="$ctrl.imagens" on-change="$ctrl.atualizarImagens(imagens)"
+                          on-aviso="$ctrl.onAviso({tipo: tipo, texto: texto})"></app-galeria-upload>
     </div>
 
     <div class="alert mb-0 alerta-info">

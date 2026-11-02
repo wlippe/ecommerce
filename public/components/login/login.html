@@ -3,10 +3,12 @@
 <main class="login-main">
   <div class="login-layout">
     <app-login-intro></app-login-intro>
-    <app-login-form ng-if="$ctrl.pagina === 'login'" aviso="$ctrl.aviso"></app-login-form>
-    <app-recuperar-senha ng-if="$ctrl.pagina === 'recuperar'" aviso="$ctrl.aviso"></app-recuperar-senha>
-    <app-redefinir-senha ng-if="$ctrl.pagina === 'redefinir'" aviso="$ctrl.aviso" token="{{ $ctrl.token }}"></app-redefinir-senha>
+    <app-login-form ng-if="$ctrl.pagina === 'login'"></app-login-form>
+    <app-recuperar-senha ng-if="$ctrl.pagina === 'recuperar'"></app-recuperar-senha>
+    <app-redefinir-senha ng-if="$ctrl.pagina === 'redefinir'" token="{{ $ctrl.token }}"></app-redefinir-senha>
   </div>
 </main>
 
 <app-footer modo="simples" texto="Área administrativa"></app-footer>
+
+<app-toast notificacao="$ctrl.aviso"></app-toast>

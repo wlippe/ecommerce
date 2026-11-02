@@ -11,6 +11,12 @@
 
   const OPCOES = ['tamanhos', 'cores', 'modelos'];
 
+  const MENSAGENS_OPCAO = {
+    tamanhos: { salvo: 'Tamanho salvo.', removido: 'Tamanho removido.' },
+    cores: { salvo: 'Cor salva.', removido: 'Cor removida.' },
+    modelos: { salvo: 'Modelagem salva.', removido: 'Modelagem removida.' }
+  };
+
   angular
     .module('luci.painel-view', ['luci.core'])
     .component('appPainel', {
@@ -138,22 +144,29 @@
       this.abrirModal('estoque');
     }
 
-    avisar(texto) {
-      this.notificacao = { texto: texto };
+    // tipo: 'sucesso', 'alerta', 'erro' ou 'info' (cor do toast).
+    avisar(texto, tipo) {
+      this.notificacao = { tipo: tipo || 'info', texto: texto };
     }
 
+    // Dado recusado pela regra (422) ou em uso (409) é alerta; o resto é erro.
     avisarErro(resposta) {
-      if (resposta && resposta.status === 401) {
+      const status = resposta && resposta.status;
+      if (status === 401) {
         return;
       }
-      this.avisar(this.api.mensagemErro(resposta));
+      let tipo = 'erro';
+      if (status === 422 || status === 409) {
+        tipo = 'alerta';
+      }
+      this.avisar(this.api.mensagemErro(resposta), tipo);
     }
 
     // As ações devolvem a promessa para o modal saber se pode limpar o formulário.
     executar(promessa, mensagem) {
       return promessa.then((resultado) => {
         if (mensagem) {
-          this.avisar(mensagem);
+          this.avisar(mensagem, 'sucesso');
         }
         return resultado;
       }).catch((resposta) => {
@@ -184,11 +197,11 @@
     }
 
     salvarOpcao(tipo, item) {
-      return this.executar(this.atributoService.salvar(tipo, item)).then(() => this.atualizarOpcao(tipo));
+      return this.executar(this.atributoService.salvar(tipo, item), MENSAGENS_OPCAO[tipo].salvo).then(() => this.atualizarOpcao(tipo));
     }
 
     removerOpcao(tipo, item) {
-      return this.executar(this.atributoService.remover(tipo, item)).then(() => this.atualizarOpcao(tipo));
+      return this.executar(this.atributoService.remover(tipo, item), MENSAGENS_OPCAO[tipo].removido).then(() => this.atualizarOpcao(tipo));
     }
 
     // Renomear cor ou tamanho muda os nomes exibidos nos produtos e no estoque.

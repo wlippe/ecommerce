@@ -10,6 +10,7 @@
     'luci.login-form',
     'luci.recuperar-senha',
     'luci.redefinir-senha',
+    'luci.toast',
     'luci.login'
   ]);
 })();

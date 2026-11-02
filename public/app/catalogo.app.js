@@ -12,6 +12,7 @@
     'luci.produto-modal',
     'luci.footer',
     'luci.whatsapp-float',
+    'luci.toast',
     'luci.catalogo'
   ]);
 })();
