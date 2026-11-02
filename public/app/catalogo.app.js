@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  angular.module('luci', [
+  angular.module('luci.app.catalogo', [
     'luci.core',
     'luci.navbar',
     'luci.hero',

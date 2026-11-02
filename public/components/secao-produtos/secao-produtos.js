@@ -16,13 +16,13 @@
   class SecaoProdutosController {
 
     static get $inject() {
-      return ['AdminService'];
+      return ['EstoqueService'];
     }
 
-    constructor(AdminService) {
-      this.adminService = AdminService;
+    constructor(EstoqueService) {
+      this.estoqueService = EstoqueService;
       this.filtro = { termo: '', situacao: '' };
-      this.opcoes = AdminService.opcoesSituacaoProdutos();
+      this.opcoes = EstoqueService.opcoesSituacaoProdutos();
       this.linhas = [];
     }
 
@@ -38,7 +38,7 @@
     }
 
     aplicar() {
-      this.linhas = this.adminService.filtrar(this.produtos || [], this.filtro);
+      this.linhas = this.estoqueService.filtrar(this.produtos || [], this.filtro);
     }
 
   }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" ng-app="luci" ng-csp="no-unsafe-eval">
+<html lang="pt-BR" ng-app="luci.app.catalogo" ng-csp="no-unsafe-eval">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" rel="stylesheet">
 
-  <link rel="stylesheet" href="/public/css/estilo.css">
+  <link rel="stylesheet" href="/public/styles/base.css">
   <link rel="stylesheet" href="/public/components/navbar/navbar.css">
   <link rel="stylesheet" href="/public/components/hero/hero.css">
   <link rel="stylesheet" href="/public/components/filtros/filtros.css">
@@ -32,8 +32,9 @@
   <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js" integrity="sha384-quGekMf1ic6tIOn1GgLl0Pzra4ZkFyTcaDW3hZRjORqPQe3HnTKGl+lNPpuh7Lwv" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
-  <script src="/public/js/core.module.js"></script>
-  <script src="/public/js/produtos.service.js"></script>
+  <script src="/public/core/core.module.js"></script>
+  <script src="/public/core/api.service.js"></script>
+  <script src="/public/services/catalogo.service.js"></script>
 
   <script src="/public/components/navbar/navbar.js"></script>
   <script src="/public/components/hero/hero.js"></script>
@@ -46,6 +47,6 @@
   <script src="/public/components/whatsapp-float/whatsapp-float.js"></script>
   <script src="/public/components/catalogo/catalogo.js"></script>
 
-  <script src="/public/js/app.js"></script>
+  <script src="/public/app/catalogo.app.js"></script>
 </body>
 </html>

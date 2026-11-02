@@ -1,23 +1,23 @@
 (() => {
   'use strict';
 
-  class ProdutosService {
+  // Vitrine pública: produtos publicados, filtros e estoque por cor e tamanho.
+  class CatalogoService {
 
     static get $inject() {
-      return ['$http'];
+      return ['ApiService'];
     }
 
-    constructor($http) {
-      this.$http = $http;
+    constructor(ApiService) {
+      this.api = ApiService;
     }
 
     listar() {
-      return this.$http.get('/api/catalogo/produtos').then((resposta) => resposta.data.data || []);
+      return this.api.get('/api/catalogo/produtos').then((lista) => lista || []);
     }
 
     tamanhos() {
-      return this.$http.get('/api/tamanhos')
-        .then((resposta) => (resposta.data.data || []).map((tamanho) => tamanho.nome));
+      return this.api.get('/api/tamanhos').then((lista) => (lista || []).map((tamanho) => tamanho.nome));
     }
 
     normalizar(texto) {
@@ -93,5 +93,5 @@
 
   angular
     .module('luci.core')
-    .service('ProdutosService', ProdutosService);
+    .service('CatalogoService', CatalogoService);
 })();

@@ -46,10 +46,12 @@ $rotas->process();
 | `scripts/` | Scripts SQL (bloqueados na web) | `criar_tabelas.sql`, `dados_iniciais.sql` |
 | `utils/` | Utilitários, namespace `Utils` | `date_utils.php` → `DateUtils` |
 | `view/` | Páginas HTML que montam o `<app-...>` raiz | `view_catalogo.html` |
-| `public/js/` | Módulos raiz, serviços e core Angular | `painel.app.js`, `admin.service.js` |
-| `public/css/` | Base compartilhada (`estilo.css`) e painel (`admin.css`) | |
+| `public/app/` | Módulos raiz Angular, um por tela | `catalogo.app.js`, `painel.app.js` |
+| `public/core/` | Base Angular de todas as telas | `core.module.js`, `csrf.service.js`, `api.service.js` |
+| `public/services/` | Serviços Angular por assunto | `produto.service.js`, `estoque.service.js` |
+| `public/styles/` | Base compartilhada (`base.css`) e painel (`painel.css`) | |
 | `public/components/<nome>/` | Um componente Angular: `.html` + `.js` + `.css` | `modal-produto/modal-produto.{html,js,css}` |
-| `public/img/produto/` | Imagens enviadas (ignorada no git) | |
+| `public/uploads/produto/` | Imagens enviadas (ignorada no git) | |
 
 Autoloader (`autoloader.php`): namespace e classe viram snake_case em minúsculas e mapeiam direto para o caminho do arquivo. `Persistencia\PersistenciaCor` → `persistencia/persistencia_cor.php`. Novo arquivo/classe precisa respeitar isso, senão não carrega.
 
@@ -264,13 +266,15 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
 ## Front-end: como funciona
 
 - Cada `view/*.html` carrega CDNs, o CSS de cada componente, os JS dos componentes e o módulo raiz, e declara um único elemento raiz (`<app-catalogo>`, `<app-painel>`, `<app-login>`, `<app-erro-pagina>`).
-- Módulos raiz em `public/js/*.app.js` apenas listam dependências. Todos os módulos usam o prefixo `luci.` (`luci.core`, `luci.navbar`, `luci.modal-produto`).
+- Módulos raiz em `public/app/<tela>.app.js` (`catalogo`, `login`, `painel`, `erro`) apenas listam dependências e se chamam `luci.app.<tela>` (o `ng-app` da view). Os demais módulos usam o prefixo `luci.` (`luci.core`, `luci.navbar`, `luci.modal-produto`).
+- `public/core/` é a base de todas as telas; `public/services/` tem as regras e chamadas da API por assunto. Todos os serviços são registrados no `luci.core`.
 - `core.module.js`: constante `CATALOGO_CONFIG` (WhatsApp lido da `<meta name="whatsapp">` que a `view_catalogo.html` preenche com a constante `WHATSAPP` do `config.php`, itens por página, imagem de fallback), filtro `brl`, diretiva `img-fallback`. Tamanhos, cores e modelagens vêm da API.
 - `csrf.service.js`: `CsrfService` (busca e guarda o token) e `CsrfInterceptor` (anexa `X-Token-Csrf` em toda escrita do `$http` e, se o servidor recusar o token, renova e repete uma vez). Formulário nativo usa `<app-campo-csrf>`. Nenhum serviço ou componente trata o token por conta própria.
-- Serviços (`produtos.service.js`, `admin.service.js`) concentram regras de estoque, filtro e listagem e buscam os dados na API PHP via `$http` (respostas no formato `{data}`).
+- `api.service.js`: `ApiService` (`get`, `post`, `postArquivos`), devolve só o `data` das respostas `{data}`, manda para `/admin/login` no 401 e monta a mensagem de erro (`mensagemErro`). Nenhum serviço usa `$http` direto.
+- Serviços em `public/services/`: `CatalogoService` (vitrine: produtos publicados, filtros, estoque por cor/tamanho), `ProdutoService` (listar, cadastrar, alterar), `EstoqueService` (variações, movimentar, situação, filtro das tabelas), `AtributoService` (tamanhos, cores e modelagens), `PainelService` (usuário atual, sair, resumo, alertas, recentes).
 - Componentes: view/container guarda o estado e repassa dados por bindings `<` e eventos `&` (`onXxx`); componentes filhos são apresentacionais. Estado de objetos/listas é sempre substituído por um novo (nunca mutado no lugar) para disparar `$onChanges`.
 - Cabeçalho de cada `.js` de componente documenta a tag e os bindings em 1–3 linhas.
-- Cores e raio em variáveis CSS de `estilo.css` (`--lilac`, `--mint`, `--peach`, `--ink`, `--muted`, `--radius`...). Use as variáveis, não valores soltos.
+- Cores e raio em variáveis CSS de `public/styles/base.css` (`--lilac`, `--mint`, `--peach`, `--ink`, `--muted`, `--radius`...). Use as variáveis, não valores soltos.
 - Login, recuperação e redefinição de senha: formulários HTML com `action` e POST nativo para o PHP (Angular não intercepta). As três telas usam `view_login.html`; o `<app-login>` escolhe `<app-login-form>`, `<app-recuperar-senha>` ou `<app-redefinir-senha>` pelo caminho e monta o aviso pela query string.
 
 ## Padrão de código

@@ -11,13 +11,13 @@
   class CatalogoController {
 
     static get $inject() {
-      return ['$element', '$q', 'ProdutosService', 'CATALOGO_CONFIG'];
+      return ['$element', '$q', 'CatalogoService', 'CATALOGO_CONFIG'];
     }
 
-    constructor($element, $q, ProdutosService, config) {
+    constructor($element, $q, CatalogoService, config) {
       this.$element = $element;
       this.$q = $q;
-      this.produtosService = ProdutosService;
+      this.catalogoService = CatalogoService;
       this.config = config;
 
       this.tamanhos = [];
@@ -37,12 +37,12 @@
     }
 
     $onInit() {
-      this.$q.all([this.produtosService.listar(), this.produtosService.tamanhos()])
+      this.$q.all([this.catalogoService.listar(), this.catalogoService.tamanhos()])
         .then((respostas) => {
           const lista = respostas[0];
           this.tamanhos = respostas[1];
           this.produtos = lista;
-          this.coresDisponiveis = this.produtosService.coresDoCatalogo(lista);
+          this.coresDisponiveis = this.catalogoService.coresDoCatalogo(lista);
           this.atualizar();
         })
         .catch(() => {
@@ -82,7 +82,7 @@
 
     atualizar() {
       const porPagina = this.config.porPagina;
-      this.filtrados = this.produtosService.filtrar(this.produtos, this.filtros);
+      this.filtrados = this.catalogoService.filtrar(this.produtos, this.filtros);
       this.totalPaginas = Math.max(1, Math.ceil(this.filtrados.length / porPagina));
       this.pagina = Math.min(this.pagina, this.totalPaginas);
 
@@ -90,7 +90,7 @@
       this.itensPagina = this.filtrados.slice(inicio, inicio + porPagina);
       this.sugestoes = [];
       if (!this.filtrados.length) {
-        this.sugestoes = this.produtosService.sugestoes(this.produtos, this.filtrados, 3);
+        this.sugestoes = this.catalogoService.sugestoes(this.produtos, this.filtrados, 3);
       }
     }
 

@@ -17,11 +17,11 @@
   class ProdutoCardController {
 
     static get $inject() {
-      return ['ProdutosService'];
+      return ['CatalogoService'];
     }
 
-    constructor(ProdutosService) {
-      this.produtosService = ProdutosService;
+    constructor(CatalogoService) {
+      this.catalogoService = CatalogoService;
       this.opcoesTamanho = [];
     }
 
@@ -38,9 +38,9 @@
       }
 
       const filtrandoPorCor = !!(this.filtros && this.filtros.cores.length);
-      const casam = this.produtosService.coresCorrespondentes(produto, this.filtros).map((cor) => cor.nome);
+      const casam = this.catalogoService.coresCorrespondentes(produto, this.filtros).map((cor) => cor.nome);
 
-      this.promo = this.produtosService.ehPromocao(produto);
+      this.promo = this.catalogoService.ehPromocao(produto);
 
       this.pontos = produto.cores.slice(0, 5).map((cor) => ({
         nome: cor.nome,
@@ -52,7 +52,7 @@
 
       this.opcoesTamanho = (this.tamanhos || []).map((nome) => ({
         nome: nome,
-        disponivel: this.produtosService.temTamanho(produto, nome)
+        disponivel: this.catalogoService.temTamanho(produto, nome)
       }));
     }
 

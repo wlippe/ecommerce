@@ -17,13 +17,13 @@
   class ProdutoModalController {
 
     static get $inject() {
-      return ['$element', '$scope', 'ProdutosService', 'CATALOGO_CONFIG'];
+      return ['$element', '$scope', 'CatalogoService', 'CATALOGO_CONFIG'];
     }
 
-    constructor($element, $scope, ProdutosService, config) {
+    constructor($element, $scope, CatalogoService, config) {
       this.$element = $element;
       this.$scope = $scope;
-      this.produtosService = ProdutosService;
+      this.catalogoService = CatalogoService;
       this.config = config;
 
       this.elementoModal = null;
@@ -66,10 +66,10 @@
 
     iniciar() {
       const produto = this.produto;
-      const preferida = this.produtosService.coresCorrespondentes(produto, this.filtros)[0];
+      const preferida = this.catalogoService.coresCorrespondentes(produto, this.filtros)[0];
       const comEstoque = produto.cores.find((cor) => this.estoqueCor(cor) > 0);
 
-      this.promo = this.produtosService.ehPromocao(produto);
+      this.promo = this.catalogoService.ehPromocao(produto);
       this.corSelecionada = preferida || comEstoque || produto.cores[0];
 
       const tamanhoFiltrado = this.filtros && this.filtros.tamanho;
@@ -82,7 +82,7 @@
     }
 
     estoqueCor(cor) {
-      return this.produtosService.estoqueCor(cor);
+      return this.catalogoService.estoqueCor(cor);
     }
 
     qtd(tamanho) {

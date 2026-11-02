@@ -20,14 +20,18 @@
   class PainelController {
 
     static get $inject() {
-      return ['$scope', '$location', '$window', '$q', 'AdminService'];
+      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService'];
     }
 
-    constructor($scope, $location, $window, $q, AdminService) {
+    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService) {
       this.$location = $location;
       this.$window = $window;
       this.$q = $q;
-      this.adminService = AdminService;
+      this.api = ApiService;
+      this.painelService = PainelService;
+      this.produtoService = ProdutoService;
+      this.estoqueService = EstoqueService;
+      this.atributoService = AtributoService;
 
       this.produtos = [];
       this.produtosRecentes = [];
@@ -57,20 +61,20 @@
       this.lerSecao();
       this.carregarDados();
       OPCOES.forEach((tipo) => this.carregarOpcao(tipo));
-      this.adminService.usuarioAtual().then((usuario) => {
+      this.painelService.usuarioAtual().then((usuario) => {
         this.usuario = usuario;
-        this.iniciais = this.adminService.iniciais(usuario && usuario.nome);
+        this.iniciais = this.painelService.iniciais(usuario && usuario.nome);
       }).catch(angular.noop);
     }
 
     // Produtos, estoque, resumo e alertas mudam juntos a cada cadastro ou movimentação.
     carregarDados() {
       return this.$q.all([
-        this.adminService.produtos(),
-        this.adminService.recentes(),
-        this.adminService.variacoes(),
-        this.adminService.resumo(),
-        this.adminService.alertas()
+        this.produtoService.listar(),
+        this.painelService.recentes(),
+        this.estoqueService.listar(),
+        this.painelService.resumo(),
+        this.painelService.alertas()
       ]).then((respostas) => {
         this.produtos = respostas[0];
         this.produtosRecentes = respostas[1];
@@ -81,7 +85,7 @@
     }
 
     carregarOpcao(tipo) {
-      return this.adminService.opcoes(tipo).then((lista) => {
+      return this.atributoService.listar(tipo).then((lista) => {
         this[tipo] = lista;
       }).catch((resposta) => this.avisarErro(resposta));
     }
@@ -141,7 +145,7 @@
       if (resposta && resposta.status === 401) {
         return;
       }
-      this.avisar(this.adminService.mensagemErro(resposta));
+      this.avisar(this.api.mensagemErro(resposta));
     }
 
     // As ações devolvem a promessa para o modal saber se pode limpar o formulário.
@@ -161,9 +165,9 @@
     salvarProduto(produto) {
       let requisicao;
       if (produto.id) {
-        requisicao = this.executar(this.adminService.alterarProduto(produto), 'Produto atualizado.');
+        requisicao = this.executar(this.produtoService.alterar(produto), 'Produto atualizado.');
       } else {
-        requisicao = this.executar(this.adminService.cadastrarProduto(produto), 'Produto cadastrado.');
+        requisicao = this.executar(this.produtoService.cadastrar(produto), 'Produto cadastrado.');
       }
       return requisicao.then(() => {
         this.modais.produto = false;
@@ -172,18 +176,18 @@
     }
 
     registrarMovimentacao(movimentacao) {
-      return this.executar(this.adminService.movimentarEstoque(movimentacao), 'Movimentação registrada.').then(() => {
+      return this.executar(this.estoqueService.movimentar(movimentacao), 'Movimentação registrada.').then(() => {
         this.modais.estoque = false;
         this.carregarDados();
       });
     }
 
     salvarOpcao(tipo, item) {
-      return this.executar(this.adminService.salvarOpcao(tipo, item)).then(() => this.atualizarOpcao(tipo));
+      return this.executar(this.atributoService.salvar(tipo, item)).then(() => this.atualizarOpcao(tipo));
     }
 
     removerOpcao(tipo, item) {
-      return this.executar(this.adminService.removerOpcao(tipo, item)).then(() => this.atualizarOpcao(tipo));
+      return this.executar(this.atributoService.remover(tipo, item)).then(() => this.atualizarOpcao(tipo));
     }
 
     // Renomear cor ou tamanho muda os nomes exibidos nos produtos e no estoque.
@@ -193,7 +197,7 @@
     }
 
     sair() {
-      this.adminService.sair()
+      this.painelService.sair()
         .then(() => {
           this.$window.location.href = '/admin/login';
         })

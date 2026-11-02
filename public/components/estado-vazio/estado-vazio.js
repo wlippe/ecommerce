@@ -16,15 +16,15 @@
   class EstadoVazioController {
 
     static get $inject() {
-      return ['ProdutosService'];
+      return ['CatalogoService'];
     }
 
-    constructor(ProdutosService) {
-      this.produtosService = ProdutosService;
+    constructor(CatalogoService) {
+      this.catalogoService = CatalogoService;
     }
 
     preco(produto) {
-      return this.produtosService.precoEfetivo(produto);
+      return this.catalogoService.precoEfetivo(produto);
     }
 
   }
