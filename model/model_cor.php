@@ -2,12 +2,15 @@
 
 namespace Model;
 
+use JsonSerializable;
+use ReturnTypeWillChange;
+
 /**
  * Cor disponível para as variações dos produtos, com o tom em hexadecimal (#rrggbb).
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ModelCor {
+class ModelCor implements JsonSerializable {
 
     private $id;
     private $nome;
@@ -38,6 +41,18 @@ class ModelCor {
     public function setHex($hex) {
         $this->hex = $hex;
         return $this;
+    }
+
+    /**
+     * Formato da API: {id, name, hex}.
+     */
+    #[ReturnTypeWillChange]
+    public function jsonSerialize() {
+        return [
+            "id" => (int) $this->id,
+            "name" => $this->nome,
+            "hex" => $this->hex
+        ];
     }
 
 }

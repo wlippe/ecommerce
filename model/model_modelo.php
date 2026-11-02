@@ -2,12 +2,15 @@
 
 namespace Model;
 
+use JsonSerializable;
+use ReturnTypeWillChange;
+
 /**
  * Modelagem da camiseta (tipo de corte: T-shirt, Oversize, Slim...).
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ModelModelo {
+class ModelModelo implements JsonSerializable {
 
     private $id;
     private $nome;
@@ -28,6 +31,17 @@ class ModelModelo {
     public function setNome($nome) {
         $this->nome = $nome;
         return $this;
+    }
+
+    /**
+     * Formato da API: {id, name}.
+     */
+    #[ReturnTypeWillChange]
+    public function jsonSerialize() {
+        return [
+            "id" => (int) $this->id,
+            "name" => $this->nome
+        ];
     }
 
 }

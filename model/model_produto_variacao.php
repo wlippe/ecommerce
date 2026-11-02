@@ -2,12 +2,16 @@
 
 namespace Model;
 
+use JsonSerializable;
+use ReturnTypeWillChange;
+
 /**
  * Variação do produto (cor x tamanho) com a quantidade em estoque.
+ * produto, cor e tamanho são relacionamentos carregados pela persistência (não são colunas).
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ModelProdutoVariacao {
+class ModelProdutoVariacao implements JsonSerializable {
 
     const LIMITE_ESTOQUE_BAIXO = 5;
 
@@ -16,6 +20,11 @@ class ModelProdutoVariacao {
     private $idCor;
     private $idTamanho;
     private $quantidade = 0;
+
+    // Relacionamentos: não são colunas, a persistência não grava.
+    private $produto = null;
+    private $cor = null;
+    private $tamanho = null;
 
     public function getId() {
         return $this->id;
@@ -62,6 +71,33 @@ class ModelProdutoVariacao {
         return $this;
     }
 
+    public function getProduto() {
+        return $this->produto;
+    }
+
+    public function setProduto($produto) {
+        $this->produto = $produto;
+        return $this;
+    }
+
+    public function getCor() {
+        return $this->cor;
+    }
+
+    public function setCor($cor) {
+        $this->cor = $cor;
+        return $this;
+    }
+
+    public function getTamanho() {
+        return $this->tamanho;
+    }
+
+    public function setTamanho($tamanho) {
+        $this->tamanho = $tamanho;
+        return $this;
+    }
+
     public function isSemEstoque() {
         return (int) $this->quantidade <= 0;
     }
@@ -71,6 +107,39 @@ class ModelProdutoVariacao {
      */
     public function isEstoqueBaixo() {
         return !$this->isSemEstoque() && (int) $this->quantidade <= self::LIMITE_ESTOQUE_BAIXO;
+    }
+
+    /**
+     * Formato da API (tabela "Estoque por variação" e alertas): {id, productId, name, sku, color, size, qty}.
+     */
+    #[ReturnTypeWillChange]
+    public function jsonSerialize() {
+        $nome = null;
+        $sku = null;
+        if ($this->produto !== null) {
+            $nome = $this->produto->getNome();
+            $sku = $this->produto->getSku();
+        }
+
+        $cor = null;
+        if ($this->cor !== null) {
+            $cor = $this->cor->getNome();
+        }
+
+        $tamanho = null;
+        if ($this->tamanho !== null) {
+            $tamanho = $this->tamanho->getNome();
+        }
+
+        return [
+            "id" => (int) $this->id,
+            "productId" => (int) $this->idProduto,
+            "name" => $nome,
+            "sku" => $sku,
+            "color" => $cor,
+            "size" => $tamanho,
+            "qty" => (int) $this->quantidade
+        ];
     }
 
 }

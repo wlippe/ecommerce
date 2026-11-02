@@ -33,10 +33,6 @@ class PersistenciaProduto extends PersistenciaPadrao {
         $this->addColuna("atualizado_em", "atualizadoEm")->somenteLeitura();
     }
 
-    public function getById($id) {
-        return $this->getModelByColumnValue("id", $id);
-    }
-
     /**
      * Busca o produto pelo SKU (usado para impedir duplicados).
      */
@@ -57,6 +53,41 @@ class PersistenciaProduto extends PersistenciaPadrao {
     public function getRecentes($limite) {
         $sql = "SELECT * FROM produto ORDER BY atualizado_em DESC, id DESC LIMIT :limite";
         return $this->getModelsBySql($sql, [":limite" => (int) $limite]);
+    }
+
+    /**
+     * Preenche categoria, variações (com cor, tamanho e o próprio produto) e imagens de cada produto da lista.
+     * Faz uma consulta por tabela, não uma por produto.
+     */
+    public function carregarRelacionamentos($produtos) {
+        $persistenciaCategoria = new PersistenciaCategoria();
+        $persistenciaVariacao = new PersistenciaProdutoVariacao();
+        $persistenciaImagem = new PersistenciaProdutoImagem();
+        $categorias = $persistenciaCategoria->getMapaPorId();
+        $variacoes = $persistenciaVariacao->getAgrupadasPorProduto();
+        $imagens = $persistenciaImagem->getAgrupadasPorProduto();
+
+        foreach ($produtos as $produto) {
+            $id = (int) $produto->getId();
+            $produto->setCategoria(null);
+            if ($produto->getIdCategoria() !== null && isset($categorias[(int) $produto->getIdCategoria()])) {
+                $produto->setCategoria($categorias[(int) $produto->getIdCategoria()]);
+            }
+
+            $produto->setVariacoes([]);
+            if (isset($variacoes[$id])) {
+                foreach ($variacoes[$id] as $variacao) {
+                    $variacao->setProduto($produto);
+                }
+                $produto->setVariacoes($variacoes[$id]);
+            }
+
+            $produto->setImagens([]);
+            if (isset($imagens[$id])) {
+                $produto->setImagens($imagens[$id]);
+            }
+        }
+        return $produtos;
     }
 
     /**

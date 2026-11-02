@@ -153,10 +153,9 @@ abstract class PersistenciaPadrao implements Persistencia {
     }
 
     /**
-     * Busca um modelo pela chave primária (usa a primeira coluna marcada como chave).
-     * @deprecated
+     * Busca um modelo pela chave primária (usa a primeira coluna marcada como chave), ou null.
      */
-    public function findById($id) {
+    public function getById($id) {
         $primaryKeys = $this->getPrimaryKeysObrigatorias();
         return $this->getModelByColumnValue($primaryKeys[0]->getNomeBanco(), $id);
     }
@@ -285,6 +284,19 @@ abstract class PersistenciaPadrao implements Persistencia {
      */
     public function getAllModels() {
         return $this->getModelsBySql("SELECT * FROM " . $this->getTable());
+    }
+
+    /**
+     * Retorna todos os registros como mapa chave primária => modelo, na ordem de getAllModels.
+     */
+    public function getMapaPorId() {
+        $primaryKeys = $this->getPrimaryKeysObrigatorias();
+        $getter = $this->getGetter($primaryKeys[0]->getNomeModel());
+        $mapa = [];
+        foreach ($this->getAllModels() as $model) {
+            $mapa[(int) $model->$getter()] = $model;
+        }
+        return $mapa;
     }
 
     /**

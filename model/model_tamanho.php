@@ -2,12 +2,15 @@
 
 namespace Model;
 
+use JsonSerializable;
+use ReturnTypeWillChange;
+
 /**
  * Tamanho de roupa (PP, P, M...); a ordem define a sequência de exibição.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ModelTamanho {
+class ModelTamanho implements JsonSerializable {
 
     private $id;
     private $nome;
@@ -38,6 +41,17 @@ class ModelTamanho {
     public function setOrdem($ordem) {
         $this->ordem = $ordem;
         return $this;
+    }
+
+    /**
+     * Formato da API: {id, name}.
+     */
+    #[ReturnTypeWillChange]
+    public function jsonSerialize() {
+        return [
+            "id" => (int) $this->id,
+            "name" => $this->nome
+        ];
     }
 
 }

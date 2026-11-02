@@ -3,6 +3,7 @@
 namespace Utils;
 
 use JsonSerializable;
+use ReturnTypeWillChange;
 
 /**
  * Corpo da resposta de sucesso da API: {"data": ..., "meta": ...}.
@@ -35,7 +36,8 @@ class RespostaSucesso implements JsonSerializable {
     /**
      * Define o formato do JSON; meta só aparece quando informado.
      */
-    public function jsonSerialize(): mixed {
+    #[ReturnTypeWillChange]
+    public function jsonSerialize() {
         $json = ["data" => $this->data];
         if ($this->meta !== null) {
             $json["meta"] = $this->meta;

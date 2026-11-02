@@ -1,0 +1,187 @@
+<?php
+
+namespace Controller;
+
+use Exception;
+use Model\ModelEstoqueMovimentacao;
+use Model\ModelProdutoVariacao;
+use Persistencia\PersistenciaCor;
+use Persistencia\PersistenciaEstoqueMovimentacao;
+use Persistencia\PersistenciaProduto;
+use Persistencia\PersistenciaProdutoVariacao;
+use Persistencia\PersistenciaTamanho;
+use Utils\Conexao;
+use Utils\HttpStatus;
+use Utils\Log;
+use Utils\Validate;
+
+/**
+ * API do controle de estoque: lista por variação e registro de movimentações (entrada, saída, ajuste).
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
+class ControllerEstoque extends ControllerPadrao {
+
+    const TAMANHO_REFERENCIA = 100;
+    const TAMANHO_OBSERVACOES = 2000;
+    const MENSAGEM_ERRO_MOVIMENTAR = "Não foi possível registrar a movimentação. Tente novamente.";
+
+    /**
+     * GET: todas as variações, ordenadas por produto, cor e ordem do tamanho.
+     */
+    public function listar() {
+        $persistencia = new PersistenciaProduto();
+        $variacoes = [];
+        foreach ($persistencia->carregarRelacionamentos($persistencia->getAllModels()) as $produto) {
+            foreach ($produto->getVariacoes() as $variacao) {
+                $variacoes[] = $variacao;
+            }
+        }
+
+        usort($variacoes, function ($a, $b) {
+            $comparacao = strcasecmp($a->getProduto()->getNome(), $b->getProduto()->getNome());
+            if ($comparacao === 0) {
+                $comparacao = strcasecmp($a->getCor()->getNome(), $b->getCor()->getNome());
+            }
+            if ($comparacao === 0) {
+                $comparacao = (int) $a->getTamanho()->getOrdem() <=> (int) $b->getTamanho()->getOrdem();
+            }
+            return $comparacao;
+        });
+        $this->responderSucesso($variacoes);
+    }
+
+    /**
+     * POST: id_produto, cor e tamanho (nomes), tipo (1/2/3 ou o texto da tela), quantidade, referencia, observacoes.
+     * Entrada e ajuste criam a variação se ela não existir; saída nunca deixa o estoque negativo.
+     */
+    public function movimentar() {
+        $validate = new Validate();
+        $movimentacao = $this->lerMovimentacao($validate);
+        $idProduto = $this->getInteiro("id_produto");
+        $nomeCor = $this->getTexto("cor");
+        $nomeTamanho = $this->getTexto("tamanho");
+        $validate->required("id_produto", $idProduto)->required("cor", $nomeCor)->required("tamanho", $nomeTamanho);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistenciaProduto = new PersistenciaProduto();
+        $persistenciaCor = new PersistenciaCor();
+        $persistenciaTamanho = new PersistenciaTamanho();
+        $produto = $persistenciaProduto->getById($idProduto);
+        $cor = $persistenciaCor->getByNome($nomeCor);
+        $tamanho = $persistenciaTamanho->getByNome($nomeTamanho);
+        if ($produto === null) {
+            $validate->addError("id_produto", "Selecione um produto cadastrado.");
+        }
+        if ($cor === null) {
+            $validate->addError("cor", "Selecione uma cor cadastrada.");
+        }
+        if ($tamanho === null) {
+            $validate->addError("tamanho", "Selecione um tamanho cadastrado.");
+        }
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $variacao = $this->aplicarMovimentacao($movimentacao, $produto, $cor, $tamanho, $validate);
+        if ($variacao === null) {
+            if (!$validate->check()) {
+                $this->responderErroValidacao($validate);
+                return;
+            }
+            $this->responderErro(self::MENSAGEM_ERRO_MOVIMENTAR, HttpStatus::INTERNAL_SERVER_ERROR);
+            return;
+        }
+
+        $variacao->setProduto($produto);
+        $variacao->setCor($cor);
+        $variacao->setTamanho($tamanho);
+        $this->responderSucesso($variacao);
+    }
+
+    /**
+     * Lê e valida tipo, quantidade, referência e observações; o usuário é o da sessão.
+     */
+    private function lerMovimentacao($validate) {
+        $tipo = $this->getInteiro("tipo");
+        if ($tipo === null) {
+            $tipo = ModelEstoqueMovimentacao::getTipoPorDescricao($this->getTexto("tipo"));
+        }
+        $quantidade = $this->getInteiro("quantidade");
+        $referencia = $this->getTexto("referencia");
+        $observacoes = $this->getTexto("observacoes");
+
+        $movimentacao = new ModelEstoqueMovimentacao();
+        $movimentacao->setTipo($tipo);
+        $movimentacao->setQuantidade($quantidade);
+        $movimentacao->setReferencia($referencia);
+        $movimentacao->setObservacoes($observacoes);
+        $movimentacao->setIdUsuario($this->getIdUsuarioLogado());
+
+        $validate->required("tipo", $tipo)->required("quantidade", $quantidade);
+        if ($tipo !== null && !ModelEstoqueMovimentacao::isTipoValido($tipo)) {
+            $validate->addError("tipo", "Selecione entrada, saída ou ajuste de inventário.");
+        }
+        if ($tipo !== null && ModelEstoqueMovimentacao::isTipoValido($tipo)) {
+            $validate->minValor("quantidade", $quantidade, $movimentacao->getQuantidadeMinima());
+        }
+        $validate->max("referencia", $referencia, self::TAMANHO_REFERENCIA)->max("observacoes", $observacoes, self::TAMANHO_OBSERVACOES);
+        return $movimentacao;
+    }
+
+    /**
+     * Numa transação: trava a variação (FOR UPDATE), calcula o saldo, atualiza e grava o histórico.
+     * Retorna a variação atualizada, ou null (regra violada vai para o Validate; erro técnico vai para o Log).
+     */
+    private function aplicarMovimentacao($movimentacao, $produto, $cor, $tamanho, $validate) {
+        if (!Conexao::iniciarTransacao()) {
+            return null;
+        }
+
+        try {
+            $persistenciaVariacao = new PersistenciaProdutoVariacao();
+            $variacao = $persistenciaVariacao->getByProdutoCorTamanho($produto->getId(), $cor->getId(), $tamanho->getId(), true);
+            if ($variacao === null && $movimentacao->isSaida()) {
+                $validate->addError("quantidade", "Este produto não tem estoque nesta cor e tamanho.");
+            }
+            if ($variacao === null && !$movimentacao->isSaida()) {
+                $variacao = new ModelProdutoVariacao();
+                $variacao->setIdProduto($produto->getId());
+                $variacao->setIdCor($cor->getId());
+                $variacao->setIdTamanho($tamanho->getId());
+                $variacao->setQuantidade(0);
+                if ($persistenciaVariacao->insere($variacao) === null) {
+                    $variacao = null;
+                }
+            }
+
+            if ($variacao !== null) {
+                $atual = (int) $variacao->getQuantidade();
+                $saldo = $movimentacao->calcularSaldo($atual);
+                if ($saldo < 0) {
+                    $validate->addError("quantidade", "A saída (" . $movimentacao->getQuantidade() . ") é maior que o estoque atual ($atual).");
+                }
+            }
+
+            if ($variacao !== null && $validate->check()) {
+                $variacao->setQuantidade($saldo);
+                $movimentacao->setIdVariacao($variacao->getId());
+                $movimentacao->setSaldoResultante($saldo);
+                $persistenciaMovimentacao = new PersistenciaEstoqueMovimentacao();
+                if ($persistenciaVariacao->altera($variacao) && $persistenciaMovimentacao->insere($movimentacao) !== null && Conexao::confirmarTransacao()) {
+                    return $variacao;
+                }
+            }
+        } catch (Exception $ex) {
+            Log::erro("Erro ao movimentar estoque", $ex);
+        }
+
+        Conexao::desfazerTransacao();
+        return null;
+    }
+
+}

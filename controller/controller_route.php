@@ -87,10 +87,16 @@ class ControllerRoute {
             return;
         }
 
-        // TODO: conferir também ModelUsuario::isAdmin() no banco quando o usuário for implementado.
-        if ($route->isAdmin() && !Sessao::isLogado()) {
-            $this->processNaoAutorizado($route);
-            return;
+        if ($route->isAdmin()) {
+            $usuario = ControllerPadrao::getUsuarioLogado();
+            if ($usuario === null) {
+                $this->processNaoAutorizado($route);
+                return;
+            }
+            if (!$usuario->isAdmin()) {
+                $this->processAcessoNegado($route);
+                return;
+            }
         }
 
         if ($route->getType() === Route::TYPE_POST && !$this->isTokenCsrfValido()) {
@@ -100,6 +106,10 @@ class ControllerRoute {
 
         if ($route->getType() === Route::TYPE_VIEW) {
             $this->processView($route);
+            return;
+        }
+        if ($this->request->isJson() && trim($this->request->getCorpo()) !== "" && $this->request->getJson() === null) {
+            $this->responderErro("O corpo da requisição não é um JSON válido em UTF-8.", HttpStatus::BAD_REQUEST);
             return;
         }
         $this->processController($route);
@@ -206,6 +216,17 @@ class ControllerRoute {
             return;
         }
         $this->responderErro("Faça login para continuar.", HttpStatus::UNAUTHORIZED);
+    }
+
+    /**
+     * Logado, mas sem ser administrador: tela volta para a vitrine, API responde 403.
+     */
+    private function processAcessoNegado($route) {
+        if ($route->getType() === Route::TYPE_VIEW) {
+            header("Location: /", true, 302);
+            return;
+        }
+        $this->responderErro("Acesso restrito ao administrador.", HttpStatus::FORBIDDEN);
     }
 
     /**

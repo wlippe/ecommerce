@@ -2,12 +2,15 @@
 
 namespace Model;
 
+use JsonSerializable;
+use ReturnTypeWillChange;
+
 /**
  * Usuário da aplicação (administrador ou cliente); a senha guardada é sempre o hash.
  * @author Walter Felipe Bachmann
  * @since 19/07/2023
  */
-class ModelUsuario {
+class ModelUsuario implements JsonSerializable {
 
     const TIPO_ADMIN = 0;
     const TIPO_CLIENTE = 1;
@@ -89,6 +92,20 @@ class ModelUsuario {
             return "Cliente";
         }
         return "";
+    }
+
+    /**
+     * Formato da API: nunca inclui a senha nem o hash.
+     */
+    #[ReturnTypeWillChange]
+    public function jsonSerialize() {
+        return [
+            "id" => (int) $this->id,
+            "nome" => $this->nome,
+            "email" => $this->email,
+            "tipo" => (int) $this->tipo,
+            "tipoDescricao" => $this->getTipoDescricao()
+        ];
     }
 
 }

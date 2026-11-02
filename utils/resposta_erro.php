@@ -3,6 +3,7 @@
 namespace Utils;
 
 use JsonSerializable;
+use ReturnTypeWillChange;
 
 /**
  * Corpo da resposta de erro da API: {"error": {"code", "message", "details"}}.
@@ -45,7 +46,8 @@ class RespostaErro implements JsonSerializable {
     /**
      * Define o formato do JSON; details só aparece quando informado.
      */
-    public function jsonSerialize(): mixed {
+    #[ReturnTypeWillChange]
+    public function jsonSerialize() {
         $erro = [
             "code" => $this->code,
             "message" => $this->message

@@ -118,10 +118,52 @@ class ModelEstoqueMovimentacao {
     }
 
     /**
+     * Saldo da variação após a movimentação: entrada soma, saída subtrai e ajuste define a quantidade final.
+     * Saída maior que o estoque resulta em saldo negativo, que quem chama deve recusar.
+     */
+    public function calcularSaldo($atual) {
+        $quantidade = (int) $this->quantidade;
+        if ($this->isEntrada()) {
+            return (int) $atual + $quantidade;
+        }
+        if ($this->isSaida()) {
+            return (int) $atual - $quantidade;
+        }
+        return $quantidade;
+    }
+
+    /**
+     * Quantidade mínima aceita: ajuste pode zerar o estoque (0), entrada e saída precisam de pelo menos 1.
+     */
+    public function getQuantidadeMinima() {
+        if ($this->isAjuste()) {
+            return 0;
+        }
+        return 1;
+    }
+
+    /**
      * Valida o tipo contra a lista fixa de tipos aceitos.
      */
     public static function isTipoValido($tipo) {
         return in_array((int) $tipo, [self::TIPO_ENTRADA, self::TIPO_SAIDA, self::TIPO_AJUSTE], true);
+    }
+
+    /**
+     * Converte o texto da tela ("Entrada", "Saída", "Ajuste de inventário") no tipo; null se não reconhecer.
+     */
+    public static function getTipoPorDescricao($descricao) {
+        $texto = mb_strtolower(trim((string) $descricao));
+        if ($texto === "entrada") {
+            return self::TIPO_ENTRADA;
+        }
+        if ($texto === "saída" || $texto === "saida") {
+            return self::TIPO_SAIDA;
+        }
+        if ($texto === "ajuste de inventário" || $texto === "ajuste") {
+            return self::TIPO_AJUSTE;
+        }
+        return null;
     }
 
     public function getTipoDescricao() {

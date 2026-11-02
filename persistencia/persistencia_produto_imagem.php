@@ -34,4 +34,15 @@ class PersistenciaProdutoImagem extends PersistenciaPadrao {
         return $this->getModelsBySql($sql, [":id_produto" => (int) $idProduto]);
     }
 
+    /**
+     * Todas as imagens agrupadas por produto (id do produto => lista), com a capa primeiro.
+     */
+    public function getAgrupadasPorProduto() {
+        $mapa = [];
+        foreach ($this->getModelsBySql("SELECT * FROM produto_imagem ORDER BY id_produto, ordem, id") as $imagem) {
+            $mapa[(int) $imagem->getIdProduto()][] = $imagem;
+        }
+        return $mapa;
+    }
+
 }

@@ -86,6 +86,39 @@ class Validate {
     }
 
     /**
+     * Valida o valor numérico mínimo. Valor vazio é ignorado (use required).
+     */
+    public function minValor($name, $value, $min) {
+        if (is_numeric($value) && $value < $min) {
+            $this->addError($name, "O campo \"$name\" deve ser maior ou igual a $min.");
+        }
+        return $this;
+    }
+
+    /**
+     * Valida o valor numérico máximo. Valor vazio é ignorado (use required).
+     */
+    public function maxValor($name, $value, $max) {
+        if (is_numeric($value) && $value > $max) {
+            $this->addError($name, "O campo \"$name\" deve ser menor ou igual a $max.");
+        }
+        return $this;
+    }
+
+    /**
+     * Valida cor no formato hexadecimal "#rrggbb". Valor vazio é ignorado (use required).
+     */
+    public function hexadecimal($name, $value) {
+        if ($this->isVazio($value)) {
+            return $this;
+        }
+        if (!preg_match("/^#[0-9a-fA-F]{6}$/", (string) $value)) {
+            $this->addError($name, "O campo \"$name\" deve ser uma cor no formato #rrggbb.");
+        }
+        return $this;
+    }
+
+    /**
      * Valida se a senha tem o tamanho mínimo e ao menos uma letra maiúscula, uma minúscula e um número.
      */
     public function password($name, $value) {

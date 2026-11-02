@@ -10,6 +10,7 @@ namespace Model;
 class ModelProdutoImagem {
 
     const ORDEM_CAPA = 0;
+    const PASTA = "/public/img/produto";
 
     private $id;
     private $idProduto;
@@ -54,6 +55,13 @@ class ModelProdutoImagem {
 
     public function isCapa() {
         return (int) $this->ordem === self::ORDEM_CAPA;
+    }
+
+    /**
+     * Endereço público da imagem: "/public/img/produto/<arquivo>".
+     */
+    public function getUrl() {
+        return self::PASTA . "/" . $this->arquivo;
     }
 
 }

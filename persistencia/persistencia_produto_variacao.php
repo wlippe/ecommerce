@@ -27,8 +27,34 @@ class PersistenciaProdutoVariacao extends PersistenciaPadrao {
         $this->addColuna("quantidade")->notNull();
     }
 
-    public function getById($id) {
-        return $this->getModelByColumnValue("id", $id);
+    /**
+     * Todas as variações agrupadas por produto (id do produto => lista), já com cor e tamanho carregados.
+     */
+    public function getAgrupadasPorProduto() {
+        $persistenciaCor = new PersistenciaCor();
+        $persistenciaTamanho = new PersistenciaTamanho();
+        $cores = $persistenciaCor->getMapaPorId();
+        $tamanhos = $persistenciaTamanho->getMapaPorId();
+
+        $mapa = [];
+        foreach ($this->getModelsBySql("SELECT * FROM produto_variacao ORDER BY id_produto, id_cor, id_tamanho") as $variacao) {
+            $this->carregarCorTamanho($variacao, $cores, $tamanhos);
+            $mapa[(int) $variacao->getIdProduto()][] = $variacao;
+        }
+        return $mapa;
+    }
+
+    /**
+     * Preenche cor e tamanho da variação a partir dos mapas id => model.
+     */
+    public function carregarCorTamanho($variacao, $cores, $tamanhos) {
+        if (isset($cores[(int) $variacao->getIdCor()])) {
+            $variacao->setCor($cores[(int) $variacao->getIdCor()]);
+        }
+        if (isset($tamanhos[(int) $variacao->getIdTamanho()])) {
+            $variacao->setTamanho($tamanhos[(int) $variacao->getIdTamanho()]);
+        }
+        return $variacao;
     }
 
     /**
@@ -41,9 +67,13 @@ class PersistenciaProdutoVariacao extends PersistenciaPadrao {
 
     /**
      * Busca a variação exata do produto na cor e no tamanho informados, ou null.
+     * Com $bloquear, trava a linha até o fim da transação (SELECT ... FOR UPDATE), para movimentar estoque.
      */
-    public function getByProdutoCorTamanho($idProduto, $idCor, $idTamanho) {
+    public function getByProdutoCorTamanho($idProduto, $idCor, $idTamanho, $bloquear = false) {
         $sql = "SELECT * FROM produto_variacao WHERE id_produto = :id_produto AND id_cor = :id_cor AND id_tamanho = :id_tamanho";
+        if ($bloquear) {
+            $sql .= " FOR UPDATE";
+        }
         return $this->getModelBySql($sql, [
             ":id_produto" => (int) $idProduto,
             ":id_cor" => (int) $idCor,

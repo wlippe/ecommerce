@@ -1,3 +1,5 @@
+-- Criação do schema e das tabelas. Rodar antes de dados_iniciais.sql.
+
 CREATE SCHEMA IF NOT EXISTS luci DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 USE luci;
@@ -103,17 +105,3 @@ CREATE TABLE estoque_movimentacao (
     CONSTRAINT fk_estoque_movimentacao_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
     CONSTRAINT ck_estoque_movimentacao_tipo CHECK (tipo IN (1, 2, 3))
 ) ENGINE=InnoDB;
-
--- Dados iniciais
-
-INSERT INTO tamanho (nome, ordem) VALUES
-    ('PP', 1), ('P', 2), ('M', 3), ('G', 4), ('GG', 5);
-
-INSERT INTO modelo (nome) VALUES
-    ('T-shirt'), ('Oversize');
-
-INSERT INTO cor (nome, hex) VALUES
-    ('Preto', '#000000'), ('Branco', '#ffffff');
-
-INSERT INTO categoria (nome) VALUES
-    ('Básicas'), ('Minimalistas'), ('Estampadas'), ('Casual');

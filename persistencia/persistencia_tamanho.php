@@ -3,6 +3,7 @@
 namespace Persistencia;
 
 use Model\ModelTamanho;
+use Utils\Query;
 
 /**
  * Persistência dos tamanhos de roupa.
@@ -30,6 +31,18 @@ class PersistenciaTamanho extends PersistenciaPadrao {
      */
     public function getAllModels() {
         return $this->getModelsBySql("SELECT * FROM tamanho ORDER BY ordem, nome");
+    }
+
+    /**
+     * Retorna a ordem para um tamanho novo entrar no fim da lista.
+     */
+    public function getProximaOrdem() {
+        $query = new Query();
+        $linha = $query->fetch("SELECT COALESCE(MAX(ordem), 0) + 1 AS proxima FROM tamanho");
+        if ($linha === null) {
+            return 1;
+        }
+        return (int) $linha["proxima"];
     }
 
     /**

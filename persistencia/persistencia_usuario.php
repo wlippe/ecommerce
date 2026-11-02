@@ -35,11 +35,4 @@ class PersistenciaUsuario extends PersistenciaPadrao {
         return $this->getModelByColumnValue("email", $email);
     }
 
-    /**
-     * Busca o usuário pelo id (ex.: o id guardado na Sessao).
-     */
-    public function getById($id) {
-        return $this->getModelByColumnValue("id", $id);
-    }
-
 }

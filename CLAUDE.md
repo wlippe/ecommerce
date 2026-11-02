@@ -6,8 +6,8 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 
 - Back-end: PHP puro, sem frameworks e sem Composer. MVC + camada de persistência própria. PDO + MySQL.
 - Front-end: AngularJS 1.8.3 (CDN, componentes `.component`), Bootstrap 5.3.3 + Bootstrap Icons (CDN).
-- Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `.sql`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY` e `Referrer-Policy` (`mod_headers`).
-- Banco: schema `luci` (script em `.sql`).
+- Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `scripts/`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY` e `Referrer-Policy` (`mod_headers`).
+- Banco: schema `luci`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelos, cores, categorias e o administrador inicial).
 - Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
 
 ## Fluxo de uma requisição
@@ -43,6 +43,7 @@ $rotas->process();
 | `controller/` | Controladores, namespace `Controller` | `controller_produto.php` → `ControllerProduto` |
 | `model/` | Modelos (POJO com getters/setters), namespace `Model` | `model_cor.php` → `ModelCor` |
 | `persistencia/` | Acesso ao banco, namespace `Persistencia` | `persistencia_cor.php` → `PersistenciaCor` |
+| `scripts/` | Scripts SQL (bloqueados na web) | `criar_tabelas.sql`, `dados_iniciais.sql` |
 | `utils/` | Utilitários, namespace `Utils` | `date_utils.php` → `DateUtils` |
 | `view/` | Páginas HTML que montam o `<app-...>` raiz | `view_catalogo.html` |
 | `public/js/` | Módulos raiz, serviços e core Angular | `painel.app.js`, `admin.service.js` |
@@ -59,7 +60,7 @@ Classe com propriedades `private`, getters e setters (setters retornam `$this`).
 
 ### Persistência
 - `Persistencia` (interface) exige `getModelClass()`, `getTable()`, `setRelacionamento()`.
-- `PersistenciaPadrao` (abstract) faz o CRUD genérico a partir do mapeamento de colunas: `insere`, `altera`, `delete`, `getAllModels` (públicos) e `getModelsBySql`, `getModelBySql`, `getModelByColumnValue` (protected).
+- `PersistenciaPadrao` (abstract) faz o CRUD genérico a partir do mapeamento de colunas: `getById`, `insere`, `altera`, `delete`, `getAllModels` (públicos) e `getModelsBySql`, `getModelBySql`, `getModelByColumnValue` (protected).
 - Cada persistência concreta só declara o mapeamento:
 
 ```php
@@ -74,14 +75,25 @@ public function setRelacionamento() {
 - Consultas específicas viram métodos da própria persistência, sempre com SQL parametrizado (`:param`) via `Utils\Query` (`fetch`, `fetchAll`, `executeSql`, `executeInsert`). Nunca concatene valores no SQL.
 - `Utils\Conexao::get()` devolve o PDO da requisição (uma conexão só, utf8mb4, fetch assoc, exceptions, prepares reais). O `Query` não fecha a conexão a cada SQL, o que permite transações. Erros de conexão/SQL vão para `Utils\Log`; o `Query` devolve `false`/`null` em vez de lançar exceção.
 
+### Camadas
+`Controller` → `Persistencia` → `Model`. Não existem camadas Service nem DTO.
+
+- **Model:** guarda os dados e as regras simples do domínio, como `isAdmin()`, `getEstoqueTotal()` e `calcularSaldo()`. Também define o próprio formato de saída na API (`jsonSerialize`).
+- **Persistência:** acesso a dados e montagem de relacionamentos (`carregarRelacionamentos`, `getAgrupadasPorProduto`, `getMapaPorId`).
+- **Controller:** lê, sanitiza e valida a entrada, aplica as regras que envolvem várias tabelas (transação, upload, saldo de estoque) e responde.
+- **Regra violada:** vira erro no `Validate` e resposta 422. Erro técnico vai para o `Log`, com resposta 500 e mensagem genérica.
+
 ### Controller
-Todo controller da API estende `Controller\ControllerPadrao` (abstract) e tem métodos públicos sem parâmetro. Fluxo: ler já sanitizado → validar com `Utils\Validate` → montar model → chamar regra/persistência → responder. A senha é gravada com hash (`Criptografia::gerarHash`), nunca em texto puro.
+Todo controller da API estende `Controller\ControllerPadrao` (abstract) e tem métodos públicos sem parâmetro. Fluxo: ler já sanitizado → validar com `Utils\Validate` → montar model → persistir (com transação quando envolve várias tabelas) → responder. A senha é gravada com hash (`Criptografia::gerarHash`), nunca em texto puro; campos de senha são lidos crus com `getRequest()->getParametro()` (sem trim) e conferidos com `is_string`.
 
 `ControllerPadrao` oferece:
 - **Leitura do corpo** (JSON ou formulário), já sanitizada: `getTexto`, `getInteiro`, `getDecimal`, `getEmail`, `getBooleano`.
 - **Leitura da query string:** `getQueryTexto`, `getQueryInteiro`.
-- **Respostas:** `responderSucesso`, `responderCriado` (201), `responderSemConteudo` (204), `responderErro`, `responderErroValidacao($validate)` (422 com os erros por campo), `responderNaoEncontrado`.
-- **Acesso direto:** `getRequest()` / `getResponse()`, para casos especiais.
+- **Respostas:** `responderSucesso`, `responderCriado` (201), `responderSemConteudo` (204), `responderErro`, `responderErroValidacao($validate)` (422 com os erros por campo), `responderNaoEncontrado`, `redirecionar($caminho)` (só caminhos internos).
+- **Acesso direto:** `getRequest()` / `getResponse()`, `getIdUsuarioLogado()`.
+- **Usuário logado:** `ControllerPadrao::getUsuarioLogado()` (estático) carrega o usuário da sessão do banco, uma vez por requisição. O `ControllerRoute` usa esse método para conferir `isAdmin()`.
+
+Cadastros de opções (tamanho, cor, modelagem, categoria) estendem `ControllerAtributo` (abstract), que já implementa `listar`, `salvar` (cria sem id, altera com id, nome único) e `remover` (409 se em uso). O filho só informa `getPersistencia()`, `criarModel()`, `getTamanhoMaximoNome()` e `getRotulo()`, e pode sobrescrever `normalizarNome()` e `preencherModel()` para campos extras (hex da cor, ordem do tamanho).
 
 Login e CSRF já são conferidos pelo `ControllerRoute` antes de chegar ao controller.
 
@@ -101,6 +113,51 @@ class ControllerCor extends ControllerPadrao {
 
 }
 ```
+
+### Onde está cada regra
+
+| Controller | Regras |
+|---|---|
+| `ControllerLogin` | só admin entra; e-mail inexistente gasta o mesmo tempo com um hash fictício (`HASH_FICTICIO`); hash antigo é refeito após o login |
+| `ControllerProduto` | `cadastrar` (produto + variações + imagens numa transação; se falhar, desfaz o banco e apaga os arquivos gravados), `alterar` (dados básicos), `remover` (o banco apaga em cascata; os arquivos são apagados aqui), `listar` |
+| `ControllerEstoque` | `listar` (por produto, cor e ordem do tamanho), `movimentar` (trava a variação com `FOR UPDATE`; saldo por `ModelEstoqueMovimentacao::calcularSaldo`; saída não deixa negativo; entrada e ajuste criam a variação se não existir; grava o histórico com o saldo resultante) |
+| `ControllerDashboard` | `resumo` (`ModelResumoPainel`), `alertas` (todas as variações sem estoque ou com estoque baixo, da menor quantidade para a maior; o front mostra as primeiras e usa o tamanho da lista como total), `recentes` |
+| `ControllerHome` | catálogo: só produtos publicados |
+
+Regras de produto: SKU único (opcional); preço promocional menor que o preço normal; categoria/modelagem chegam pelo **nome** e precisam existir; status `ativo`/`rascunho`; até 10 imagens JPG/PNG/WEBP de até 5 MB (tipo conferido pelo conteúdo, nome gerado pelo servidor); estoque inicial `estoque[cor][tamanho] = quantidade` (nomes cadastrados, quantidade inteira ≥ 0).
+
+### API (rotas em `web.php`)
+
+| Método e rota | Controller::método | Acesso | Entrada / saída |
+|---|---|---|---|
+| `GET /`, `GET /admin/login` | views | público | telas |
+| `GET /admin/dashboard` | view | admin | tela do painel |
+| `POST /admin/login` | `ControllerLogin::autenticar` | público + CSRF | form `email`, `password`, `token_csrf` → 302 para `/admin/dashboard` ou `/admin/login?erro=1` |
+| `POST /admin/sair` | `ControllerLogin::sair` | CSRF | → 302 `/admin/login` |
+| `GET /api/sessao/token` | `ControllerLogin::token` | público | token CSRF (string) |
+| `GET /api/catalogo/produtos` | `ControllerHome::produtos` | público | `ModelProduto[]` |
+| `GET /api/tamanhos`, `/api/cores`, `/api/modelos`, `/api/categorias` | `Controller<Opção>::listar` | público | `{id, name, hex?}[]` (models das opções) |
+| `POST /api/<opção>/salvar` | `::salvar` | admin | `id?`, `nome` (+ `hex` na cor, `ordem?` no tamanho) → o model salvo |
+| `POST /api/<opção>/remover` | `::remover` | admin | `id` → 204, ou 409 se em uso |
+| `GET /api/produtos` | `ControllerProduto::listar` | admin | `ModelProduto[]` |
+| `POST /api/produtos/cadastrar` | `::cadastrar` | admin | multipart: `nome`, `sku`, `categoria`, `modelo`, `preco`, `preco_promocional`, `status`, `descricao`, `estoque[cor][tamanho]`, `imagens[]` → 201 `ModelProduto` |
+| `POST /api/produtos/alterar` | `::alterar` | admin | `id` + dados básicos → `ModelProduto` |
+| `POST /api/produtos/remover` | `::remover` | admin | `id` → 204 |
+| `GET /api/estoque` | `ControllerEstoque::listar` | admin | `ModelProdutoVariacao[]` |
+| `POST /api/estoque/movimentar` | `::movimentar` | admin | `id_produto`, `cor`, `tamanho` (nomes), `tipo` (1/2/3 ou "Entrada"/"Saída"/"Ajuste de inventário"), `quantidade`, `referencia`, `observacoes` → `ModelProdutoVariacao` |
+| `GET /api/painel/resumo` / `alertas` / `recentes` | `ControllerDashboard` | admin | `ModelResumoPainel` / `ModelProdutoVariacao[]` / `ModelProduto[]` |
+| `GET /api/usuarios/atual` | `ControllerUsuario::atual` | admin | `ModelUsuario` (sem senha) |
+| `POST /api/usuarios/cadastrar` | `::cadastrar` | admin | `nome`, `email`, `senha`, `tipo?` → 201 `ModelUsuario` |
+
+- Todo POST envia o token CSRF (cabeçalho `X-Token-Csrf` no `$http`, campo `token_csrf` em formulário).
+- JSON inválido (inclusive fora de UTF-8) responde 400.
+- `->admin()` confere no banco se o usuário da sessão é administrador. Sem login: 401 (API) ou redireciona para o login (tela). Logado sem ser admin: 403 (API) ou redireciona para `/` (tela).
+- **Formato do JSON** (`jsonSerialize` dos models), com chaves no formato que o front já usa:
+  - `ModelProduto`: formato único para painel e catálogo: `{id, name, sku, category, color, price, promoPrice, status, stock, image, description, colors: [{name, hex, stock: {"P": 3}}], images}`.
+  - `ModelProdutoVariacao`: `{id, productId, name, sku, color, size, qty}`.
+  - Opções: `{id, name, hex?}`.
+  - `ModelUsuario`: sem senha.
+- **Administrador:** o inicial vem de `dados_iniciais.sql`. Outros usuários são criados pela rota `POST /api/usuarios/cadastrar` (só admin).
 
 ### Persistência: visibilidade
 `getModelsBySql`, `getModelBySql` e `getModelByColumnValue` são `protected`: SQL só existe dentro da persistência, nunca no controller. Listas com ordem própria sobrescrevem `getAllModels()` (ex.: tamanhos por `ordem`, cores por `nome`). Buscas específicas seguem o padrão `getById`, `getByNome`, `getByEmail`, `getBySku`, `getByProduto`...
@@ -165,16 +222,18 @@ try {
 ```
 
 Regras das utilitárias:
-- Serialização para JSON: objetos com propriedades `private` saem como `{}`. Todo objeto devolvido pela API (DTO) implementa `JsonSerializable` listando só os campos públicos (nunca senha/hash). O `jsonSerialize(): mixed` é a única exceção permitida à regra "sem tipagem" (o PHP 8.1+ exige o retorno) e ao "sem array para objeto" (é o formato que o `json_encode` recebe).
+- Serialização para JSON: objetos com propriedades `private` saem como `{}`, por isso todo model devolvido pela API implementa `JsonSerializable` e lista só o que pode sair (nunca senha ou hash).
+  - O `jsonSerialize()` fica sem tipo de retorno, com o atributo `#[ReturnTypeWillChange]` (e `use ReturnTypeWillChange;` no topo), que silencia o aviso do PHP 8.1+.
+  - O array devolvido pelo `jsonSerialize` é só o formato entregue ao `json_encode` e nunca circula pelo código.
 - A sessão guarda só o id do usuário. Rotas protegidas carregam o usuário do banco e conferem `isAdmin()` no servidor.
 - `Sessao::iniciar()` precisa rodar antes de qualquer saída (echo/HTML); se já houve saída, a sessão não inicia e o motivo vai para o log.
 - Toda rota que escreve no banco valida o token CSRF (`Sessao::validarTokenCsrf`), vindo de campo oculto no formulário ou do cabeçalho `X-Token-Csrf` no `$http`.
 - Extensões PHP obrigatórias: `pdo_mysql` e `mbstring` (usada pelo `Validate`).
 
-Utilitárias ainda a criar: `Upload` (imagens do produto: validar tipo real com `finfo`, tamanho, gerar nome com `Criptografia::gerarToken`, gravar em `public/img/produto/`), quando o cadastro de imagens for implementado.
+Upload de imagens: `Upload::validarImagem($arquivo, $validate, $campo)` aceita JPG, PNG ou WEBP de até 5 MB (tipo conferido pelo conteúdo com `getimagesize`) e registra o erro no `Validate`. `Upload::salvarImagem($arquivo, $diretorio)` grava com nome aleatório e devolve o nome, ou `null` se falhar. `Upload::remover($diretorio, $nome)` apaga o arquivo. Os arquivos chegam como `ArquivoUpload`, por `HttpRequest::getArquivos($campo)`.
 
 ### Banco de dados
-Schema `luci` (utf8mb4, InnoDB), script completo em `.sql`. Colunas em snake_case; chave estrangeira `id_<tabela>`.
+Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scripts/dados_iniciais.sql`. Colunas em snake_case; chave estrangeira `id_<tabela>`.
 
 | Tabela | Colunas | Model / Persistência | Regras no model |
 |---|---|---|---|
@@ -183,14 +242,14 @@ Schema `luci` (utf8mb4, InnoDB), script completo em `.sql`. Colunas em snake_cas
 | `cor` | id, nome (30, único), hex (`#rrggbb`) | `ModelCor` / `PersistenciaCor` | |
 | `categoria` | id, nome (50, único) | `ModelCategoria` / `PersistenciaCategoria` | |
 | `usuario` | id, nome, email (único), senha (hash), tipo, criado_em | `ModelUsuario` / `PersistenciaUsuario` | `TIPO_ADMIN = 0`, `TIPO_CLIENTE = 1`, `isAdmin()` |
-| `produto` | id, nome, sku (único, opcional), id_categoria, id_modelo, preco, preco_promocional, status, descricao, criado_em, atualizado_em | `ModelProduto` / `PersistenciaProduto` | `STATUS_RASCUNHO = 0`, `STATUS_PUBLICADO = 1`, `isPromocao()`, `getPrecoEfetivo()` |
+| `produto` | id, nome, sku (único, opcional), id_categoria, id_modelo, preco, preco_promocional, status, descricao, criado_em, atualizado_em | `ModelProduto` / `PersistenciaProduto` | `STATUS_RASCUNHO = 0`, `STATUS_PUBLICADO = 1`, `isPromocao()`, `getPrecoEfetivo()`, `getEstoqueTotal()`, `getUrlCapa()`; relacionamentos `categoria`, `variacoes`, `imagens` (não são colunas) |
 | `produto_imagem` | id, id_produto, arquivo (nome gerado no upload), ordem (0 = capa) | `ModelProdutoImagem` / `PersistenciaProdutoImagem` | `isCapa()` |
-| `produto_variacao` | id, id_produto, id_cor, id_tamanho, quantidade — único por produto × cor × tamanho | `ModelProdutoVariacao` / `PersistenciaProdutoVariacao` | `LIMITE_ESTOQUE_BAIXO = 5`, `isSemEstoque()`, `isEstoqueBaixo()` |
-| `estoque_movimentacao` | id, id_variacao, id_usuario, tipo, quantidade, saldo_resultante, referencia, observacoes, criado_em | `ModelEstoqueMovimentacao` / `PersistenciaEstoqueMovimentacao` | `TIPO_ENTRADA = 1`, `TIPO_SAIDA = 2`, `TIPO_AJUSTE = 3`, `isTipoValido()` |
+| `produto_variacao` | id, id_produto, id_cor, id_tamanho, quantidade — único por produto × cor × tamanho | `ModelProdutoVariacao` / `PersistenciaProdutoVariacao` | `LIMITE_ESTOQUE_BAIXO = 5`, `isSemEstoque()`, `isEstoqueBaixo()`; relacionamentos `produto`, `cor`, `tamanho` |
+| `estoque_movimentacao` | id, id_variacao, id_usuario, tipo, quantidade, saldo_resultante, referencia, observacoes, criado_em | `ModelEstoqueMovimentacao` / `PersistenciaEstoqueMovimentacao` | `TIPO_ENTRADA = 1`, `TIPO_SAIDA = 2`, `TIPO_AJUSTE = 3`, `isTipoValido()`, `calcularSaldo($atual)`, `getQuantidadeMinima()` |
 
 - Apagar produto apaga em cascata imagens, variações e movimentações. Cor, tamanho, categoria e modelagem em uso não podem ser apagados (FK restrita).
-- Estoque total, situação (Disponível / Estoque baixo / Sem estoque), resumo e alertas do painel são calculados a partir de `produto_variacao`, não têm coluna.
-- O front-end ainda usa chaves em inglês (`name`, `price`, `promoPrice`, `colors`, `stock`, `qty`...): os DTOs de resposta geram esse formato até os serviços Angular serem ajustados.
+- Estoque total, situação (Disponível / Estoque baixo / Sem estoque), resumo e alertas do painel são calculados a partir de `produto_variacao`, não têm coluna. O resumo é o `ModelResumoPainel`, um model sem tabela.
+- O front-end ainda usa chaves em inglês (`name`, `price`, `promoPrice`, `colors`, `stock`, `qty`...): o `jsonSerialize` dos models gera esse formato.
 - Ainda não existem: tabelas de token para "Manter conectado" e "Esqueci a senha"; tela de gestão de categorias; seletor de modelagem no cadastro de produto.
 
 ## Front-end: como funciona
@@ -238,30 +297,31 @@ Schema `luci` (utf8mb4, InnoDB), script completo em `.sql`. Colunas em snake_cas
 
 ## Orientação a objetos (estilo Spring Boot)
 
-- O projeto é fundamentalmente orientado a objetos e segue um padrão semelhante ao Spring Boot: Controller (recebe e responde) → Service/regra (quando houver) → Persistência (Repository) → Model (Entity), com DTOs/objetos de resposta para o que sai da API.
+- O projeto é fundamentalmente orientado a objetos e segue um padrão semelhante ao Spring Boot: Controller (recebe, aplica as regras que envolvem várias tabelas e responde) → Persistência (Repository) → Model (Entity, que também define o próprio JSON). Não use camadas Service nem DTO.
 - Evite ao máximo arrays. Use array SOMENTE para (1) guardar listas de objetos ou (2) mapas recuperáveis facilmente pela chave.
 - NUNCA use array para representar um objeto (nada de `['nome' => $nome, 'email' => $email]` como se fosse um registro) nem para retornar dados ao frontend. Crie uma classe com propriedades, getters e setters e retorne o objeto.
 - Resposta da API: objeto de resposta serializado em JSON pelo `HttpResponse`, nunca array montado na mão (ex.: `toJson(['success' => ...])` deve virar um objeto de resposta).
 - Linhas do banco viram models (`montarModel`), nunca ficam circulando como array associativo fora da persistência/`Query`.
 - Parâmetros de SQL (`[":id" => $id]`) são a exceção aceitável por exigência do PDO; mesmo assim não os repasse entre camadas.
-- Responsabilidade única: cada classe cuida de uma coisa. Regra de negócio não fica no controller nem na persistência.
+- Responsabilidade única: cada classe cuida de uma coisa. Regra simples do domínio fica no model, a orquestração (transação, várias tabelas, upload) fica no controller, e a persistência só acessa dados.
 
 ## Reuso e organização
 
 - Antes de criar uma classe ou método, procure se já existe algo parecido em `utils/`, `persistencia/` ou nas classes vizinhas e reutilize.
 - Todo método novo deve ir para a classe a que pertence, mesmo que a necessidade tenha surgido em outro lugar. Ex.: um método que manipula a data da semana vai para `DateUtils`, não para o controller; uma consulta de usuário vai para `PersistenciaUsuario`.
 - Se um método existente ficaria melhor em outra classe, avise antes de mover.
+- Classes em `utils/` podem ser criadas sob demanda, sem pedir autorização. Qualquer outra estrutura nova (camada, pasta, namespace, classe base, script) só com autorização do usuário.
 
 ## Direção do projeto
 
 O projeto está em construção e será finalizado aos poucos; problemas existentes são corrigidos conforme avançamos, não de uma vez.
 
 1. Corrigir o roteador e o autoloader (namespaces) e padronizar tudo em `Controller\`, `Model\`, `Persistencia\`, `Utils\`.
-2. ~~Roteador, autoloader, `ControllerPadrao`, `Sessao`, `Criptografia`~~ (feito). Falta o `ControllerRoute` conferir `ModelUsuario::isAdmin()` no banco nas rotas `->admin()`; hoje confere só se há login (TODO no `process()`).
-3. Fechar o schema (`.sql`): usuario, produto, produto_imagem, produto_variacao (produto, cor, tamanho, quantidade) reaproveitando `modelo`, `tamanho`, `cor`.
-4. Um model + persistência + controller por entidade, registrando as rotas `get`/`post` em `web.php` (ex.: `/api/produtos`).
+2. ~~Roteador, autoloader, `ControllerPadrao`, `Sessao`, `Criptografia`~~ (feito).
+3. ~~Schema completo~~ (feito).
+4. ~~Models, persistências e controllers da API~~ (feito). Pendentes: edição de imagens e variações de um produto existente, histórico de movimentações por variação, limite de tentativas de login, "Manter conectado" e "Esqueci a senha".
 5. Trocar os dados fixos dos serviços Angular por `$http` nas rotas da API, mantendo a mesma forma de dados que os componentes já consomem.
-6. Proteger `/admin/*` e as rotas de escrita por sessão e tipo de usuário (`ModelUsuario::isAdmin()`).
+6. ~~Proteger `/admin/*` e as rotas de escrita por sessão e tipo de usuário~~ (feito no `ControllerRoute`).
 
 ## Regras de trabalho
 

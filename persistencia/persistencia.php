@@ -24,6 +24,11 @@ interface Persistencia {
     public function setRelacionamento();
 
     /**
+     * Busca o modelo pela chave primária, ou null.
+     */
+    public function getById($id);
+
+    /**
      * Insere o modelo no banco e devolve o próprio modelo com a chave gerada.
      */
     public function insere($model);

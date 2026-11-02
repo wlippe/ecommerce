@@ -16,6 +16,7 @@ class HttpRequest {
     private $server;
     private $query;
     private $post;
+    private $arquivos;
     private $corpo = null;
     private $json = null;
     private $jsonLido = false;
@@ -24,6 +25,38 @@ class HttpRequest {
         $this->server = $_SERVER;
         $this->query = $_GET;
         $this->post = $_POST;
+        $this->arquivos = $_FILES;
+    }
+
+    /**
+     * Retorna a lista de ArquivoUpload do campo, aceitando campo simples ou múltiplo (imagens[]).
+     * Campos vazios (nenhum arquivo escolhido) são ignorados.
+     */
+    public function getArquivos($nome) {
+        $lista = [];
+        if (!isset($this->arquivos[$nome]["name"])) {
+            return $lista;
+        }
+
+        $campo = $this->arquivos[$nome];
+        if (!is_array($campo["name"])) {
+            foreach (array_keys($campo) as $chave) {
+                $campo[$chave] = [$campo[$chave]];
+            }
+        }
+
+        foreach (array_keys($campo["name"]) as $indice) {
+            if ((int) $campo["error"][$indice] === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $arquivo = new ArquivoUpload();
+            $arquivo->setNomeOriginal($campo["name"][$indice]);
+            $arquivo->setCaminhoTemporario($campo["tmp_name"][$indice]);
+            $arquivo->setTamanho($campo["size"][$indice]);
+            $arquivo->setCodigoErro($campo["error"][$indice]);
+            $lista[] = $arquivo;
+        }
+        return $lista;
     }
 
     /**

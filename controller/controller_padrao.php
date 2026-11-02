@@ -2,10 +2,12 @@
 
 namespace Controller;
 
+use Persistencia\PersistenciaUsuario;
 use Utils\HttpRequest;
 use Utils\HttpResponse;
 use Utils\HttpStatus;
 use Utils\Sanitizacao;
+use Utils\Sessao;
 
 /**
  * Base dos controllers da API: leitura sanitizada dos parâmetros e respostas JSON padrão.
@@ -17,6 +19,9 @@ abstract class ControllerPadrao {
 
     const MENSAGEM_ERRO_VALIDACAO = "Verifique os dados informados.";
     const MENSAGEM_NAO_ENCONTRADO = "Registro não encontrado.";
+
+    private static $usuarioLogado = null;
+    private static $usuarioCarregado = false;
 
     private $request;
     private $response;
@@ -93,6 +98,39 @@ abstract class ControllerPadrao {
 
     protected function responderNaoEncontrado($mensagem = self::MENSAGEM_NAO_ENCONTRADO) {
         $this->response->erro($mensagem, HttpStatus::NOT_FOUND);
+    }
+
+    /**
+     * Redireciona (302) para um caminho interno da aplicação; endereços externos são recusados.
+     */
+    protected function redirecionar($caminho) {
+        if (!str_starts_with($caminho, "/") || str_starts_with($caminho, "//")) {
+            $caminho = "/";
+        }
+        header("Location: " . $caminho, true, 302);
+    }
+
+    /**
+     * Id do usuário logado, já conferido pelo ControllerRoute nas rotas ->admin().
+     */
+    protected function getIdUsuarioLogado() {
+        return Sessao::getIdUsuario();
+    }
+
+    /**
+     * Usuário da sessão carregado do banco (uma consulta por requisição), ou null.
+     * O tipo (isAdmin) vem sempre do banco, nunca só da sessão. Usado também pelo ControllerRoute.
+     */
+    public static function getUsuarioLogado() {
+        if (!self::$usuarioCarregado) {
+            self::$usuarioCarregado = true;
+            $id = Sessao::getIdUsuario();
+            if ($id !== null) {
+                $persistencia = new PersistenciaUsuario();
+                self::$usuarioLogado = $persistencia->getById($id);
+            }
+        }
+        return self::$usuarioLogado;
     }
 
 }
