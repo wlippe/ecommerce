@@ -2,7 +2,11 @@
 
 namespace Controller;
 
+use Model\ModelToken;
+use Persistencia\PersistenciaToken;
 use Persistencia\PersistenciaUsuario;
+use Utils\Cookie;
+use Utils\Criptografia;
 use Utils\HttpRequest;
 use Utils\HttpResponse;
 use Utils\HttpStatus;
@@ -19,6 +23,7 @@ abstract class ControllerPadrao {
 
     const MENSAGEM_ERRO_VALIDACAO = "Verifique os dados informados.";
     const MENSAGEM_NAO_ENCONTRADO = "Registro não encontrado.";
+    const COOKIE_CONECTADO = "LUCICONECTADO";
 
     private static $usuarioLogado = null;
     private static $usuarioCarregado = false;
@@ -118,19 +123,88 @@ abstract class ControllerPadrao {
     }
 
     /**
-     * Usuário da sessão carregado do banco (uma consulta por requisição), ou null.
+     * Usuário logado carregado do banco (uma vez por requisição), ou null. Sem sessão, tenta o "Manter conectado".
      * O tipo (isAdmin) vem sempre do banco, nunca só da sessão. Usado também pelo ControllerRoute.
      */
     public static function getUsuarioLogado() {
         if (!self::$usuarioCarregado) {
             self::$usuarioCarregado = true;
-            $id = Sessao::getIdUsuario();
-            if ($id !== null) {
-                $persistencia = new PersistenciaUsuario();
-                self::$usuarioLogado = $persistencia->getById($id);
+            self::$usuarioLogado = self::carregarUsuarioDaSessao();
+            if (self::$usuarioLogado === null) {
+                self::$usuarioLogado = self::restaurarUsuarioConectado();
             }
         }
         return self::$usuarioLogado;
+    }
+
+    /**
+     * Cria o token "Manter conectado" e grava o cookie com ele, válido por 30 dias.
+     */
+    protected static function manterConectado($usuario) {
+        $persistencia = new PersistenciaToken();
+        $persistencia->removerExpirados();
+        $token = $persistencia->criar($usuario->getId(), ModelToken::TIPO_CONECTADO, ModelToken::MINUTOS_CONECTADO);
+        if ($token !== null) {
+            Cookie::set(self::COOKIE_CONECTADO, $token, ModelToken::MINUTOS_CONECTADO * 60);
+        }
+    }
+
+    /**
+     * Logout: apaga o token "Manter conectado" deste navegador e o cookie.
+     */
+    protected static function esquecerConectado() {
+        $tokenPublico = Cookie::get(self::COOKIE_CONECTADO);
+        if ($tokenPublico === null) {
+            return;
+        }
+        $persistencia = new PersistenciaToken();
+        $token = $persistencia->getValido($tokenPublico, ModelToken::TIPO_CONECTADO);
+        if ($token !== null) {
+            $persistencia->delete($token);
+        }
+        Cookie::remover(self::COOKIE_CONECTADO);
+    }
+
+    /**
+     * Usuário da sessão, desde que a senha não tenha mudado depois do login (assinatura); senão encerra a sessão.
+     */
+    private static function carregarUsuarioDaSessao() {
+        $id = Sessao::getIdUsuario();
+        if ($id === null) {
+            return null;
+        }
+        $persistencia = new PersistenciaUsuario();
+        $usuario = $persistencia->getById($id);
+        if ($usuario === null || !Criptografia::compararToken($usuario->getAssinaturaSessao(), Sessao::getAssinatura())) {
+            Sessao::encerrar();
+            return null;
+        }
+        return $usuario;
+    }
+
+    /**
+     * Sem sessão, mas com o cookie "Manter conectado" válido de um administrador: abre a sessão de novo.
+     */
+    private static function restaurarUsuarioConectado() {
+        $tokenPublico = Cookie::get(self::COOKIE_CONECTADO);
+        if ($tokenPublico === null) {
+            return null;
+        }
+
+        $persistenciaToken = new PersistenciaToken();
+        $token = $persistenciaToken->getValido($tokenPublico, ModelToken::TIPO_CONECTADO);
+        $usuario = null;
+        if ($token !== null) {
+            $persistencia = new PersistenciaUsuario();
+            $usuario = $persistencia->getById($token->getIdUsuario());
+        }
+        if ($usuario === null || !$usuario->isAdmin()) {
+            Cookie::remover(self::COOKIE_CONECTADO);
+            return null;
+        }
+
+        Sessao::iniciarUsuario($usuario->getId(), $usuario->getAssinaturaSessao());
+        return $usuario;
     }
 
 }

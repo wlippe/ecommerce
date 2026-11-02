@@ -43,6 +43,13 @@ class Criptografia {
     }
 
     /**
+     * Hash SHA-256 de um token para guardar no banco (o token em si só fica com o usuário).
+     */
+    public static function hashToken($token) {
+        return hash("sha256", (string) $token);
+    }
+
+    /**
      * Compara dois tokens em tempo constante, evitando ataque de tempo.
      */
     public static function compararToken($esperado, $recebido) {

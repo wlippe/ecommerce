@@ -3,7 +3,9 @@
 <main class="login-main">
   <div class="login-layout">
     <app-login-intro></app-login-intro>
-    <app-login-form erro="$ctrl.erro" mensagem="{{ $ctrl.mensagem }}"></app-login-form>
+    <app-login-form ng-if="$ctrl.pagina === 'login'" aviso="$ctrl.aviso"></app-login-form>
+    <app-recuperar-senha ng-if="$ctrl.pagina === 'recuperar'" aviso="$ctrl.aviso"></app-recuperar-senha>
+    <app-redefinir-senha ng-if="$ctrl.pagina === 'redefinir'" aviso="$ctrl.aviso" token="{{ $ctrl.token }}"></app-redefinir-senha>
   </div>
 </main>
 

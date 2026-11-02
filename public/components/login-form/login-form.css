@@ -176,6 +176,11 @@ app-login-form {
   margin-bottom: 18px;
 }
 
+.form-alert-sucesso {
+  background: var(--mint);
+  color: var(--mint-d);
+}
+
 @media (max-width: 700px) {
   .form-panel {
     padding: 30px 28px 34px;

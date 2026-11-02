@@ -8,6 +8,8 @@
     'luci.footer',
     'luci.login-intro',
     'luci.login-form',
+    'luci.recuperar-senha',
+    'luci.redefinir-senha',
     'luci.login'
   ]);
 })();

@@ -31,7 +31,7 @@ class ControllerLogin extends ControllerPadrao {
     }
 
     /**
-     * POST do formulário de login (campos email e password); só administradores entram.
+     * POST do formulário de login (campos email, password e conectado); só administradores entram.
      * Erro volta para o login com ?erro=1, sem dizer o que falhou; falhas repetidas bloqueiam por 15 minutos (?erro=bloqueado).
      */
     public function autenticar() {
@@ -74,7 +74,10 @@ class ControllerLogin extends ControllerPadrao {
             $persistencia->altera($usuario);
         }
         $this->registrarLogin($persistenciaLogin, $emailLogin, $ip, true);
-        Sessao::iniciarUsuario($usuario->getId());
+        Sessao::iniciarUsuario($usuario->getId(), $usuario->getAssinaturaSessao());
+        if ($this->getBooleano("conectado") === true) {
+            self::manterConectado($usuario);
+        }
         $this->redirecionar(self::ROTA_PAINEL);
     }
 
@@ -90,9 +93,10 @@ class ControllerLogin extends ControllerPadrao {
     }
 
     /**
-     * POST: encerra a sessão e volta para o login.
+     * POST: encerra a sessão, esquece o "Manter conectado" deste navegador e volta para o login.
      */
     public function sair() {
+        self::esquecerConectado();
         Sessao::encerrar();
         $this->redirecionar(self::ROTA_LOGIN);
     }

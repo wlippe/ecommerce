@@ -47,6 +47,7 @@
       this.menuAberto = false;
       this.modais = { produto: false, estoque: false, atributos: false };
       this.produtoEmEdicao = null;
+      this.variacaoEmAjuste = null;
       this.notificacao = null;
 
       $scope.$on('$locationChangeSuccess', () => this.lerSecao());
@@ -111,6 +112,9 @@
       if (nome === 'produto') {
         this.produtoEmEdicao = null;
       }
+      if (nome === 'estoque') {
+        this.variacaoEmAjuste = null;
+      }
     }
 
     novoProduto() {
@@ -121,6 +125,12 @@
     editarProduto(produto) {
       this.produtoEmEdicao = produto;
       this.abrirModal('produto');
+    }
+
+    // "Ajustar" de uma linha do estoque abre o modal já preenchido; sem variação, abre em branco.
+    movimentar(variacao) {
+      this.variacaoEmAjuste = variacao || null;
+      this.abrirModal('estoque');
     }
 
     avisar(texto) {

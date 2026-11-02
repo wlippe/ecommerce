@@ -74,7 +74,7 @@
 
       const tamanhoFiltrado = this.filtros && this.filtros.tamanho;
       this.tamanhoSelecionado = null;
-      if (tamanhoFiltrado && tamanhoFiltrado !== 'TODOS' && this.qtd(tamanhoFiltrado) > 0) {
+      if (tamanhoFiltrado && this.qtd(tamanhoFiltrado) > 0) {
         this.tamanhoSelecionado = tamanhoFiltrado;
       }
 

@@ -15,6 +15,7 @@ use Controller\ControllerLogin;
 use Controller\ControllerModelo;
 use Controller\ControllerProduto;
 use Controller\ControllerRoute;
+use Controller\ControllerSenha;
 use Controller\ControllerTamanho;
 use Controller\ControllerUsuario;
 
@@ -29,6 +30,12 @@ $rotas->view("/admin/dashboard", "view/view_dashboard.html")->admin();
 $rotas->post("/admin/login", ControllerLogin::class, "autenticar");
 $rotas->post("/admin/sair", ControllerLogin::class, "sair");
 $rotas->get("/api/sessao/token", ControllerLogin::class, "token");
+
+// Recuperação de senha (mesma tela do login; o componente escolhe o formulário pelo caminho)
+$rotas->view("/admin/recuperar-senha", "view/view_login.html");
+$rotas->post("/admin/recuperar-senha", ControllerSenha::class, "recuperar");
+$rotas->view("/admin/redefinir-senha", "view/view_login.html");
+$rotas->post("/admin/redefinir-senha", ControllerSenha::class, "redefinir");
 
 // Vitrine pública
 $rotas->get("/api/catalogo/produtos", ControllerHome::class, "produtos");

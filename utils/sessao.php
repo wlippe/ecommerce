@@ -4,7 +4,8 @@ namespace Utils;
 
 /**
  * Sessão PHP com cookie seguro, expiração por inatividade, usuário logado e token CSRF.
- * Guarda só o id do usuário: o tipo (isAdmin) é conferido no banco a cada rota protegida.
+ * Só é criada quando algo precisa ser gravado (token CSRF, login): visitante do catálogo não gera sessão.
+ * Guarda o id do usuário e a assinatura da senha: o tipo (isAdmin) é conferido no banco a cada rota protegida.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
@@ -13,11 +14,22 @@ class Sessao {
     const NOME_COOKIE = "LUCISESSID";
     const TEMPO_INATIVIDADE = 7200;
     const CHAVE_ID_USUARIO = "id_usuario";
+    const CHAVE_ASSINATURA = "assinatura";
     const CHAVE_ULTIMO_ACESSO = "ultimo_acesso";
     const CHAVE_TOKEN_CSRF = "token_csrf";
 
     /**
-     * Inicia a sessão uma única vez por requisição e encerra a que passou do tempo de inatividade.
+     * Retoma a sessão se o navegador enviou o cookie dela; não cria sessão nova.
+     * Chamado no index.php, antes de qualquer saída.
+     */
+    public static function retomar() {
+        if (Cookie::get(self::NOME_COOKIE) !== null) {
+            self::iniciar();
+        }
+    }
+
+    /**
+     * Inicia (ou cria) a sessão uma única vez por requisição e encerra a que passou do tempo de inatividade.
      */
     public static function iniciar() {
         if (session_status() === PHP_SESSION_ACTIVE) {
@@ -28,6 +40,7 @@ class Sessao {
             return;
         }
 
+        $request = new HttpRequest();
         ini_set("session.use_strict_mode", "1");
         ini_set("session.use_only_cookies", "1");
         // Sem isso o coletor do PHP (padrão 24 min) apaga a sessão antes do tempo de inatividade.
@@ -36,7 +49,7 @@ class Sessao {
         session_set_cookie_params([
             "lifetime" => 0,
             "path" => "/",
-            "secure" => self::isHttps(),
+            "secure" => $request->isHttps(),
             "httponly" => true,
             "samesite" => "Lax"
         ]);
@@ -50,8 +63,8 @@ class Sessao {
     }
 
     public static function get($chave) {
-        self::iniciar();
-        if (!isset($_SESSION[$chave])) {
+        self::retomar();
+        if (session_status() !== PHP_SESSION_ACTIVE || !isset($_SESSION[$chave])) {
             return null;
         }
         return $_SESSION[$chave];
@@ -63,17 +76,19 @@ class Sessao {
     }
 
     public static function remover($chave) {
-        self::iniciar();
+        self::retomar();
         unset($_SESSION[$chave]);
     }
 
     /**
-     * Registra o login: troca o id da sessão (evita fixação de sessão) e gera novo token CSRF.
+     * Registra o login: troca o id da sessão (evita fixação de sessão), guarda a assinatura da senha
+     * (trocar a senha derruba as outras sessões) e gera novo token CSRF.
      */
-    public static function iniciarUsuario($idUsuario) {
+    public static function iniciarUsuario($idUsuario, $assinatura) {
         self::iniciar();
         session_regenerate_id(true);
         self::set(self::CHAVE_ID_USUARIO, (int) $idUsuario);
+        self::set(self::CHAVE_ASSINATURA, $assinatura);
         self::set(self::CHAVE_TOKEN_CSRF, Criptografia::gerarToken());
     }
 
@@ -82,6 +97,10 @@ class Sessao {
      */
     public static function getIdUsuario() {
         return self::get(self::CHAVE_ID_USUARIO);
+    }
+
+    public static function getAssinatura() {
+        return self::get(self::CHAVE_ASSINATURA);
     }
 
     public static function isLogado() {
@@ -97,20 +116,12 @@ class Sessao {
         }
 
         $_SESSION = [];
-        if (!headers_sent()) {
-            setcookie(session_name(), "", [
-                "expires" => time() - 3600,
-                "path" => "/",
-                "secure" => self::isHttps(),
-                "httponly" => true,
-                "samesite" => "Lax"
-            ]);
-        }
+        Cookie::remover(session_name());
         session_destroy();
     }
 
     /**
-     * Retorna o token CSRF da sessão, criando-o se ainda não existir.
+     * Retorna o token CSRF da sessão, criando-o (e a sessão) se ainda não existir.
      * Vai num campo oculto dos formulários ou no cabeçalho X-Token-Csrf das chamadas $http.
      */
     public static function getTokenCsrf() {
@@ -127,13 +138,6 @@ class Sessao {
      */
     public static function validarTokenCsrf($token) {
         return Criptografia::compararToken(self::get(self::CHAVE_TOKEN_CSRF), $token);
-    }
-
-    private static function isHttps() {
-        if (!isset($_SERVER["HTTPS"])) {
-            return false;
-        }
-        return $_SERVER["HTTPS"] !== "" && strtolower($_SERVER["HTTPS"]) !== "off";
     }
 
 }

@@ -15,6 +15,6 @@ require_once __DIR__ . "/autoloader.php";
 date_default_timezone_set(TIMEZONE);
 Autoloader::registrar();
 TratamentoErro::registrar();
-Sessao::iniciar();
+Sessao::retomar();
 
 require_once __DIR__ . "/web.php";

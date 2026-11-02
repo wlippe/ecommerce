@@ -11,6 +11,8 @@ namespace Utils;
 class Validate {
 
     const SENHA_TAMANHO_MINIMO = 8;
+    // O bcrypt só considera os primeiros 72 bytes da senha.
+    const SENHA_BYTES_MAXIMO = 72;
 
     private $errors = [];
 
@@ -119,17 +121,18 @@ class Validate {
     }
 
     /**
-     * Valida se a senha tem o tamanho mínimo e ao menos uma letra maiúscula, uma minúscula e um número.
+     * Valida se a senha tem de 8 caracteres a 72 bytes e ao menos uma letra maiúscula, uma minúscula e um número.
      */
     public function password($name, $value) {
         $senha = (string) $value;
         $senhaValida = mb_strlen($senha) >= self::SENHA_TAMANHO_MINIMO
+            && strlen($senha) <= self::SENHA_BYTES_MAXIMO
             && preg_match("/[A-Z]/", $senha)
             && preg_match("/[a-z]/", $senha)
             && preg_match("/[0-9]/", $senha);
 
         if (!$senhaValida) {
-            $this->addError($name, "O campo \"$name\" deve ter no mínimo " . self::SENHA_TAMANHO_MINIMO . " caracteres, com pelo menos uma letra maiúscula, uma letra minúscula e um número.");
+            $this->addError($name, "O campo \"$name\" deve ter no mínimo " . self::SENHA_TAMANHO_MINIMO . " caracteres (até " . self::SENHA_BYTES_MAXIMO . "), com pelo menos uma letra maiúscula, uma letra minúscula e um número.");
         }
         return $this;
     }

@@ -63,11 +63,11 @@
 
     coresCorrespondentes(produto, filtros) {
       const cores = (filtros && filtros.cores) || [];
-      const tamanho = (filtros && filtros.tamanho) || 'TODOS';
+      const tamanho = (filtros && filtros.tamanho) || '';
       return produto.cores.filter((cor) => {
         return this.estoqueCor(cor) > 0 &&
           (cores.length === 0 || cores.indexOf(cor.nome) > -1) &&
-          (tamanho === 'TODOS' || (cor.estoque[tamanho] || 0) > 0);
+          (!tamanho || (cor.estoque[tamanho] || 0) > 0);
       });
     }
 

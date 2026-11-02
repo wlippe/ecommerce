@@ -6,13 +6,13 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 
 - Back-end: PHP puro, sem frameworks e sem Composer. MVC + camada de persistência própria. PDO + MySQL.
 - Front-end: AngularJS 1.8.3 (CDN, componentes `.component`), Bootstrap 5.3.3 + Bootstrap Icons (CDN).
-- Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `scripts/`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY` e `Referrer-Policy` (`mod_headers`).
+- Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `scripts/`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Content-Security-Policy` (scripts só do site e dos CDNs, sem inline e sem eval; as views usam `ng-csp="no-unsafe-eval"`) e HSTS em HTTPS (`mod_headers`). Scripts e CSS de CDN levam `integrity` (SRI) + `crossorigin="anonymous"`: ao trocar a versão, recalcule o hash. O site precisa ficar na raiz do domínio (`/public/...` é caminho absoluto). Limite de upload: o `.htaccess` define `upload_max_filesize`/`post_max_size` só com mod_php; com PHP-FPM, configure no `php.ini`.
 - Banco: schema `luci`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelos, cores e o administrador inicial).
-- Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
+- Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`, `URL_SITE` para os links dos e-mails, `EMAIL_REMETENTE`/`NOME_REMETENTE`, `PROXIES_CONFIAVEIS`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
 
 ## Fluxo de uma requisição
 
-`index.php` → `config.php` → `autoloader.php` (`Autoloader::registrar()`) → `TratamentoErro::registrar()` → `Sessao::iniciar()` → `web.php` (declara as rotas e chama `process()`).
+`index.php` → `config.php` → `autoloader.php` (`Autoloader::registrar()`) → `TratamentoErro::registrar()` → `Sessao::retomar()` (só retoma a sessão se o navegador mandou o cookie) → `web.php` (declara as rotas e chama `process()`).
 
 - `Autoloader` só carrega os namespaces `Controller`, `Model`, `Persistencia` e `Utils`, e só inclui arquivo que existe.
 - `Utils\TratamentoErro` captura avisos, exceções e erros fatais não tratados: grava no `Log` e responde 500 com mensagem genérica (JSON nas rotas `/api`).
@@ -120,10 +120,11 @@ class ControllerCor extends ControllerPadrao {
 
 | Controller | Regras |
 |---|---|
-| `ControllerLogin` | só admin entra; e-mail inexistente gasta o mesmo tempo com um hash fictício (`HASH_FICTICIO`); hash antigo é refeito após o login; 5 falhas do mesmo e-mail no mesmo IP (ou 20 do IP) em 15 minutos bloqueiam (`?erro=bloqueado`), contadas desde o último sucesso; todo login (sucesso ou falha) fica registrado na tabela `login` |
+| `ControllerLogin` | só admin entra; e-mail inexistente gasta o mesmo tempo com um hash fictício (`HASH_FICTICIO`); hash antigo é refeito após o login; 5 falhas do mesmo e-mail no mesmo IP (ou 20 do IP) em 15 minutos bloqueiam (`?erro=bloqueado`), contadas desde o último sucesso; todo login (sucesso ou falha) fica registrado na tabela `login`; "Manter conectado" (`conectado=1`) grava um token de 30 dias no cookie `LUCICONECTADO`; `sair` apaga esse token |
+| `ControllerSenha` | `recuperar` (sempre responde igual, exista ou não o e-mail; um link válido por vez, no máximo um envio a cada 5 minutos, válido por 60 minutos, enviado por `Mail`), `redefinir` (token válido + `Validate::password` + confirmação; troca o hash e apaga todos os tokens do usuário) |
 | `ControllerProduto` | `cadastrar` (produto + imagens numa transação, sem estoque; se falhar, desfaz o banco e apaga os arquivos gravados), `alterar` (dados básicos: a tela envia todos os campos, pois a linha inteira é regravada), `remover` (o banco apaga em cascata; os arquivos são apagados aqui), `listar` |
 | `ControllerEstoque` | `listar` (por produto, cor e ordem do tamanho), `movimentar` (trava a variação com `FOR UPDATE`; saldo por `ModelEstoque::calcularSaldo`; saída não deixa negativo; entrada e ajuste criam a variação se não existir; grava o histórico com o saldo resultante) |
-| `ControllerDashboard` | `resumo` (`ModelResumoPainel`), `alertas` (todas as variações sem estoque ou com estoque baixo, da menor quantidade para a maior; o front mostra as primeiras e usa o tamanho da lista como total), `recentes` |
+| `ControllerDashboard` | `resumo` (`ModelResumo`), `alertas` (todas as variações sem estoque ou com estoque baixo, da menor quantidade para a maior; o front mostra as primeiras e usa o tamanho da lista como total), `recentes` |
 | `ControllerHome` | catálogo: só produtos publicados |
 
 Regras de produto: SKU único (opcional); preço promocional menor que o preço normal; a modelagem chega pelo **nome** e precisa existir (opcional); status `ativo`/`rascunho`; até 10 imagens JPG/PNG/WEBP de até 5 MB (tipo conferido pelo conteúdo, nome gerado pelo servidor); o cadastro não recebe estoque: as quantidades entram só por movimentação (`POST /api/estoque/movimentar`), que cria a variação na primeira entrada e registra o histórico.
@@ -135,8 +136,11 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `GET /`, `GET /admin/login` | views | público | telas |
 | `GET /admin/dashboard` | view | admin | tela do painel |
 | `POST /admin/login` | `ControllerLogin::autenticar` | público + CSRF | form `email`, `password`, `token_csrf` → 302 para `/admin/dashboard` ou `/admin/login?erro=1` |
-| `POST /admin/sair` | `ControllerLogin::sair` | CSRF | → 302 `/admin/login` |
+| `POST /admin/sair` | `ControllerLogin::sair` | CSRF | → 302 `/admin/login` (encerra a sessão e o "Manter conectado") |
 | `GET /api/sessao/token` | `ControllerLogin::token` | público | token CSRF (string) |
+| `GET /admin/recuperar-senha`, `GET /admin/redefinir-senha` | view (`view_login.html`) | público | o `<app-login>` escolhe o formulário pelo caminho |
+| `POST /admin/recuperar-senha` | `ControllerSenha::recuperar` | público + CSRF | form `email` → 302 `/admin/recuperar-senha?enviado=1` |
+| `POST /admin/redefinir-senha` | `ControllerSenha::redefinir` | público + CSRF | form `token`, `senha`, `confirmacao` → 302 `/admin/login?senha=redefinida`, `?erro=senha` ou `/admin/recuperar-senha?erro=link` |
 | `GET /api/catalogo/produtos` | `ControllerHome::produtos` | público | `ModelProduto[]` |
 | `GET /api/tamanhos`, `/api/cores`, `/api/modelos` | `Controller<Opção>::listar` | público | `{id, nome, hex?}[]` (models das opções) |
 | `POST /api/<opção>/salvar` | `::salvar` | admin | `id?`, `nome` (+ `hex` na cor, `ordem?` no tamanho) → o model salvo |
@@ -147,7 +151,7 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `POST /api/produtos/remover` | `::remover` | admin | `id` → 204 |
 | `GET /api/estoque` | `ControllerEstoque::listar` | admin | `ModelVariacao[]` |
 | `POST /api/estoque/movimentar` | `::movimentar` | admin | `id_produto`, `cor`, `tamanho` (nomes), `tipo` (1/2/3 ou "Entrada"/"Saída"/"Ajuste de inventário"), `quantidade`, `referencia`, `observacoes` → `ModelVariacao` |
-| `GET /api/painel/resumo` / `alertas` / `recentes` | `ControllerDashboard` | admin | `ModelResumoPainel` / `ModelVariacao[]` / `ModelProduto[]` |
+| `GET /api/painel/resumo` / `alertas` / `recentes` | `ControllerDashboard` | admin | `ModelResumo` / `ModelVariacao[]` / `ModelProduto[]` |
 | `GET /api/usuarios/atual` | `ControllerUsuario::atual` | admin | `ModelUsuario` (sem senha) |
 | `POST /api/usuarios/cadastrar` | `::cadastrar` | admin | `nome`, `email`, `senha`, `tipo?` → 201 `ModelUsuario` |
 
@@ -171,17 +175,19 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `Conexao` | `conexao.php` | Conexão PDO única por requisição e transações | `get()`, `iniciarTransacao()`, `confirmarTransacao()`, `desfazerTransacao()`, `isTransacaoAtiva()`, `close()` (desfaz transação aberta) |
 | `Query` | `query.php` | Executa SQL parametrizado; bind com tipo PDO automático (null/bool/int/string) | `fetch` (linha ou `null`), `fetchAll` (linhas ou `null`), `executeSql` (`bool`), `executeInsert` (id ou `null`) |
 | `Coluna` | `coluna.php` | Mapeamento coluna ↔ propriedade usado pela `PersistenciaPadrao` | `primaryKey()`, `autoIncrement()`, `notNull()`, `foreignKey()`, `somenteLeitura()`, `setTamanho()` |
-| `Log` | `log.php` | Grava erros em `logs/error_log.txt` (pasta bloqueada por `.htaccess` e fora do git) | `Log::erro($mensagem, $ex = null)` |
+| `Log` | `log.php` | Grava erros em `logs/error_log.txt` (pasta bloqueada por `.htaccess` e fora do git); acima de 5 MB vira `error_log.txt.1` | `Log::erro($mensagem, $ex = null)` |
 | `Sanitizacao` | `sanitizacao.php` | Limpa e converte a entrada; inválido vira `null` | `texto`, `inteiro`, `decimal` (aceita `10,5` e `1.234,56`), `email`, `booleano` |
-| `Validate` | `validate.php` | Validação encadeável; um erro por campo (mantém o primeiro) | `required`, `email`, `min`, `max`, `password`, `addError`, `check()`, `getErrors()` (mapa campo => mensagem) |
-| `HttpRequest` | `http_request.php` | Lê a requisição atual (valores crus) | `getMetodo`, `getIp` (só `REMOTE_ADDR`), `isGet`, `isPost`, `getCaminho` (path sem query e sem `/` final), `isApi` (caminho em `/api`), `getQuery`, `getParametro` (JSON ou POST), `getJson` (objeto ou `null`), `getHeader`, `getContentType`, `isCorpoExcedido` (passou do `post_max_size`: o roteador responde 413) |
+| `Validate` | `validate.php` | Validação encadeável; um erro por campo (mantém o primeiro) | `required`, `email`, `min`, `max`, `password` (8 caracteres a 72 bytes, limite do bcrypt), `addError`, `check()`, `getErrors()` (mapa campo => mensagem) |
+| `HttpRequest` | `http_request.php` | Lê a requisição atual (valores crus) | `getMetodo`, `getIp` (`REMOTE_ADDR`; `X-Forwarded-For` só de `PROXIES_CONFIAVEIS`), `isHttps` (idem para `X-Forwarded-Proto`), `isGet`, `isPost`, `getCaminho` (path sem query e sem `/` final), `isApi` (caminho em `/api`), `getQuery`, `getParametro` (JSON ou POST), `getJson` (objeto ou `null`), `getHeader`, `getContentType`, `isCorpoExcedido` (passou do `post_max_size`: o roteador responde 413) |
 | `HttpResponse` | `http_response.php` | Envia a resposta JSON padrão, uma vez por requisição | `sucesso($dados, $status, $meta)`, `erro($mensagem, $status, $detalhes)`, `semConteudo()`, `setHeader()` |
 | `RespostaSucesso` / `RespostaErro` | `resposta_sucesso.php` / `resposta_erro.php` | Objetos de resposta: `{data, meta}` e `{error:{code, message, details}}` | getters/setters + `jsonSerialize()` |
 | `HttpStatus` | `http_status.php` | Constantes de status HTTP | `OK`, `CREATED`, `NO_CONTENT`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `UNPROCESSABLE_ENTITY`... |
 | `Json` | `json.php` | `json_encode`/`json_decode` com as opções do projeto | `encode` (mantém acentos, lança `JsonException`), `decode` (objetos `stdClass` ou `null`) |
-| `Criptografia` | `criptografia.php` | Senhas e tokens | `gerarHash`, `verificarSenha`, `precisaNovoHash`, `gerarToken`, `compararToken` (tempo constante) |
-| `Sessao` | `sessao.php` | Sessão com cookie seguro (httponly, samesite, secure em HTTPS), expiração por inatividade e CSRF | `iniciar`, `get`/`set`/`remover`, `iniciarUsuario($id)` (regenera id), `getIdUsuario`, `isLogado`, `encerrar`, `getTokenCsrf`, `validarTokenCsrf` |
-| `DateUtils` | `date_utils.php` | Datas no formato do banco | `currentDate`, `currentTime`, `currentDateTime`, constantes `FORMATO_*` |
+| `Criptografia` | `criptografia.php` | Senhas e tokens | `gerarHash`, `verificarSenha`, `precisaNovoHash`, `gerarToken`, `hashToken` (SHA-256 para guardar tokens no banco), `compararToken` (tempo constante) |
+| `Sessao` | `sessao.php` | Sessão com cookie seguro (httponly, samesite, secure em HTTPS), expiração por inatividade e CSRF; só é criada quando algo é gravado | `retomar` (só com cookie), `iniciar` (cria), `get`/`set`/`remover`, `iniciarUsuario($id, $assinatura)` (regenera id; a assinatura da senha derruba a sessão se a senha mudar), `getIdUsuario`, `getAssinatura`, `isLogado`, `encerrar`, `getTokenCsrf`, `validarTokenCsrf` |
+| `Cookie` | `cookie.php` | Cookies com httponly, samesite=Lax e secure em HTTPS | `get`, `set($nome, $valor, $segundos)`, `remover` |
+| `Mail` | `mail.php` | E-mail em texto puro UTF-8 pela função `mail()` do PHP, remetente do `config.php` (o servidor precisa ter envio configurado) | `setPara`, `setAssunto`, `setMensagem`, `enviar()` (`false` + Log se falhar) |
+| `DateUtils` | `date_utils.php` | Datas no formato do banco | `currentDate`, `currentTime`, `currentDateTime`, `currentDateTimeMaisMinutos`, constantes `FORMATO_*`. A conexão usa o mesmo fuso do PHP (`SET time_zone`), então `NOW()` do banco e as datas do PHP batem |
 | `StringBuilder` | `string_builder.php` | Concatenação encadeada (ignora só `null`) | `newInstance`, `append`, `appendSeparator`, `toString` |
 | `Route` | `route.php` | Modelo de uma rota do `ControllerRoute` | `TYPE_GET`, `TYPE_POST`, `TYPE_VIEW`, `admin()`/`isAdmin()`, `isMetodoAceito($metodo)` + getters/setters |
 | `TratamentoErro` | `tratamento_erro.php` | Tratadores globais de erro/exceção/erro fatal (registrados no `index.php`) | `registrar()` |
@@ -227,8 +233,8 @@ Regras das utilitárias:
 - Serialização para JSON: objetos com propriedades `private` saem como `{}`, por isso todo model devolvido pela API implementa `JsonSerializable` e lista só o que pode sair (nunca senha ou hash).
   - O `jsonSerialize()` fica sem tipo de retorno, com o atributo `#[ReturnTypeWillChange]` (e `use ReturnTypeWillChange;` no topo), que silencia o aviso do PHP 8.1+.
   - O array devolvido pelo `jsonSerialize` é só o formato entregue ao `json_encode` e nunca circula pelo código.
-- A sessão guarda só o id do usuário. Rotas protegidas carregam o usuário do banco e conferem `isAdmin()` no servidor.
-- `Sessao::iniciar()` precisa rodar antes de qualquer saída (echo/HTML); se já houve saída, a sessão não inicia e o motivo vai para o log.
+- A sessão guarda o id do usuário e a assinatura da senha (`ModelUsuario::getAssinaturaSessao`). Rotas protegidas carregam o usuário do banco, conferem a assinatura e `isAdmin()` no servidor. Sem sessão, `ControllerPadrao::getUsuarioLogado` tenta o token "Manter conectado" do cookie.
+- `Sessao::retomar()`/`iniciar()` precisam rodar antes de qualquer saída (echo/HTML); se já houve saída, a sessão não inicia e o motivo vai para o log.
 - Toda rota que escreve no banco valida o token CSRF (`Sessao::validarTokenCsrf`), vindo de campo oculto no formulário ou do cabeçalho `X-Token-Csrf` no `$http`.
 - Extensões PHP obrigatórias: `pdo_mysql` e `mbstring` (usada pelo `Validate`).
 
@@ -242,17 +248,18 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
 | `tamanho` | id, nome (6, único), ordem | `ModelTamanho` / `PersistenciaTamanho` | lista por `ordem` |
 | `modelo` | id, nome (30, único) — "Modelagem" na tela | `ModelModelo` / `PersistenciaModelo` | |
 | `cor` | id, nome (30, único), hex (`#rrggbb`) | `ModelCor` / `PersistenciaCor` | |
-| `usuario` | id, nome, email (único), senha (hash), tipo, criado_em | `ModelUsuario` / `PersistenciaUsuario` | `TIPO_ADMIN = 0`, `TIPO_CLIENTE = 1`, `isAdmin()` |
+| `usuario` | id, nome, email (único), senha (hash), tipo, criado_em | `ModelUsuario` / `PersistenciaUsuario` | `TIPO_ADMIN = 0`, `TIPO_CLIENTE = 1`, `isAdmin()` (só tipo numérico; `null`/texto nunca viram admin), `getAssinaturaSessao()` |
 | `produto` | id, nome, sku (único, opcional), id_modelo, preco, preco_promocional, status, descricao, criado_em, atualizado_em | `ModelProduto` / `PersistenciaProduto` | `STATUS_RASCUNHO = 0`, `STATUS_PUBLICADO = 1`, `isPromocao()`, `getPrecoEfetivo()`, `getEstoqueTotal()`, `getUrlCapa()`; relacionamentos `modelo`, `variacoes`, `imagens` (não são colunas) |
 | `imagem` | id, id_produto, arquivo (nome gerado no upload), ordem (0 = capa) | `ModelImagem` / `PersistenciaImagem` | `isCapa()` |
 | `variacao` | id, id_produto, id_cor, id_tamanho, quantidade — único por produto × cor × tamanho | `ModelVariacao` / `PersistenciaVariacao` | `LIMITE_ESTOQUE_BAIXO = 5`, `isSemEstoque()`, `isEstoqueBaixo()`; relacionamentos `produto`, `cor`, `tamanho` |
 | `estoque` | id, id_variacao, id_usuario, tipo, quantidade, saldo_resultante, referencia, observacoes, criado_em | `ModelEstoque` / `PersistenciaEstoque` | `TIPO_ENTRADA = 1`, `TIPO_SAIDA = 2`, `TIPO_AJUSTE = 3`, `isTipoValido()`, `calcularSaldo($atual)`, `getQuantidadeMinima()` |
+| `token` | id, id_usuario, tipo, seletor (único), validador (hash SHA-256), expira_em, criado_em | `ModelToken` / `PersistenciaToken` | `TIPO_CONECTADO = 1` (30 dias), `TIPO_SENHA = 2` (60 min), `gerarTokenPublico()`, `isTokenPublicoValido()`, `isFormatoValido()`; `PersistenciaToken::getValido($token, $tipo)` confere formato, tipo, validade e validador |
 | `login` | id, email, ip, sucesso, criado_em — histórico de todos os logins do painel (dia, hora e IP) | `ModelLogin` / `PersistenciaLogin` | `MINUTOS_BLOQUEIO = 15`, `LIMITE_POR_EMAIL_IP = 5`, `LIMITE_POR_IP = 20`, `isSucesso()`, `isBloqueado()`; falhas contadas desde o último sucesso, com `NOW()` do banco; nada é apagado |
 
 - Apagar produto apaga em cascata imagens, variações e movimentações. Cor, tamanho e modelagem em uso não podem ser apagados (FK restrita).
-- Estoque total, situação (Disponível / Estoque baixo / Sem estoque), resumo e alertas do painel são calculados a partir de `variacao`, não têm coluna. O resumo é o `ModelResumoPainel`, um model sem tabela.
+- Estoque total, situação (Disponível / Estoque baixo / Sem estoque), resumo e alertas do painel são calculados a partir de `variacao`, não têm coluna. O resumo é o `ModelResumo`, um model sem tabela.
 - Tudo em português: tabelas, colunas, propriedades e as chaves do JSON (`jsonSerialize`). Siglas e termos técnicos ficam como estão (`sku`, `hex`, `status`). O produto não tem categoria: os atributos são modelagem, cor e tamanho.
-- Ainda não existem: tabelas de token para "Manter conectado" e "Esqueci a senha".
+- Tokens de "Manter conectado" e de redefinição de senha ficam na tabela `token`: o usuário recebe seletor + validador (88 hex) e o banco guarda só o hash do validador.
 
 ## Front-end: como funciona
 
@@ -264,7 +271,7 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
 - Componentes: view/container guarda o estado e repassa dados por bindings `<` e eventos `&` (`onXxx`); componentes filhos são apresentacionais. Estado de objetos/listas é sempre substituído por um novo (nunca mutado no lugar) para disparar `$onChanges`.
 - Cabeçalho de cada `.js` de componente documenta a tag e os bindings em 1–3 linhas.
 - Cores e raio em variáveis CSS de `estilo.css` (`--lilac`, `--mint`, `--peach`, `--ink`, `--muted`, `--radius`...). Use as variáveis, não valores soltos.
-- Login: formulário HTML com `action` e POST nativo para o PHP (Angular não intercepta).
+- Login, recuperação e redefinição de senha: formulários HTML com `action` e POST nativo para o PHP (Angular não intercepta). As três telas usam `view_login.html`; o `<app-login>` escolhe `<app-login-form>`, `<app-recuperar-senha>` ou `<app-redefinir-senha>` pelo caminho e monta o aviso pela query string.
 
 ## Padrão de código
 
@@ -283,7 +290,7 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
   - Nunca encadear sobre `new` (`(new Query())->fetch(...)`). Crie a variável e depois chame: `$query = new Query(); $query->fetch(...);`.
   - Sempre `PDO` com parâmetros nomeados. Retornos consistentes (model, array de models, `null` ou `bool`).
 - JavaScript (AngularJS):
-  - IIFE com `'use strict'`, `angular.module(...).component(...)`, controller com `$inject` explícito, `var ctrl = this;`.
+  - IIFE com `'use strict'`, `angular.module(...).component(...)`, controller como `class` com `static get $inject()` explícito, métodos da classe e arrow functions; `this` direto, sem `var ctrl`.
   - Aspas simples, 2 espaços, nomes em português (`filtrar`, `abrirProduto`, `estoqueTotal`).
   - Sem jQuery. Sem build step.
 - HTML/CSS: Bootstrap 5 para layout e utilitários; CSS próprio só do que o Bootstrap não cobre, um arquivo por componente, com o seletor raiz do componente (`app-catalogo { display: block; }`).
@@ -322,8 +329,8 @@ O projeto está em construção e será finalizado aos poucos; problemas existen
 1. Corrigir o roteador e o autoloader (namespaces) e padronizar tudo em `Controller\`, `Model\`, `Persistencia\`, `Utils\`.
 2. ~~Roteador, autoloader, `ControllerPadrao`, `Sessao`, `Criptografia`~~ (feito).
 3. ~~Schema completo~~ (feito).
-4. ~~Models, persistências e controllers da API~~ (feito). Pendentes: edição de imagens e variações de um produto existente, histórico de movimentações por variação, "Manter conectado" e "Esqueci a senha".
-5. ~~Trocar os dados fixos dos serviços Angular por `$http` nas rotas da API~~ (feito). Pendentes na tela: "Ajustar" do estoque já preenchido com a variação.
+4. ~~Models, persistências e controllers da API~~ (feito). Pendentes: edição de imagens e variações de um produto existente, histórico de movimentações por variação, gestão de usuários (listar, desativar).
+5. ~~Trocar os dados fixos dos serviços Angular por `$http` nas rotas da API~~ (feito).
 6. ~~Proteger `/admin/*` e as rotas de escrita por sessão e tipo de usuário~~ (feito no `ControllerRoute`).
 
 ## Regras de trabalho

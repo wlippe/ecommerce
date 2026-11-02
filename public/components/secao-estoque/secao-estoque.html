@@ -1,6 +1,6 @@
 <section>
   <app-cabecalho-pagina eyebrow="Inventário" titulo="Controle de estoque" subtitulo="Consulte e ajuste as quantidades por tamanho e cor.">
-    <button type="button" class="btn btn-accent" ng-click="$ctrl.onMovimentar()"><i class="bi bi-arrow-left-right me-2"></i>Registrar movimentação</button>
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.onMovimentar({variacao: null})"><i class="bi bi-arrow-left-right me-2"></i>Registrar movimentação</button>
   </app-cabecalho-pagina>
 
   <div class="row g-3 mb-4">
@@ -26,7 +26,7 @@
             <td>{{ v.tamanho }}</td>
             <td class="quantity">{{ v.quantidade }}</td>
             <td><app-status tipo="{{ v.situacao.tipo }}">{{ v.situacao.texto }}</app-status></td>
-            <td><button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.onMovimentar()">Ajustar</button></td>
+            <td><button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.onMovimentar({variacao: v})">Ajustar</button></td>
           </tr>
         </tbody>
       </table>

@@ -3,9 +3,9 @@
   <h2 id="loginTitle" class="form-title">Entrar na administração</h2>
   <p class="form-subtitle">Informe suas credenciais para continuar.</p>
 
-  <div class="form-alert" role="alert" ng-if="$ctrl.erro">
-    <i class="bi bi-exclamation-circle me-1"></i>
-    <span>{{ $ctrl.mensagem || 'Não foi possível entrar. Verifique seus dados.' }}</span>
+  <div class="form-alert" role="alert" ng-if="$ctrl.aviso" ng-class="{'form-alert-sucesso': $ctrl.aviso.tipo === 'sucesso'}">
+    <i class="bi me-1" ng-class="$ctrl.aviso.tipo === 'sucesso' ? 'bi-check-circle' : 'bi-exclamation-circle'"></i>
+    <span>{{ $ctrl.aviso.texto }}</span>
   </div>
 
   <form class="login-form" action="/admin/login" method="post">
@@ -34,10 +34,10 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div class="form-check">
-        <input class="form-check-input" type="checkbox" value="1" id="remember" name="remember">
-        <label class="form-check-label" for="remember">Manter conectado</label>
+        <input class="form-check-input" type="checkbox" value="1" id="conectado" name="conectado">
+        <label class="form-check-label" for="conectado">Manter conectado por 30 dias</label>
       </div>
-      <a class="forgot-link" href="recuperar-senha.php">Esqueci a senha</a>
+      <a class="forgot-link" href="/admin/recuperar-senha">Esqueci a senha</a>
     </div>
 
     <button class="btn login-btn w-100" type="submit">

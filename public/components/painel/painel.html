@@ -14,7 +14,7 @@
 
     <app-secao-estoque ng-show="$ctrl.secao === 'estoque'"
                        resumo="$ctrl.resumo" variacoes="$ctrl.variacoes"
-                       on-movimentar="$ctrl.abrirModal('estoque')"></app-secao-estoque>
+                       on-movimentar="$ctrl.movimentar(variacao)"></app-secao-estoque>
 
     <app-secao-atributos ng-show="$ctrl.secao === 'atributos'"
                          tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
@@ -27,7 +27,7 @@
 <app-modal-produto aberto="$ctrl.modais.produto" produto="$ctrl.produtoEmEdicao" modelos="$ctrl.modelos"
                    on-fechar="$ctrl.fecharModal('produto')" on-salvar="$ctrl.salvarProduto(produto)"></app-modal-produto>
 
-<app-modal-estoque aberto="$ctrl.modais.estoque" produtos="$ctrl.produtos" tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
+<app-modal-estoque aberto="$ctrl.modais.estoque" variacao="$ctrl.variacaoEmAjuste" produtos="$ctrl.produtos" tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
                    on-fechar="$ctrl.fecharModal('estoque')" on-registrar="$ctrl.registrarMovimentacao(movimentacao)"></app-modal-estoque>
 
 <app-modal-atributos aberto="$ctrl.modais.atributos" tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelos" cores="$ctrl.cores"

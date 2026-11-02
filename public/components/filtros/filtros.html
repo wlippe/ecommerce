@@ -7,7 +7,7 @@
                 ng-repeat="tam in $ctrl.opcoesTamanho track by tam"
                 ng-class="{active: $ctrl.tamanhoAtivo(tam)}"
                 aria-pressed="{{ $ctrl.tamanhoAtivo(tam) }}"
-                ng-click="$ctrl.onTamanho({tamanho: tam})">{{ tam === 'TODOS' ? 'Todos' : tam }}</button>
+                ng-click="$ctrl.onTamanho({tamanho: tam})">{{ tam || 'Todos' }}</button>
       </div>
     </div>
   </div>

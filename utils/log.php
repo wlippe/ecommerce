@@ -12,6 +12,7 @@ use const DIR_ROOT;
 class Log {
 
     const ARQUIVO_ERRO = "/logs/error_log.txt";
+    const TAMANHO_MAXIMO = 5242880;
 
     /**
      * Registra a mensagem com data e hora; se houver exceção, acrescenta a mensagem, o arquivo e a linha dela.
@@ -25,12 +26,17 @@ class Log {
     }
 
     /**
-     * Acrescenta a linha no fim do arquivo com trava; se não conseguir, usa o log do próprio PHP.
+     * Acrescenta a linha no fim do arquivo com trava (com rotação em 5 MB); se não conseguir, usa o log do próprio PHP.
      */
     private static function gravar($caminho, $linha) {
         $diretorio = dirname($caminho);
         if (!is_dir($diretorio)) {
             @mkdir($diretorio, 0750, true);
+        }
+
+        // Passou de 5 MB: o atual vira .1 (substituindo o anterior) e começa um novo.
+        if (is_file($caminho) && filesize($caminho) > self::TAMANHO_MAXIMO) {
+            @rename($caminho, $caminho . ".1");
         }
 
         $gravou = @file_put_contents($caminho, $linha . PHP_EOL, FILE_APPEND | LOCK_EX);

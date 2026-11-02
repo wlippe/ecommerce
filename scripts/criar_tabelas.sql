@@ -109,3 +109,20 @@ CREATE TABLE login (
     INDEX ix_login_email_ip (email, ip, sucesso, criado_em),
     INDEX ix_login_ip (ip, sucesso, criado_em)
 ) ENGINE=InnoDB;
+
+-- Tokens de acesso (tipo: 1 manter conectado, 2 redefinição de senha). Guarda só o hash do validador
+
+CREATE TABLE token (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    tipo TINYINT NOT NULL,
+    seletor CHAR(24) NOT NULL,
+    validador CHAR(64) NOT NULL,
+    expira_em DATETIME NOT NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_token_seletor UNIQUE (seletor),
+    CONSTRAINT fk_token_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
+    CONSTRAINT ck_token_tipo CHECK (tipo IN (1, 2)),
+    INDEX ix_token_usuario_tipo (id_usuario, tipo, criado_em),
+    INDEX ix_token_expira_em (expira_em)
+) ENGINE=InnoDB;

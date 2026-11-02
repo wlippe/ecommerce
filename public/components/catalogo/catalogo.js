@@ -26,7 +26,7 @@
       this.produtos = [];
       this.coresDisponiveis = [];
 
-      this.filtros = { termo: '', cores: [], tamanho: 'TODOS' };
+      this.filtros = { termo: '', cores: [], tamanho: '' };
 
       this.pagina = 1;
       this.totalPaginas = 1;
@@ -77,7 +77,7 @@
     }
 
     limpar() {
-      this.definirFiltros({ termo: '', cores: [], tamanho: 'TODOS' });
+      this.definirFiltros({ termo: '', cores: [], tamanho: '' });
     }
 
     atualizar() {

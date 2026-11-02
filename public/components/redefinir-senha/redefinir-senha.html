@@ -1,0 +1,47 @@
+<section class="form-panel" aria-labelledby="redefinirTitulo">
+  <div class="eyebrow mb-2">Recuperar acesso</div>
+  <h2 id="redefinirTitulo" class="form-title">Criar nova senha</h2>
+  <p class="form-subtitle">Use no mínimo 8 caracteres, com letra maiúscula, minúscula e número.</p>
+
+  <div class="form-alert" role="alert" ng-if="$ctrl.aviso">
+    <i class="bi bi-exclamation-circle me-1"></i>
+    <span>{{ $ctrl.aviso.texto }}</span>
+  </div>
+
+  <form class="login-form" action="/admin/redefinir-senha" method="post" ng-if="$ctrl.token">
+    <app-campo-csrf></app-campo-csrf>
+    <input type="hidden" name="token" value="{{ $ctrl.token }}">
+    <div class="mb-3">
+      <label class="form-label" for="senha">Nova senha</label>
+      <div class="field-wrap">
+        <i class="bi bi-key"></i>
+        <input class="form-control" type="password" ng-attr-type="{{ $ctrl.mostrarSenha ? 'text' : 'password' }}"
+               id="senha" name="senha" autocomplete="new-password" minlength="8" maxlength="72" required
+               ng-model="$ctrl.senha">
+        <button class="password-toggle" type="button" ng-click="$ctrl.alternarSenha()"
+                aria-label="{{ $ctrl.mostrarSenha ? 'Ocultar senha' : 'Mostrar senha' }}"
+                aria-pressed="{{ $ctrl.mostrarSenha }}">
+          <i class="bi" ng-class="$ctrl.mostrarSenha ? 'bi-eye-slash' : 'bi-eye'"></i>
+        </button>
+      </div>
+    </div>
+    <div class="mb-4">
+      <label class="form-label" for="confirmacao">Repita a nova senha</label>
+      <div class="field-wrap">
+        <i class="bi bi-key"></i>
+        <input class="form-control" type="password" ng-attr-type="{{ $ctrl.mostrarSenha ? 'text' : 'password' }}"
+               id="confirmacao" name="confirmacao" autocomplete="new-password" maxlength="72" required
+               ng-model="$ctrl.confirmacao">
+      </div>
+      <div class="help-text mt-2" ng-if="$ctrl.confirmacao && !$ctrl.isIguais()">As senhas não conferem.</div>
+    </div>
+    <button class="btn login-btn w-100" type="submit" ng-disabled="!$ctrl.isIguais()">
+      Salvar nova senha <i class="bi bi-check2 ms-1"></i>
+    </button>
+  </form>
+
+  <p class="text-center mt-4 mb-0">
+    <a class="forgot-link" href="/admin/recuperar-senha" ng-if="!$ctrl.token">Pedir novo link</a>
+    <a class="forgot-link" href="/admin/login" ng-if="$ctrl.token"><i class="bi bi-arrow-left me-1"></i>Voltar para o login</a>
+  </p>
+</section>

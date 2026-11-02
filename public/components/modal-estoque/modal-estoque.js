@@ -1,12 +1,15 @@
 (() => {
   'use strict';
 
+  const TIPO_AJUSTE = 'Ajuste de inventário';
+
   angular
     .module('luci.modal-estoque', ['luci.modal'])
     .component('appModalEstoque', {
       templateUrl: '/public/components/modal-estoque/modal-estoque.html',
       bindings: {
         aberto: '<',
+        variacao: '<',
         produtos: '<',
         tamanhos: '<',
         cores: '<',
@@ -24,16 +27,35 @@
 
     constructor($q) {
       this.$q = $q;
-      this.tipos = ['Entrada', 'Saída', 'Ajuste de inventário'];
+      this.tipos = ['Entrada', 'Saída', TIPO_AJUSTE];
       this.salvando = false;
       this.form = {};
       this.reiniciar();
     }
 
     $onChanges(mudancas) {
+      if (mudancas.variacao && this.variacao) {
+        this.preencher(this.variacao);
+      }
       if (mudancas.cores || mudancas.tamanhos) {
         this.ajustarPadroes();
       }
+    }
+
+    // Ajuste de inventário da variação, partindo da quantidade atual.
+    preencher(variacao) {
+      this.form = Object.assign(this.novoForm(), {
+        produto: variacao.idProduto,
+        cor: variacao.cor,
+        tamanho: variacao.tamanho,
+        tipo: TIPO_AJUSTE,
+        quantidade: variacao.quantidade
+      });
+    }
+
+    // Ajuste pode zerar o estoque; entrada e saída precisam de pelo menos 1.
+    quantidadeMinima() {
+      return this.form.tipo === TIPO_AJUSTE ? 0 : 1;
     }
 
     novoForm() {

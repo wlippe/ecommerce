@@ -1,0 +1,107 @@
+<?php
+
+namespace Persistencia;
+
+use Model\ModelToken;
+use Utils\DateUtils;
+use Utils\Query;
+
+/**
+ * Persistência dos tokens de acesso ("Manter conectado" e redefinição de senha).
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
+class PersistenciaToken extends PersistenciaPadrao {
+
+    public function getModelClass() {
+        return ModelToken::class;
+    }
+
+    public function getTable() {
+        return "token";
+    }
+
+    public function setRelacionamento() {
+        $this->addColuna("id")->primaryKey()->autoIncrement();
+        $this->addColuna("id_usuario", "idUsuario")->notNull()->foreignKey();
+        $this->addColuna("tipo")->notNull();
+        $this->addColuna("seletor")->notNull();
+        $this->addColuna("validador")->notNull();
+        $this->addColuna("expira_em", "expiraEm")->notNull();
+        $this->addColuna("criado_em", "criadoEm")->somenteLeitura();
+    }
+
+    /**
+     * Cria um token do tipo para o usuário, válido por $minutos. Retorna o token para o usuário, ou null.
+     */
+    public function criar($idUsuario, $tipo, $minutos) {
+        $token = new ModelToken();
+        $token->setIdUsuario((int) $idUsuario);
+        $token->setTipo((int) $tipo);
+        $token->setExpiraEm(DateUtils::currentDateTimeMaisMinutos($minutos));
+        $tokenPublico = $token->gerarTokenPublico();
+        if ($this->insere($token) === null) {
+            return null;
+        }
+        return $tokenPublico;
+    }
+
+    /**
+     * Token recebido do usuário, se existir, for do tipo, não tiver expirado e o validador conferir; senão null.
+     */
+    public function getValido($tokenPublico, $tipo) {
+        if (!ModelToken::isFormatoValido($tokenPublico)) {
+            return null;
+        }
+
+        $sql = "SELECT * FROM token WHERE seletor = :seletor AND tipo = :tipo AND expira_em > NOW()";
+        $token = $this->getModelBySql($sql, [
+            ":seletor" => ModelToken::extrairSeletor($tokenPublico),
+            ":tipo" => (int) $tipo
+        ]);
+        if ($token === null || !$token->isTokenPublicoValido($tokenPublico)) {
+            return null;
+        }
+        return $token;
+    }
+
+    /**
+     * Indica se já foi criado um token do tipo para o usuário nos últimos $minutos (evita reenvio em sequência).
+     */
+    public function isCriadoRecentemente($idUsuario, $tipo, $minutos) {
+        $sql = "SELECT 1 FROM token WHERE id_usuario = :id_usuario AND tipo = :tipo"
+            . " AND criado_em >= NOW() - INTERVAL :minutos MINUTE LIMIT 1";
+        $query = new Query();
+        $linha = $query->fetch($sql, [
+            ":id_usuario" => (int) $idUsuario,
+            ":tipo" => (int) $tipo,
+            ":minutos" => (int) $minutos
+        ]);
+        return $linha !== null;
+    }
+
+    /**
+     * Apaga os tokens do tipo do usuário (ex.: link de senha anterior ao gerar um novo).
+     */
+    public function removerPorUsuarioTipo($idUsuario, $tipo) {
+        $query = new Query();
+        return $query->executeSql("DELETE FROM token WHERE id_usuario = :id_usuario AND tipo = :tipo", [
+            ":id_usuario" => (int) $idUsuario,
+            ":tipo" => (int) $tipo
+        ]);
+    }
+
+    /**
+     * Apaga todos os tokens do usuário (após trocar a senha: desconecta os navegadores lembrados).
+     */
+    public function removerPorUsuario($idUsuario) {
+        $query = new Query();
+        return $query->executeSql("DELETE FROM token WHERE id_usuario = :id_usuario", [":id_usuario" => (int) $idUsuario]);
+    }
+
+    public function removerExpirados() {
+        $query = new Query();
+        return $query->executeSql("DELETE FROM token WHERE expira_em <= NOW()");
+    }
+
+}

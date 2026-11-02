@@ -2,6 +2,8 @@
 
 namespace Utils;
 
+use const PROXIES_CONFIAVEIS;
+
 /**
  * Acesso aos dados da requisição atual (método, URL, query, corpo POST/JSON e cabeçalhos).
  * Devolve os valores crus: quem lê deve passar pela Sanitizacao antes de usar.
@@ -70,13 +72,44 @@ class HttpRequest {
     }
 
     /**
-     * IP de quem fez a requisição (REMOTE_ADDR). X-Forwarded-For é ignorado: o cliente pode forjá-lo.
+     * IP de quem fez a requisição. O X-Forwarded-For só vale quando quem conecta é um proxy de PROXIES_CONFIAVEIS;
+     * nesse caso usa o último IP da lista, o que o próprio proxy acrescentou.
      */
     public function getIp() {
+        $ip = $this->getIpConexao();
+        $encaminhado = $this->getHeader("X-Forwarded-For");
+        if ($encaminhado === null || !$this->isProxyConfiavel()) {
+            return $ip;
+        }
+
+        $partes = explode(",", $encaminhado);
+        $ultimo = trim($partes[count($partes) - 1]);
+        if (filter_var($ultimo, FILTER_VALIDATE_IP) === false) {
+            return $ip;
+        }
+        return $ultimo;
+    }
+
+    /**
+     * Indica se a conexão é HTTPS, direto no servidor ou informada por um proxy confiável (X-Forwarded-Proto).
+     */
+    public function isHttps() {
+        if (isset($this->server["HTTPS"]) && $this->server["HTTPS"] !== "" && strtolower($this->server["HTTPS"]) !== "off") {
+            return true;
+        }
+        $protocolo = $this->getHeader("X-Forwarded-Proto");
+        return $protocolo !== null && strtolower(trim($protocolo)) === "https" && $this->isProxyConfiavel();
+    }
+
+    private function getIpConexao() {
         if (!isset($this->server["REMOTE_ADDR"])) {
             return "";
         }
         return (string) $this->server["REMOTE_ADDR"];
+    }
+
+    private function isProxyConfiavel() {
+        return in_array($this->getIpConexao(), PROXIES_CONFIAVEIS, true);
     }
 
     public function isGet() {

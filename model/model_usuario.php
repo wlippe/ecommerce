@@ -76,8 +76,18 @@ class ModelUsuario implements JsonSerializable {
         return $this;
     }
 
+    /**
+     * Só um tipo numérico igual a TIPO_ADMIN conta: null ou texto não viram 0 (admin) por engano.
+     */
     public function isAdmin() {
-        return (int) $this->tipo === self::TIPO_ADMIN;
+        return is_numeric($this->tipo) && (int) $this->tipo === self::TIPO_ADMIN;
+    }
+
+    /**
+     * Assinatura guardada na sessão: muda quando a senha muda, derrubando as sessões abertas com a senha antiga.
+     */
+    public function getAssinaturaSessao() {
+        return hash("sha256", (string) $this->senha);
     }
 
     public function isCliente() {

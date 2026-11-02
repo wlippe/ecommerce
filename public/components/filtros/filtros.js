@@ -19,12 +19,13 @@
   class FiltrosController {
 
     constructor() {
-      this.opcoesTamanho = ['TODOS'];
+      // '' = todos os tamanhos (um nome vazio nunca colide com um tamanho cadastrado).
+      this.opcoesTamanho = [''];
     }
 
     $onChanges(mudancas) {
       if (mudancas.tamanhos) {
-        this.opcoesTamanho = ['TODOS', ...(this.tamanhos || [])];
+        this.opcoesTamanho = ['', ...(this.tamanhos || [])];
       }
     }
 

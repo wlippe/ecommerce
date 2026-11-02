@@ -32,6 +32,9 @@ class Conexao {
                 PDO::ATTR_EMULATE_PREPARES => false
             ];
             self::$conexao = new PDO($dsn, DB_USER, DB_PASSWORD, $opcoes);
+            // NOW() e CURRENT_TIMESTAMP do banco no mesmo fuso do PHP (TIMEZONE), para comparar datas dos dois lados.
+            $stmt = self::$conexao->prepare("SET time_zone = :fuso");
+            $stmt->execute([":fuso" => date("P")]);
         }
         return self::$conexao;
     }

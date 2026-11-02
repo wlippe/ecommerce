@@ -2,7 +2,7 @@
 
 namespace Controller;
 
-use Model\ModelResumoPainel;
+use Model\ModelResumo;
 use Model\ModelVariacao;
 use Persistencia\PersistenciaProduto;
 
@@ -22,7 +22,7 @@ class ControllerDashboard extends ControllerPadrao {
         $persistencia = new PersistenciaProduto();
         $produtos = $persistencia->carregarRelacionamentos($persistencia->getAllModels());
 
-        $resumo = new ModelResumoPainel();
+        $resumo = new ModelResumo();
         $unidades = 0;
         $produtosBaixos = 0;
         $produtosSem = 0;

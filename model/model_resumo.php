@@ -11,7 +11,7 @@ use ReturnTypeWillChange;
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ModelResumoPainel implements JsonSerializable {
+class ModelResumo implements JsonSerializable {
 
     private $produtos = 0;
     private $unidades = 0;

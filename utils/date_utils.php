@@ -34,4 +34,11 @@ class DateUtils {
         return date(self::FORMATO_DATA_HORA);
     }
 
+    /**
+     * Retorna a data e hora daqui a $minutos, no formato do banco (validade de tokens).
+     */
+    public static function currentDateTimeMaisMinutos($minutos) {
+        return date(self::FORMATO_DATA_HORA, time() + (int) $minutos * 60);
+    }
+
 }

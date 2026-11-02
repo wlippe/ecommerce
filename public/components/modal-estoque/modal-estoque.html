@@ -28,7 +28,7 @@
       </div>
       <div class="col-md-4">
         <label class="form-label" for="movQtd">Quantidade *</label>
-        <input id="movQtd" type="number" min="1" class="form-control" required ng-model="$ctrl.form.quantidade">
+        <input id="movQtd" type="number" min="{{ $ctrl.quantidadeMinima() }}" class="form-control" required ng-model="$ctrl.form.quantidade">
       </div>
       <div class="col-md-4">
         <label class="form-label" for="movRef">Referência / documento</label>
