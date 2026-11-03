@@ -22,6 +22,7 @@ class PersistenciaLoja extends PersistenciaPadrao {
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("nome")->notNull();
+        $this->addColuna("sigla", "siglaPersonalizada");
         $this->addColuna("localizacao");
         $this->addColuna("logo");
         $this->addColuna("cor_principal", "corPrincipal")->notNull();

@@ -79,7 +79,7 @@
 
     iniciar() {
       const produto = this.produto;
-      this.grade = produto.tamanhos || this.tamanhos || [];
+      this.grade = this.catalogoService.gradeDoProduto(produto, this.tamanhos);
       const preferida = this.catalogoService.coresCorrespondentes(produto, this.filtros)[0];
       const comEstoque = produto.cores.find((cor) => this.estoqueCor(cor) > 0);
 
@@ -145,7 +145,12 @@
       if (this.tamanhoSelecionado && this.opcoes.tamanhos) {
         tamanho = this.tamanhoSelecionado;
       }
-      const mensagem = this.lojaService.montarMensagemProduto(this.opcoes.mensagemProduto, this.produto.nome, nomeCor, tamanho);
+      const mensagem = this.lojaService.montarMensagemProduto(this.opcoes.mensagemProduto, {
+        produto: this.produto.nome,
+        cor: nomeCor,
+        tamanho: tamanho,
+        modelo: this.produto.modelo
+      });
       this.link = 'https://wa.me/' + this.loja.whatsapp + '?text=' + encodeURIComponent(mensagem);
     }
 

@@ -12,17 +12,17 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 
 ## Fluxo de uma requisição
 
-`index.php` → `config.php` → `autoloader.php` (`Autoloader::registrar()`) → `TratamentoErro::registrar()` → `Sessao::retomar()` (só retoma a sessão se o navegador mandou o cookie) → `web.php` (declara as rotas e chama `process()`).
+`index.php` (só chama classes, cada linha com um comentário, sem função nem `__DIR__`) → `config.php` → `autoloader.php` (`Autoloader::registrar()`) → `Ambiente::isArquivoPublico()` (servidor embutido entrega o arquivo de `public/`) → `Ambiente::configurar()` (`ob_start` e fuso) → `TratamentoErro::registrar()` → `Sessao::retomar()` (só retoma a sessão se o navegador mandou o cookie) → `web.php` (declara as rotas e chama `process()`).
 
 - `Autoloader` só carrega os namespaces `Controller`, `Model`, `Persistencia` e `Utils`, e só inclui arquivo que existe.
-- `Utils\TratamentoErro` captura avisos, exceções e erros fatais não tratados: grava no `Log`, descarta a saída parcial (o `index.php` liga `ob_start()`) e responde 500: JSON para quem espera JSON, formulário nativo do login/senha volta à tela com `?erro=interno` (toast), telas recebem `view_500.html`.
+- `Utils\TratamentoErro` captura avisos, exceções e erros fatais não tratados: grava no `Log`, descarta a saída parcial (o `Ambiente::configurar()` liga `ob_start()`) e responde 500: JSON para quem espera JSON, formulário nativo do login/senha volta à tela com `?erro=interno` (toast), telas recebem `view_500.html`.
 - `web.php` usa `Controller\ControllerRoute`:
 
 ```php
 $rotas->view("/", "view/view_catalogo.html");
 $rotas->view("/admin/dashboard", "view/view_dashboard.html")->admin();
-$rotas->get("/api/cores", ControllerCor::class, "listar");
-$rotas->post("/api/cores", ControllerCor::class, "salvar")->admin();
+$rotas->get("/api/cores", "Controller\ControllerCor", "listar");
+$rotas->post("/api/cores", "Controller\ControllerCor", "salvar")->admin();
 $rotas->fallback("view/view_404.html");
 $rotas->process();
 ```
@@ -33,7 +33,7 @@ $rotas->process();
   - caminho não existe → 404 (JSON em `/api`, senão a tela de fallback);
   - `->admin()` sem login → tela redireciona para `/admin/login`, API responde 401;
   - todo `post` exige token CSRF válido (cabeçalho `X-Token-Csrf` ou campo `token_csrf`), senão 403.
-- Rotas `view` incluem o arquivo a partir de `DIR_ROOT`. Rotas `get`/`post` instanciam o controller, que precisa estender `ControllerPadrao`, e chamam o método público informado. Rota mal configurada vai para o log e responde 500.
+- Rotas `view` incluem o arquivo a partir de `DIR_ROOT`. Rotas `get`/`post` recebem o nome completo do controller em texto, igual à view (`"Controller\ControllerCor"`; o `web.php` não tem `use` nem `::class`), instanciam o controller, que precisa estender `ControllerPadrao`, e chamam o método público informado. Rota mal configurada vai para o log e responde 500.
 - `Utils\Route` é o modelo de uma rota (tipo GET/POST/VIEW, caminho, view, controller, método, `admin()`).
 
 ## Estrutura de pastas e nomenclatura
@@ -197,6 +197,7 @@ Regras de produto: SKU único (opcional); grade de tamanhos (`tamanhos[]`, nomes
 | `DateUtils` | `date_utils.php` | Datas no formato do banco | `currentDate`, `currentTime`, `currentDateTime`, `currentDateTimeMaisMinutos`, constantes `FORMATO_*`. A conexão usa o mesmo fuso do PHP (`SET time_zone`), então `NOW()` do banco e as datas do PHP batem |
 | `StringBuilder` | `string_builder.php` | Concatenação encadeada (ignora só `null`) | `newInstance`, `append`, `appendSeparator`, `toString` |
 | `Route` | `route.php` | Modelo de uma rota do `ControllerRoute` | `TYPE_GET`, `TYPE_POST`, `TYPE_VIEW`, `admin()`/`isAdmin()`, `isMetodoAceito($metodo)` + getters/setters |
+| `Ambiente` | `ambiente.php` | Configuração da requisição chamada pelo `index.php` | `configurar()` (buffer de saída e fuso), `isArquivoPublico()` (servidor embutido: arquivo de `public/` servido direto) |
 | `TratamentoErro` | `tratamento_erro.php` | Tratadores globais de erro/exceção/erro fatal (registrados no `index.php`) | `registrar()` |
 
 Exemplo de leitura, validação e resposta em um controller:
@@ -274,13 +275,13 @@ Schema `luciloja` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `s
 - Cada `view/*.html` carrega CDNs, o CSS de cada componente, os JS dos componentes e o módulo raiz, e declara um único elemento raiz (`<app-catalogo>`, `<app-painel>`, `<app-login>`, `<app-erro-pagina>`).
 - Módulos raiz em `public/app/<tela>.app.js` (`catalogo`, `login`, `painel`, `erro`) apenas listam dependências e se chamam `luci.app.<tela>` (o `ng-app` da view). Os demais módulos usam o prefixo `luci.` (`luci.core`, `luci.navbar`, `luci.modal-produto`).
 - `public/core/` é a base de todas as telas; `public/services/` tem as regras e chamadas da API por assunto. Todos os serviços são registrados no `luci.core`.
-- `core.module.js`: constante `CATALOGO_CONFIG` (20 itens por página, imagem padrão de produto: ícone genérico em cinza, usado pela diretiva `img-fallback` quando o produto não tem imagem ou ela não carrega), constante `LOJA` (lida da `<meta name="loja">`; inclui o WhatsApp: número e frase do botão flutuante, editados em Personalizar site e gravados na tabela `loja` por `POST /api/loja/whatsapp`; a mensagem do botão do WhatsApp do modal do produto vai com a configuração do modal (`POST /api/loja/modal`), com a variável `{produto}` trocada pelo nome em `LojaService.montarMensagemProduto`), constante `PAINEL_CONFIG` (10 linhas por página nas tabelas do painel), filtro `brl`, diretivas `img-fallback` e máscaras de campo (`criarMascara`): `mascara-moeda` (valor digitado da direita para a esquerda no formato 0,00; model número ou `null`), `mascara-inteiro` (só dígitos, até 6; model inteiro ou `null`) `mascara-codigo` (maiúsculas, só A-Z, 0-9 e hífen: SKU e tamanho) e `mascara-telefone` (`+55 (47) 99999-9999`; model só dígitos ou `null`). Tamanhos, cores e modelagens vêm da API.
+- `core.module.js`: constante `CATALOGO_CONFIG` (20 itens por página, imagem padrão de produto: ícone genérico em cinza, usado pela diretiva `img-fallback` quando o produto não tem imagem ou ela não carrega), constante `LOJA` (lida da `<meta name="loja">`; inclui o WhatsApp: número e frase do botão flutuante, editados em Personalizar site e gravados na tabela `loja` por `POST /api/loja/whatsapp`; a mensagem do botão do WhatsApp do modal do produto vai com a configuração do modal (`POST /api/loja/modal`), com as variáveis `{produto}`, `{cor}`, `{tamanho}` e `{modelo}` trocadas em `LojaService.montarMensagemProduto`; trecho entre vírgulas com variável sem valor some), constante `PAINEL_CONFIG` (10 linhas por página nas tabelas do painel), filtro `brl`, diretivas `img-fallback` e máscaras de campo (`criarMascara`): `mascara-moeda` (valor digitado da direita para a esquerda no formato 0,00; model número ou `null`), `mascara-inteiro` (só dígitos, até 6; model inteiro ou `null`) `mascara-codigo` (maiúsculas, só A-Z, 0-9 e hífen: SKU e tamanho) e `mascara-telefone` (`+55 (47) 99999-9999`; model só dígitos ou `null`). Tamanhos, cores e modelagens vêm da API.
 - `csrf.service.js`: `CsrfService` (busca e guarda o token) e `CsrfInterceptor` (anexa `X-Token-Csrf` em toda escrita do `$http` e, se o servidor recusar o token, renova e repete uma vez). Formulário nativo usa `<app-campo-csrf>`. Nenhum serviço ou componente trata o token por conta própria.
 - `api.service.js`: `ApiService` (`get`, `post`, `postArquivos`), devolve só o `data` das respostas `{data}`, manda para `/admin/login` no 401 e monta a mensagem de erro (`mensagemErro`). Nenhum serviço usa `$http` direto.
 - Serviços em `public/services/`: `CatalogoService` (vitrine: produtos publicados, filtros, estoque por cor/tamanho), `ProdutoService` (listar, cadastrar, alterar), `EstoqueService` (variações, movimentar, situação e busca, ordenação e paginação das tabelas: `filtrar`, `ordenar`, `alternarOrdem`, `paginar`), `AtributoService` (tamanhos, cores e modelagens), `PainelService` (usuário atual, alterar nome e senha, sair, resumo, alertas, recentes).
 - Componentes: view/container guarda o estado e repassa dados por bindings `<` e eventos `&` (`onXxx`); componentes filhos são apresentacionais. Estado de objetos/listas é sempre substituído por um novo (nunca mutado no lugar) para disparar `$onChanges`.
 - **Toast é o padrão de retorno ao usuário em todo o sistema** (regra fixa: aplique sempre, sem esperar pedido):
-  - Toda ação ou evento que precise de retorno ao usuário (sucesso ao salvar/remover, erro de API ou rede, arquivo recusado, recurso indisponível, aviso vindo da query string) usa o `<app-toast notificacao="{tipo, texto}">`, com só dois tipos: `sucesso` (verde) e `erro` (vermelho: falha, regra violada, 422/409, sessão expirada, login incorreto, arquivo recusado). Não existem `alerta` nem `info`; tipo desconhecido vira `erro`. O toast tem 550px de largura (letra e espaçamento 25% maiores que o padrão do Bootstrap) e fica 8 segundos na tela. Objeto novo reabre o toast; `elevado="true"` sobe o toast acima do botão do WhatsApp (catálogo).
+  - Toda ação ou evento que precise de retorno ao usuário (sucesso ao salvar/remover, erro de API ou rede, arquivo recusado, recurso indisponível, aviso vindo da query string) usa o `<app-toast notificacao="{tipo, texto}">`, com só dois tipos: `sucesso` (verde) e `erro` (vermelho: falha, regra violada, 422/409, sessão expirada, login incorreto, arquivo recusado). Não existem `alerta` nem `info`; tipo desconhecido vira `erro`. O toast é fino e delicado: 25% da largura da tela (mínimo de 280px), letra pequena e pouco espaçamento e fica 8 segundos na tela. Objeto novo reabre o toast; `elevado="true"` sobe o toast acima do botão do WhatsApp (catálogo).
   - Cada tela tem um só `<app-toast>`, no container (`<app-painel>`, `<app-catalogo>`, `<app-login>`), que expõe `avisar(texto, tipo)`. Componentes filhos não têm toast próprio: emitem `onAviso({tipo, texto})` e o container exibe.
   - Não use `alert()`, `.alert`/caixa de mensagem no formulário nem mensagem que some sem aviso. Ficam inline só as dicas de campo (ex.: "As senhas não conferem" abaixo da confirmação) e textos fixos de ajuda.
 - **Botões de ação: mesmo ícone e mesmo texto em todo o site** (regra fixa: aplique sempre, sem esperar pedido):

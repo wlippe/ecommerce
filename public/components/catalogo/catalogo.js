@@ -25,6 +25,7 @@
 
       this.banner = null;
       this.tamanhos = [];
+      this.tamanhosDisponiveis = [];
       this.carregando = true;
       this.erroCarregar = false;
       this.produtos = [];
@@ -58,6 +59,7 @@
         .then((respostas) => {
           const lista = respostas[0];
           this.tamanhos = respostas[1];
+          this.tamanhosDisponiveis = this.catalogoService.tamanhosDoCatalogo(lista, this.tamanhos);
           this.produtos = lista;
           this.coresDisponiveis = this.catalogoService.coresDoCatalogo(lista);
           this.modelosDisponiveis = this.catalogoService.modelosDoCatalogo(lista);

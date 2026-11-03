@@ -5,7 +5,7 @@
   // on-salvar-filtros="fn(filtros)" on-salvar-whatsapp="fn(dados)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
   // personalizar o site: identidade da loja, banner, filtros do catálogo, WhatsApp e o modal de detalhes do produto.
   // Cada bloco tem o próprio rascunho (que já é o preview) e o próprio "Salvar".
-  const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, localizacao: 60, mensagem: 200 };
+  const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, sigla: 4, localizacao: 60, mensagem: 200 };
 
   // Mesmos padrões do ModelLoja, usados enquanto a loja não foi carregada.
   const MENSAGEM_WHATSAPP_PADRAO = 'Olá! Tenho uma dúvida sobre as camisetas.';
@@ -161,6 +161,7 @@
       const loja = this.loja || {};
       this.dadosLoja = {
         nome: loja.nome || '',
+        sigla: loja.siglaPersonalizada || '',
         localizacao: loja.localizacao || '',
         corPrincipal: loja.corPrincipal || this.lojaService.corPadrao,
         logo: null,
@@ -221,7 +222,12 @@
       return this.logoAtual;
     }
 
+    // Sigla cadastrada ou, em branco, a automática do nome.
     getSiglaPreview() {
+      return (this.dadosLoja.sigla || '').trim() || this.getSiglaAutomatica();
+    }
+
+    getSiglaAutomatica() {
       return this.lojaService.sigla((this.dadosLoja.nome || '').trim());
     }
 
@@ -252,6 +258,7 @@
       return this.dadosLoja.logo !== null
         || this.dadosLoja.removerLogo
         || this.dadosLoja.nome !== (this.loja.nome || '')
+        || this.dadosLoja.sigla !== (this.loja.siglaPersonalizada || '')
         || this.dadosLoja.localizacao !== (this.loja.localizacao || '')
         || this.dadosLoja.corPrincipal !== this.loja.corPrincipal;
     }
@@ -262,6 +269,7 @@
       }
       const dados = Object.assign({}, this.dadosLoja, {
         nome: (this.dadosLoja.nome || '').trim(),
+        sigla: (this.dadosLoja.sigla || '').trim(),
         localizacao: (this.dadosLoja.localizacao || '').trim()
       });
       if (!dados.nome) {
@@ -387,19 +395,24 @@
       this.atualizarExemploMensagem();
     }
 
-    // Coloca {produto} no fim da mensagem (com espaço antes, se preciso).
-    inserirVariavelProduto() {
+    // Coloca a variável no fim da mensagem (com espaço antes, se preciso).
+    inserirVariavel(variavel) {
       const texto = this.modal.mensagemProduto || '';
       let separador = '';
       if (texto && !/\s$/.test(texto)) {
         separador = ' ';
       }
-      this.modal = Object.assign({}, this.modal, { mensagemProduto: texto + separador + this.lojaService.variavelProduto });
+      this.modal = Object.assign({}, this.modal, { mensagemProduto: texto + separador + variavel });
       this.atualizarExemploMensagem();
     }
 
     atualizarExemploMensagem() {
-      this.exemploMensagem = this.lojaService.montarMensagemProduto(this.modal.mensagemProduto, PRODUTO_EXEMPLO.nome, 'Preto', 'M');
+      this.exemploMensagem = this.lojaService.montarMensagemProduto(this.modal.mensagemProduto, {
+        produto: PRODUTO_EXEMPLO.nome,
+        cor: 'Preto',
+        tamanho: 'M',
+        modelo: PRODUTO_EXEMPLO.modelo
+      });
     }
 
     // Toggles e textos trocam o objeto inteiro para a prévia (<app-produto-modal>) receber a mudança.

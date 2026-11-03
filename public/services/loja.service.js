@@ -23,11 +23,16 @@
     textoOferta: 'Oferta',
     textoAviso: 'Opções desabilitadas estão sem estoque no momento.',
     textoBotao: 'Consultar pelo WhatsApp',
-    mensagemProduto: 'Olá! Tenho interesse no produto {produto}.'
+    mensagemProduto: 'Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.'
   };
 
-  // Variável da mensagem do botão do WhatsApp trocada pelo nome do produto consultado.
-  const VARIAVEL_PRODUTO = '{produto}';
+  // Variáveis da mensagem do botão do WhatsApp, trocadas pelos dados do produto consultado.
+  const VARIAVEIS_MENSAGEM = [
+    { campo: 'produto', variavel: '{produto}', descricao: 'nome do produto' },
+    { campo: 'cor', variavel: '{cor}', descricao: 'cor escolhida' },
+    { campo: 'tamanho', variavel: '{tamanho}', descricao: 'tamanho escolhido' },
+    { campo: 'modelo', variavel: '{modelo}', descricao: 'modelagem' }
+  ];
 
   // Campos do modal no JSON da loja: "imagens" vem como "modalImagens"; "textoAviso", como "modalTextoAviso".
   // A mensagem do WhatsApp vem como "mensagemProduto".
@@ -46,17 +51,18 @@
       this.marca = LOJA;
       this.corPadrao = COR_PADRAO;
       this.modalPadrao = MODAL_PADRAO;
-      this.variavelProduto = VARIAVEL_PRODUTO;
+      this.variaveisMensagem = VARIAVEIS_MENSAGEM;
     }
 
     obter() {
       return this.api.get('/api/loja');
     }
 
-    // dados: {nome, localizacao, corPrincipal, logo (File ou null), removerLogo}.
+    // dados: {nome, sigla (vazia = automática), localizacao, corPrincipal, logo (File ou null), removerLogo}.
     salvar(dados) {
       const formulario = new FormData();
       formulario.append('nome', dados.nome);
+      formulario.append('sigla', dados.sigla || '');
       formulario.append('localizacao', dados.localizacao || '');
       formulario.append('cor_principal', dados.corPrincipal);
       if (dados.logo) {
@@ -90,29 +96,24 @@
       return modal;
     }
 
-    // Mensagem enviada pelo botão do WhatsApp do modal: {produto} vira o nome (frase sem a variável recebe o nome no fim,
-    // como antes); a cor e o tamanho escolhidos entram no fim: "... produto Camiseta, cor Preto, tamanho M."
-    montarMensagemProduto(frase, nome, cor, tamanho) {
+    // Mensagem do botão do WhatsApp do modal. valores: {produto, cor, tamanho, modelo} (null quando não há).
+    // Cada variável vira o valor; o trecho entre vírgulas com variável sem valor some ("cor {cor}" sem cor escolhida).
+    // Frase antiga sem nenhuma variável recebe nome, cor e tamanho no fim, como antes.
+    montarMensagemProduto(frase, valores) {
       let texto = (frase || MODAL_PADRAO.mensagemProduto).trim();
-      if (texto.indexOf(VARIAVEL_PRODUTO) > -1) {
-        texto = texto.split(VARIAVEL_PRODUTO).join(nome);
-      } else {
-        texto += ' ' + nome;
+      const usadas = VARIAVEIS_MENSAGEM.filter((item) => texto.indexOf(item.variavel) > -1);
+      if (!usadas.length) {
+        texto = texto.replace(/[.!?]+$/, '') + ' {produto}, cor {cor}, tamanho {tamanho}.';
       }
-      const detalhes = [];
-      if (cor) {
-        detalhes.push('cor ' + cor);
-      }
-      if (tamanho) {
-        detalhes.push('tamanho ' + tamanho);
-      }
-      if (detalhes.length) {
-        return texto.replace(/\.+$/, '') + ', ' + detalhes.join(', ') + '.';
-      }
-      if (!/[.!?]$/.test(texto)) {
-        texto += '.';
-      }
-      return texto;
+      const final = (texto.match(/[.!?]+$/) || [''])[0];
+      const trechos = texto.slice(0, texto.length - final.length).split(',').filter((trecho) => {
+        return VARIAVEIS_MENSAGEM.every((item) => trecho.indexOf(item.variavel) === -1 || !!valores[item.campo]);
+      });
+      let resultado = trechos.join(',').trim();
+      VARIAVEIS_MENSAGEM.forEach((item) => {
+        resultado = resultado.split(item.variavel).join(valores[item.campo] || '');
+      });
+      return resultado + (final || '.');
     }
 
     // modal: {imagens, preco, ... (booleanos), textoEtiqueta, textoOferta, textoAviso, textoBotao}.
@@ -184,7 +185,7 @@
       return 1.05 / (luminancia + 0.05) < 3;
     }
 
-    // Sigla mostrada sem logo, igual à do servidor (ModelLoja::getSigla).
+    // Sigla automática (sem sigla cadastrada), igual à do servidor (ModelLoja::getSigla).
     sigla(nome) {
       return Array.from(nome || '').slice(0, 2).join('') + '.';
     }

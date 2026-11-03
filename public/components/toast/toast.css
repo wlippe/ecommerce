@@ -6,16 +6,19 @@ app-toast {
   bottom: 76px;
 }
 
-/* 25% maior que o padrão do Bootstrap: largura, letra e espaçamento. */
+/* Fino e delicado: 25% da largura da tela; em telas pequenas não fica mais estreito que 280px (nem passa da tela). */
 .toast {
-  --bs-toast-font-size: 1.09375rem;
-  --bs-toast-padding-x: .9375rem;
-  --bs-toast-padding-y: .625rem;
-  width: 550px;
+  --bs-toast-font-size: .84rem;
+  --bs-toast-padding-x: .8rem;
+  --bs-toast-padding-y: .45rem;
+  width: 25vw;
+  min-width: min(280px, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
-  border-radius: 18px;
+  border-radius: 12px;
+  line-height: 1.35;
+  box-shadow: 0 6px 18px rgba(47, 42, 54, .12) !important;
 }
 
 .toast .btn-close {
-  font-size: 1.25em;
+  font-size: .7em;
 }

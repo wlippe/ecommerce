@@ -4,7 +4,7 @@
   <app-hero ng-if="$ctrl.banner && $ctrl.banner.exibir" banner="$ctrl.banner"></app-hero>
 
   <app-filtros ng-if="$ctrl.temFiltros()" exibir="$ctrl.exibirFiltros"
-               cores="$ctrl.coresDisponiveis" tamanhos="$ctrl.tamanhos" modelos="$ctrl.modelosDisponiveis" filtros="$ctrl.filtros"
+               cores="$ctrl.coresDisponiveis" tamanhos="$ctrl.tamanhosDisponiveis" modelos="$ctrl.modelosDisponiveis" filtros="$ctrl.filtros"
                on-cor="$ctrl.alternarCor(nome)" on-tamanho="$ctrl.escolherTamanho(tamanho)" on-modelo="$ctrl.escolherModelo(modelo)"
                on-limpar="$ctrl.limpar()"></app-filtros>
 

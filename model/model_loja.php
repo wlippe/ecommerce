@@ -14,17 +14,18 @@ use ReturnTypeWillChange;
  */
 class ModelLoja implements JsonSerializable {
 
-    const NOME_PADRAO = "Incantum";
+    const NOME_PADRAO = "Luyamma";
     const COR_PADRAO = "#e8620f";
     const PASTA_LOGO = "/public/uploads/logo";
     const MENSAGEM_WHATSAPP_PADRAO = "Olá! Tenho uma dúvida sobre as camisetas.";
-    const MENSAGEM_PRODUTO_PADRAO = "Olá! Tenho interesse no produto {produto}.";
+    const MENSAGEM_PRODUTO_PADRAO = "Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.";
     const MODAL_ETIQUETA_PADRAO = "Detalhes do produto";
     const MODAL_OFERTA_PADRAO = "Oferta";
     const MODAL_AVISO_PADRAO = "Opções desabilitadas estão sem estoque no momento.";
     const MODAL_BOTAO_PADRAO = "Consultar pelo WhatsApp";
 
     const TAMANHO_NOME = 40;
+    const TAMANHO_SIGLA = 4;
     const TAMANHO_LOCALIZACAO = 60;
     const TAMANHO_MENSAGEM = 200;
     const TAMANHO_MODAL_ETIQUETA = 40;
@@ -34,6 +35,7 @@ class ModelLoja implements JsonSerializable {
 
     private $id;
     private $nome = self::NOME_PADRAO;
+    private $siglaPersonalizada;
     private $localizacao;
     private $logo;
     private $corPrincipal = self::COR_PADRAO;
@@ -77,6 +79,15 @@ class ModelLoja implements JsonSerializable {
 
     public function setNome($nome) {
         $this->nome = $nome;
+        return $this;
+    }
+
+    public function getSiglaPersonalizada() {
+        return $this->siglaPersonalizada;
+    }
+
+    public function setSiglaPersonalizada($siglaPersonalizada) {
+        $this->siglaPersonalizada = $siglaPersonalizada;
         return $this;
     }
 
@@ -334,9 +345,12 @@ class ModelLoja implements JsonSerializable {
     }
 
     /**
-     * Marca usada quando não há logo: as duas primeiras letras do nome e um ponto ("In.").
+     * Marca usada quando não há logo: a sigla cadastrada ou, sem ela, as duas primeiras letras do nome e um ponto ("Lu.").
      */
     public function getSigla() {
+        if ($this->siglaPersonalizada !== null && $this->siglaPersonalizada !== "") {
+            return $this->siglaPersonalizada;
+        }
         return mb_substr((string) $this->nome, 0, 2) . ".";
     }
 
@@ -387,7 +401,7 @@ class ModelLoja implements JsonSerializable {
     }
 
     /**
-     * Formato da API: {id, nome, sigla, localizacao, logo (endereço ou null), corPrincipal, filtroBusca, filtroTamanho,
+     * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), localizacao, logo (endereço ou null), corPrincipal, filtroBusca, filtroTamanho,
      * filtroModelo, filtroCor, whatsapp (só dígitos ou null), mensagemWhatsapp, mensagemProduto, modal* (sim/não de cada
      * informação do modal do produto) e modalTexto* (frases fixas do modal)}.
      */
@@ -397,6 +411,7 @@ class ModelLoja implements JsonSerializable {
             "id" => (int) $this->id,
             "nome" => $this->nome,
             "sigla" => $this->getSigla(),
+            "siglaPersonalizada" => $this->siglaPersonalizada,
             "localizacao" => $this->localizacao,
             "logo" => $this->getUrlLogo(),
             "corPrincipal" => $this->getCorSegura(),

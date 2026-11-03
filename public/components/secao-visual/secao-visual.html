@@ -15,9 +15,15 @@
         <div class="col-lg-6">
           <div class="banner-grupo">
             <div class="row g-3">
-              <div class="col-12">
+              <div class="col-sm-8">
                 <label class="form-label" for="lojaNome">Nome da loja *</label>
                 <input id="lojaNome" class="form-control" maxlength="{{ $ctrl.limites.nome }}" required ng-model="$ctrl.dadosLoja.nome">
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label" for="lojaSigla">Sigla</label>
+                <input id="lojaSigla" class="form-control" maxlength="{{ $ctrl.limites.sigla }}" placeholder="{{ $ctrl.getSiglaAutomatica() }}"
+                       ng-model="$ctrl.dadosLoja.sigla">
+                <div class="form-text">Aparece sem logo. Em branco: {{ $ctrl.getSiglaAutomatica() }}</div>
               </div>
               <div class="col-12">
                 <label class="form-label" for="lojaLocalizacao">Localização</label>
@@ -38,7 +44,7 @@
                   <button type="button" class="btn btn-sm btn-icon-perigo loja-remover-logo" title="Excluir" aria-label="Excluir logo"
                           ng-if="$ctrl.getLogoPreview()" ng-click="$ctrl.removerLogo()"><i class="bi bi-trash"></i></button>
                 </div>
-                <div class="form-text">JPG, PNG ou WEBP até 5 MB. A logo mantém a proporção original; sem logo, aparecem as iniciais do nome.</div>
+                <div class="form-text">JPG, PNG ou WEBP até 5 MB. A logo mantém a proporção original; sem logo, aparece a sigla.</div>
               </div>
             </div>
           </div>
@@ -304,17 +310,19 @@
       </div>
 
       <div class="banner-grupo mt-3" ng-class="{ 'filtro-opcao-ativa': $ctrl.modal.botao }">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <label class="form-label m-0" for="modalMensagemProduto">Mensagem enviada pelo botão do WhatsApp *</label>
-          <button type="button" class="btn btn-link btn-sm p-0" ng-click="$ctrl.inserirVariavelProduto()" ng-disabled="!$ctrl.modal.botao">
-            <i class="bi bi-plus-lg me-1"></i>Inserir {{ $ctrl.lojaService.variavelProduto }}
-          </button>
-        </div>
+        <label class="form-label" for="modalMensagemProduto">Mensagem enviada pelo botão do WhatsApp *</label>
         <input id="modalMensagemProduto" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
                ng-model="$ctrl.modal.mensagemProduto" ng-change="$ctrl.atualizarModal()" ng-disabled="!$ctrl.modal.botao">
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+          <span class="small text-secondary">Inserir variável:</span>
+          <button type="button" class="variavel-mensagem" ng-repeat="v in $ctrl.lojaService.variaveisMensagem track by v.campo"
+                  title="{{ v.descricao }}" aria-label="Inserir {{ v.variavel }} ({{ v.descricao }})"
+                  ng-click="$ctrl.inserirVariavel(v.variavel)" ng-disabled="!$ctrl.modal.botao">{{ v.variavel }}</button>
+          <span class="small text-secondary ms-auto">{{ ($ctrl.modal.mensagemProduto || '').length }}/{{ $ctrl.limites.mensagem }}</span>
+        </div>
         <div class="form-text">
-          Use <code>{{ $ctrl.lojaService.variavelProduto }}</code> onde o nome do produto deve entrar; a cor e o tamanho escolhidos vão no fim.
-          {{ ($ctrl.modal.mensagemProduto || '').length }}/{{ $ctrl.limites.mensagem }}
+          Cada variável vira o dado do produto consultado. Se a cor ou o tamanho ainda não foram escolhidos (ou o produto não
+          tem modelagem), o trecho entre vírgulas com a variável sai da mensagem.
         </div>
         <div class="small mt-2"><span class="text-secondary">Exemplo:</span> <em>{{ $ctrl.exemploMensagem }}</em></div>
       </div>

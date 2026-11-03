@@ -1,37 +1,38 @@
 <?php
 
 /**
- * Ponto de entrada único da aplicação: configura o ambiente e processa a rota pedida.
+ * Ponto de entrada único da aplicação: só chama as classes que configuram o ambiente e processa a rota pedida.
  * @author Walter Felipe Bachmann
  * @since 27/10/2026
  */
 
+// Classe que configura o ambiente (buffer de saída, fuso horário e servidor local).
+use Utils\Ambiente;
+// Classe que controla a sessão do usuário.
 use Utils\Sessao;
+// Classe que captura avisos, exceções e erros fatais.
 use Utils\TratamentoErro;
 
-// Servidor embutido (php -S localhost:8080 index.php): serve direto só os arquivos de public/, como o .htaccess no Apache.
-if (PHP_SAPI === "cli-server") {
-    $caminhoUrl = parse_url((string) $_SERVER["REQUEST_URI"], PHP_URL_PATH);
-    $pastaPublica = realpath(__DIR__ . "/public");
-    $arquivoUrl = false;
-    if (is_string($caminhoUrl)) {
-        $arquivoUrl = realpath(__DIR__ . rawurldecode($caminhoUrl));
-    }
-    if ($arquivoUrl !== false && is_file($arquivoUrl) && str_starts_with($arquivoUrl, $pastaPublica . DIRECTORY_SEPARATOR)
-            && strtolower(pathinfo($arquivoUrl, PATHINFO_EXTENSION)) !== "php") {
-        return false;
-    }
+// Carrega as constantes de configuração do site (banco, fuso, e-mail...).
+require_once "config.php";
+// Carrega a classe que inclui os arquivos das classes pelo namespace.
+require_once "autoloader.php";
+
+// Registra o carregamento automático das classes.
+Autoloader::registrar();
+
+// No servidor embutido do PHP, deixa o próprio servidor entregar os arquivos de public/ (o return precisa ficar aqui).
+if (Ambiente::isArquivoPublico()) {
+    // Encerra o script sem resposta da aplicação: o servidor embutido entrega o arquivo pedido.
+    return false;
 }
 
-// Buffer de saída: em caso de erro, o TratamentoErro descarta a saída parcial e responde do zero.
-ob_start();
-
-require_once __DIR__ . "/config.php";
-require_once __DIR__ . "/autoloader.php";
-
-date_default_timezone_set(TIMEZONE);
-Autoloader::registrar();
+// Liga o buffer de saída e define o fuso horário.
+Ambiente::configurar();
+// Registra os tratadores globais de erro.
 TratamentoErro::registrar();
+// Retoma a sessão se o navegador mandou o cookie.
 Sessao::retomar();
 
-require_once __DIR__ . "/web.php";
+// Declara as rotas e processa a requisição.
+require_once "web.php";

@@ -29,11 +29,12 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST multipart (nome, localizacao, cor_principal, logo? arquivo, remover_logo?): grava a loja; cria o registro se não existe.
+     * POST multipart (nome, sigla?, localizacao, cor_principal, logo? arquivo, remover_logo?): grava a loja; cria o registro se não existe.
      * A logo antiga só é apagada depois de gravar; se a gravação falhar, a nova é apagada.
      */
     public function salvar() {
         $nome = $this->getTexto("nome");
+        $sigla = $this->getTexto("sigla");
         $localizacao = $this->getTexto("localizacao");
         $cor = $this->getTexto("cor_principal");
         $removerLogo = $this->getBooleano("remover_logo") === true;
@@ -41,6 +42,7 @@ class ControllerLoja extends ControllerPadrao {
 
         $validate = new Validate();
         $validate->required("nome", $nome)->max("nome", $nome, ModelLoja::TAMANHO_NOME);
+        $validate->max("sigla", $sigla, ModelLoja::TAMANHO_SIGLA);
         $validate->max("localizacao", $localizacao, ModelLoja::TAMANHO_LOCALIZACAO);
         $validate->required("cor_principal", $cor)->hexadecimal("cor_principal", $cor);
         if (count($arquivos) > 1) {
@@ -72,6 +74,7 @@ class ControllerLoja extends ControllerPadrao {
             $loja->setLogo(null);
         }
         $loja->setNome($nome);
+        $loja->setSiglaPersonalizada($sigla);
         $loja->setLocalizacao($localizacao);
         $loja->setCorPrincipal(strtolower($cor));
 
@@ -173,8 +176,8 @@ class ControllerLoja extends ControllerPadrao {
 
     /**
      * POST (imagens, preco, oferta, sku, modelo, descricao, cores, tamanhos, disponibilidade, etiqueta, aviso, botao: sim/não;
-     * texto_etiqueta, texto_oferta, texto_aviso, texto_botao; mensagem_produto, a frase enviada pelo botão do WhatsApp, em que
-     * {produto} vira o nome do produto): o que o modal do produto mostra; cria o registro se não existe.
+     * texto_etiqueta, texto_oferta, texto_aviso, texto_botao; mensagem_produto, a frase enviada pelo botão do WhatsApp, com as
+     * variáveis {produto}, {cor}, {tamanho} e {modelo}): o que o modal do produto mostra; cria o registro se não existe.
      */
     public function salvarModal() {
         $validate = new Validate();

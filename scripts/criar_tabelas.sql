@@ -168,16 +168,18 @@ CREATE TABLE banner (
     CONSTRAINT ck_banner_tamanho_texto CHECK (tamanho_texto BETWEEN 12 AND 32)
 ) ENGINE=InnoDB;
 
--- Dados da loja (registro único): nome, localização (rodapé), logo (nome do arquivo enviado; sem logo, usa as iniciais)
+-- Dados da loja (registro único): nome, sigla (mostrada sem logo; vazia, usa as duas primeiras letras do nome), localização
+-- (rodapé), logo (nome do arquivo enviado)
 -- e cor principal (botões, links, destaques; os tons derivados saem dela no CSS)
 -- Filtros exibidos no catálogo (busca, tamanho, modelagem e cor): 0 oculto, 1 visível
 -- WhatsApp: celular só com dígitos (DDI + DDD + número; sem número o botão avisa que está indisponível), frase do botão
--- flutuante e mensagem do botão do modal do produto ({produto} vira o nome; a cor e o tamanho escolhidos entram no fim)
+-- flutuante e mensagem do botão do modal do produto (variáveis {produto}, {cor}, {tamanho} e {modelo})
 -- Modal do produto no catálogo: modal_* liga (1) ou desliga (0) cada informação; modal_texto_* são as frases fixas
 
 CREATE TABLE loja (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(40) NOT NULL,
+    sigla VARCHAR(4) NULL,
     localizacao VARCHAR(60) NULL,
     logo VARCHAR(40) NULL,
     cor_principal CHAR(7) NOT NULL DEFAULT '#e8620f',
@@ -187,7 +189,7 @@ CREATE TABLE loja (
     filtro_cor TINYINT NOT NULL DEFAULT 0,
     whatsapp VARCHAR(13) NULL,
     mensagem_whatsapp VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho uma dúvida sobre as camisetas.',
-    mensagem_produto VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho interesse no produto {produto}.',
+    mensagem_produto VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.',
     modal_imagens TINYINT NOT NULL DEFAULT 1,
     modal_preco TINYINT NOT NULL DEFAULT 1,
     modal_oferta TINYINT NOT NULL DEFAULT 1,

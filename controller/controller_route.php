@@ -35,7 +35,7 @@ class ControllerRoute {
     }
 
     /**
-     * Registra uma rota GET da API, que chama $controller->$method().
+     * Registra uma rota GET da API, que chama $controller->$method(); $controller é o nome completo da classe em texto ("Controller\ControllerCor").
      */
     public function get($caminho, $controller, $method) {
         $route = $this->criarRoute(Route::TYPE_GET, $caminho);
@@ -45,7 +45,7 @@ class ControllerRoute {
     }
 
     /**
-     * Registra uma rota POST da API, que chama $controller->$method(); exige token CSRF.
+     * Registra uma rota POST da API, que chama $controller->$method(); exige token CSRF. $controller é o nome completo da classe em texto.
      */
     public function post($caminho, $controller, $method) {
         $route = $this->criarRoute(Route::TYPE_POST, $caminho);
@@ -186,7 +186,8 @@ class ControllerRoute {
     }
 
     /**
-     * Instancia o controller da rota e chama o método; rota mal configurada vai para o Log.
+     * Instancia o controller da rota (nome completo da classe em texto) e chama o método; rota mal configurada vai para
+     * o Log. O nome vem só do web.php, nunca da requisição.
      */
     private function processController($route) {
         $classe = $route->getController();

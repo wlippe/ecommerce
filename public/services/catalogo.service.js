@@ -62,6 +62,25 @@
     }
 
     // Modelagens dos produtos com estoque, em ordem alfabética (produto sem modelagem fica de fora).
+    // Tamanhos que o produto tem (grade); sem grade na resposta, todos os cadastrados.
+    gradeDoProduto(produto, todos) {
+      if (produto && Array.isArray(produto.tamanhos)) {
+        return produto.tamanhos;
+      }
+      return todos || [];
+    }
+
+    // Tamanhos do filtro da vitrine: só os que aparecem na grade de algum produto, na ordem dos cadastrados.
+    tamanhosDoCatalogo(lista, todos) {
+      const vistos = {};
+      lista.forEach((produto) => {
+        this.gradeDoProduto(produto, todos).forEach((nome) => {
+          vistos[nome] = true;
+        });
+      });
+      return (todos || []).filter((nome) => vistos[nome]);
+    }
+
     modelosDoCatalogo(lista) {
       const vistos = {};
       lista.forEach((produto) => {
