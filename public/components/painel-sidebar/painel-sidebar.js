@@ -2,7 +2,7 @@
   'use strict';
 
   angular
-    .module('luci.painel-sidebar', [])
+    .module('luci.painel-sidebar', ['luci.core'])
     .component('appPainelSidebar', {
       templateUrl: '/public/components/painel-sidebar/painel-sidebar.html',
       bindings: {
@@ -11,6 +11,7 @@
         usuario: '<',
         iniciais: '<',
         onIr: '&',
+        onConta: '&',
         onSair: '&'
       },
       controller: 'PainelSidebarController'
@@ -18,13 +19,18 @@
 
   class PainelSidebarController {
 
-    constructor() {
+    static get $inject() {
+      return ['LOJA'];
+    }
+
+    constructor(LOJA) {
+      this.loja = LOJA;
       this.itens = [
         { id: 'dashboard', rotulo: 'Visão geral', icone: 'bi-house-door' },
         { id: 'produtos', rotulo: 'Cadastro de produtos', icone: 'bi-box-seam' },
         { id: 'estoque', rotulo: 'Controle de estoque', icone: 'bi-boxes' },
-        { id: 'atributos', rotulo: 'Tamanhos e cores', icone: 'bi-palette2' },
-        { id: 'conta', rotulo: 'Minha conta', icone: 'bi-person-gear' }
+        { id: 'atributos', rotulo: 'Opções de produto', icone: 'bi-palette2' },
+        { id: 'visual', rotulo: 'Visual do site', icone: 'bi-brush' }
       ];
     }
 

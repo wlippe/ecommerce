@@ -1,6 +1,6 @@
 <section class="filters" aria-label="Filtros do catálogo">
   <div class="row g-4 align-items-start">
-    <div class="col-lg-4">
+    <div class="col-lg" ng-if="$ctrl.exibir.tamanho">
       <div class="filter-label">Tamanho</div>
       <div class="chips" role="group" aria-label="Filtrar por tamanho">
         <button type="button" class="chip"
@@ -8,6 +8,31 @@
                 ng-class="{active: $ctrl.tamanhoAtivo(tam)}"
                 aria-pressed="{{ $ctrl.tamanhoAtivo(tam) }}"
                 ng-click="$ctrl.onTamanho({tamanho: tam})">{{ tam || 'Todos' }}</button>
+      </div>
+    </div>
+
+    <div class="col-lg" ng-if="$ctrl.exibir.modelo">
+      <div class="filter-label">Modelagem</div>
+      <div class="chips" role="group" aria-label="Filtrar por modelagem">
+        <button type="button" class="chip"
+                ng-repeat="modelo in $ctrl.opcoesModelo track by modelo"
+                ng-class="{active: $ctrl.modeloAtivo(modelo)}"
+                aria-pressed="{{ $ctrl.modeloAtivo(modelo) }}"
+                ng-click="$ctrl.onModelo({modelo: modelo})">{{ modelo || 'Todas' }}</button>
+      </div>
+    </div>
+
+    <div class="col-lg" ng-if="$ctrl.exibir.cor">
+      <div class="filter-label">Cor</div>
+      <div class="chips" role="group" aria-label="Filtrar por cor">
+        <button type="button" class="chip"
+                ng-repeat="cor in $ctrl.cores track by cor.nome"
+                ng-class="{active: $ctrl.corAtiva(cor.nome)}"
+                aria-pressed="{{ $ctrl.corAtiva(cor.nome) }}"
+                ng-click="$ctrl.onCor({nome: cor.nome})">
+          <span class="swatch" ng-style="{ 'background-color': cor.hex }"></span>{{ cor.nome }}<i class="bi bi-check2"></i>
+        </button>
+        <span class="text-secondary small" ng-if="!$ctrl.cores.length">Nenhuma cor disponível.</span>
       </div>
     </div>
   </div>

@@ -21,11 +21,3 @@ app-filtro-tabela {
 .busca-simples {
   max-width: 220px;
 }
-
-.filtro-situacao {
-  max-width: 175px;
-}
-
-.busca-icone ~ .filtro-situacao {
-  max-width: 150px;
-}

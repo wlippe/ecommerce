@@ -1,6 +1,6 @@
 <app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.aoFechar()" tamanho="xl" rolavel="true"
            eyebrow="Catálogo" titulo="{{ $ctrl.form.id ? 'Editar produto' : 'Cadastrar produto' }}"
-           descricao="{{ $ctrl.form.id ? 'Dados básicos do produto exibidos na loja.' : 'Dados do produto, modelagem e galeria de imagens.' }}">
+           descricao="Dados do produto, modelagem e galeria de imagens.">
 
   <form id="formProduto" ng-submit="$ctrl.enviar()">
     <div class="form-section">
@@ -53,11 +53,11 @@
       </div>
     </div>
 
-    <div class="form-section" ng-if="!$ctrl.form.id">
+    <div class="form-section">
       <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
         <div>
           <h3 class="form-section-title">Galeria de imagens</h3>
-          <div class="form-section-help">Selecione várias imagens, visualize as miniaturas, remova fotos e escolha a capa.</div>
+          <div class="form-section-help">Adicione, exclua e escolha a imagem de capa. As mudanças valem ao salvar.</div>
         </div>
         <app-status tipo="orange" class="contagem-imagens">{{ $ctrl.imagens.length }} {{ $ctrl.imagens.length === 1 ? 'imagem' : 'imagens' }}</app-status>
       </div>
@@ -66,12 +66,12 @@
     </div>
 
     <div class="alert mb-0 alerta-info">
-      <i class="bi bi-info-circle me-2"></i><span ng-if="$ctrl.form.id">As imagens não são alteradas aqui. </span>As quantidades por cor e tamanho são lançadas em Controle de estoque, pela movimentação de entrada.
+      <i class="bi bi-info-circle me-2"></i>As quantidades por cor e tamanho são lançadas em Controle de estoque, pela movimentação de entrada.
     </div>
   </form>
 
   <modal-rodape>
     <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Cancelar</button>
-    <button type="submit" form="formProduto" class="btn btn-accent" ng-disabled="$ctrl.salvando"><i class="bi bi-check2 me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : ($ctrl.form.id ? 'Salvar alterações' : 'Salvar produto') }}</button>
+    <button type="submit" form="formProduto" class="btn btn-accent" ng-disabled="$ctrl.salvando"><i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}</button>
   </modal-rodape>
 </app-modal>

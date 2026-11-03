@@ -2,7 +2,7 @@
   'use strict';
 
   angular
-    .module('luci.erro-pagina', [])
+    .module('luci.erro-pagina', ['luci.core'])
     .component('appErroPagina', {
       templateUrl: '/public/components/erro-pagina/erro-pagina.html',
       bindings: {
@@ -16,6 +16,14 @@
     });
 
   class ErroPaginaController {
+
+    static get $inject() {
+      return ['LOJA'];
+    }
+
+    constructor(LOJA) {
+      this.loja = LOJA;
+    }
 
     $onInit() {
       this.linkHref = this.linkHref || '/';

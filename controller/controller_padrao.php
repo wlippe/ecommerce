@@ -68,6 +68,13 @@ abstract class ControllerPadrao {
     }
 
     /**
+     * Parâmetro do corpo com vários valores (campo[] do formulário) como lista de textos limpos.
+     */
+    protected function getListaTexto($nome) {
+        return Sanitizacao::listaTexto($this->request->getParametro($nome));
+    }
+
+    /**
      * Parâmetro da query string (?nome=valor) como texto limpo, ou null.
      */
     protected function getQueryTexto($nome) {

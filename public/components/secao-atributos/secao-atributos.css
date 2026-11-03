@@ -2,12 +2,23 @@ app-secao-atributos {
   display: block;
 }
 
-.icone-orange {
+.btn-gerenciar {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
   color: var(--orange-d);
+  font-size: 15px;
+  transition: .15s;
 }
 
-.icone-peach {
-  color: var(--peach-d);
+.btn-gerenciar:hover {
+  background: var(--orange);
+  border-color: transparent;
+  color: var(--orange-ink);
 }
 
 .alerta-info {

@@ -15,7 +15,6 @@ app-produto-modal .modal-header {
 }
 
 .detail-img {
-  background: var(--orange);
   height: 100%;
   min-height: 380px;
 }
@@ -57,8 +56,8 @@ app-produto-modal .modal-header {
 }
 
 .tag-oferta {
-  background: var(--peach);
-  color: var(--peach-d);
+  background: var(--orange);
+  color: var(--orange-ink);
 }
 
 .opt-btn {
@@ -92,20 +91,32 @@ app-produto-modal .modal-header {
   cursor: not-allowed;
 }
 
+/* As variáveis do Bootstrap mantêm o verde em todos os estados (hover, foco e clique). */
 .btn-whats {
-  background: #25d366;
-  color: #fff;
+  --bs-btn-bg: #25d366;
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: #25d366;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: #25d366;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-focus-box-shadow: 0 0 0 .25rem rgba(37, 211, 102, .35);
   border: 0;
   border-radius: 16px;
   padding: .95rem;
   font-weight: 700;
-  transition: transform .15s, filter .15s;
+  transition: transform .15s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.btn-whats:hover {
-  color: #fff;
-  filter: brightness(.96);
-  transform: translateY(-2px);
+.btn-whats:hover,
+.btn-whats:focus-visible {
+  transform: scale(1.03);
+}
+
+.btn-whats:active {
+  transform: scale(.96);
+  transition-duration: .08s;
 }
 
 .info-box {

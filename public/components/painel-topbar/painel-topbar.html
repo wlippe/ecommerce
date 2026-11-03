@@ -5,7 +5,6 @@
   </div>
   <div class="top-actions">
     <span class="d-none d-sm-inline text-secondary data-atual">{{ $ctrl.data }}</span>
-    <button type="button" class="icon-btn" aria-label="Notificações" title="Notificações"><i class="bi bi-bell"></i></button>
-    <div class="avatar avatar-sm">{{ $ctrl.iniciais }}</div>
+    <button type="button" class="avatar avatar-sm avatar-botao" title="Minha conta" aria-label="Minha conta" ng-click="$ctrl.onConta()">{{ $ctrl.iniciais }}</button>
   </div>
 </header>

@@ -1,14 +1,16 @@
 (() => {
   'use strict';
 
-  // <app-secao-conta usuario="..." on-salvar-nome="fn(nome)" on-salvar-senha="fn(senhas)">: nome e senha do usuário logado.
-  // Os eventos devolvem a promessa da gravação; o formulário só é limpo quando ela dá certo.
+  // <app-secao-conta aberto="..." usuario="..." on-fechar on-salvar-nome="fn(nome)" on-salvar-senha="fn(senhas)">: modal "Minha conta"
+  // (nome e senha do usuário logado). Os eventos devolvem a promessa da gravação; o formulário só é limpo quando ela dá certo.
   angular
-    .module('luci.secao-conta', [])
+    .module('luci.secao-conta', ['luci.modal'])
     .component('appSecaoConta', {
       templateUrl: '/public/components/secao-conta/secao-conta.html',
       bindings: {
+        aberto: '<',
         usuario: '<',
+        onFechar: '&',
         onSalvarNome: '&',
         onSalvarSenha: '&'
       },
@@ -33,6 +35,13 @@
       if (mudancas.usuario) {
         this.nome = (this.usuario && this.usuario.nome) || '';
       }
+    }
+
+    // Ao fechar, descarta o que não foi salvo: senhas digitadas e nome alterado.
+    aoFechar() {
+      this.limparSenhas();
+      this.nome = (this.usuario && this.usuario.nome) || '';
+      this.onFechar();
     }
 
     limparSenhas() {

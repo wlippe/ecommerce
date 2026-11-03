@@ -1,4 +1,5 @@
-<nav class="d-flex justify-content-center mt-5" aria-label="Paginação do catálogo" ng-if="$ctrl.total > 1">
+<nav class="d-flex justify-content-center" ng-class="$ctrl.compacta === 'true' ? 'mt-3' : 'mt-5'"
+     aria-label="{{ $ctrl.rotulo || 'Paginação' }}" ng-if="$ctrl.total > 1">
   <ul class="pagination mb-0">
     <li class="page-item" ng-class="{disabled: $ctrl.pagina === 1}">
       <button type="button" class="page-link" aria-label="Página anterior"

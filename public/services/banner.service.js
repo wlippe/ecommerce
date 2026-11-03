@@ -1,0 +1,103 @@
+(() => {
+  'use strict';
+
+  // Banner da vitrine: leitura no catálogo, edição no painel e os estilos (fundo e letras) usados pelos dois.
+  const PADRAO = {
+    etiqueta: 'Catálogo',
+    titulo: 'Camisetas para todos os dias',
+    texto: 'Modelos essenciais, cores suaves e tamanhos para você escolher com calma.',
+    exibir: true,
+    corInicial: '#ffe4d1',
+    corFinal: '#ffdfeb',
+    altura: 200,
+    tamanhoEtiqueta: 11,
+    tamanhoTitulo: 45,
+    tamanhoTexto: 16,
+    negritoEtiqueta: true,
+    negritoTitulo: true,
+    negritoTexto: false,
+    italicoEtiqueta: false,
+    italicoTitulo: false,
+    italicoTexto: false
+  };
+
+  // Peso de cada texto quando está em negrito (o mesmo do CSS original do banner).
+  const PESOS = { Etiqueta: 700, Titulo: 800, Texto: 700 };
+
+  // Faixas em pixels, as mesmas do ModelBanner.
+  const ALTURA = { minimo: 100, maximo: 600 };
+
+  const FONTES = {
+    tamanhoEtiqueta: { minimo: 9, maximo: 24 },
+    tamanhoTitulo: { minimo: 20, maximo: 72 },
+    tamanhoTexto: { minimo: 12, maximo: 32 }
+  };
+
+  class BannerService {
+
+    static get $inject() {
+      return ['ApiService'];
+    }
+
+    constructor(ApiService) {
+      this.api = ApiService;
+      this.padrao = PADRAO;
+      this.fontes = FONTES;
+      this.altura = ALTURA;
+    }
+
+    obter() {
+      return this.api.get('/api/banner');
+    }
+
+    salvar(banner) {
+      return this.api.post('/api/banner/salvar', {
+        etiqueta: banner.etiqueta,
+        titulo: banner.titulo,
+        texto: banner.texto,
+        exibir: banner.exibir,
+        cor_inicial: banner.corInicial,
+        cor_final: banner.corFinal,
+        altura: banner.altura,
+        tamanho_etiqueta: banner.tamanhoEtiqueta,
+        tamanho_titulo: banner.tamanhoTitulo,
+        tamanho_texto: banner.tamanhoTexto,
+        negrito_etiqueta: banner.negritoEtiqueta,
+        negrito_titulo: banner.negritoTitulo,
+        negrito_texto: banner.negritoTexto,
+        italico_etiqueta: banner.italicoEtiqueta,
+        italico_titulo: banner.italicoTitulo,
+        italico_texto: banner.italicoTexto
+      });
+    }
+
+    // A altura é fixa; a diretiva banner-ajustado reduz --escala-banner quando o texto não cabe.
+    // O título também encolhe em telas estreitas (9vw).
+    estilos(banner) {
+      const dados = Object.assign({}, PADRAO, banner || {});
+      return {
+        altura: dados.altura,
+        fundo: {
+          background: 'linear-gradient(120deg, ' + dados.corInicial + ' 0%, ' + dados.corFinal + ' 100%)',
+          height: dados.altura + 'px'
+        },
+        etiqueta: this.estiloTexto(dados, 'Etiqueta', dados.tamanhoEtiqueta + 'px'),
+        titulo: this.estiloTexto(dados, 'Titulo', 'min(' + dados.tamanhoTitulo + 'px, 9vw)'),
+        texto: this.estiloTexto(dados, 'Texto', dados.tamanhoTexto + 'px')
+      };
+    }
+
+    estiloTexto(dados, campo, tamanho) {
+      return {
+        'font-size': 'calc(' + tamanho + ' * var(--escala-banner, 1))',
+        'font-weight': dados['negrito' + campo] ? PESOS[campo] : 400,
+        'font-style': dados['italico' + campo] ? 'italic' : 'normal'
+      };
+    }
+
+  }
+
+  angular
+    .module('luci.core')
+    .service('BannerService', BannerService);
+})();

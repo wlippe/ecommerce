@@ -17,7 +17,7 @@ use Utils\Validate;
 use const DIR_ROOT;
 
 /**
- * API de produtos do painel: listar, cadastrar (com imagens numa transação), alterar dados básicos e remover.
+ * API de produtos do painel: listar, cadastrar e alterar (com imagens numa transação) e remover.
  * O estoque não entra aqui: é lançado por movimentação no ControllerEstoque, que cria as variações.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
@@ -29,6 +29,7 @@ class ControllerProduto extends ControllerPadrao {
     const TAMANHO_DESCRICAO = 2000;
     const PRECO_MAXIMO = 99999999.99;
     const LIMITE_IMAGENS = 10;
+    const NOVA_IMAGEM = "nova";
     const MENSAGEM_ERRO_SALVAR = "Não foi possível salvar o produto. Tente novamente.";
 
     /**
@@ -67,7 +68,9 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * POST: altera os dados básicos do produto informado em id (variações e imagens não mudam aqui).
+     * POST multipart: altera os dados do produto informado em id. Com imagens_editadas=1, ordem_imagens[] traz a galeria
+     * final em ordem (a primeira é a capa): o nome do arquivo de uma imagem atual ou "nova" para cada arquivo de imagens[].
+     * As imagens atuais que não vierem na lista são apagadas. Variações não mudam aqui.
      */
     public function alterar() {
         $validate = new Validate();
@@ -88,11 +91,26 @@ class ControllerProduto extends ControllerPadrao {
 
         $this->aplicarModelo($produto, $validate);
         $this->validarRegras($produto, $validate);
+
+        $editarImagens = $this->getBooleano("imagens_editadas") === true;
+        $ordem = $this->getListaTexto("ordem_imagens");
+        $novas = $this->getRequest()->getArquivos("imagens");
+        $atuais = [];
+        if ($editarImagens) {
+            $atuais = $this->getMapaImagens($id);
+            if ($atuais === null) {
+                $this->responderErroInterno();
+                return;
+            }
+            $this->validarOrdemImagens($ordem, $novas, $atuais, $validate);
+            $this->validarImagens($novas, $validate);
+        }
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
             return;
         }
-        if (!$persistencia->altera($produto)) {
+
+        if (!$this->gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais)) {
             $this->responderErro(self::MENSAGEM_ERRO_SALVAR, HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }
@@ -212,6 +230,48 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
+     * Imagens atuais do produto como mapa nome do arquivo => ModelImagem, ou null se deu erro no banco.
+     */
+    private function getMapaImagens($idProduto) {
+        $persistencia = new PersistenciaImagem();
+        $imagens = $persistencia->getByProduto($idProduto);
+        if ($imagens === null) {
+            return null;
+        }
+        $mapa = [];
+        foreach ($imagens as $imagem) {
+            $mapa[$imagem->getArquivo()] = $imagem;
+        }
+        return $mapa;
+    }
+
+    /**
+     * A galeria final tem até 10 imagens, um "nova" para cada arquivo enviado e só imagens atuais deste produto, sem repetir.
+     */
+    private function validarOrdemImagens($ordem, $novas, $atuais, $validate) {
+        if (count($ordem) > self::LIMITE_IMAGENS) {
+            $validate->addError("imagens", "Cada produto pode ter no máximo " . self::LIMITE_IMAGENS . " imagens.");
+            return;
+        }
+
+        $quantidadeNovas = 0;
+        $usadas = [];
+        foreach ($ordem as $item) {
+            if ($item === self::NOVA_IMAGEM) {
+                $quantidadeNovas++;
+            } else if (!isset($atuais[$item]) || isset($usadas[$item])) {
+                $validate->addError("imagens", "A galeria de imagens mudou. Feche e abra o produto novamente.");
+                return;
+            } else {
+                $usadas[$item] = true;
+            }
+        }
+        if ($quantidadeNovas !== count($novas)) {
+            $validate->addError("imagens", "Não foi possível ler as imagens enviadas. Tente novamente.");
+        }
+    }
+
+    /**
      * Grava produto e imagens numa transação. Se algo falhar, desfaz o banco e apaga os arquivos gravados.
      */
     private function gravarProdutoComImagens($produto, $imagens) {
@@ -222,21 +282,15 @@ class ControllerProduto extends ControllerPadrao {
         $gravadas = [];
         try {
             $persistenciaProduto = new PersistenciaProduto();
-            $persistenciaImagem = new PersistenciaImagem();
             $sucesso = $persistenciaProduto->insere($produto) !== null;
 
             foreach ($imagens as $ordem => $arquivo) {
                 if ($sucesso) {
-                    $nome = Upload::salvarImagem($arquivo, $this->getDiretorioImagens());
+                    $nome = $this->salvarNovaImagem($produto->getId(), $arquivo, $ordem);
                     $sucesso = $nome !== null;
                 }
                 if ($sucesso) {
                     $gravadas[] = $nome;
-                    $imagem = new ModelImagem();
-                    $imagem->setIdProduto($produto->getId());
-                    $imagem->setArquivo($nome);
-                    $imagem->setOrdem($ordem);
-                    $sucesso = $persistenciaImagem->insere($imagem) !== null;
                 }
             }
 
@@ -247,11 +301,95 @@ class ControllerProduto extends ControllerPadrao {
             Log::erro("Erro ao cadastrar produto", $ex);
         }
 
+        $this->desfazerGravacao($gravadas);
+        return false;
+    }
+
+    /**
+     * Grava os dados do produto e, se a galeria foi editada, aplica a nova ordem: atuais mudam de posição, novas são
+     * gravadas e as que saíram são apagadas do banco. Os arquivos das que saíram só são apagados depois do commit.
+     */
+    private function gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais) {
+        if (!Conexao::iniciarTransacao()) {
+            return false;
+        }
+
+        $gravadas = [];
+        $removidas = [];
+        try {
+            $persistenciaProduto = new PersistenciaProduto();
+            $persistenciaImagem = new PersistenciaImagem();
+            $sucesso = $persistenciaProduto->altera($produto);
+
+            if ($editarImagens) {
+                $mantidas = [];
+                $indiceNova = 0;
+                foreach ($ordem as $posicao => $item) {
+                    if ($sucesso && $item === self::NOVA_IMAGEM) {
+                        $nome = $this->salvarNovaImagem($produto->getId(), $novas[$indiceNova], $posicao);
+                        $indiceNova++;
+                        $sucesso = $nome !== null;
+                        if ($sucesso) {
+                            $gravadas[] = $nome;
+                        }
+                    } else if ($sucesso) {
+                        $imagem = $atuais[$item];
+                        $imagem->setOrdem($posicao);
+                        $sucesso = $persistenciaImagem->altera($imagem);
+                        $mantidas[$item] = true;
+                    }
+                }
+                foreach ($atuais as $arquivo => $imagem) {
+                    if ($sucesso && !isset($mantidas[$arquivo])) {
+                        $sucesso = $persistenciaImagem->delete($imagem);
+                        $removidas[] = $arquivo;
+                    }
+                }
+            }
+
+            if ($sucesso && Conexao::confirmarTransacao()) {
+                foreach ($removidas as $nome) {
+                    Upload::remover($this->getDiretorioImagens(), $nome);
+                }
+                return true;
+            }
+        } catch (Throwable $ex) {
+            Log::erro("Erro ao alterar produto", $ex);
+        }
+
+        $this->desfazerGravacao($gravadas);
+        return false;
+    }
+
+    /**
+     * Grava o arquivo na pasta e a linha na tabela imagem; devolve o nome gerado ou null (sem deixar arquivo solto).
+     */
+    private function salvarNovaImagem($idProduto, $arquivo, $ordem) {
+        $nome = Upload::salvarImagem($arquivo, $this->getDiretorioImagens());
+        if ($nome === null) {
+            return null;
+        }
+
+        $imagem = new ModelImagem();
+        $imagem->setIdProduto($idProduto);
+        $imagem->setArquivo($nome);
+        $imagem->setOrdem($ordem);
+        $persistencia = new PersistenciaImagem();
+        if ($persistencia->insere($imagem) === null) {
+            Upload::remover($this->getDiretorioImagens(), $nome);
+            return null;
+        }
+        return $nome;
+    }
+
+    /**
+     * Desfaz a transação e apaga os arquivos gravados nela.
+     */
+    private function desfazerGravacao($gravadas) {
         Conexao::desfazerTransacao();
         foreach ($gravadas as $nome) {
             Upload::remover($this->getDiretorioImagens(), $nome);
         }
-        return false;
     }
 
     /**

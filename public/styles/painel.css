@@ -82,8 +82,8 @@ a {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--peach);
-  color: var(--peach-d);
+  background: var(--orange);
+  color: var(--orange-ink);
   font-weight: 800;
   font-size: 12px;
 }
@@ -91,6 +91,15 @@ a {
 .avatar-sm {
   width: 34px;
   height: 34px;
+}
+
+.avatar-botao {
+  border: 0;
+  transition: box-shadow .15s;
+}
+
+.avatar-botao:hover {
+  box-shadow: 0 0 0 3px var(--orange);
 }
 
 .form-label {
@@ -136,6 +145,30 @@ a {
   font-weight: 700;
   padding: 13px 10px;
   white-space: nowrap;
+}
+
+/* Cabeçalho ordenável: o botão herda o estilo do th. */
+.table thead th .ordenar {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.table thead th .ordenar:hover,
+.table thead th[aria-sort="ascending"] .ordenar,
+.table thead th[aria-sort="descending"] .ordenar {
+  color: var(--orange-d);
+}
+
+.table thead th .ordenar .bi {
+  font-size: 9px;
 }
 
 .table tbody td {

@@ -1,5 +1,6 @@
-# Ignorar a pasta das imagens enviadas dos produtos
+# Imagens enviadas (produtos e logo da loja)
 public/uploads/produto/
+public/uploads/logo/
 
 # Logs da aplicação
 logs/*

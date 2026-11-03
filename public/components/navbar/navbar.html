@@ -1,9 +1,16 @@
 <nav class="navbar" ng-class="{'navbar-admin': $ctrl.admin}">
   <div class="container py-1 gap-3">
 
-    <a class="navbar-brand d-flex align-items-center gap-3 m-0" href="/" aria-label="Veste, página inicial" ng-if="!$ctrl.admin">
-      <span class="brand-mark">In.</span><span class="brand-name">Incamtum</span>
+    <a class="navbar-brand d-flex align-items-center gap-3 m-0" href="/" aria-label="{{ $ctrl.loja.nome }}, página inicial" ng-if="!$ctrl.admin">
+      <span class="brand-mark" ng-class="{ 'brand-mark-logo': $ctrl.loja.logo }"><img ng-if="$ctrl.loja.logo" ng-src="{{ $ctrl.loja.logo }}" alt=""><span ng-if="!$ctrl.loja.logo">{{ $ctrl.loja.sigla }}</span></span>
+      <span class="brand-name">{{ $ctrl.loja.nome }}</span>
     </a>
+
+    <form class="search-wrap ms-auto" role="search" ng-if="!$ctrl.admin && $ctrl.loja.filtros.busca" ng-submit="$ctrl.alterou()">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input type="search" class="form-control search-input" placeholder="Buscar camisetas" aria-label="Buscar camisetas"
+             ng-model="$ctrl.valor" ng-change="$ctrl.alterou()" ng-model-options="{ debounce: 250 }">
+    </form>
 
     <a class="back-link" ng-href="{{ $ctrl.voltarHref || '/' }}" ng-if="$ctrl.admin">
       <i class="bi bi-arrow-left"></i>

@@ -4,9 +4,14 @@ app-hero {
 
 .hero {
   margin-top: 1.5rem;
-  padding: 2.2rem clamp(1.4rem, 4vw, 3rem);
+  /* Altura fixa (configurada no painel): as letras encolhem para caber (diretiva banner-ajustado). */
+  padding: .9rem clamp(1.4rem, 4vw, 3rem);
+  overflow: hidden;
   border-radius: 28px;
   background: var(--gradient);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .hero h1 {

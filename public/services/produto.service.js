@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // Produtos do painel: listagem com situação do estoque, cadastro (com imagens) e alteração.
+  // Produtos do painel: listagem com situação do estoque, cadastro e alteração (com a galeria de imagens; a primeira é a capa).
   class ProdutoService {
 
     static get $inject() {
@@ -18,6 +18,29 @@
     }
 
     cadastrar(produto) {
+      const formulario = this.montarFormulario(produto);
+      (produto.imagens || []).forEach((imagem) => formulario.append('imagens[]', imagem.file));
+      return this.api.postArquivos('/api/produtos/cadastrar', formulario);
+    }
+
+    // Todos os campos vão, pois o servidor regrava a linha inteira. ordem_imagens[] é a galeria final: o nome do arquivo
+    // de cada imagem já salva ou "nova" para cada arquivo enviado em imagens[], na mesma ordem.
+    alterar(produto) {
+      const formulario = this.montarFormulario(produto);
+      formulario.append('id', String(produto.id));
+      formulario.append('imagens_editadas', '1');
+      (produto.imagens || []).forEach((imagem) => {
+        if (imagem.file) {
+          formulario.append('ordem_imagens[]', 'nova');
+          formulario.append('imagens[]', imagem.file);
+        } else {
+          formulario.append('ordem_imagens[]', imagem.arquivo);
+        }
+      });
+      return this.api.postArquivos('/api/produtos/alterar', formulario);
+    }
+
+    montarFormulario(produto) {
       const formulario = new FormData();
       this.anexar(formulario, 'nome', produto.nome);
       this.anexar(formulario, 'sku', produto.sku);
@@ -26,23 +49,7 @@
       this.anexar(formulario, 'preco_promocional', produto.precoPromocional);
       this.anexar(formulario, 'status', produto.status);
       this.anexar(formulario, 'descricao', produto.descricao);
-
-      (produto.imagens || []).forEach((arquivo) => formulario.append('imagens[]', arquivo));
-      return this.api.postArquivos('/api/produtos/cadastrar', formulario);
-    }
-
-    // Só os dados básicos: imagens e variações não mudam por aqui. Todos os campos vão, pois o servidor regrava a linha inteira.
-    alterar(produto) {
-      return this.api.post('/api/produtos/alterar', {
-        id: produto.id,
-        nome: produto.nome,
-        sku: produto.sku,
-        modelo: produto.modelo,
-        preco: produto.preco,
-        preco_promocional: produto.precoPromocional,
-        status: produto.status,
-        descricao: produto.descricao
-      });
+      return formulario;
     }
 
     anexar(formulario, campo, valor) {

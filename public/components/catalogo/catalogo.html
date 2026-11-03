@@ -1,10 +1,11 @@
 <app-navbar termo="$ctrl.filtros.termo" on-buscar="$ctrl.buscar(termo)"></app-navbar>
 
 <main class="container">
-  <app-hero></app-hero>
+  <app-hero ng-if="$ctrl.banner && $ctrl.banner.exibir" banner="$ctrl.banner"></app-hero>
 
-  <app-filtros cores="$ctrl.coresDisponiveis" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros"
-               on-cor="$ctrl.alternarCor(nome)" on-tamanho="$ctrl.escolherTamanho(tamanho)"
+  <app-filtros ng-if="$ctrl.temFiltros()" exibir="$ctrl.exibirFiltros"
+               cores="$ctrl.coresDisponiveis" tamanhos="$ctrl.tamanhos" modelos="$ctrl.modelosDisponiveis" filtros="$ctrl.filtros"
+               on-cor="$ctrl.alternarCor(nome)" on-tamanho="$ctrl.escolherTamanho(tamanho)" on-modelo="$ctrl.escolherModelo(modelo)"
                on-limpar="$ctrl.limpar()"></app-filtros>
 
   <section id="vitrine" aria-label="Vitrine de produtos">
@@ -18,6 +19,10 @@
         <button type="button" class="tag" ng-repeat="nome in $ctrl.filtros.cores track by nome"
                 ng-click="$ctrl.alternarCor(nome)" aria-label="Remover filtro {{ nome }}">
           {{ nome }} <i class="bi bi-x"></i>
+        </button>
+        <button type="button" class="tag" ng-if="$ctrl.filtros.modelo"
+                ng-click="$ctrl.escolherModelo('')" aria-label="Remover filtro modelagem {{ $ctrl.filtros.modelo }}">
+          {{ $ctrl.filtros.modelo }} <i class="bi bi-x"></i>
         </button>
         <button type="button" class="tag" ng-if="$ctrl.filtros.tamanho"
                 ng-click="$ctrl.escolherTamanho('')" aria-label="Remover filtro tamanho {{ $ctrl.filtros.tamanho }}">
@@ -36,7 +41,7 @@
                       sugestoes="$ctrl.sugestoes" on-abrir="$ctrl.abrirProduto(produto)"
                       on-limpar="$ctrl.limpar()"></app-estado-vazio>
 
-    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação do catálogo" on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
   </section>
 </main>
 

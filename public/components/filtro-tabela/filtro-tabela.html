@@ -6,8 +6,4 @@
   </div>
   <input class="form-control busca-simples" ng-if="!$ctrl.comIcone" placeholder="{{ $ctrl.placeholder }}" aria-label="{{ $ctrl.rotuloBusca }}"
          ng-model="$ctrl.termo" ng-change="$ctrl.alterou()">
-
-  <select class="form-select filtro-situacao" aria-label="Filtrar por situação"
-          ng-model="$ctrl.situacao" ng-change="$ctrl.alterou()"
-          ng-options="o.valor as o.rotulo for o in $ctrl.opcoes"></select>
 </div>

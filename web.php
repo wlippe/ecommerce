@@ -7,11 +7,13 @@
  * @since 18/07/2023
  */
 
+use Controller\ControllerBanner;
 use Controller\ControllerCor;
 use Controller\ControllerDashboard;
 use Controller\ControllerEstoque;
 use Controller\ControllerHome;
 use Controller\ControllerLogin;
+use Controller\ControllerLoja;
 use Controller\ControllerModelo;
 use Controller\ControllerProduto;
 use Controller\ControllerRoute;
@@ -39,6 +41,15 @@ $rotas->post("/admin/redefinir-senha", ControllerSenha::class, "redefinir");
 
 // Vitrine pública
 $rotas->get("/api/catalogo/produtos", ControllerHome::class, "produtos");
+
+// Banner da vitrine: leitura pública, edição só do administrador
+$rotas->get("/api/banner", ControllerBanner::class, "obter");
+$rotas->post("/api/banner/salvar", ControllerBanner::class, "salvar")->admin();
+
+// Dados da loja (nome, localização, logo e cor principal): leitura pública, edição só do administrador
+$rotas->get("/api/loja", ControllerLoja::class, "obter");
+$rotas->post("/api/loja/salvar", ControllerLoja::class, "salvar")->admin();
+$rotas->post("/api/loja/filtros", ControllerLoja::class, "salvarFiltros")->admin();
 
 // Opções: leitura pública (filtros da vitrine), escrita só do administrador
 $rotas->get("/api/tamanhos", ControllerTamanho::class, "listar");

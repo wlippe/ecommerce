@@ -36,7 +36,7 @@
       </div>
       <div class="col-12">
         <label class="form-label" for="movObs">Observações</label>
-        <textarea id="movObs" class="form-control" rows="3" placeholder="Informações adicionais (opcional)"
+        <textarea id="movObs" class="form-control" rows="5" placeholder="Informações adicionais (opcional)"
                   ng-model="$ctrl.form.observacoes"></textarea>
       </div>
     </div>
@@ -44,6 +44,6 @@
 
   <modal-rodape>
     <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Cancelar</button>
-    <button type="submit" form="formMovimentacao" class="btn btn-accent" ng-disabled="$ctrl.salvando">{{ $ctrl.salvando ? 'Registrando…' : 'Registrar' }}</button>
+    <button type="submit" form="formMovimentacao" class="btn btn-accent" ng-disabled="$ctrl.salvando"><i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}</button>
   </modal-rodape>
 </app-modal>

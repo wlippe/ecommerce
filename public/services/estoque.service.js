@@ -3,7 +3,8 @@
 
   const LIMITE_ESTOQUE_BAIXO = 5;
 
-  // Estoque do painel: variações, movimentações, situação (Disponível / Estoque baixo / Sem estoque) e filtro das tabelas.
+  // Estoque do painel: variações, movimentações, situação (Disponível / Estoque baixo / Sem estoque) e busca, ordenação
+  // e paginação das tabelas.
   class EstoqueService {
 
     static get $inject() {
@@ -52,28 +53,57 @@
     // campoNome: 'nome' nos produtos, 'nomeProduto' nas variações.
     filtrar(lista, filtro, campoNome = 'nome') {
       const termo = this.normalizar(((filtro && filtro.termo) || '').trim());
-      const situacao = (filtro && filtro.situacao) || '';
-      return lista.filter((item) => {
-        return (!termo || this.normalizar(item[campoNome]).includes(termo)) &&
-          (!situacao || item.situacao.texto === situacao);
+      if (!termo) {
+        return lista;
+      }
+      return lista.filter((item) => this.normalizar(item[campoNome]).includes(termo));
+    }
+
+    // Cópia ordenada pelo valor que a função devolve: número como número, texto em pt-BR; vazio sempre no fim.
+    ordenar(lista, valor, crescente) {
+      const fator = crescente ? 1 : -1;
+      const vazio = (v) => v === null || v === undefined || v === '';
+      return lista.slice().sort((a, b) => {
+        const x = valor(a);
+        const y = valor(b);
+        if (vazio(x) || vazio(y)) {
+          return Number(vazio(x)) - Number(vazio(y));
+        }
+        if (typeof x === 'number' && typeof y === 'number') {
+          return (x - y) * fator;
+        }
+        return String(x).localeCompare(String(y), 'pt-BR', { numeric: true, sensitivity: 'base' }) * fator;
       });
     }
 
-    opcoesSituacaoProdutos() {
-      return this.opcoesSituacao('Todos', ['Disponíveis', 'Estoque baixo', 'Sem estoque']);
+    // Clique no cabeçalho: a mesma coluna inverte a direção; coluna nova começa crescente.
+    alternarOrdem(ordem, campo) {
+      if (ordem && ordem.campo === campo) {
+        return { campo: campo, crescente: !ordem.crescente };
+      }
+      return { campo: campo, crescente: true };
     }
 
-    opcoesSituacaoEstoque() {
-      return this.opcoesSituacao('Todas as situações', ['Disponível', 'Estoque baixo', 'Sem estoque']);
+    iconeOrdem(ordem, campo) {
+      if (!ordem || ordem.campo !== campo) {
+        return 'bi-arrow-down-up';
+      }
+      return ordem.crescente ? 'bi-caret-up-fill' : 'bi-caret-down-fill';
     }
 
-    opcoesSituacao(rotuloTodos, rotulos) {
-      return [
-        { valor: '', rotulo: rotuloTodos },
-        { valor: 'Disponível', rotulo: rotulos[0] },
-        { valor: 'Estoque baixo', rotulo: rotulos[1] },
-        { valor: 'Sem estoque', rotulo: rotulos[2] }
-      ];
+    ariaOrdem(ordem, campo) {
+      if (!ordem || ordem.campo !== campo) {
+        return 'none';
+      }
+      return ordem.crescente ? 'ascending' : 'descending';
+    }
+
+    // Recorta a página pedida (ajustada ao total) e devolve { itens, pagina, totalPaginas }.
+    paginar(lista, pagina, porPagina) {
+      const totalPaginas = Math.max(1, Math.ceil(lista.length / porPagina));
+      const atual = Math.min(Math.max(1, pagina), totalPaginas);
+      const inicio = (atual - 1) * porPagina;
+      return { itens: lista.slice(inicio, inicio + porPagina), pagina: atual, totalPaginas: totalPaginas };
     }
 
   }

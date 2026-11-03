@@ -17,10 +17,26 @@ app-whatsapp-float {
   font-size: 1.7rem;
   text-decoration: none;
   box-shadow: 0 10px 26px rgba(37, 211, 102, .35);
-  transition: transform .2s;
+  transition: transform .2s, box-shadow .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.whatsapp-float:hover,
+.whatsapp-float:focus,
+.whatsapp-float:visited {
+  background: #25d366;
+  color: #fff;
 }
 
 .whatsapp-float:hover {
-  color: #fff;
   transform: translateY(-3px) scale(1.04);
+}
+
+/* Clique: o botão "afunda" sem trocar de cor. */
+.whatsapp-float:active {
+  background: #25d366;
+  color: #fff;
+  transform: scale(.92);
+  box-shadow: 0 4px 12px rgba(37, 211, 102, .35);
+  transition-duration: .08s;
 }

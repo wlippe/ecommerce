@@ -2,10 +2,6 @@ app-modal {
   display: block;
 }
 
-.modal-admin .modal-dialog {
-  max-width: 1120px;
-}
-
 .modal-admin .modal-content {
   border: 0;
   border-radius: 24px;
@@ -25,6 +21,14 @@ app-modal {
   background: var(--bg);
   max-height: calc(100vh - 180px);
   overflow-y: auto;
+}
+
+/* Os botões ficam dentro do <modal-rodape> transcluído, então o espaço entre eles vem daqui. */
+.modal-admin .modal-footer modal-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
 }
 
 .modal-title {

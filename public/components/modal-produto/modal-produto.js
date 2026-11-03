@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  // <app-modal-produto aberto="..." produto="..." modelos="..." on-fechar on-salvar="fn(produto)" on-aviso="fn(tipo, texto)">:
+  // cadastro e edição do produto, com a galeria de imagens (a primeira é a capa).
   angular
     .module('luci.modal-produto', ['luci.modal', 'luci.status', 'luci.galeria-upload'])
     .component('appModalProduto', {
@@ -36,7 +38,7 @@
     }
 
     reiniciar() {
-      this.imagens.forEach((imagem) => URL.revokeObjectURL(imagem.url));
+      this.imagens.filter((imagem) => imagem.file).forEach((imagem) => URL.revokeObjectURL(imagem.url));
       this.form = {
         id: null,
         nome: '',
@@ -50,7 +52,7 @@
       this.imagens = [];
     }
 
-    // Edição: só os dados básicos, no mesmo formato do cadastro.
+    // Edição: os dados no mesmo formato do cadastro e as imagens já salvas, identificadas pelo nome do arquivo.
     preencher(produto) {
       this.reiniciar();
       this.form = {
@@ -63,6 +65,12 @@
         status: produto.status,
         descricao: produto.descricao || ''
       };
+      this.imagens = (produto.imagens || []).map((url, indice) => ({
+        id: 'salva-' + indice,
+        url: url,
+        arquivo: url.split('/').pop(),
+        nome: 'Imagem ' + (indice + 1)
+      }));
     }
 
     aoFechar() {
@@ -80,10 +88,7 @@
         return;
       }
       this.salvando = true;
-      const produto = Object.assign({}, this.form);
-      if (!this.form.id) {
-        produto.imagens = this.imagens.map((imagem) => imagem.file);
-      }
+      const produto = Object.assign({}, this.form, { imagens: this.imagens });
       this.$q.when(this.onSalvar({ produto: produto }))
         .catch(angular.noop)
         .finally(() => {

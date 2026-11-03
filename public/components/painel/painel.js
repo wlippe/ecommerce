@@ -5,16 +5,16 @@
     dashboard: 'Visão geral',
     produtos: 'Cadastro de produtos',
     estoque: 'Controle de estoque',
-    atributos: 'Tamanhos e cores',
-    conta: 'Minha conta'
+    atributos: 'Opções de produto',
+    visual: 'Visual do site'
   };
 
   const OPCOES = ['tamanhos', 'cores', 'modelos'];
 
   const MENSAGENS_OPCAO = {
-    tamanhos: { salvo: 'Tamanho salvo.', removido: 'Tamanho removido.' },
-    cores: { salvo: 'Cor salva.', removido: 'Cor removida.' },
-    modelos: { salvo: 'Modelagem salva.', removido: 'Modelagem removida.' }
+    tamanhos: 'Tamanhos salvos.',
+    cores: 'Cores salvas.',
+    modelos: 'Modelagens salvas.'
   };
 
   angular
@@ -27,10 +27,10 @@
   class PainelController {
 
     static get $inject() {
-      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService'];
+      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService'];
     }
 
-    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService) {
+    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService) {
       this.$location = $location;
       this.$window = $window;
       this.$q = $q;
@@ -39,6 +39,8 @@
       this.produtoService = ProdutoService;
       this.estoqueService = EstoqueService;
       this.atributoService = AtributoService;
+      this.bannerService = BannerService;
+      this.lojaService = LojaService;
 
       this.produtos = [];
       this.produtosRecentes = [];
@@ -49,6 +51,8 @@
       this.tamanhos = [];
       this.cores = [];
       this.modelos = [];
+      this.banner = null;
+      this.loja = null;
 
       this.usuario = null;
       this.iniciais = 'AD';
@@ -56,7 +60,7 @@
       this.secao = 'dashboard';
       this.titulo = SECOES.dashboard;
       this.menuAberto = false;
-      this.modais = { produto: false, estoque: false, atributos: false };
+      this.modais = { produto: false, estoque: false, tamanhos: false, modelos: false, cores: false, conta: false };
       this.produtoEmEdicao = null;
       this.variacaoEmAjuste = null;
       this.notificacao = null;
@@ -68,6 +72,12 @@
       this.lerSecao();
       this.carregarDados();
       OPCOES.forEach((tipo) => this.carregarOpcao(tipo));
+      this.bannerService.obter().then((banner) => {
+        this.banner = banner;
+      }).catch((resposta) => this.avisarErro(resposta));
+      this.lojaService.obter().then((loja) => {
+        this.loja = loja;
+      }).catch((resposta) => this.avisarErro(resposta));
       this.painelService.usuarioAtual().then((usuario) => {
         this.usuario = usuario;
         this.iniciais = this.painelService.iniciais(usuario && usuario.nome);
@@ -144,22 +154,17 @@
       this.abrirModal('estoque');
     }
 
-    // tipo: 'sucesso', 'alerta', 'erro' ou 'info' (cor do toast).
+    // tipo: 'sucesso' ou 'erro' (cor do toast).
     avisar(texto, tipo) {
-      this.notificacao = { tipo: tipo || 'info', texto: texto };
+      this.notificacao = { tipo: tipo || 'erro', texto: texto };
     }
 
-    // Dado recusado pela regra (422) ou em uso (409) é alerta; o resto é erro.
+    // O 401 já leva ao login pelo ApiService; qualquer outra falha vira toast de erro.
     avisarErro(resposta) {
-      const status = resposta && resposta.status;
-      if (status === 401) {
+      if (resposta && resposta.status === 401) {
         return;
       }
-      let tipo = 'erro';
-      if (status === 422 || status === 409) {
-        tipo = 'alerta';
-      }
-      this.avisar(this.api.mensagemErro(resposta), tipo);
+      this.avisar(this.api.mensagemErro(resposta), 'erro');
     }
 
     // As ações devolvem a promessa para o modal saber se pode limpar o formulário.
@@ -196,18 +201,52 @@
       });
     }
 
+    // O modal envia uma requisição por item; se uma falhar, a lista é recarregada com o que já foi gravado.
     salvarOpcao(tipo, item) {
-      return this.executar(this.atributoService.salvar(tipo, item), MENSAGENS_OPCAO[tipo].salvo).then(() => this.atualizarOpcao(tipo));
+      return this.executar(this.atributoService.salvar(tipo, item)).catch((resposta) => {
+        this.atualizarOpcao(tipo);
+        return this.$q.reject(resposta);
+      });
     }
 
     removerOpcao(tipo, item) {
-      return this.executar(this.atributoService.remover(tipo, item), MENSAGENS_OPCAO[tipo].removido).then(() => this.atualizarOpcao(tipo));
+      return this.executar(this.atributoService.remover(tipo, item)).catch((resposta) => {
+        this.atualizarOpcao(tipo);
+        return this.$q.reject(resposta);
+      });
+    }
+
+    concluirOpcoes(tipo) {
+      this.modais[tipo] = false;
+      this.avisar(MENSAGENS_OPCAO[tipo], 'sucesso');
+      this.atualizarOpcao(tipo);
     }
 
     // Renomear cor ou tamanho muda os nomes exibidos nos produtos e no estoque.
     atualizarOpcao(tipo) {
       this.carregarOpcao(tipo);
       this.carregarDados();
+    }
+
+    salvarBanner(banner) {
+      return this.executar(this.bannerService.salvar(banner), 'Banner salvo.').then((salvo) => {
+        this.banner = salvo;
+      });
+    }
+
+    // A página já está com os dados antigos; aplicar() troca a cor e a marca na hora, sem recarregar.
+    salvarLoja(dados) {
+      return this.executar(this.lojaService.salvar(dados), 'Identidade da loja salva.').then((loja) => {
+        this.loja = loja;
+        this.lojaService.aplicar(loja);
+      });
+    }
+
+    salvarFiltros(filtros) {
+      return this.executar(this.lojaService.salvarFiltros(filtros), 'Filtros do catálogo salvos.').then((loja) => {
+        this.loja = loja;
+        this.lojaService.aplicar(loja);
+      });
     }
 
     salvarNome(nome) {

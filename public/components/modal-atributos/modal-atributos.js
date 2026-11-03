@@ -1,20 +1,50 @@
 (() => {
   'use strict';
 
-  const COR_PADRAO = '#b9a8e8';
+  // <app-modal-atributos tipo="tamanhos|modelos|cores" aberto itens on-fechar on-salvar="fn(tipo, item)" on-remover="fn(tipo, item)" on-concluir="fn(tipo)" on-aviso>:
+  // cadastro de um tipo de opção de produto. As mudanças ficam num rascunho e só vão à API no "Salvar" do rodapé.
+  const COR_PADRAO = '#e8620f';
+
+  const TIPOS = {
+    tamanhos: {
+      titulo: 'Gerenciar tamanhos',
+      descricao: 'Tamanhos disponíveis nos produtos e nas variações de estoque.',
+      placeholder: 'Novo tamanho (ex.: PP)',
+      rotulo: 'tamanho',
+      vazio: 'Nenhum tamanho cadastrado.',
+      maximo: 6
+    },
+    modelos: {
+      titulo: 'Gerenciar modelagens',
+      descricao: 'Tipo de corte da camisa, como Oversize, T-shirt, Slim ou Regular.',
+      placeholder: 'Nova modelagem (ex.: Oversize)',
+      rotulo: 'modelagem',
+      vazio: 'Nenhuma modelagem cadastrada.',
+      maximo: 30
+    },
+    cores: {
+      titulo: 'Gerenciar cores',
+      descricao: 'Cores usadas na vitrine e no estoque.',
+      placeholder: 'Nome da cor (ex.: Azul-marinho)',
+      rotulo: 'cor',
+      vazio: 'Nenhuma cor cadastrada.',
+      maximo: 30
+    }
+  };
 
   angular
-    .module('luci.modal-atributos', ['luci.modal', 'luci.pilula'])
+    .module('luci.modal-atributos', ['luci.modal'])
     .component('appModalAtributos', {
       templateUrl: '/public/components/modal-atributos/modal-atributos.html',
       bindings: {
+        tipo: '@',
         aberto: '<',
-        tamanhos: '<',
-        modelagens: '<',
-        cores: '<',
+        itens: '<',
         onFechar: '&',
         onSalvar: '&',
-        onRemover: '&'
+        onRemover: '&',
+        onConcluir: '&',
+        onAviso: '&'
       },
       controller: 'ModalAtributosController'
     });
@@ -27,108 +57,145 @@
 
     constructor($q) {
       this.$q = $q;
-      this.novoTamanho = '';
-      this.novaModelagem = '';
-      this.novaCor = { nome: '', hex: COR_PADRAO };
-      this.cancelarEdicoes();
+      this.itens = [];
+      this.salvando = false;
+      this.iniciarRascunho();
     }
 
-    cancelarEdicoes() {
-      this.cancelarEdicaoTamanho();
-      this.cancelarEdicaoModelagem();
-      this.cancelarEdicaoCor();
+    $onInit() {
+      this.config = TIPOS[this.tipo] || TIPOS.tamanhos;
+    }
+
+    // Cada abertura parte da lista do servidor; o que for feito antes do "Salvar" é descartado ao fechar.
+    $onChanges(mudancas) {
+      if (mudancas.aberto && this.aberto) {
+        this.iniciarRascunho();
+      }
+    }
+
+    iniciarRascunho() {
+      this.rascunho = (this.itens || []).map((item) => this.montarItem(item, item.id));
+      this.originais = {};
+      this.rascunho.forEach((item) => {
+        this.originais[item.id] = item;
+      });
+      this.removidos = [];
+      this.limparNovo();
+      this.cancelarEdicao();
+    }
+
+    limparNovo() {
+      this.novo = { nome: '', hex: COR_PADRAO };
     }
 
     aoFechar() {
-      this.cancelarEdicoes();
+      this.cancelarEdicao();
       this.onFechar();
     }
 
-    // tipo é o nome da rota ('tamanhos', 'modelos', 'cores'); o painel avisa o erro e a promessa só resolve no sucesso.
-    salvar(tipo, item, aoConcluir) {
-      this.$q.when(this.onSalvar({ tipo: tipo, item: item })).then(aoConcluir).catch(angular.noop);
+    // Só a cor guarda o hex.
+    montarItem(dados, id) {
+      const item = { id: id || null, nome: (dados.nome || '').trim() };
+      if (this.tipo === 'cores') {
+        item.hex = (dados.hex || COR_PADRAO).toLowerCase();
+      }
+      return item;
     }
 
-    remover(tipo, item) {
-      this.$q.when(this.onRemover({ tipo: tipo, item: item })).catch(angular.noop);
+    isNomeRepetido(nome, indiceIgnorado) {
+      const procurado = nome.toLowerCase();
+      return this.rascunho.some((item, indice) => indice !== indiceIgnorado && item.nome.toLowerCase() === procurado);
     }
 
-    adicionarTamanho() {
-      this.salvar('tamanhos', { nome: this.novoTamanho }, () => {
-        this.novoTamanho = '';
+    validar(item, indiceIgnorado) {
+      if (!item.nome) {
+        return false;
+      }
+      if (this.isNomeRepetido(item.nome, indiceIgnorado)) {
+        this.onAviso({ tipo: 'erro', texto: 'Já existe ' + this.config.rotulo + ' com esse nome.' });
+        return false;
+      }
+      return true;
+    }
+
+    adicionar() {
+      const item = this.montarItem(this.novo);
+      if (!this.validar(item, -1)) {
+        return;
+      }
+      this.rascunho = this.rascunho.concat([item]);
+      this.limparNovo();
+    }
+
+    iniciarEdicao(indice) {
+      const item = this.rascunho[indice];
+      this.emEdicao = indice;
+      this.editado = { nome: item.nome, hex: item.hex || COR_PADRAO };
+    }
+
+    salvarEdicao(indice) {
+      const item = this.montarItem(this.editado, this.rascunho[indice].id);
+      if (!this.validar(item, indice)) {
+        return;
+      }
+      this.rascunho = this.rascunho.map((atual, i) => (i === indice ? item : atual));
+      this.cancelarEdicao();
+    }
+
+    cancelarEdicao() {
+      this.emEdicao = null;
+      this.editado = { nome: '', hex: COR_PADRAO };
+    }
+
+    remover(indice) {
+      const item = this.rascunho[indice];
+      if (item.id) {
+        this.removidos = this.removidos.concat([item]);
+      }
+      this.rascunho = this.rascunho.filter((atual, i) => i !== indice);
+      this.cancelarEdicao();
+    }
+
+    isItemAlterado(item) {
+      const original = this.originais[item.id];
+      if (!item.id || !original) {
+        return true;
+      }
+      return item.nome !== original.nome || item.hex !== original.hex;
+    }
+
+    isAlterado() {
+      return this.removidos.length > 0 || this.rascunho.some((item) => this.isItemAlterado(item));
+    }
+
+    // Exclusões primeiro (liberam nomes), depois alterações e inclusões, uma requisição por vez.
+    // Cada sucesso atualiza o rascunho: se uma falhar, o próximo "Salvar" reenvia só o que faltou.
+    salvar() {
+      if (this.salvando || !this.isAlterado()) {
+        return;
+      }
+      this.cancelarEdicao();
+      const alterados = this.rascunho.filter((item) => item.id && this.isItemAlterado(item));
+      const novos = this.rascunho.filter((item) => !item.id);
+      let fila = this.$q.when();
+      this.removidos.forEach((item) => {
+        fila = fila.then(() => this.$q.when(this.onRemover({ tipo: this.tipo, item: item })).then(() => {
+          this.removidos = this.removidos.filter((atual) => atual !== item);
+        }));
       });
-    }
-
-    iniciarEdicaoTamanho(indice) {
-      this.cancelarEdicoes();
-      this.tamanhoEmEdicao = indice;
-      this.tamanhoEditado = this.tamanhos[indice].nome;
-    }
-
-    salvarEdicaoTamanho(indice) {
-      const tamanho = this.tamanhos[indice];
-      this.salvar('tamanhos', { id: tamanho.id, nome: this.tamanhoEditado }, () => this.cancelarEdicaoTamanho());
-    }
-
-    cancelarEdicaoTamanho() {
-      this.tamanhoEmEdicao = null;
-      this.tamanhoEditado = '';
-    }
-
-    removerTamanho(indice) {
-      this.remover('tamanhos', this.tamanhos[indice]);
-    }
-
-    adicionarModelagem() {
-      this.salvar('modelos', { nome: this.novaModelagem }, () => {
-        this.novaModelagem = '';
+      alterados.concat(novos).forEach((item) => {
+        fila = fila.then(() => this.$q.when(this.onSalvar({ tipo: this.tipo, item: item })).then((salvo) => {
+          const gravado = this.montarItem(item, item.id || (salvo && salvo.id));
+          this.originais[gravado.id] = gravado;
+          this.rascunho = this.rascunho.map((atual) => (atual === item ? gravado : atual));
+        }));
       });
-    }
-
-    iniciarEdicaoModelagem(indice) {
-      this.cancelarEdicoes();
-      this.modelagemEmEdicao = indice;
-      this.modelagemEditada = this.modelagens[indice].nome;
-    }
-
-    salvarEdicaoModelagem(indice) {
-      const modelagem = this.modelagens[indice];
-      this.salvar('modelos', { id: modelagem.id, nome: this.modelagemEditada }, () => this.cancelarEdicaoModelagem());
-    }
-
-    cancelarEdicaoModelagem() {
-      this.modelagemEmEdicao = null;
-      this.modelagemEditada = '';
-    }
-
-    removerModelagem(indice) {
-      this.remover('modelos', this.modelagens[indice]);
-    }
-
-    adicionarCor() {
-      this.salvar('cores', { nome: this.novaCor.nome, hex: this.novaCor.hex }, () => {
-        this.novaCor = { nome: '', hex: COR_PADRAO };
-      });
-    }
-
-    iniciarEdicaoCor(indice) {
-      this.cancelarEdicoes();
-      this.corEmEdicao = indice;
-      this.corEditada = { nome: this.cores[indice].nome, hex: this.cores[indice].hex };
-    }
-
-    salvarEdicaoCor(indice) {
-      const cor = this.cores[indice];
-      this.salvar('cores', { id: cor.id, nome: this.corEditada.nome, hex: this.corEditada.hex }, () => this.cancelarEdicaoCor());
-    }
-
-    cancelarEdicaoCor() {
-      this.corEmEdicao = null;
-      this.corEditada = { nome: '', hex: COR_PADRAO };
-    }
-
-    removerCor(indice) {
-      this.remover('cores', this.cores[indice]);
+      this.salvando = true;
+      fila.then(() => this.onConcluir({ tipo: this.tipo }))
+        .catch(angular.noop)
+        .finally(() => {
+          this.salvando = false;
+        });
     }
 
   }

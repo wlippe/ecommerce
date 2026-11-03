@@ -1,8 +1,9 @@
 (() => {
   'use strict';
 
-  // <app-galeria-upload imagens="[...]" on-change="fn(imagens)" on-aviso="fn(tipo, texto)">: seleção das imagens do produto.
-  // Arquivos fora do padrão do servidor (JPG/PNG/WEBP, até 5 MB, até 10 imagens) são recusados com aviso.
+  // <app-galeria-upload imagens="[...]" on-change="fn(imagens)" on-aviso="fn(tipo, texto)">: galeria do produto; a primeira é a capa.
+  // Item: { id, url, nome, file (imagem nova) ou arquivo (imagem já salva) }. Fora do padrão do servidor (JPG/PNG/WEBP,
+  // até 5 MB, até 10 imagens) é recusado com aviso.
   const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp'];
   const TAMANHO_MAXIMO = 5 * 1024 * 1024;
   const LIMITE_IMAGENS = 10;
@@ -92,16 +93,17 @@
       if (validos.length < arquivos.length) {
         const recusados = arquivos.length - validos.length;
         const rotulo = recusados === 1 ? '1 arquivo recusado' : recusados + ' arquivos recusados';
-        this.onAviso({ tipo: 'alerta', texto: rotulo + ': use imagens JPG, PNG ou WEBP de até 5 MB.' });
+        this.onAviso({ tipo: 'erro', texto: rotulo + ': use imagens JPG, PNG ou WEBP de até 5 MB.' });
       }
       if (validos.length > vagas) {
-        this.onAviso({ tipo: 'alerta', texto: 'Cada produto pode ter até ' + LIMITE_IMAGENS + ' imagens.' });
+        this.onAviso({ tipo: 'erro', texto: 'Cada produto pode ter até ' + LIMITE_IMAGENS + ' imagens.' });
       }
 
       const novas = validos.slice(0, vagas)
         .map((arquivo) => ({
           id: Date.now() + '-' + Math.random().toString(36).slice(2),
           file: arquivo,
+          nome: arquivo.name,
           url: URL.createObjectURL(arquivo)
         }));
       if (novas.length) {
@@ -121,7 +123,9 @@
     }
 
     remover(imagem) {
-      URL.revokeObjectURL(imagem.url);
+      if (imagem.file) {
+        URL.revokeObjectURL(imagem.url);
+      }
       this.onChange({ imagens: this.imagens.filter((item) => item.id !== imagem.id) });
     }
 

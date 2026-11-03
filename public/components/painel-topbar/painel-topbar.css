@@ -8,7 +8,7 @@ app-painel-topbar {
 .topbar {
   height: 70px;
   padding: 0 34px;
-  background: rgba(251, 248, 245, .85);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
   display: flex;

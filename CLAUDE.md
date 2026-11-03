@@ -7,7 +7,7 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 - Back-end: PHP puro, sem frameworks e sem Composer. MVC + camada de persistência própria. PDO + MySQL.
 - Front-end: AngularJS 1.8.3 (CDN, componentes `.component`), Bootstrap 5.3.3 + Bootstrap Icons (CDN).
 - Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` são servidos direto; todo o resto (PHP, `scripts/`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Content-Security-Policy` (scripts só do site e dos CDNs, sem inline e sem eval; as views usam `ng-csp="no-unsafe-eval"`) e HSTS em HTTPS (`mod_headers`). Scripts e CSS de CDN levam `integrity` (SRI) + `crossorigin="anonymous"`: ao trocar a versão, recalcule o hash. O site precisa ficar na raiz do domínio (`/public/...` é caminho absoluto). Em desenvolvimento, rode `php -S localhost:8080 index.php`: o `index.php` serve só os arquivos de `public/` e manda o resto para as rotas, como o `.htaccess` (sem o `index.php` no comando, o servidor expõe todos os arquivos). Limite de upload: o `.htaccess` define `upload_max_filesize`/`post_max_size` só com mod_php; com PHP-FPM, configure no `php.ini`.
-- Banco: schema `luci`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelos, cores e o administrador inicial).
+- Banco: schema `luciloja`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelos, cores e o administrador inicial).
 - Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`, `URL_SITE` para os links dos e-mails, `EMAIL_REMETENTE`/`NOME_REMETENTE`, `WHATSAPP` (celular da loja, só dígitos), `PROXIES_CONFIAVEIS`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
 
 ## Fluxo de uma requisição
@@ -91,7 +91,7 @@ public function setRelacionamento() {
 Todo controller da API estende `Controller\ControllerPadrao` (abstract) e tem métodos públicos sem parâmetro. Fluxo: ler já sanitizado → validar com `Utils\Validate` → montar model → persistir (com transação quando envolve várias tabelas) → responder. A senha é gravada com hash (`Criptografia::gerarHash`), nunca em texto puro; campos de senha são lidos crus com `getRequest()->getParametro()` (sem trim) e conferidos com `is_string`.
 
 `ControllerPadrao` oferece:
-- **Leitura do corpo** (JSON ou formulário), já sanitizada: `getTexto`, `getInteiro`, `getDecimal`, `getEmail`, `getBooleano`.
+- **Leitura do corpo** (JSON ou formulário), já sanitizada: `getTexto`, `getInteiro`, `getDecimal`, `getEmail`, `getBooleano`, `getListaTexto` (campo[] como lista de textos).
 - **Leitura da query string:** `getQueryTexto`, `getQueryInteiro`.
 - **Respostas:** `responderSucesso`, `responderCriado` (201), `responderSemConteudo` (204), `responderErro`, `responderErroInterno` (500 com mensagem genérica), `responderErroValidacao($validate)` (422 com os erros por campo), `responderNaoEncontrado`, `redirecionar($caminho)` (só caminhos internos).
 - **Acesso direto:** `getRequest()` / `getResponse()`, `getIdUsuarioLogado()`.
@@ -124,7 +124,7 @@ class ControllerCor extends ControllerPadrao {
 |---|---|
 | `ControllerLogin` | só admin entra; e-mail inexistente gasta o mesmo tempo com um hash fictício (`HASH_FICTICIO`); hash antigo é refeito após o login; 5 falhas do mesmo e-mail no mesmo IP (ou 20 do IP) em 15 minutos bloqueiam (`?erro=bloqueado`), contadas desde o último sucesso; todo login (sucesso ou falha) fica registrado na tabela `login`; "Manter conectado" (`conectado=1`) grava um token de 30 dias no cookie `LUCICONECTADO`; `sair` apaga esse token |
 | `ControllerSenha` | `recuperar` (sempre responde igual, exista ou não o e-mail; um link válido por vez, no máximo um envio a cada 5 minutos, válido por 60 minutos, enviado por `Mail`), `redefinir` (token válido + `Validate::password` + confirmação; troca o hash e apaga todos os tokens do usuário) |
-| `ControllerProduto` | `cadastrar` (produto + imagens numa transação, sem estoque; se falhar, desfaz o banco e apaga os arquivos gravados), `alterar` (dados básicos: a tela envia todos os campos, pois a linha inteira é regravada), `remover` (o banco apaga em cascata; os arquivos são apagados aqui), `listar` |
+| `ControllerProduto` | `cadastrar` (produto + imagens numa transação, sem estoque; se falhar, desfaz o banco e apaga os arquivos gravados), `alterar` (dados e galeria numa transação: a tela envia todos os campos, pois a linha inteira é regravada; `ordem_imagens[]` só aceita arquivos do próprio produto, sem repetir, até 10; as imagens que saíram têm o arquivo apagado só depois do commit), `remover` (o banco apaga em cascata; os arquivos são apagados aqui), `listar` |
 | `ControllerEstoque` | `listar` (por produto, cor e ordem do tamanho), `movimentar` (trava a variação com `FOR UPDATE`; saldo por `ModelEstoque::calcularSaldo`; saída não deixa negativo; entrada e ajuste criam a variação se não existir; grava o histórico com o saldo resultante) |
 | `ControllerDashboard` | `resumo` (`ModelResumo`), `alertas` (todas as variações sem estoque ou com estoque baixo, da menor quantidade para a maior; o front mostra as primeiras e usa o tamanho da lista como total), `recentes` |
 | `ControllerHome` | catálogo: só produtos publicados |
@@ -150,7 +150,7 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `POST /api/<opção>/remover` | `::remover` | admin | `id` → 204, ou 409 se em uso |
 | `GET /api/produtos` | `ControllerProduto::listar` | admin | `ModelProduto[]` |
 | `POST /api/produtos/cadastrar` | `::cadastrar` | admin | multipart: `nome`, `sku`, `modelo`, `preco`, `preco_promocional`, `status`, `descricao`, `imagens[]` → 201 `ModelProduto` |
-| `POST /api/produtos/alterar` | `::alterar` | admin | `id` + dados básicos → `ModelProduto` |
+| `POST /api/produtos/alterar` | `::alterar` | admin | multipart: `id` + os campos do cadastro; com `imagens_editadas=1`, `ordem_imagens[]` é a galeria final em ordem (a primeira é a capa): nome do arquivo de uma imagem atual ou `nova` para cada arquivo de `imagens[]`; as atuais fora da lista são apagadas → `ModelProduto` |
 | `POST /api/produtos/remover` | `::remover` | admin | `id` → 204 |
 | `GET /api/estoque` | `ControllerEstoque::listar` | admin | `ModelVariacao[]` |
 | `POST /api/estoque/movimentar` | `::movimentar` | admin | `id_produto`, `cor`, `tamanho` (nomes), `tipo` (1/2/3 ou "Entrada"/"Saída"/"Ajuste de inventário"), `quantidade`, `referencia`, `observacoes` → `ModelVariacao` |
@@ -181,7 +181,7 @@ Regras de produto: SKU único (opcional); preço promocional menor que o preço 
 | `Query` | `query.php` | Executa SQL parametrizado; bind com tipo PDO automático (null/bool/int/string) | `fetch` (linha ou `null`), `fetchAll` (linhas, `[]` sem resultado, `null` em erro), `executeSql` (`bool`), `executeInsert` (id ou `null`) |
 | `Coluna` | `coluna.php` | Mapeamento coluna ↔ propriedade usado pela `PersistenciaPadrao` | `primaryKey()`, `autoIncrement()`, `notNull()`, `foreignKey()`, `somenteLeitura()`, `setTamanho()` |
 | `Log` | `log.php` | Grava erros em `logs/error_log.txt` (pasta bloqueada por `.htaccess` e fora do git); acima de 5 MB vira `error_log.txt.1` | `Log::erro($mensagem, $ex = null)` |
-| `Sanitizacao` | `sanitizacao.php` | Limpa e converte a entrada; inválido vira `null` | `texto`, `inteiro`, `decimal` (aceita `10,5` e `1.234,56`), `email`, `booleano` |
+| `Sanitizacao` | `sanitizacao.php` | Limpa e converte a entrada; inválido vira `null` | `texto`, `inteiro`, `decimal` (aceita `10,5` e `1.234,56`), `email`, `booleano`, `listaTexto` (lista; itens inválidos descartados) |
 | `Validate` | `validate.php` | Validação encadeável; um erro por campo (mantém o primeiro) | `required`, `email`, `min`, `max`, `password` (8 caracteres a 72 bytes, limite do bcrypt), `addError`, `check()`, `getErrors()` (mapa campo => mensagem) |
 | `HttpRequest` | `http_request.php` | Lê a requisição atual (valores crus) | `getMetodo`, `getIp` (`REMOTE_ADDR`; `X-Forwarded-For` só de `PROXIES_CONFIAVEIS`), `isHttps` (idem para `X-Forwarded-Proto`), `isGet`, `isPost`, `getCaminho` (path sem query e sem `/` final), `isApi` (caminho em `/api`), `getQuery`, `getParametro` (JSON ou POST), `getJson` (objeto ou `null`), `getHeader`, `getContentType`, `isCorpoExcedido` (passou do `post_max_size`: o roteador responde 413) |
 | `HttpResponse` | `http_response.php` | Envia a resposta JSON padrão, uma vez por requisição | `sucesso($dados, $status, $meta)`, `erro($mensagem, $status, $detalhes)`, `semConteudo()`, `setHeader()` |
@@ -246,7 +246,7 @@ Regras das utilitárias:
 Upload de imagens: `Upload::validarImagem($arquivo, $validate, $campo)` aceita JPG, PNG ou WEBP de até 5 MB (tipo conferido pelo conteúdo com `getimagesize`) e registra o erro no `Validate`. `Upload::salvarImagem($arquivo, $diretorio)` grava com nome aleatório e devolve o nome, ou `null` se falhar. `Upload::remover($diretorio, $nome)` apaga o arquivo. Os arquivos chegam como `ArquivoUpload`, por `HttpRequest::getArquivos($campo)`.
 
 ### Banco de dados
-Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scripts/dados_iniciais.sql`. Tabelas com nome de uma palavra só (ver "Nomes de uma palavra só"); colunas em snake_case; chave estrangeira `id_<tabela>`.
+Schema `luciloja` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scripts/dados_iniciais.sql`. Tabelas com nome de uma palavra só (ver "Nomes de uma palavra só"); colunas em snake_case; chave estrangeira `id_<tabela>`.
 
 | Tabela | Colunas | Model / Persistência | Regras no model |
 |---|---|---|---|
@@ -271,15 +271,26 @@ Schema `luci` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scrip
 - Cada `view/*.html` carrega CDNs, o CSS de cada componente, os JS dos componentes e o módulo raiz, e declara um único elemento raiz (`<app-catalogo>`, `<app-painel>`, `<app-login>`, `<app-erro-pagina>`).
 - Módulos raiz em `public/app/<tela>.app.js` (`catalogo`, `login`, `painel`, `erro`) apenas listam dependências e se chamam `luci.app.<tela>` (o `ng-app` da view). Os demais módulos usam o prefixo `luci.` (`luci.core`, `luci.navbar`, `luci.modal-produto`).
 - `public/core/` é a base de todas as telas; `public/services/` tem as regras e chamadas da API por assunto. Todos os serviços são registrados no `luci.core`.
-- `core.module.js`: constante `CATALOGO_CONFIG` (WhatsApp lido da `<meta name="whatsapp">` que a `view_catalogo.html` preenche com a constante `WHATSAPP` do `config.php`, itens por página, imagem de fallback), filtro `brl`, diretivas `img-fallback` e máscaras de campo (`criarMascara`): `mascara-moeda` (valor digitado da direita para a esquerda no formato 0,00; model número ou `null`), `mascara-inteiro` (só dígitos, até 6; model inteiro ou `null`) e `mascara-codigo` (maiúsculas, só A-Z, 0-9 e hífen: SKU e tamanho). Tamanhos, cores e modelagens vêm da API.
+- `core.module.js`: constante `CATALOGO_CONFIG` (WhatsApp lido da `<meta name="whatsapp">` que a `view_catalogo.html` preenche com a constante `WHATSAPP` do `config.php`, 20 itens por página, imagem de fallback), constante `PAINEL_CONFIG` (10 linhas por página nas tabelas do painel), filtro `brl`, diretivas `img-fallback` e máscaras de campo (`criarMascara`): `mascara-moeda` (valor digitado da direita para a esquerda no formato 0,00; model número ou `null`), `mascara-inteiro` (só dígitos, até 6; model inteiro ou `null`) e `mascara-codigo` (maiúsculas, só A-Z, 0-9 e hífen: SKU e tamanho). Tamanhos, cores e modelagens vêm da API.
 - `csrf.service.js`: `CsrfService` (busca e guarda o token) e `CsrfInterceptor` (anexa `X-Token-Csrf` em toda escrita do `$http` e, se o servidor recusar o token, renova e repete uma vez). Formulário nativo usa `<app-campo-csrf>`. Nenhum serviço ou componente trata o token por conta própria.
 - `api.service.js`: `ApiService` (`get`, `post`, `postArquivos`), devolve só o `data` das respostas `{data}`, manda para `/admin/login` no 401 e monta a mensagem de erro (`mensagemErro`). Nenhum serviço usa `$http` direto.
-- Serviços em `public/services/`: `CatalogoService` (vitrine: produtos publicados, filtros, estoque por cor/tamanho), `ProdutoService` (listar, cadastrar, alterar), `EstoqueService` (variações, movimentar, situação, filtro das tabelas), `AtributoService` (tamanhos, cores e modelagens), `PainelService` (usuário atual, alterar nome e senha, sair, resumo, alertas, recentes).
+- Serviços em `public/services/`: `CatalogoService` (vitrine: produtos publicados, filtros, estoque por cor/tamanho), `ProdutoService` (listar, cadastrar, alterar), `EstoqueService` (variações, movimentar, situação e busca, ordenação e paginação das tabelas: `filtrar`, `ordenar`, `alternarOrdem`, `paginar`), `AtributoService` (tamanhos, cores e modelagens), `PainelService` (usuário atual, alterar nome e senha, sair, resumo, alertas, recentes).
 - Componentes: view/container guarda o estado e repassa dados por bindings `<` e eventos `&` (`onXxx`); componentes filhos são apresentacionais. Estado de objetos/listas é sempre substituído por um novo (nunca mutado no lugar) para disparar `$onChanges`.
 - **Toast é o padrão de retorno ao usuário em todo o sistema** (regra fixa: aplique sempre, sem esperar pedido):
-  - Toda ação ou evento que precise de retorno ao usuário (sucesso ao salvar/remover, erro de API ou rede, arquivo recusado, recurso indisponível, aviso vindo da query string) usa o `<app-toast notificacao="{tipo, texto}">`, com a cor do Bootstrap por tipo: `sucesso` (verde), `alerta` (laranja: regra violada, 422/409, sessão expirada, login incorreto), `erro` (vermelho: falha) e `info` (azul, padrão). Objeto novo reabre o toast; `elevado="true"` sobe o toast acima do botão do WhatsApp (catálogo).
+  - Toda ação ou evento que precise de retorno ao usuário (sucesso ao salvar/remover, erro de API ou rede, arquivo recusado, recurso indisponível, aviso vindo da query string) usa o `<app-toast notificacao="{tipo, texto}">`, com só dois tipos: `sucesso` (verde) e `erro` (vermelho: falha, regra violada, 422/409, sessão expirada, login incorreto, arquivo recusado). Não existem `alerta` nem `info`; tipo desconhecido vira `erro`. O toast tem 440px de largura e fica 8 segundos na tela. Objeto novo reabre o toast; `elevado="true"` sobe o toast acima do botão do WhatsApp (catálogo).
   - Cada tela tem um só `<app-toast>`, no container (`<app-painel>`, `<app-catalogo>`, `<app-login>`), que expõe `avisar(texto, tipo)`. Componentes filhos não têm toast próprio: emitem `onAviso({tipo, texto})` e o container exibe.
   - Não use `alert()`, `.alert`/caixa de mensagem no formulário nem mensagem que some sem aviso. Ficam inline só as dicas de campo (ex.: "As senhas não conferem" abaixo da confirmação) e textos fixos de ajuda.
+- **Botões de ação: mesmo ícone e mesmo texto em todo o site** (regra fixa: aplique sempre, sem esperar pedido):
+  - Adicionar: `<i class="bi bi-plus-lg me-2"></i>Adicionar`, só "Adicionar", sem complemento (nada de "Adicionar produto" ou "Cadastrar produto").
+  - Editar: ícone `bi-pencil`, `title="Editar"` e `aria-label="Editar <item>"`.
+  - Excluir: ícone `bi-trash`, `title="Excluir"` e `aria-label="Excluir <item>"`; o toast diz "excluído(a)".
+  - Salvar (conclui um formulário, inclusive cadastro e movimentação): `<i class="bi bi-check-lg me-2"></i>Salvar`, e "Salvando…" enquanto grava. Na edição em linha, só o ícone `bi-check-lg` com `title="Salvar"`.
+  - Cancelar: botão "Cancelar" (`btn-outline-soft`) no formulário; ícone `bi-x-lg` na edição em linha.
+  - Fechar: modal sem nada a enviar (o CRUD acontece item a item lá dentro) tem só "Fechar" (`btn-outline-soft`).
+  - Gerenciar: engrenagem `bi-gear` pequena no canto do card (`card-acao`) abre o modal de CRUD daquele card.
+  - Botão principal `btn-accent` (laranja); secundário `btn-outline-soft`.
+- Tabelas do painel (produtos, estoque): busca por nome (`<app-filtro-tabela>`, sem filtro de situação), todas as colunas de dados ordenáveis pelo cabeçalho (clique alterna crescente/decrescente, `aria-sort` no `th`) e `<app-paginacao compacta="true">` com `PAINEL_CONFIG.porPagina`. Os totais ficam só nos cards da Visão geral, não se repetem nas seções.
+- Painel: "Opções de produto" mostra um card por tipo (tamanhos, modelagens, cores), dois por linha (`col-md-6`), cada um com o seu modal (`<app-modal-atributos tipo="...">`). "Minha conta" é um modal (`<app-secao-conta>`) aberto pelo avatar da topbar e da sidebar.
 - Campos com máscara são texto, não `type="number"`: dinheiro `<input inputmode="numeric" mascara-moeda>`, quantidade `<input inputmode="numeric" mascara-inteiro>`, código (SKU, tamanho) `<input mascara-codigo>`. Mínimos que o HTML não confere mais (ex.: quantidade ≥ 1) são checados no envio e avisados por toast. Campos `type="number"` que restarem ficam sem as setas (`base.css`).
 - Cabeçalho de cada `.js` de componente documenta a tag e os bindings em 1–3 linhas.
 - Cores e raio em variáveis CSS de `public/styles/base.css` (`--orange`/`--orange-d` (cor principal: botões, hover, foco), `--pink`, `--gradient` (degradê laranja → rosa dos blocos de destaque), `--ink`, `--muted`, `--radius`...; o verde `--mint` fica só no status "Disponível"). Use as variáveis, não valores soltos.
@@ -341,7 +352,7 @@ O projeto está em construção e será finalizado aos poucos; problemas existen
 1. Corrigir o roteador e o autoloader (namespaces) e padronizar tudo em `Controller\`, `Model\`, `Persistencia\`, `Utils\`.
 2. ~~Roteador, autoloader, `ControllerPadrao`, `Sessao`, `Criptografia`~~ (feito).
 3. ~~Schema completo~~ (feito).
-4. ~~Models, persistências e controllers da API~~ (feito). Pendentes: edição de imagens e variações de um produto existente, histórico de movimentações por variação, gestão de usuários (listar, desativar).
+4. ~~Models, persistências e controllers da API~~ (feito). Pendentes: edição de variações de um produto existente, histórico de movimentações por variação, gestão de usuários (listar, desativar).
 5. ~~Trocar os dados fixos dos serviços Angular por `$http` nas rotas da API~~ (feito).
 6. ~~Proteger `/admin/*` e as rotas de escrita por sessão e tipo de usuário~~ (feito no `ControllerRoute`).
 

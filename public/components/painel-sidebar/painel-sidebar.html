@@ -1,9 +1,9 @@
 <aside class="sidebar" ng-class="{open: $ctrl.aberto}">
   <div class="brand">
     <div class="d-flex align-items-center gap-2">
-      <span class="brand-mark"><i class="bi bi-grid-1x2"></i></span>
+      <span class="brand-mark" ng-class="{ 'brand-mark-logo': $ctrl.loja.logo }"><img ng-if="$ctrl.loja.logo" ng-src="{{ $ctrl.loja.logo }}" alt=""><span ng-if="!$ctrl.loja.logo">{{ $ctrl.loja.sigla }}</span></span>
       <div>
-        <div class="brand-name">Veste <span class="brand-sufixo">/ Admin</span></div>
+        <div class="brand-name">{{ $ctrl.loja.nome }} <span class="brand-sufixo">/ Admin</span></div>
         <div class="brand-caption">Painel de gerenciamento</div>
       </div>
     </div>
@@ -23,11 +23,13 @@
   <div class="sidebar-bottom">
     <a class="store-link" href="/"><i class="bi bi-arrow-up-right-square"></i>Visualizar catálogo</a>
     <div class="admin-mini">
-      <div class="avatar">{{ $ctrl.iniciais }}</div>
-      <div class="flex-grow-1">
-        <div class="admin-name">{{ $ctrl.usuario.nome || 'Administrador' }}</div>
-        <div class="admin-role">Acesso administrativo</div>
-      </div>
+      <button type="button" class="admin-conta" title="Minha conta" aria-label="Minha conta" ng-click="$ctrl.onConta()">
+        <span class="avatar">{{ $ctrl.iniciais }}</span>
+        <span class="flex-grow-1 text-start">
+          <span class="admin-name d-block">{{ $ctrl.usuario.nome || 'Administrador' }}</span>
+          <span class="admin-role d-block">Minha conta</span>
+        </span>
+      </button>
       <button type="button" class="btn btn-link p-0 text-secondary" aria-label="Sair" title="Sair" ng-click="$ctrl.onSair()"><i class="bi bi-box-arrow-right"></i></button>
     </div>
   </div>

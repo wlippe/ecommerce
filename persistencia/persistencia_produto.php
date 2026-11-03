@@ -47,10 +47,10 @@ class PersistenciaProduto extends PersistenciaPadrao {
     }
 
     /**
-     * Retorna os últimos produtos cadastrados ou atualizados (painel "Produtos recentes").
+     * Retorna os últimos produtos cadastrados, pelos maiores ids (painel "Produtos recentes").
      */
     public function getRecentes($limite) {
-        $sql = "SELECT * FROM produto ORDER BY atualizado_em DESC, id DESC LIMIT :limite";
+        $sql = "SELECT * FROM produto ORDER BY id DESC LIMIT :limite";
         return $this->getModelsBySql($sql, [":limite" => (int) $limite]);
     }
 

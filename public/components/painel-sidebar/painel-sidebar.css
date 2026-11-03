@@ -25,8 +25,8 @@ app-painel-sidebar {
   align-items: center;
   justify-content: center;
   border-radius: 13px;
-  font-size: 18px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .sidebar .brand-name {
@@ -102,8 +102,8 @@ app-painel-sidebar {
 }
 
 .store-link:hover {
-  background: var(--pink);
-  color: var(--pink-d);
+  background: var(--orange);
+  color: var(--orange-ink);
 }
 
 .admin-mini {
@@ -111,6 +111,25 @@ app-painel-sidebar {
   align-items: center;
   gap: 10px;
   padding: 10px 8px 0;
+}
+
+.admin-conta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 6px;
+  margin: -6px;
+  border-radius: 12px;
+  transition: background .15s;
+}
+
+.admin-conta:hover {
+  background: var(--orange-soft);
 }
 
 .admin-name {

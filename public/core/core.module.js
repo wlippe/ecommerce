@@ -3,26 +3,123 @@
 
   const SEM_IMAGEM = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460">' +
-    '<rect width="400" height="460" fill="#e9e1f8"/>' +
-    '<text x="200" y="240" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#7b64b8">Sem imagem</text>' +
+    '<rect width="400" height="460" fill="#ffe4d1"/>' +
+    '<text x="200" y="240" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#e8620f">Sem imagem</text>' +
     '</svg>'
   );
 
   // O número vem do config.php, escrito pela view na meta "whatsapp".
   const META_WHATSAPP = document.querySelector('meta[name="whatsapp"]');
 
+  // Nome, sigla, logo, localização e filtros visíveis da loja, escritos pela view (PHP) na meta "loja".
+  // O painel atualiza este objeto ao salvar. Sem a meta, vale o padrão: busca e tamanho visíveis.
+  const META_LOJA = document.querySelector('meta[name="loja"]');
+
+  function lerLoja() {
+    const dados = (META_LOJA && META_LOJA.dataset) || {};
+    let filtros = ['busca', 'tamanho'];
+    if (typeof dados.filtros === 'string') {
+      filtros = dados.filtros.split(',');
+    }
+    return {
+      nome: dados.nome || 'Incantum',
+      sigla: dados.sigla || 'In.',
+      logo: dados.logo || null,
+      localizacao: dados.localizacao || '',
+      filtros: {
+        busca: filtros.indexOf('busca') > -1,
+        tamanho: filtros.indexOf('tamanho') > -1,
+        modelo: filtros.indexOf('modelo') > -1,
+        cor: filtros.indexOf('cor') > -1
+      }
+    };
+  }
+
   angular
     .module('luci.core', [])
     .constant('CATALOGO_CONFIG', {
       whatsapp: META_WHATSAPP ? META_WHATSAPP.content : '',
-      porPagina: 8,
+      porPagina: 20,
       imagemFallback: SEM_IMAGEM
+    })
+    .constant('LOJA', lerLoja())
+    .constant('PAINEL_CONFIG', {
+      porPagina: 10
     })
     .filter('brl', () => brl)
     .directive('imgFallback', ['CATALOGO_CONFIG', imgFallback])
     .directive('mascaraMoeda', mascaraMoeda)
     .directive('mascaraInteiro', mascaraInteiro)
-    .directive('mascaraCodigo', mascaraCodigo);
+    .directive('mascaraCodigo', mascaraCodigo)
+    .directive('bannerAjustado', ['$window', bannerAjustado]);
+
+  const ESCALA_MINIMA_BANNER = 0.3;
+
+  // banner-ajustado="estilos" (BannerService.estilos): o banner tem altura fixa; se o texto não couber,
+  // reduz todas as letras na mesma proporção (--escala-banner). Refaz ao mudar os estilos, ao digitar
+  // e quando a largura muda (tela redimensionada ou banner que estava escondido e aparece).
+  function bannerAjustado($window) {
+    return {
+      restrict: 'A',
+      link: (scope, elemento, atributos) => {
+        const banner = elemento[0];
+        let quadro = null;
+        let largura = 0;
+
+        // Altura natural = espaçamento fixo + conteúdo proporcional à escala; mede e corrige algumas vezes
+        // porque as quebras de linha mudam quando a letra diminui.
+        const ajustar = () => {
+          quadro = null;
+          const estilos = scope.$eval(atributos.bannerAjustado);
+          if (!estilos || !estilos.altura) {
+            return;
+          }
+          const computado = $window.getComputedStyle(banner);
+          const espacamento = parseFloat(computado.paddingTop) + parseFloat(computado.paddingBottom);
+          let escala = 1;
+          banner.style.height = 'auto';
+          for (let tentativa = 0; tentativa < 6; tentativa++) {
+            banner.style.setProperty('--escala-banner', escala);
+            const conteudo = banner.offsetHeight - espacamento;
+            const disponivel = estilos.altura - espacamento;
+            if (conteudo <= disponivel || conteudo <= 0) {
+              break;
+            }
+            escala = Math.max(ESCALA_MINIMA_BANNER, escala * (disponivel / conteudo));
+          }
+          banner.style.height = estilos.altura + 'px';
+        };
+
+        const agendar = () => {
+          if (quadro === null) {
+            quadro = $window.requestAnimationFrame(ajustar);
+          }
+        };
+
+        // Só a largura interessa: a altura muda pelo próprio ajuste.
+        const observador = new $window.ResizeObserver((entradas) => {
+          const nova = Math.round(entradas[0].contentRect.width);
+          if (nova !== largura) {
+            largura = nova;
+            agendar();
+          }
+        });
+
+        scope.$watch(atributos.bannerAjustado, agendar);
+        elemento.on('input', agendar);
+        observador.observe(banner);
+        if ($window.document.fonts) {
+          $window.document.fonts.ready.then(agendar);
+        }
+        scope.$on('$destroy', () => {
+          observador.disconnect();
+          if (quadro !== null) {
+            $window.cancelAnimationFrame(quadro);
+          }
+        });
+      }
+    };
+  }
 
   // Até 999.999.999,99: mais dígitos que isso são descartados.
   const MAXIMO_DIGITOS_MOEDA = 11;

@@ -1,0 +1,225 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Visual do site"
+                        subtitulo="Identidade da loja, banner e filtros da vitrine. Nada muda no site até você salvar."></app-cabecalho-pagina>
+
+  <form class="panel mb-4" name="formLoja" ng-submit="$ctrl.salvarLoja()" novalidate>
+    <div class="panel-body">
+      <div class="banner-barra">
+        <div>
+          <h2 class="section-title mb-1">Identidade da loja</h2>
+          <div class="section-subtitle">Nome, localização e logo do topo, do rodapé e dos títulos; cor dos botões, links e destaques.</div>
+        </div>
+      </div>
+
+      <div class="row g-3 align-items-stretch">
+        <div class="col-lg-6">
+          <div class="banner-grupo">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="lojaNome">Nome da loja *</label>
+                <input id="lojaNome" class="form-control" maxlength="{{ $ctrl.limites.nome }}" required ng-model="$ctrl.dadosLoja.nome">
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="lojaLocalizacao">Localização</label>
+                <input id="lojaLocalizacao" class="form-control" maxlength="{{ $ctrl.limites.localizacao }}" placeholder="Ex.: Indaial — SC"
+                       ng-model="$ctrl.dadosLoja.localizacao">
+              </div>
+              <div class="col-12">
+                <span class="form-label d-block">Logo</span>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="brand-mark loja-logo-preview" ng-class="{ 'brand-mark-logo': $ctrl.getLogoPreview() }">
+                    <img ng-if="$ctrl.getLogoPreview()" ng-src="{{ $ctrl.getLogoPreview() }}" alt="Prévia da logo">
+                    <span ng-if="!$ctrl.getLogoPreview()">{{ $ctrl.getSiglaPreview() }}</span>
+                  </span>
+                  <input type="file" class="d-none campo-logo" accept="image/jpeg,image/png,image/webp" aria-label="Escolher logo">
+                  <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.escolherLogo()">
+                    <i class="bi bi-upload me-2"></i>{{ $ctrl.getLogoPreview() ? 'Trocar logo' : 'Enviar logo' }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-icon-perigo loja-remover-logo" title="Excluir" aria-label="Excluir logo"
+                          ng-if="$ctrl.getLogoPreview()" ng-click="$ctrl.removerLogo()"><i class="bi bi-trash"></i></button>
+                </div>
+                <div class="form-text">JPG, PNG ou WEBP até 5 MB. A logo mantém a proporção original; sem logo, aparecem as iniciais do nome.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="banner-grupo">
+            <div class="banner-grupo-titulo d-flex justify-content-between align-items-center">
+              Cor principal
+              <button type="button" class="btn btn-link btn-sm p-0 banner-restaurar" ng-click="$ctrl.restaurarCor()">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar padrão
+              </button>
+            </div>
+            <label class="banner-cor">
+              <input type="color" class="form-control form-control-color" aria-label="Cor principal da loja"
+                     ng-model="$ctrl.dadosLoja.corPrincipal" ng-change="$ctrl.atualizarCor()">
+              <span>Cor da loja <small class="text-secondary text-uppercase d-block">{{ $ctrl.dadosLoja.corPrincipal }}</small></span>
+            </label>
+            <p class="tema-aviso" ng-if="$ctrl.corClara">
+              <i class="bi bi-exclamation-triangle me-1"></i>Cor muito clara: o texto branco dos botões fica difícil de ler.
+            </p>
+            <div class="tema-preview">
+              <span class="eyebrow" ng-style="$ctrl.preview.etiqueta">Prévia</span>
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <span class="btn btn-accent tema-preview-botao" ng-style="$ctrl.preview.botao"><i class="bi bi-check-lg me-2"></i>Salvar</span>
+                <span class="tema-preview-link" ng-style="$ctrl.preview.link">Ver produtos <i class="bi bi-arrow-right ms-1"></i></span>
+                <span class="tema-preview-selo" ng-style="$ctrl.preview.selo">Novidade</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-acoes">
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarLoja()" ng-disabled="!$ctrl.isLojaAlterada() || $ctrl.salvandoLoja">Cancelar</button>
+        <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isLojaAlterada() || $ctrl.salvandoLoja">
+          <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoLoja ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <form class="panel" name="formBanner" ng-submit="$ctrl.salvarBanner()" novalidate>
+    <div class="panel-body">
+      <div class="banner-barra">
+        <div>
+          <h2 class="section-title mb-1">Banner da vitrine</h2>
+          <div class="section-subtitle">Clique nos textos do banner para editar.</div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <span class="banner-situacao" ng-class="{ 'banner-situacao-oculto': !$ctrl.rascunho.exibir }">
+            <i class="bi" ng-class="$ctrl.rascunho.exibir ? 'bi-eye' : 'bi-eye-slash'"></i>
+            {{ $ctrl.rascunho.exibir ? 'Visível no catálogo' : 'Oculto no catálogo' }}
+          </span>
+          <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="bannerExibir" ng-model="$ctrl.rascunho.exibir">
+            <label class="form-check-label" for="bannerExibir">Exibir na vitrine</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 banner-ajustes">
+        <div class="col-lg-4">
+          <div class="banner-grupo">
+            <div class="banner-grupo-titulo">Fundo</div>
+            <div class="d-flex flex-wrap gap-3">
+              <label class="banner-cor">
+                <input type="color" class="form-control form-control-color" aria-label="Cor inicial do fundo (laranja)"
+                       ng-model="$ctrl.rascunho.corInicial" ng-change="$ctrl.atualizarEstilos()">
+                <span>Laranja <small class="text-secondary text-uppercase d-block">{{ $ctrl.rascunho.corInicial }}</small></span>
+              </label>
+              <label class="banner-cor">
+                <input type="color" class="form-control form-control-color" aria-label="Cor final do fundo (rosa)"
+                       ng-model="$ctrl.rascunho.corFinal" ng-change="$ctrl.atualizarEstilos()">
+                <span>Rosa <small class="text-secondary text-uppercase d-block">{{ $ctrl.rascunho.corFinal }}</small></span>
+              </label>
+            </div>
+            <div class="mt-3">
+              <label class="banner-fonte" for="bannerAltura">Altura <strong>{{ $ctrl.rascunho.altura }}px</strong></label>
+              <input type="range" class="form-range" id="bannerAltura" step="10"
+                     min="{{ $ctrl.alturaBanner.minimo }}" max="{{ $ctrl.alturaBanner.maximo }}"
+                     ng-model="$ctrl.rascunho.altura" ng-change="$ctrl.atualizarEstilos()">
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="banner-grupo">
+            <div class="banner-grupo-titulo d-flex justify-content-between align-items-center">
+              Letras
+              <button type="button" class="btn btn-link btn-sm p-0 banner-restaurar" ng-click="$ctrl.restaurarAparencia()">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar padrão
+              </button>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-4" ng-repeat="t in $ctrl.textos track by t.campo">
+                <label class="banner-fonte" for="bannerFonte{{ t.campo }}">{{ t.rotulo }} <strong>{{ $ctrl.rascunho['tamanho' + t.campo] }}px</strong></label>
+                <input type="range" class="form-range" id="bannerFonte{{ t.campo }}"
+                       min="{{ $ctrl.fontes['tamanho' + t.campo].minimo }}" max="{{ $ctrl.fontes['tamanho' + t.campo].maximo }}" step="1"
+                       ng-model="$ctrl.rascunho['tamanho' + t.campo]" ng-change="$ctrl.atualizarEstilos()">
+                <div class="banner-estilos" role="group" aria-label="Estilo do {{ t.rotulo | lowercase }}">
+                  <button type="button" class="banner-estilo" title="Negrito" aria-label="Negrito no {{ t.rotulo | lowercase }}"
+                          ng-class="{ ativo: $ctrl.rascunho['negrito' + t.campo] }" aria-pressed="{{ $ctrl.rascunho['negrito' + t.campo] === true }}"
+                          ng-click="$ctrl.alternar('negrito', t.campo)"><i class="bi bi-type-bold"></i></button>
+                  <button type="button" class="banner-estilo" title="Itálico" aria-label="Itálico no {{ t.rotulo | lowercase }}"
+                          ng-class="{ ativo: $ctrl.rascunho['italico' + t.campo] }" aria-pressed="{{ $ctrl.rascunho['italico' + t.campo] === true }}"
+                          ng-click="$ctrl.alternar('italico', t.campo)"><i class="bi bi-type-italic"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-preview" ng-class="{ 'banner-preview-oculto': !$ctrl.rascunho.exibir }">
+        <section class="hero" ng-style="$ctrl.estilos.fundo" banner-ajustado="$ctrl.estilos">
+          <input class="eyebrow banner-campo" maxlength="{{ $ctrl.limites.etiqueta }}" required ng-style="$ctrl.estilos.etiqueta"
+                 aria-label="Etiqueta do banner" placeholder="Etiqueta" ng-model="$ctrl.rascunho.etiqueta">
+          <h1 ng-style="$ctrl.estilos.titulo"><input class="banner-campo" maxlength="{{ $ctrl.limites.titulo }}" required
+                     aria-label="Título do banner" placeholder="Título do banner" ng-model="$ctrl.rascunho.titulo"></h1>
+          <textarea class="banner-campo banner-campo-texto" rows="2" maxlength="{{ $ctrl.limites.texto }}" required ng-style="$ctrl.estilos.texto"
+                    aria-label="Texto do banner" placeholder="Texto de apoio" ng-model="$ctrl.rascunho.texto"></textarea>
+        </section>
+      </div>
+
+      <div class="banner-limites text-secondary small">
+        Etiqueta {{ ($ctrl.rascunho.etiqueta || '').length }}/{{ $ctrl.limites.etiqueta }} ·
+        Título {{ ($ctrl.rascunho.titulo || '').length }}/{{ $ctrl.limites.titulo }} ·
+        Texto {{ ($ctrl.rascunho.texto || '').length }}/{{ $ctrl.limites.texto }}
+      </div>
+
+      <div class="banner-acoes">
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarBanner()" ng-disabled="!$ctrl.isBannerAlterado() || $ctrl.salvandoBanner">Cancelar</button>
+        <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isBannerAlterado() || $ctrl.salvandoBanner">
+          <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoBanner ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <form class="panel mt-4" name="formFiltros" ng-submit="$ctrl.salvarFiltros()" novalidate>
+    <div class="panel-body">
+      <div class="banner-barra">
+        <div>
+          <h2 class="section-title mb-1">Filtros do catálogo</h2>
+          <div class="section-subtitle">Escolha o que o cliente pode usar para encontrar as camisetas.</div>
+        </div>
+      </div>
+
+      <div class="row g-3 banner-ajustes">
+        <div class="col-md-6 col-xl-3" ng-repeat="opcao in $ctrl.opcoesFiltro track by opcao.campo">
+          <div class="banner-grupo filtro-opcao" ng-class="{ 'filtro-opcao-ativa': $ctrl.filtros[opcao.campo] }">
+            <div class="form-check form-switch m-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="filtro{{ opcao.campo }}"
+                     ng-checked="$ctrl.filtros[opcao.campo]" ng-click="$ctrl.alternarFiltro(opcao.campo)">
+              <label class="form-check-label" for="filtro{{ opcao.campo }}"><i class="bi me-1" ng-class="opcao.icone"></i>{{ opcao.rotulo }}</label>
+            </div>
+            <div class="small text-secondary mt-1">{{ opcao.ajuda }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filtros-preview">
+        <div class="filtros-preview-rotulo">Prévia no catálogo</div>
+        <div class="filtros-preview-busca" ng-if="$ctrl.filtros.busca">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" placeholder="Buscar camisetas" aria-label="Prévia da busca" tabindex="-1" readonly>
+        </div>
+        <app-filtros ng-if="$ctrl.temFiltroVisivel()" exibir="$ctrl.filtros"
+                     tamanhos="$ctrl.previewOpcoes.tamanhos" modelos="$ctrl.previewOpcoes.modelos" cores="$ctrl.previewOpcoes.cores"
+                     filtros="$ctrl.previewSelecao" on-tamanho="$ctrl.previewTamanho(tamanho)"
+                     on-modelo="$ctrl.previewModelo(modelo)" on-cor="$ctrl.previewCor(nome)"></app-filtros>
+        <p class="text-secondary small mb-0" ng-if="!$ctrl.filtros.busca && !$ctrl.temFiltroVisivel()">
+          Nenhum filtro visível: o catálogo mostra só os produtos.
+        </p>
+      </div>
+
+      <div class="banner-acoes">
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarFiltros()" ng-disabled="!$ctrl.isFiltrosAlterados() || $ctrl.salvandoFiltros">Cancelar</button>
+        <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isFiltrosAlterados() || $ctrl.salvandoFiltros">
+          <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoFiltros ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</section>

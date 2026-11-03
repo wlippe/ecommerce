@@ -12,7 +12,7 @@ const TIMEZONE = "America/Sao_Paulo";
 // true só em desenvolvimento: mostra os erros do PHP na tela.
 const EXIBIR_ERROS = false;
 
-const DB_DATABASE = "luci";
+const DB_DATABASE = "luciloja";
 const DB_HOST = "localhost";
 const DB_PORT = "3306";
 const DB_USER = "";

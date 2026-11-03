@@ -61,6 +61,17 @@
       return resultado;
     }
 
+    // Modelagens dos produtos com estoque, em ordem alfabética (produto sem modelagem fica de fora).
+    modelosDoCatalogo(lista) {
+      const vistos = {};
+      lista.forEach((produto) => {
+        if (produto.modelo && this.estoqueTotal(produto) > 0) {
+          vistos[produto.modelo] = true;
+        }
+      });
+      return Object.keys(vistos).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    }
+
     coresCorrespondentes(produto, filtros) {
       const cores = (filtros && filtros.cores) || [];
       const tamanho = (filtros && filtros.tamanho) || '';
@@ -73,8 +84,12 @@
 
     filtrar(lista, filtros) {
       const termo = this.normalizar((filtros.termo || '').trim());
+      const modelo = filtros.modelo || '';
       return lista.filter((produto) => {
         if (this.estoqueTotal(produto) <= 0) {
+          return false;
+        }
+        if (modelo && produto.modelo !== modelo) {
           return false;
         }
         const texto = this.normalizar([produto.nome, ...produto.cores.map((cor) => cor.nome)].join(' '));

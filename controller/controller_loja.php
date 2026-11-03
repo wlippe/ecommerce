@@ -1,0 +1,155 @@
+<?php
+
+namespace Controller;
+
+use Exception;
+use Model\ModelLoja;
+use Persistencia\PersistenciaLoja;
+use Utils\Log;
+use Utils\Upload;
+use Utils\Validate;
+
+use const DIR_ROOT;
+
+/**
+ * API dos dados da loja (nome, localização, logo e cor principal): leitura pública e edição pelo administrador.
+ * @author Walter Felipe Bachmann
+ * @since 02/11/2026
+ */
+class ControllerLoja extends ControllerPadrao {
+
+    /**
+     * GET: os dados da loja (nome e cor padrão se ainda não foram cadastrados).
+     */
+    public function obter() {
+        $persistencia = new PersistenciaLoja();
+        $this->responderSucesso($persistencia->getAtualOuPadrao());
+    }
+
+    /**
+     * POST multipart (nome, localizacao, cor_principal, logo? arquivo, remover_logo?): grava a loja; cria o registro se não existe.
+     * A logo antiga só é apagada depois de gravar; se a gravação falhar, a nova é apagada.
+     */
+    public function salvar() {
+        $nome = $this->getTexto("nome");
+        $localizacao = $this->getTexto("localizacao");
+        $cor = $this->getTexto("cor_principal");
+        $removerLogo = $this->getBooleano("remover_logo") === true;
+        $arquivos = $this->getRequest()->getArquivos("logo");
+
+        $validate = new Validate();
+        $validate->required("nome", $nome)->max("nome", $nome, ModelLoja::TAMANHO_NOME);
+        $validate->max("localizacao", $localizacao, ModelLoja::TAMANHO_LOCALIZACAO);
+        $validate->required("cor_principal", $cor)->hexadecimal("cor_principal", $cor);
+        if (count($arquivos) > 1) {
+            $validate->addError("logo", "Envie uma imagem só para a logo.");
+        } else if (count($arquivos) === 1) {
+            Upload::validarImagem($arquivos[0], $validate, "logo");
+        }
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaLoja();
+        $loja = $persistencia->getAtual();
+        $novo = $loja === null;
+        if ($novo) {
+            $loja = new ModelLoja();
+        }
+        $logoAntiga = $loja->getLogo();
+        $logoNova = null;
+        if (count($arquivos) === 1) {
+            $logoNova = Upload::salvarImagem($arquivos[0], $this->getDiretorioLogo());
+            if ($logoNova === null) {
+                $this->responderErroInterno();
+                return;
+            }
+            $loja->setLogo($logoNova);
+        } else if ($removerLogo) {
+            $loja->setLogo(null);
+        }
+        $loja->setNome($nome);
+        $loja->setLocalizacao($localizacao);
+        $loja->setCorPrincipal(strtolower($cor));
+
+        try {
+            if ($novo) {
+                $gravou = $persistencia->insere($loja) !== null;
+            } else {
+                $gravou = $persistencia->altera($loja);
+            }
+        } catch (Exception $ex) {
+            Log::erro("Erro ao gravar os dados da loja", $ex);
+            $gravou = false;
+        }
+        if (!$gravou) {
+            if ($logoNova !== null) {
+                Upload::remover($this->getDiretorioLogo(), $logoNova);
+            }
+            $this->responderErroInterno();
+            return;
+        }
+        if ($logoAntiga !== null && $logoAntiga !== $loja->getLogo()) {
+            Upload::remover($this->getDiretorioLogo(), $logoAntiga);
+        }
+        $this->responderSucesso($loja);
+    }
+
+    /**
+     * POST (busca, tamanho, modelo, cor: sim/não): quais filtros aparecem no catálogo; cria o registro se não existe.
+     */
+    public function salvarFiltros() {
+        $validate = new Validate();
+        $busca = $this->getLigado("busca", $validate);
+        $tamanho = $this->getLigado("tamanho", $validate);
+        $modelo = $this->getLigado("modelo", $validate);
+        $cor = $this->getLigado("cor", $validate);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaLoja();
+        $loja = $persistencia->getAtual();
+        $novo = $loja === null;
+        if ($novo) {
+            $loja = new ModelLoja();
+        }
+        $loja->setFiltroBusca($busca);
+        $loja->setFiltroTamanho($tamanho);
+        $loja->setFiltroModelo($modelo);
+        $loja->setFiltroCor($cor);
+
+        if ($novo) {
+            $gravou = $persistencia->insere($loja) !== null;
+        } else {
+            $gravou = $persistencia->altera($loja);
+        }
+        if (!$gravou) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($loja);
+    }
+
+    /**
+     * Lê uma opção sim/não como 1 ou 0 para a coluna; ausente ou inválida vira erro no Validate.
+     */
+    private function getLigado($nome, $validate) {
+        $valor = $this->getBooleano($nome);
+        if ($valor === null) {
+            $validate->addError($nome, "Valor inválido.");
+            return 0;
+        }
+        if ($valor) {
+            return 1;
+        }
+        return 0;
+    }
+
+    private function getDiretorioLogo() {
+        return DIR_ROOT . ModelLoja::PASTA_LOGO;
+    }
+
+}

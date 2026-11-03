@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  // <app-paginacao pagina="..." total="..." on-mudar="fn(pagina)" rotulo="?" compacta="true?">: compacta deixa menos espaço acima (tabelas).
   angular
     .module('luci.paginacao', [])
     .component('appPaginacao', {
@@ -8,6 +9,8 @@
       bindings: {
         pagina: '<',
         total: '<',
+        rotulo: '@?',
+        compacta: '@?',
         onMudar: '&'
       },
       controller: 'PaginacaoController'

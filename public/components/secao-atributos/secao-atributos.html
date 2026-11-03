@@ -1,21 +1,38 @@
 <section>
-  <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Tamanhos e cores" subtitulo="Gerencie as opções usadas nos produtos e nas variações de estoque.">
-    <button type="button" class="btn btn-accent" ng-click="$ctrl.onGerenciar()"><i class="bi bi-sliders me-2"></i>Gerenciar opções</button>
-  </app-cabecalho-pagina>
+  <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Opções de produto"
+                        subtitulo="Tamanhos, modelagens e cores usados nos produtos e nas variações de estoque. Use a engrenagem de cada card para gerenciar."></app-cabecalho-pagina>
 
   <div class="row g-4">
-    <div class="col-lg-6">
-      <app-card-painel class="h-100" titulo="Tamanhos cadastrados" subtitulo="Opções disponíveis para as camisetas" corpo-classe="py-3">
-        <card-acao><i class="bi bi-rulers fs-5 icone-orange"></i></card-acao>
+    <div class="col-md-6">
+      <app-card-painel class="h-100" titulo="Tamanhos" subtitulo="Opções disponíveis para as camisetas" corpo-classe="py-3">
+        <card-acao>
+          <button type="button" class="btn-gerenciar" title="Gerenciar tamanhos" aria-label="Gerenciar tamanhos"
+                  ng-click="$ctrl.onGerenciar({tipo: 'tamanhos'})"><i class="bi bi-gear"></i></button>
+        </card-acao>
         <div class="management-list">
           <app-pilula ng-repeat="t in $ctrl.tamanhos track by t.id" texto="{{ t.nome }}"></app-pilula>
           <span class="text-secondary small" ng-if="!$ctrl.tamanhos.length">Nenhum tamanho cadastrado.</span>
         </div>
       </app-card-painel>
     </div>
-    <div class="col-lg-6">
-      <app-card-painel class="h-100" titulo="Cores cadastradas" subtitulo="Cores usadas na vitrine e no estoque" corpo-classe="py-3">
-        <card-acao><i class="bi bi-palette fs-5 icone-peach"></i></card-acao>
+    <div class="col-md-6">
+      <app-card-painel class="h-100" titulo="Modelagens" subtitulo="Tipos de corte das camisas" corpo-classe="py-3">
+        <card-acao>
+          <button type="button" class="btn-gerenciar" title="Gerenciar modelagens" aria-label="Gerenciar modelagens"
+                  ng-click="$ctrl.onGerenciar({tipo: 'modelos'})"><i class="bi bi-gear"></i></button>
+        </card-acao>
+        <div class="management-list">
+          <app-pilula ng-repeat="m in $ctrl.modelos track by m.id" texto="{{ m.nome }}"></app-pilula>
+          <span class="text-secondary small" ng-if="!$ctrl.modelos.length">Nenhuma modelagem cadastrada.</span>
+        </div>
+      </app-card-painel>
+    </div>
+    <div class="col-md-6">
+      <app-card-painel class="h-100" titulo="Cores" subtitulo="Cores usadas na vitrine e no estoque" corpo-classe="py-3">
+        <card-acao>
+          <button type="button" class="btn-gerenciar" title="Gerenciar cores" aria-label="Gerenciar cores"
+                  ng-click="$ctrl.onGerenciar({tipo: 'cores'})"><i class="bi bi-gear"></i></button>
+        </card-acao>
         <div class="management-list">
           <app-pilula ng-repeat="c in $ctrl.cores track by c.id" texto="{{ c.nome }}" cor="{{ c.hex }}"></app-pilula>
           <span class="text-secondary small" ng-if="!$ctrl.cores.length">Nenhuma cor cadastrada.</span>

@@ -1,8 +1,8 @@
 -- Criação do schema e das tabelas. Rodar antes de dados_iniciais.sql.
 
-CREATE SCHEMA IF NOT EXISTS luci DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE SCHEMA IF NOT EXISTS luciloja DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-USE luci;
+USE luciloja;
 
 -- Opções gerenciadas no painel (Gerenciar tamanhos, modelagens e cores)
 
@@ -125,4 +125,50 @@ CREATE TABLE token (
     CONSTRAINT ck_token_tipo CHECK (tipo IN (1, 2)),
     INDEX ix_token_usuario_tipo (id_usuario, tipo, criado_em),
     INDEX ix_token_expira_em (expira_em)
+) ENGINE=InnoDB;
+
+-- Banner da vitrine (registro único editado no painel; exibir: 0 oculto, 1 visível)
+-- Fundo em degradê de cor_inicial para cor_final; altura mínima e tamanhos das letras em pixels; negrito/itálico: 0 não, 1 sim
+
+CREATE TABLE banner (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    etiqueta VARCHAR(40) NOT NULL,
+    titulo VARCHAR(80) NOT NULL,
+    texto VARCHAR(200) NOT NULL,
+    exibir TINYINT NOT NULL DEFAULT 1,
+    cor_inicial CHAR(7) NOT NULL DEFAULT '#ffe4d1',
+    cor_final CHAR(7) NOT NULL DEFAULT '#ffdfeb',
+    altura SMALLINT NOT NULL DEFAULT 200,
+    tamanho_etiqueta TINYINT NOT NULL DEFAULT 11,
+    tamanho_titulo TINYINT NOT NULL DEFAULT 45,
+    tamanho_texto TINYINT NOT NULL DEFAULT 16,
+    negrito_etiqueta TINYINT NOT NULL DEFAULT 1,
+    negrito_titulo TINYINT NOT NULL DEFAULT 1,
+    negrito_texto TINYINT NOT NULL DEFAULT 0,
+    italico_etiqueta TINYINT NOT NULL DEFAULT 0,
+    italico_titulo TINYINT NOT NULL DEFAULT 0,
+    italico_texto TINYINT NOT NULL DEFAULT 0,
+    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT ck_banner_exibir CHECK (exibir IN (0, 1)),
+    CONSTRAINT ck_banner_altura CHECK (altura BETWEEN 100 AND 600),
+    CONSTRAINT ck_banner_tamanho_etiqueta CHECK (tamanho_etiqueta BETWEEN 9 AND 24),
+    CONSTRAINT ck_banner_tamanho_titulo CHECK (tamanho_titulo BETWEEN 20 AND 72),
+    CONSTRAINT ck_banner_tamanho_texto CHECK (tamanho_texto BETWEEN 12 AND 32)
+) ENGINE=InnoDB;
+
+-- Dados da loja (registro único): nome, localização (rodapé), logo (nome do arquivo enviado; sem logo, usa as iniciais)
+-- e cor principal (botões, links, destaques; os tons derivados saem dela no CSS)
+-- Filtros exibidos no catálogo (busca, tamanho, modelagem e cor): 0 oculto, 1 visível
+
+CREATE TABLE loja (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(40) NOT NULL,
+    localizacao VARCHAR(60) NULL,
+    logo VARCHAR(40) NULL,
+    cor_principal CHAR(7) NOT NULL DEFAULT '#e8620f',
+    filtro_busca TINYINT NOT NULL DEFAULT 1,
+    filtro_tamanho TINYINT NOT NULL DEFAULT 1,
+    filtro_modelo TINYINT NOT NULL DEFAULT 0,
+    filtro_cor TINYINT NOT NULL DEFAULT 0,
+    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;

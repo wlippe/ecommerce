@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  // <app-modal aberto="..." on-fechar tamanho="md|lg|xl" rolavel="true?" eyebrow titulo descricao>: modal Bootstrap do painel.
+  // tamanho vira a classe modal-<tamanho>; "md" (sem classe no Bootstrap) fica na largura padrão de 500px.
   angular
     .module('luci.modal', [])
     .component('appModal', {

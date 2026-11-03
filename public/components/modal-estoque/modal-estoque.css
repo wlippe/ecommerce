@@ -1,3 +1,9 @@
 app-modal-estoque {
   display: block;
 }
+
+@media (min-width: 992px) {
+  app-modal-estoque .modal-lg {
+    --bs-modal-width: 960px;
+  }
+}

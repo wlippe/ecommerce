@@ -3,6 +3,7 @@
 namespace Controller;
 
 use Model\ModelToken;
+use Persistencia\PersistenciaLoja;
 use Persistencia\PersistenciaToken;
 use Persistencia\PersistenciaUsuario;
 use Utils\Criptografia;
@@ -106,8 +107,10 @@ class ControllerSenha extends ControllerPadrao {
     }
 
     private function montarMensagem($nome, $link) {
+        $persistenciaLoja = new PersistenciaLoja();
+        $loja = $persistenciaLoja->getAtualOuPadrao();
         return "Olá, $nome.\n\n"
-            . "Recebemos um pedido para redefinir a sua senha do painel da Veste. "
+            . "Recebemos um pedido para redefinir a sua senha do painel da " . $loja->getNome() . ". "
             . "Para criar uma nova senha, acesse o link abaixo em até " . ModelToken::MINUTOS_SENHA . " minutos:\n\n"
             . "$link\n\n"
             . "Se você não fez esse pedido, ignore este e-mail: a sua senha continua a mesma.\n";

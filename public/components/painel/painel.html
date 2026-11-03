@@ -1,8 +1,9 @@
 <app-painel-sidebar secao="$ctrl.secao" aberto="$ctrl.menuAberto" usuario="$ctrl.usuario" iniciais="$ctrl.iniciais"
-                   on-ir="$ctrl.ir(secao)" on-sair="$ctrl.sair()"></app-painel-sidebar>
+                   on-ir="$ctrl.ir(secao)" on-conta="$ctrl.abrirModal('conta')" on-sair="$ctrl.sair()"></app-painel-sidebar>
 
 <main class="painel-main">
-  <app-painel-topbar titulo="$ctrl.titulo" iniciais="$ctrl.iniciais" on-menu="$ctrl.alternarMenu()"></app-painel-topbar>
+  <app-painel-topbar titulo="$ctrl.titulo" iniciais="$ctrl.iniciais" on-menu="$ctrl.alternarMenu()"
+                     on-conta="$ctrl.abrirModal('conta')"></app-painel-topbar>
 
   <div class="painel-content">
     <app-secao-dashboard ng-show="$ctrl.secao === 'dashboard'"
@@ -13,15 +14,18 @@
                         produtos="$ctrl.produtos" on-novo="$ctrl.novoProduto()" on-editar="$ctrl.editarProduto(produto)"></app-secao-produtos>
 
     <app-secao-estoque ng-show="$ctrl.secao === 'estoque'"
-                       resumo="$ctrl.resumo" variacoes="$ctrl.variacoes"
+                       variacoes="$ctrl.variacoes" tamanhos="$ctrl.tamanhos"
                        on-movimentar="$ctrl.movimentar(variacao)"></app-secao-estoque>
 
     <app-secao-atributos ng-show="$ctrl.secao === 'atributos'"
-                         tamanhos="$ctrl.tamanhos" cores="$ctrl.cores"
-                         on-gerenciar="$ctrl.abrirModal('atributos')"></app-secao-atributos>
+                         tamanhos="$ctrl.tamanhos" modelos="$ctrl.modelos" cores="$ctrl.cores"
+                         on-gerenciar="$ctrl.abrirModal(tipo)"></app-secao-atributos>
 
-    <app-secao-conta ng-show="$ctrl.secao === 'conta'" usuario="$ctrl.usuario"
-                     on-salvar-nome="$ctrl.salvarNome(nome)" on-salvar-senha="$ctrl.salvarSenha(senhas)"></app-secao-conta>
+    <app-secao-visual ng-show="$ctrl.secao === 'visual'" banner="$ctrl.banner" loja="$ctrl.loja"
+                      tamanhos="$ctrl.tamanhos" modelos="$ctrl.modelos" cores="$ctrl.cores"
+                      on-salvar-banner="$ctrl.salvarBanner(banner)" on-salvar-loja="$ctrl.salvarLoja(dados)"
+                      on-salvar-filtros="$ctrl.salvarFiltros(filtros)"
+                      on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-visual>
   </div>
 
   <app-footer modo="simples" texto="Painel administrativo"></app-footer>
@@ -35,8 +39,19 @@
                    on-fechar="$ctrl.fecharModal('estoque')" on-registrar="$ctrl.registrarMovimentacao(movimentacao)"
                    on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-estoque>
 
-<app-modal-atributos aberto="$ctrl.modais.atributos" tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelos" cores="$ctrl.cores"
-                     on-fechar="$ctrl.fecharModal('atributos')"
-                     on-salvar="$ctrl.salvarOpcao(tipo, item)" on-remover="$ctrl.removerOpcao(tipo, item)"></app-modal-atributos>
+<app-modal-atributos tipo="tamanhos" aberto="$ctrl.modais.tamanhos" itens="$ctrl.tamanhos" on-fechar="$ctrl.fecharModal('tamanhos')"
+                     on-salvar="$ctrl.salvarOpcao(tipo, item)" on-remover="$ctrl.removerOpcao(tipo, item)"
+                     on-concluir="$ctrl.concluirOpcoes(tipo)" on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-atributos>
+
+<app-modal-atributos tipo="modelos" aberto="$ctrl.modais.modelos" itens="$ctrl.modelos" on-fechar="$ctrl.fecharModal('modelos')"
+                     on-salvar="$ctrl.salvarOpcao(tipo, item)" on-remover="$ctrl.removerOpcao(tipo, item)"
+                     on-concluir="$ctrl.concluirOpcoes(tipo)" on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-atributos>
+
+<app-modal-atributos tipo="cores" aberto="$ctrl.modais.cores" itens="$ctrl.cores" on-fechar="$ctrl.fecharModal('cores')"
+                     on-salvar="$ctrl.salvarOpcao(tipo, item)" on-remover="$ctrl.removerOpcao(tipo, item)"
+                     on-concluir="$ctrl.concluirOpcoes(tipo)" on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-atributos>
+
+<app-secao-conta aberto="$ctrl.modais.conta" usuario="$ctrl.usuario" on-fechar="$ctrl.fecharModal('conta')"
+                 on-salvar-nome="$ctrl.salvarNome(nome)" on-salvar-senha="$ctrl.salvarSenha(senhas)"></app-secao-conta>
 
 <app-toast notificacao="$ctrl.notificacao"></app-toast>

@@ -8,7 +8,8 @@
       bindings: {
         titulo: '<',
         iniciais: '<',
-        onMenu: '&'
+        onMenu: '&',
+        onConta: '&'
       },
       controller: 'PainelTopbarController'
     });

@@ -26,6 +26,24 @@ class Sanitizacao {
     }
 
     /**
+     * Lista de textos (campo[] do formulário ou array do JSON), cada um limpo como em texto(); itens inválidos são descartados.
+     * Valor que não é lista vira lista vazia.
+     */
+    public static function listaTexto($valor) {
+        $lista = [];
+        if (!is_array($valor)) {
+            return $lista;
+        }
+        foreach ($valor as $item) {
+            $texto = self::texto($item);
+            if ($texto !== null) {
+                $lista[] = $texto;
+            }
+        }
+        return $lista;
+    }
+
+    /**
      * Retorna o valor como int, aceitando apenas números inteiros ("10", 10).
      */
     public static function inteiro($valor) {

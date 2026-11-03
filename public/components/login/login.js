@@ -13,23 +13,23 @@
 
   const AVISOS = {
     login: {
-      'erro=1': { tipo: 'alerta', texto: 'Não foi possível entrar. Verifique seus dados.' },
-      'erro=sessao': { tipo: 'alerta', texto: 'Sua sessão expirou. Tente entrar novamente.' },
-      'erro=bloqueado': { tipo: 'alerta', texto: 'Muitas tentativas sem sucesso. Aguarde 15 minutos e tente novamente.' },
+      'erro=1': { tipo: 'erro', texto: 'Não foi possível entrar. Verifique seus dados.' },
+      'erro=sessao': { tipo: 'erro', texto: 'Sua sessão expirou. Tente entrar novamente.' },
+      'erro=bloqueado': { tipo: 'erro', texto: 'Muitas tentativas sem sucesso. Aguarde 15 minutos e tente novamente.' },
       'erro=interno': AVISO_ERRO_INTERNO,
       'senha=redefinida': { tipo: 'sucesso', texto: 'Senha redefinida. Entre com a nova senha.' }
     },
     recuperar: {
       'enviado=1': { tipo: 'sucesso', texto: 'Se o e-mail estiver cadastrado, você vai receber em instantes um link para criar uma nova senha.' },
-      'erro=link': { tipo: 'alerta', texto: 'O link de redefinição é inválido ou expirou. Peça um novo abaixo.' },
+      'erro=link': { tipo: 'erro', texto: 'O link de redefinição é inválido ou expirou. Peça um novo abaixo.' },
       'erro=interno': AVISO_ERRO_INTERNO
     },
     redefinir: {
-      'erro=senha': { tipo: 'alerta', texto: 'A senha precisa ter de 8 a 72 caracteres, com letra maiúscula, minúscula e número, e as duas devem ser iguais.' },
+      'erro=senha': { tipo: 'erro', texto: 'A senha precisa ter de 8 a 72 caracteres, com letra maiúscula, minúscula e número, e as duas devem ser iguais.' },
       'erro=falha': { tipo: 'erro', texto: 'Não foi possível salvar a nova senha. Tente novamente.' }
     }
   };
-  const AVISO_SEM_TOKEN = { tipo: 'alerta', texto: 'Link de redefinição incompleto. Peça um novo link.' };
+  const AVISO_SEM_TOKEN = { tipo: 'erro', texto: 'Link de redefinição incompleto. Peça um novo link.' };
 
   angular
     .module('luci.login', ['luci.navbar', 'luci.footer', 'luci.login-intro', 'luci.login-form', 'luci.recuperar-senha', 'luci.redefinir-senha', 'luci.toast'])

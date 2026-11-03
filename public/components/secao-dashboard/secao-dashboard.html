@@ -1,8 +1,5 @@
 <section>
-  <app-cabecalho-pagina eyebrow="Resumo da loja" titulo="Visão geral" subtitulo="Acompanhe os produtos e a situação do estoque.">
-    <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.onIr({secao: 'estoque'})"><i class="bi bi-boxes me-2"></i>Ver estoque</button>
-    <button type="button" class="btn btn-accent" ng-click="$ctrl.onNovoProduto()"><i class="bi bi-plus-lg me-2"></i>Cadastrar produto</button>
-  </app-cabecalho-pagina>
+  <app-cabecalho-pagina eyebrow="Resumo da loja" titulo="Visão geral" subtitulo="Acompanhe os produtos e a situação do estoque."></app-cabecalho-pagina>
 
   <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3"><app-card-estatistica tom="orange" icone="bi-box-seam" rotulo="Produtos cadastrados" valor="$ctrl.resumo.produtos" nota="No catálogo da loja"></app-card-estatistica></div>
@@ -13,7 +10,7 @@
 
   <div class="row g-4">
     <div class="col-xl-8">
-      <app-card-painel class="h-100" titulo="Produtos recentes" subtitulo="Últimos itens cadastrados ou atualizados">
+      <app-card-painel class="h-100" titulo="Produtos recentes" subtitulo="Últimos itens cadastrados">
         <card-acao>
           <a class="text-link" href="#!/produtos" ng-click="$event.preventDefault(); $ctrl.onIr({secao: 'produtos'})">Ver produtos <i class="bi bi-arrow-right ms-1"></i></a>
         </card-acao>
@@ -36,7 +33,7 @@
 
     <div class="col-xl-4">
       <app-card-painel class="mb-4" titulo="Atenção ao estoque" subtitulo="Itens que precisam de revisão">
-        <card-acao><app-status tipo="low">{{ $ctrl.alertas.total }} itens</app-status></card-acao>
+        <card-acao><app-status tipo="orange">{{ $ctrl.alertas.total }} itens</app-status></card-acao>
 
         <app-alerta-estoque ng-repeat="a in $ctrl.alertas.itens track by $index"
                             tipo="{{ a.tipo }}" nome="{{ a.nome }}" detalhe="{{ a.detalhe }}" quantidade="a.quantidade"></app-alerta-estoque>
@@ -46,7 +43,7 @@
       </app-card-painel>
 
       <app-card-painel titulo="Ações rápidas" subtitulo="Atalhos para tarefas comuns" corpo-classe="pb-3">
-        <app-acao-rapida icone="bi-plus-lg" tom="orange" titulo="Cadastrar produto" descricao="Adicionar um novo modelo ao catálogo" on-click="$ctrl.onNovoProduto()"></app-acao-rapida>
+        <app-acao-rapida icone="bi-plus-lg" tom="orange" titulo="Adicionar" descricao="Novo produto no catálogo" on-click="$ctrl.onNovoProduto()"></app-acao-rapida>
         <app-acao-rapida icone="bi-arrow-left-right" tom="pink" titulo="Atualizar estoque" descricao="Conferir quantidades por tamanho" on-click="$ctrl.onIr({secao: 'estoque'})"></app-acao-rapida>
       </app-card-painel>
     </div>

@@ -1,10 +1,11 @@
-<section>
-  <app-cabecalho-pagina eyebrow="Configurações" titulo="Minha conta" subtitulo="Altere o nome exibido no painel e a sua senha de acesso."></app-cabecalho-pagina>
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.aoFechar()" tamanho="lg"
+           eyebrow="Configurações" titulo="Minha conta" descricao="Altere o nome exibido no painel e a sua senha de acesso.">
 
-  <div class="row g-4">
+  <div class="row g-3">
     <div class="col-lg-6">
-      <app-card-painel class="h-100" titulo="Dados da conta" subtitulo="Nome exibido no painel">
-        <card-acao><i class="bi bi-person fs-5 icone-conta"></i></card-acao>
+      <div class="form-section mb-0 h-100">
+        <h3 class="form-section-title"><i class="bi bi-person me-2 icone-conta"></i>Dados da conta</h3>
+        <p class="form-section-help mb-3">Nome exibido no painel</p>
         <form ng-submit="$ctrl.salvarNome()">
           <div class="mb-3">
             <label class="form-label" for="contaNome">Nome *</label>
@@ -15,15 +16,16 @@
             <input id="contaEmail" class="form-control" type="email" readonly value="{{ $ctrl.usuario.email }}">
           </div>
           <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isNomeAlterado() || $ctrl.salvandoNome">
-            {{ $ctrl.salvandoNome ? 'Salvando…' : 'Salvar nome' }}
+            <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoNome ? 'Salvando…' : 'Salvar' }}
           </button>
         </form>
-      </app-card-painel>
+      </div>
     </div>
 
     <div class="col-lg-6">
-      <app-card-painel class="h-100" titulo="Alterar senha" subtitulo="Os outros navegadores conectados serão desconectados">
-        <card-acao><i class="bi bi-shield-lock fs-5 icone-conta"></i></card-acao>
+      <div class="form-section mb-0 h-100">
+        <h3 class="form-section-title"><i class="bi bi-shield-lock me-2 icone-conta"></i>Alterar senha</h3>
+        <p class="form-section-help mb-3">Os outros navegadores conectados serão desconectados</p>
         <form ng-submit="$ctrl.salvarSenha()">
           <div class="mb-3">
             <label class="form-label" for="contaSenhaAtual">Senha atual *</label>
@@ -61,10 +63,14 @@
             <div class="form-text text-danger" ng-if="$ctrl.senhas.confirmacao && !$ctrl.isSenhasIguais()">As senhas não conferem.</div>
           </div>
           <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.senhas.atual || !$ctrl.isSenhasIguais() || $ctrl.salvandoSenha">
-            {{ $ctrl.salvandoSenha ? 'Salvando…' : 'Alterar senha' }}
+            <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoSenha ? 'Salvando…' : 'Salvar' }}
           </button>
         </form>
-      </app-card-painel>
+      </div>
     </div>
   </div>
-</section>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>

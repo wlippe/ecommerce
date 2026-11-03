@@ -1,18 +1,21 @@
 :root {
-  --bg: #fbf8f5;
+  /* Fundo das páginas: quase branco, levemente puxado para a cor principal. */
+  --bg: color-mix(in srgb, var(--orange-d) 3.5%, #fff);
   --surface: #ffffff;
   --ink: #2f2a36;
   --muted: #8a8593;
   --line: #eee8e4;
-  --orange: #ffe4d1;
+  /* Cor principal da loja. As views trocam --orange-d e --orange-rgb pela cor do tema; os outros tons saem dela. */
   --orange-d: #e8620f;
-  --orange-h: #c9520a;
-  --orange-ink: #9c3f0a;
   --orange-rgb: 232, 98, 15;
-  --orange-soft: #fff6ef;
-  --orange-line: #f8d4bd;
-  --pink: #ffdfeb;
-  --pink-d: #d9467c;
+  --orange: color-mix(in srgb, var(--orange-d) 18%, #fff);
+  --orange-h: color-mix(in srgb, var(--orange-d) 87%, #000);
+  --orange-ink: color-mix(in srgb, var(--orange-d) 67%, #000);
+  --orange-soft: color-mix(in srgb, var(--orange-d) 6%, #fff);
+  --orange-line: color-mix(in srgb, var(--orange-d) 28%, #fff);
+  /* Tom secundário (antes rosa fixo): também sai da cor principal. */
+  --pink: color-mix(in srgb, var(--orange-d) 10%, #fff);
+  --pink-d: color-mix(in srgb, var(--orange-d) 80%, #000);
   --gradient: linear-gradient(120deg, var(--orange) 0%, var(--pink) 100%);
   --mint: #dcf2e6;
   --mint-d: #3f8a68;
@@ -54,6 +57,27 @@ body {
   background: var(--gradient);
   color: var(--ink);
   font-weight: 800;
+}
+
+/* Com logo, a marca perde o quadrado: a imagem usa a altura da marca e a largura proporcional (logo larga fica larga). */
+/* inline-flex: no grid, o height 100% da imagem não vale e ela sairia no tamanho original. */
+.brand-mark.brand-mark-logo {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  max-width: 180px;
+  background: none;
+  border-radius: 0;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.brand-mark-logo img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
 
 .brand-name {
@@ -116,6 +140,16 @@ body {
   background: var(--orange-h);
   border-color: var(--orange-h);
   color: #fff;
+}
+
+/* Desabilitado fica cinza (o Bootstrap deixaria o fundo transparente). */
+.btn-accent:disabled,
+.btn-accent.disabled {
+  background: var(--muted);
+  border-color: var(--muted);
+  color: #fff;
+  opacity: .55;
+  transform: none;
 }
 
 /* Cor principal do Bootstrap (checkbox, foco dos campos e links) em laranja. */

@@ -11,22 +11,26 @@
   class CatalogoController {
 
     static get $inject() {
-      return ['$element', '$q', 'CatalogoService', 'CATALOGO_CONFIG'];
+      return ['$element', '$q', 'CatalogoService', 'BannerService', 'CATALOGO_CONFIG', 'LOJA'];
     }
 
-    constructor($element, $q, CatalogoService, config) {
+    constructor($element, $q, CatalogoService, BannerService, config, LOJA) {
       this.$element = $element;
       this.$q = $q;
       this.catalogoService = CatalogoService;
+      this.bannerService = BannerService;
       this.config = config;
 
+      this.banner = null;
       this.tamanhos = [];
       this.carregando = true;
       this.erroCarregar = false;
       this.produtos = [];
       this.coresDisponiveis = [];
+      this.modelosDisponiveis = [];
+      this.exibirFiltros = LOJA.filtros;
 
-      this.filtros = { termo: '', cores: [], tamanho: '' };
+      this.filtros = { termo: '', cores: [], tamanho: '', modelo: '' };
 
       this.pagina = 1;
       this.totalPaginas = 1;
@@ -38,12 +42,18 @@
     }
 
     $onInit() {
+      // Sem banner ou com erro, a vitrine só não mostra o bloco.
+      this.bannerService.obter().then((banner) => {
+        this.banner = banner;
+      }).catch(angular.noop);
+
       this.$q.all([this.catalogoService.listar(), this.catalogoService.tamanhos()])
         .then((respostas) => {
           const lista = respostas[0];
           this.tamanhos = respostas[1];
           this.produtos = lista;
           this.coresDisponiveis = this.catalogoService.coresDoCatalogo(lista);
+          this.modelosDisponiveis = this.catalogoService.modelosDoCatalogo(lista);
           this.atualizar();
         })
         .catch(() => {
@@ -78,8 +88,17 @@
       this.definirFiltros({ tamanho: tamanho });
     }
 
+    escolherModelo(modelo) {
+      this.definirFiltros({ modelo: modelo });
+    }
+
     limpar() {
-      this.definirFiltros({ termo: '', cores: [], tamanho: '' });
+      this.definirFiltros({ termo: '', cores: [], tamanho: '', modelo: '' });
+    }
+
+    temFiltros() {
+      const exibir = this.exibirFiltros;
+      return exibir.tamanho || exibir.modelo || exibir.cor;
     }
 
     atualizar() {
@@ -117,9 +136,9 @@
       return total + (total === 1 ? ' produto encontrado' : ' produtos encontrados');
     }
 
-    // tipo: 'sucesso', 'alerta', 'erro' ou 'info' (cor do toast).
+    // tipo: 'sucesso' ou 'erro' (cor do toast).
     avisar(texto, tipo) {
-      this.notificacao = { tipo: tipo || 'info', texto: texto };
+      this.notificacao = { tipo: tipo || 'erro', texto: texto };
     }
 
     abrirProduto(produto) {

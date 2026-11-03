@@ -1,5 +1,5 @@
-<section class="hero">
-  <div class="eyebrow">Catálogo</div>
-  <h1>Camisetas para todos os dias</h1>
-  <p>Modelos essenciais, cores suaves e tamanhos para você escolher com calma.</p>
+<section class="hero" ng-style="$ctrl.estilos.fundo" banner-ajustado="$ctrl.estilos">
+  <div class="eyebrow" ng-style="$ctrl.estilos.etiqueta">{{ $ctrl.banner.etiqueta }}</div>
+  <h1 ng-style="$ctrl.estilos.titulo">{{ $ctrl.banner.titulo }}</h1>
+  <p ng-style="$ctrl.estilos.texto">{{ $ctrl.banner.texto }}</p>
 </section>
