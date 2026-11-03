@@ -49,6 +49,7 @@
       this.anexar(formulario, 'preco_promocional', produto.precoPromocional);
       this.anexar(formulario, 'status', produto.status);
       this.anexar(formulario, 'descricao', produto.descricao);
+      (produto.tamanhos || []).forEach((tamanho) => formulario.append('tamanhos[]', tamanho));
       return formulario;
     }
 

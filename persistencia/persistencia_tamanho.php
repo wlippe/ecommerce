@@ -53,11 +53,12 @@ class PersistenciaTamanho extends PersistenciaPadrao {
     }
 
     /**
-     * Indica se o tamanho é usado por alguma variação de produto (o banco recusa a remoção).
+     * Indica se o tamanho é usado por alguma variação ou grade de produto (o banco recusa a remoção).
      */
     public function isEmUso($id) {
         $query = new Query();
-        $linha = $query->fetch("SELECT 1 FROM variacao WHERE id_tamanho = :id LIMIT 1", [":id" => (int) $id]);
+        $sql = "SELECT 1 FROM variacao WHERE id_tamanho = :id UNION ALL SELECT 1 FROM grade WHERE id_tamanho = :id_grade LIMIT 1";
+        $linha = $query->fetch($sql, [":id" => (int) $id, ":id_grade" => (int) $id]);
         return $linha !== null;
     }
 

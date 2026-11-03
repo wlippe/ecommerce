@@ -46,10 +46,12 @@ $rotas->get("/api/catalogo/produtos", ControllerHome::class, "produtos");
 $rotas->get("/api/banner", ControllerBanner::class, "obter");
 $rotas->post("/api/banner/salvar", ControllerBanner::class, "salvar")->admin();
 
-// Dados da loja (nome, localização, logo e cor principal): leitura pública, edição só do administrador
+// Dados da loja (nome, localização, logo, cor principal, filtros, WhatsApp e modal do produto): leitura pública, edição só do administrador
 $rotas->get("/api/loja", ControllerLoja::class, "obter");
 $rotas->post("/api/loja/salvar", ControllerLoja::class, "salvar")->admin();
 $rotas->post("/api/loja/filtros", ControllerLoja::class, "salvarFiltros")->admin();
+$rotas->post("/api/loja/whatsapp", ControllerLoja::class, "salvarWhatsapp")->admin();
+$rotas->post("/api/loja/modal", ControllerLoja::class, "salvarModal")->admin();
 
 // Opções: leitura pública (filtros da vitrine), escrita só do administrador
 $rotas->get("/api/tamanhos", ControllerTamanho::class, "listar");

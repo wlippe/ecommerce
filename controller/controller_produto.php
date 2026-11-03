@@ -2,11 +2,15 @@
 
 namespace Controller;
 
+use Model\ModelGrade;
 use Model\ModelImagem;
 use Model\ModelProduto;
+use Persistencia\PersistenciaGrade;
 use Persistencia\PersistenciaImagem;
 use Persistencia\PersistenciaModelo;
 use Persistencia\PersistenciaProduto;
+use Persistencia\PersistenciaTamanho;
+use Persistencia\PersistenciaVariacao;
 use Throwable;
 use Utils\Conexao;
 use Utils\HttpStatus;
@@ -17,7 +21,7 @@ use Utils\Validate;
 use const DIR_ROOT;
 
 /**
- * API de produtos do painel: listar, cadastrar e alterar (com imagens numa transação) e remover.
+ * API de produtos do painel: listar, cadastrar e alterar (com imagens e grade de tamanhos numa transação) e remover.
  * O estoque não entra aqui: é lançado por movimentação no ControllerEstoque, que cria as variações.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
@@ -46,11 +50,12 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * POST multipart: dados do produto e imagens[] (a primeira é a capa).
+     * POST multipart: dados do produto, tamanhos[] (nomes da grade) e imagens[] (a primeira é a capa).
      */
     public function cadastrar() {
         $validate = new Validate();
         $produto = $this->lerProduto($validate);
+        $produto->setTamanhos($this->lerGrade($validate));
         $this->aplicarModelo($produto, $validate);
         $this->validarRegras($produto, $validate);
         $imagens = $this->getRequest()->getArquivos("imagens");
@@ -70,7 +75,8 @@ class ControllerProduto extends ControllerPadrao {
     /**
      * POST multipart: altera os dados do produto informado em id. Com imagens_editadas=1, ordem_imagens[] traz a galeria
      * final em ordem (a primeira é a capa): o nome do arquivo de uma imagem atual ou "nova" para cada arquivo de imagens[].
-     * As imagens atuais que não vierem na lista são apagadas. Variações não mudam aqui.
+     * As imagens atuais que não vierem na lista são apagadas. tamanhos[] regrava a grade; tamanho com estoque não pode sair.
+     * Variações não mudam aqui.
      */
     public function alterar() {
         $validate = new Validate();
@@ -78,6 +84,7 @@ class ControllerProduto extends ControllerPadrao {
         $validate->required("id", $id);
         $produto = $this->lerProduto($validate);
         $produto->setId($id);
+        $produto->setTamanhos($this->lerGrade($validate));
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
             return;
@@ -91,6 +98,10 @@ class ControllerProduto extends ControllerPadrao {
 
         $this->aplicarModelo($produto, $validate);
         $this->validarRegras($produto, $validate);
+        if (!$this->validarGradeComEstoque($produto, $validate)) {
+            $this->responderErroInterno();
+            return;
+        }
 
         $editarImagens = $this->getBooleano("imagens_editadas") === true;
         $ordem = $this->getListaTexto("ordem_imagens");
@@ -185,6 +196,72 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
+     * Lê tamanhos[] (nomes) e devolve os ModelTamanho da grade, sem repetir; precisa de pelo menos um tamanho cadastrado.
+     */
+    private function lerGrade($validate) {
+        $nomes = $this->getListaTexto("tamanhos");
+        $tamanhos = [];
+        if (count($nomes) === 0) {
+            $validate->addError("tamanhos", "Selecione pelo menos um tamanho para o produto.");
+            return $tamanhos;
+        }
+        $persistencia = new PersistenciaTamanho();
+        foreach ($nomes as $nome) {
+            $tamanho = $persistencia->getByNome($nome);
+            if ($tamanho === null) {
+                $validate->addError("tamanhos", "Selecione só tamanhos cadastrados.");
+                return [];
+            }
+            $tamanhos[(int) $tamanho->getId()] = $tamanho;
+        }
+        return array_values($tamanhos);
+    }
+
+    /**
+     * Tamanho que ainda tem estoque não pode sair da grade (zere o estoque antes). Devolve false se deu erro no banco.
+     */
+    private function validarGradeComEstoque($produto, $validate) {
+        $persistenciaVariacao = new PersistenciaVariacao();
+        $variacoes = $persistenciaVariacao->getByProduto($produto->getId());
+        if ($variacoes === null) {
+            return false;
+        }
+        $naGrade = [];
+        foreach ($produto->getTamanhos() as $tamanho) {
+            $naGrade[(int) $tamanho->getId()] = true;
+        }
+        $persistenciaTamanho = new PersistenciaTamanho();
+        foreach ($variacoes as $variacao) {
+            if ((int) $variacao->getQuantidade() > 0 && !isset($naGrade[(int) $variacao->getIdTamanho()])) {
+                $tamanho = $persistenciaTamanho->getById($variacao->getIdTamanho());
+                $nome = "";
+                if ($tamanho !== null) {
+                    $nome = " " . $tamanho->getNome();
+                }
+                $validate->addError("tamanhos", "O tamanho" . $nome . " ainda tem estoque. Zere o estoque antes de tirá-lo da grade.");
+                return true;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Grava uma linha da grade para cada tamanho do produto; false se alguma falhar.
+     */
+    private function gravarGrade($produto) {
+        $persistencia = new PersistenciaGrade();
+        foreach ($produto->getTamanhos() as $tamanho) {
+            $grade = new ModelGrade();
+            $grade->setIdProduto($produto->getId());
+            $grade->setIdTamanho($tamanho->getId());
+            if ($persistencia->insere($grade) === null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Troca o nome da modelagem vindo da tela pelo id; nome vazio deixa sem modelagem.
      */
     private function aplicarModelo($produto, $validate) {
@@ -272,7 +349,7 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Grava produto e imagens numa transação. Se algo falhar, desfaz o banco e apaga os arquivos gravados.
+     * Grava produto, grade e imagens numa transação. Se algo falhar, desfaz o banco e apaga os arquivos gravados.
      */
     private function gravarProdutoComImagens($produto, $imagens) {
         if (!Conexao::iniciarTransacao()) {
@@ -282,7 +359,7 @@ class ControllerProduto extends ControllerPadrao {
         $gravadas = [];
         try {
             $persistenciaProduto = new PersistenciaProduto();
-            $sucesso = $persistenciaProduto->insere($produto) !== null;
+            $sucesso = $persistenciaProduto->insere($produto) !== null && $this->gravarGrade($produto);
 
             foreach ($imagens as $ordem => $arquivo) {
                 if ($sucesso) {
@@ -306,7 +383,7 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Grava os dados do produto e, se a galeria foi editada, aplica a nova ordem: atuais mudam de posição, novas são
+     * Grava os dados e a grade do produto e, se a galeria foi editada, aplica a nova ordem: atuais mudam de posição, novas são
      * gravadas e as que saíram são apagadas do banco. Os arquivos das que saíram só são apagados depois do commit.
      */
     private function gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais) {
@@ -319,7 +396,10 @@ class ControllerProduto extends ControllerPadrao {
         try {
             $persistenciaProduto = new PersistenciaProduto();
             $persistenciaImagem = new PersistenciaImagem();
-            $sucesso = $persistenciaProduto->altera($produto);
+            $persistenciaGrade = new PersistenciaGrade();
+            $sucesso = $persistenciaProduto->altera($produto)
+                && $persistenciaGrade->removerPorProduto($produto->getId())
+                && $this->gravarGrade($produto);
 
             if ($editarImagens) {
                 $mantidas = [];

@@ -47,9 +47,9 @@
 
 <app-footer></app-footer>
 
-<app-whatsapp-float mensagem="Olá! Tenho uma dúvida sobre as camisetas." on-aviso="$ctrl.avisar(texto, tipo)"></app-whatsapp-float>
+<app-whatsapp-float on-aviso="$ctrl.avisar(texto, tipo)"></app-whatsapp-float>
 
 <app-toast notificacao="$ctrl.notificacao" elevado="true"></app-toast>
 
-<app-produto-modal produto="$ctrl.produtoAtivo" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" on-fechar="$ctrl.fecharProduto()"
+<app-produto-modal produto="$ctrl.produtoAtivo" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" exibir="$ctrl.exibirModal" on-fechar="$ctrl.fecharProduto()"
                    on-aviso="$ctrl.avisar(texto, tipo)"></app-produto-modal>

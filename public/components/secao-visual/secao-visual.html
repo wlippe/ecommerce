@@ -1,6 +1,6 @@
 <section>
-  <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Visual do site"
-                        subtitulo="Identidade da loja, banner e filtros da vitrine. Nada muda no site até você salvar."></app-cabecalho-pagina>
+  <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Personalizar site"
+                        subtitulo="Identidade da loja, banner, filtros da vitrine, WhatsApp e detalhes do produto. Nada muda no site até você salvar."></app-cabecalho-pagina>
 
   <form class="panel mb-4" name="formLoja" ng-submit="$ctrl.salvarLoja()" novalidate>
     <div class="panel-body">
@@ -201,9 +201,9 @@
 
       <div class="filtros-preview">
         <div class="filtros-preview-rotulo">Prévia no catálogo</div>
-        <div class="filtros-preview-busca" ng-if="$ctrl.filtros.busca">
+        <div class="campo-busca filtros-preview-busca" ng-if="$ctrl.filtros.busca">
           <i class="bi bi-search" aria-hidden="true"></i>
-          <input type="search" class="form-control" placeholder="Buscar camisetas" aria-label="Prévia da busca" tabindex="-1" readonly>
+          <input type="search" class="form-control campo-busca-input" placeholder="Pesquisar" aria-label="Prévia da busca" tabindex="-1" readonly>
         </div>
         <app-filtros ng-if="$ctrl.temFiltroVisivel()" exibir="$ctrl.filtros"
                      tamanhos="$ctrl.previewOpcoes.tamanhos" modelos="$ctrl.previewOpcoes.modelos" cores="$ctrl.previewOpcoes.cores"
@@ -222,4 +222,113 @@
       </div>
     </div>
   </form>
+
+  <form class="panel mt-4" name="formWhatsapp" ng-submit="$ctrl.salvarWhatsapp()" novalidate>
+    <div class="panel-body">
+      <div class="banner-barra">
+        <div>
+          <h2 class="section-title mb-1">WhatsApp</h2>
+          <div class="section-subtitle">Número que atende o catálogo e as frases que já chegam escritas na conversa.</div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-4">
+          <div class="banner-grupo">
+            <label class="form-label" for="lojaWhatsapp">Número</label>
+            <input id="lojaWhatsapp" class="form-control" inputmode="numeric" placeholder="+55 (47) 99999-9999" mascara-telefone
+                   ng-model="$ctrl.dadosWhatsapp.whatsapp">
+            <div class="form-text">Com DDI e DDD. Sem número, o botão avisa que o WhatsApp está indisponível.</div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="banner-grupo">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="lojaMensagemWhatsapp">Frase do botão flutuante *</label>
+                <input id="lojaMensagemWhatsapp" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
+                       ng-model="$ctrl.dadosWhatsapp.mensagemWhatsapp">
+                <div class="form-text">{{ ($ctrl.dadosWhatsapp.mensagemWhatsapp || '').length }}/{{ $ctrl.limites.mensagem }}</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="lojaMensagemProduto">Frase do detalhe do produto *</label>
+                <input id="lojaMensagemProduto" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
+                       ng-model="$ctrl.dadosWhatsapp.mensagemProduto">
+                <div class="form-text">
+                  O nome do produto, a cor e o tamanho escolhidos entram depois da frase:
+                  <em>{{ $ctrl.dadosWhatsapp.mensagemProduto }} Camiseta Básica, cor Preto, tamanho M.</em>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-acoes">
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarWhatsapp()" ng-disabled="!$ctrl.isWhatsappAlterado() || $ctrl.salvandoWhatsapp">Cancelar</button>
+        <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isWhatsappAlterado() || $ctrl.salvandoWhatsapp">
+          <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoWhatsapp ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <form class="panel mt-4" name="formModal" ng-submit="$ctrl.salvarModal()" novalidate>
+    <div class="panel-body">
+      <div class="banner-barra">
+        <div>
+          <h2 class="section-title mb-1">Detalhes do produto</h2>
+          <div class="section-subtitle">O que aparece no modal aberto ao clicar num produto do catálogo. O nome do produto sempre aparece.</div>
+        </div>
+      </div>
+
+      <div class="banner-grupo-titulo">Informações</div>
+      <div class="row g-3 banner-ajustes">
+        <div class="col-md-6 col-xl-3" ng-repeat="info in $ctrl.infosModal track by info.campo">
+          <div class="banner-grupo filtro-opcao" ng-class="{ 'filtro-opcao-ativa': $ctrl.modal[info.campo] }">
+            <div class="form-check form-switch m-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="modal{{ info.campo }}"
+                     ng-checked="$ctrl.modal[info.campo]" ng-click="$ctrl.alternarModal(info.campo)">
+              <label class="form-check-label" for="modal{{ info.campo }}"><i class="bi me-1" ng-class="info.icone"></i>{{ info.rotulo }}</label>
+            </div>
+            <div class="small text-secondary mt-1">{{ info.ajuda }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-grupo-titulo mt-4">Frases</div>
+      <div class="row g-3">
+        <div class="col-lg-6" ng-repeat="frase in $ctrl.frasesModal track by frase.campo">
+          <div class="banner-grupo filtro-opcao" ng-class="{ 'filtro-opcao-ativa': $ctrl.modal[frase.campo] }">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" role="switch" id="frase{{ frase.campo }}"
+                     ng-checked="$ctrl.modal[frase.campo]" ng-click="$ctrl.alternarModal(frase.campo)">
+              <label class="form-check-label" for="frase{{ frase.campo }}">{{ frase.rotulo }}</label>
+            </div>
+            <input class="form-control" maxlength="{{ frase.limite }}" required aria-label="Texto: {{ frase.rotulo }}"
+                   ng-model="$ctrl.modal[frase.texto]" ng-change="$ctrl.atualizarModal()" ng-disabled="!$ctrl.modal[frase.campo]">
+            <div class="form-text">{{ ($ctrl.modal[frase.texto] || '').length }}/{{ frase.limite }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filtros-preview modal-previa mt-4">
+        <div class="filtros-preview-rotulo">Prévia no catálogo</div>
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.verPreviaModal()">
+          <i class="bi bi-eye me-2"></i>Abrir prévia do modal
+        </button>
+        <div class="small text-secondary mt-2">Abre o modal do catálogo com um produto de exemplo e as opções acima, mesmo antes de salvar.</div>
+      </div>
+
+      <div class="banner-acoes">
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarModal()" ng-disabled="!$ctrl.isModalAlterado() || $ctrl.salvandoModal">Cancelar</button>
+        <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isModalAlterado() || $ctrl.salvandoModal">
+          <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoModal ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <app-produto-modal produto="$ctrl.produtoPrevia" tamanhos="$ctrl.previewOpcoes.tamanhos" filtros="$ctrl.filtrosPrevia"
+                     exibir="$ctrl.modal" on-fechar="$ctrl.fecharPreviaModal()" on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-produto-modal>
 </section>

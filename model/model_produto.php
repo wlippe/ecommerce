@@ -6,8 +6,8 @@ use JsonSerializable;
 use ReturnTypeWillChange;
 
 /**
- * Produto da vitrine: dados básicos e preços. Imagens e variações ficam em tabelas próprias e são
- * carregadas em modelo/variacoes/imagens por PersistenciaProduto::carregarRelacionamentos.
+ * Produto da vitrine: dados básicos e preços. Imagens, variações e grade de tamanhos ficam em tabelas próprias e são
+ * carregadas em modelo/variacoes/imagens/tamanhos por PersistenciaProduto::carregarRelacionamentos.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
@@ -33,6 +33,8 @@ class ModelProduto implements JsonSerializable {
     private $modelo = null;
     private $variacoes = [];
     private $imagens = [];
+    // Grade: os tamanhos (ModelTamanho) que o produto tem, na ordem de exibição.
+    private $tamanhos = [];
 
     public function getId() {
         return $this->id;
@@ -151,6 +153,26 @@ class ModelProduto implements JsonSerializable {
         return $this;
     }
 
+    public function getTamanhos() {
+        return $this->tamanhos;
+    }
+
+    public function setTamanhos($tamanhos) {
+        $this->tamanhos = $tamanhos;
+        return $this;
+    }
+
+    /**
+     * Nomes dos tamanhos da grade, na ordem de exibição.
+     */
+    public function getNomesTamanhos() {
+        $nomes = [];
+        foreach ($this->tamanhos as $tamanho) {
+            $nomes[] = $tamanho->getNome();
+        }
+        return $nomes;
+    }
+
     public function isPublicado() {
         return (int) $this->status === self::STATUS_PUBLICADO;
     }
@@ -232,7 +254,7 @@ class ModelProduto implements JsonSerializable {
 
     /**
      * Formato único da API, usado pelo painel e pelo catálogo.
-     * cores traz o estoque por tamanho de cada cor: [{nome, hex, estoque: {"P": 3}}].
+     * cores traz o estoque por tamanho de cada cor: [{nome, hex, estoque: {"P": 3}}]; tamanhos é a grade (["P", "M"]).
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -264,6 +286,7 @@ class ModelProduto implements JsonSerializable {
             "capa" => $this->getUrlCapa(),
             "descricao" => $this->descricao,
             "cores" => $this->getCoresComEstoque(),
+            "tamanhos" => $this->getNomesTamanhos(),
             "imagens" => $imagens
         ];
     }

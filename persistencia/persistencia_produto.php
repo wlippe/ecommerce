@@ -55,7 +55,7 @@ class PersistenciaProduto extends PersistenciaPadrao {
     }
 
     /**
-     * Preenche modelagem, variações (com cor, tamanho e o próprio produto) e imagens de cada produto da lista.
+     * Preenche modelagem, variações (com cor, tamanho e o próprio produto), imagens e grade de tamanhos de cada produto.
      * Faz uma consulta por tabela, não uma por produto, e só busca os relacionamentos dos produtos da lista.
      * Devolve null se a lista veio null ou se deu erro no banco.
      */
@@ -67,6 +67,8 @@ class PersistenciaProduto extends PersistenciaPadrao {
         $persistenciaModelo = new PersistenciaModelo();
         $persistenciaVariacao = new PersistenciaVariacao();
         $persistenciaImagem = new PersistenciaImagem();
+        $persistenciaGrade = new PersistenciaGrade();
+        $persistenciaTamanho = new PersistenciaTamanho();
         $ids = [];
         foreach ($produtos as $produto) {
             $ids[] = (int) $produto->getId();
@@ -74,7 +76,9 @@ class PersistenciaProduto extends PersistenciaPadrao {
         $modelos = $persistenciaModelo->getMapaPorId();
         $variacoes = $persistenciaVariacao->getAgrupadasPorProduto($ids);
         $imagens = $persistenciaImagem->getAgrupadasPorProduto($ids);
-        if ($modelos === null || $variacoes === null || $imagens === null) {
+        $grades = $persistenciaGrade->getAgrupadasPorProduto($ids);
+        $tamanhos = $persistenciaTamanho->getMapaPorId();
+        if ($modelos === null || $variacoes === null || $imagens === null || $grades === null || $tamanhos === null) {
             return null;
         }
 
@@ -97,6 +101,15 @@ class PersistenciaProduto extends PersistenciaPadrao {
             if (isset($imagens[$id])) {
                 $produto->setImagens($imagens[$id]);
             }
+            $grade = [];
+            if (isset($grades[$id])) {
+                foreach ($grades[$id] as $item) {
+                    if (isset($tamanhos[(int) $item->getIdTamanho()])) {
+                        $grade[] = $tamanhos[(int) $item->getIdTamanho()];
+                    }
+                }
+            }
+            $produto->setTamanhos($grade);
         }
         return $produtos;
     }

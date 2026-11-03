@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  // <app-filtro-tabela filtro="{termo}" placeholder="..." rotulo-busca="..." icone="true?" on-change="fn(filtro)">: busca das tabelas do painel.
+  // <app-filtro-tabela filtro="{termo}" placeholder="..." rotulo-busca="..." on-change="fn(filtro)">: busca das tabelas do painel,
+  // com o campo de busca padrão do site (.campo-busca do base.css, o mesmo do catálogo).
   angular
     .module('luci.filtro-tabela', [])
     .component('appFiltroTabela', {
@@ -10,7 +11,6 @@
         filtro: '<',
         placeholder: '@',
         rotuloBusca: '@',
-        icone: '@?',
         onChange: '&'
       },
       controller: 'FiltroTabelaController'
@@ -20,15 +20,11 @@
 
     constructor() {
       this.termo = '';
-      this.comIcone = false;
     }
 
     $onChanges(mudancas) {
       if (mudancas.filtro && this.filtro) {
         this.termo = this.filtro.termo || '';
-      }
-      if (mudancas.icone) {
-        this.comIcone = this.icone === 'true';
       }
     }
 

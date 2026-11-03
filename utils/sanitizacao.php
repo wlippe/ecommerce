@@ -83,6 +83,21 @@ class Sanitizacao {
     }
 
     /**
+     * Retorna só os dígitos do texto (telefone digitado com máscara); null se não sobrar nenhum.
+     */
+    public static function digitos($valor) {
+        $texto = self::texto($valor);
+        if ($texto === null) {
+            return null;
+        }
+        $digitos = preg_replace("/\D/", "", $texto);
+        if ($digitos === null || $digitos === "") {
+            return null;
+        }
+        return $digitos;
+    }
+
+    /**
      * Retorna o e-mail em minúsculas e sem espaços nas pontas (a validação do formato é do Validate).
      */
     public static function email($valor) {

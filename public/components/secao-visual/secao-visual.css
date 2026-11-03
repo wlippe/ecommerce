@@ -243,24 +243,10 @@ app-secao-visual {
 }
 
 .filtros-preview-busca {
-  position: relative;
-  max-width: 380px;
   margin-left: auto;
 }
 
-.filtros-preview-busca .bi-search {
-  position: absolute;
-  top: 50%;
-  left: 16px;
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.filtros-preview-busca .form-control {
-  padding: .75rem 1rem .75rem 2.8rem;
-  border-radius: 999px;
-  background: var(--surface);
+.filtros-preview-busca .campo-busca-input {
   pointer-events: none;
 }
 

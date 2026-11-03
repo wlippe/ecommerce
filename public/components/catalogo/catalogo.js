@@ -11,15 +11,17 @@
   class CatalogoController {
 
     static get $inject() {
-      return ['$element', '$q', 'CatalogoService', 'BannerService', 'CATALOGO_CONFIG', 'LOJA'];
+      return ['$element', '$q', 'CatalogoService', 'BannerService', 'LojaService', 'CATALOGO_CONFIG', 'LOJA'];
     }
 
-    constructor($element, $q, CatalogoService, BannerService, config, LOJA) {
+    constructor($element, $q, CatalogoService, BannerService, LojaService, config, LOJA) {
       this.$element = $element;
       this.$q = $q;
       this.catalogoService = CatalogoService;
       this.bannerService = BannerService;
+      this.lojaService = LojaService;
       this.config = config;
+      this.exibirModal = LojaService.modalPadrao;
 
       this.banner = null;
       this.tamanhos = [];
@@ -45,6 +47,11 @@
       // Sem banner ou com erro, a vitrine só não mostra o bloco.
       this.bannerService.obter().then((banner) => {
         this.banner = banner;
+      }).catch(angular.noop);
+
+      // Sem a configuração (erro), o modal do produto fica no padrão.
+      this.lojaService.obter().then((loja) => {
+        this.exibirModal = this.lojaService.modal(loja);
       }).catch(angular.noop);
 
       this.$q.all([this.catalogoService.listar(), this.catalogoService.tamanhos()])

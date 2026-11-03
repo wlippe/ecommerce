@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  // <app-produto-modal produto tamanhos filtros exibir on-fechar="fn()" on-aviso="fn(texto, tipo)">: detalhe do produto.
+  // exibir: o que o modal mostra e as frases fixas (LojaService.modal); sem ele, o padrão.
   angular
     .module('luci.produto-modal', ['luci.core'])
     .component('appProdutoModal', {
@@ -9,6 +11,7 @@
         produto: '<',
         tamanhos: '<',
         filtros: '<',
+        exibir: '<',
         onFechar: '&',
         onAviso: '&'
       },
@@ -18,14 +21,17 @@
   class ProdutoModalController {
 
     static get $inject() {
-      return ['$element', '$scope', 'CatalogoService', 'CATALOGO_CONFIG'];
+      return ['$element', '$scope', 'CatalogoService', 'LojaService', 'CATALOGO_CONFIG', 'LOJA'];
     }
 
-    constructor($element, $scope, CatalogoService, config) {
+    constructor($element, $scope, CatalogoService, LojaService, config, LOJA) {
       this.$element = $element;
       this.$scope = $scope;
       this.catalogoService = CatalogoService;
+      this.lojaService = LojaService;
       this.config = config;
+      this.loja = LOJA;
+      this.opcoes = LojaService.modalPadrao;
 
       this.elementoModal = null;
       this.modal = null;
@@ -44,6 +50,12 @@
     }
 
     $onChanges(mudancas) {
+      if (mudancas.exibir) {
+        this.opcoes = this.exibir || this.lojaService.modalPadrao;
+        if (this.produto) {
+          this.atualizar();
+        }
+      }
       if (mudancas.produto && this.produto) {
         this.iniciar();
         if (this.modal) {
@@ -67,6 +79,7 @@
 
     iniciar() {
       const produto = this.produto;
+      this.grade = produto.tamanhos || this.tamanhos || [];
       const preferida = this.catalogoService.coresCorrespondentes(produto, this.filtros)[0];
       const comEstoque = produto.cores.find((cor) => this.estoqueCor(cor) > 0);
 
@@ -106,9 +119,9 @@
       this.atualizar();
     }
 
-    // Sem número configurado (WHATSAPP do config.php) o link não abre e o visitante é avisado.
+    // Sem número configurado (Personalizar site, no painel) o link não abre e o visitante é avisado.
     consultar(evento) {
-      if (!this.config.whatsapp) {
+      if (!this.loja.whatsapp) {
         evento.preventDefault();
         this.onAviso({ tipo: 'erro', texto: 'WhatsApp indisponível no momento. Tente novamente mais tarde.' });
       }
@@ -116,7 +129,7 @@
 
     atualizar() {
       const cor = this.corSelecionada;
-      const disponiveis = (this.tamanhos || []).filter((tamanho) => this.qtd(tamanho) > 0).length;
+      const disponiveis = (this.grade || []).filter((tamanho) => this.qtd(tamanho) > 0).length;
 
       this.textoEstoque = 'Selecione uma cor.';
       if (cor) {
@@ -124,16 +137,16 @@
         this.textoEstoque = `${disponiveis} ${rotulo} na cor ${cor.nome}.`;
       }
 
-      let mensagem = 'Olá! Tenho interesse no produto ' + this.produto.nome;
-      if (cor) {
+      let mensagem = this.loja.mensagemProduto + ' ' + this.produto.nome;
+      if (cor && this.opcoes.cores) {
         mensagem += ', cor ' + cor.nome;
       }
-      if (this.tamanhoSelecionado) {
+      if (this.tamanhoSelecionado && this.opcoes.tamanhos) {
         mensagem += ', tamanho ' + this.tamanhoSelecionado;
       }
       mensagem += '.';
 
-      this.link = 'https://wa.me/' + this.config.whatsapp + '?text=' + encodeURIComponent(mensagem);
+      this.link = 'https://wa.me/' + this.loja.whatsapp + '?text=' + encodeURIComponent(mensagem);
     }
 
   }

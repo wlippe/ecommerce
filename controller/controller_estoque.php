@@ -6,6 +6,7 @@ use Model\ModelEstoque;
 use Model\ModelVariacao;
 use Persistencia\PersistenciaCor;
 use Persistencia\PersistenciaEstoque;
+use Persistencia\PersistenciaGrade;
 use Persistencia\PersistenciaProduto;
 use Persistencia\PersistenciaTamanho;
 use Persistencia\PersistenciaVariacao;
@@ -87,6 +88,12 @@ class ControllerEstoque extends ControllerPadrao {
         }
         if ($tamanho === null) {
             $validate->addError("tamanho", "Selecione um tamanho cadastrado.");
+        }
+        if ($produto !== null && $tamanho !== null) {
+            $persistenciaGrade = new PersistenciaGrade();
+            if (!$persistenciaGrade->isNaGrade($produto->getId(), $tamanho->getId())) {
+                $validate->addError("tamanho", "O tamanho " . $tamanho->getNome() . " não faz parte da grade deste produto.");
+            }
         }
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);

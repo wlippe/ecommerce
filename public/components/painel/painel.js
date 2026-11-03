@@ -6,7 +6,7 @@
     produtos: 'Cadastro de produtos',
     estoque: 'Controle de estoque',
     atributos: 'Opções de produto',
-    visual: 'Visual do site'
+    visual: 'Personalizar site'
   };
 
   const OPCOES = ['tamanhos', 'cores', 'modelos'];
@@ -246,6 +246,19 @@
       return this.executar(this.lojaService.salvarFiltros(filtros), 'Filtros do catálogo salvos.').then((loja) => {
         this.loja = loja;
         this.lojaService.aplicar(loja);
+      });
+    }
+
+    salvarWhatsapp(dados) {
+      return this.executar(this.lojaService.salvarWhatsapp(dados), 'WhatsApp salvo.').then((loja) => {
+        this.loja = loja;
+        this.lojaService.aplicar(loja);
+      });
+    }
+
+    salvarModal(modal) {
+      return this.executar(this.lojaService.salvarModal(modal), 'Detalhes do produto salvos.').then((loja) => {
+        this.loja = loja;
       });
     }
 

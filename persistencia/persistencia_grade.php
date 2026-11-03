@@ -1,0 +1,68 @@
+<?php
+
+namespace Persistencia;
+
+use Model\ModelGrade;
+use Utils\Query;
+
+/**
+ * Persistência da grade de tamanhos dos produtos.
+ * @author Walter Felipe Bachmann
+ * @since 03/11/2026
+ */
+class PersistenciaGrade extends PersistenciaPadrao {
+
+    public function getModelClass() {
+        return ModelGrade::class;
+    }
+
+    public function getTable() {
+        return "grade";
+    }
+
+    public function setRelacionamento() {
+        $this->addColuna("id")->primaryKey()->autoIncrement();
+        $this->addColuna("id_produto", "idProduto")->notNull()->foreignKey();
+        $this->addColuna("id_tamanho", "idTamanho")->notNull()->foreignKey();
+    }
+
+    /**
+     * Grade dos produtos informados agrupada por produto (id do produto => lista), na ordem dos tamanhos; null se deu erro.
+     */
+    public function getAgrupadasPorProduto($idsProduto) {
+        $mapa = [];
+        if (empty($idsProduto)) {
+            return $mapa;
+        }
+        $parametros = $this->getParametrosIds($idsProduto);
+        $sql = "SELECT g.* FROM grade g INNER JOIN tamanho t ON t.id = g.id_tamanho"
+            . " WHERE g.id_produto IN (" . implode(", ", array_keys($parametros)) . ")"
+            . " ORDER BY g.id_produto, t.ordem, t.nome";
+        $grades = $this->getModelsBySql($sql, $parametros);
+        if ($grades === null) {
+            return null;
+        }
+        foreach ($grades as $grade) {
+            $mapa[(int) $grade->getIdProduto()][] = $grade;
+        }
+        return $mapa;
+    }
+
+    /**
+     * Indica se o tamanho faz parte da grade do produto.
+     */
+    public function isNaGrade($idProduto, $idTamanho) {
+        $sql = "SELECT * FROM grade WHERE id_produto = :id_produto AND id_tamanho = :id_tamanho LIMIT 1";
+        $grade = $this->getModelBySql($sql, [":id_produto" => (int) $idProduto, ":id_tamanho" => (int) $idTamanho]);
+        return $grade !== null;
+    }
+
+    /**
+     * Apaga a grade inteira do produto (a alteração regrava a grade a partir da tela).
+     */
+    public function removerPorProduto($idProduto) {
+        $query = new Query();
+        return $query->executeSql("DELETE FROM grade WHERE id_produto = :id_produto", [":id_produto" => (int) $idProduto]);
+    }
+
+}

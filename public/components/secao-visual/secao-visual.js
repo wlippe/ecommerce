@@ -2,10 +2,14 @@
   'use strict';
 
   // <app-secao-visual banner loja tamanhos modelos cores on-salvar-banner="fn(banner)" on-salvar-loja="fn(dados)"
-  // on-salvar-filtros="fn(filtros)" on-aviso="fn(texto, tipo)">: visual do site: identidade da loja (nome, localização,
-  // logo, cor), banner da vitrine e filtros exibidos no catálogo.
+  // on-salvar-filtros="fn(filtros)" on-salvar-whatsapp="fn(dados)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
+  // personalizar o site: identidade da loja, banner, filtros do catálogo, WhatsApp e o modal de detalhes do produto.
   // Cada bloco tem o próprio rascunho (que já é o preview) e o próprio "Salvar".
-  const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, localizacao: 60 };
+  const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, localizacao: 60, mensagem: 200 };
+
+  // Mesmos padrões do ModelLoja, usados enquanto a loja não foi carregada.
+  const MENSAGEM_WHATSAPP_PADRAO = 'Olá! Tenho uma dúvida sobre as camisetas.';
+  const MENSAGEM_PRODUTO_PADRAO = 'Olá! Tenho interesse no produto';
 
   // Na ordem em que aparecem no catálogo: busca no topo; depois tamanho, modelagem e cor.
   const OPCOES_FILTRO = [
@@ -14,6 +18,41 @@
     { campo: 'modelo', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Botões de modelagem' },
     { campo: 'cor', rotulo: 'Cor', icone: 'bi-palette2', ajuda: 'Botões de cor' }
   ];
+
+  // Informações do modal do produto que podem ser ligadas e desligadas (o nome do produto sempre aparece).
+  const INFOS_MODAL = [
+    { campo: 'imagens', rotulo: 'Imagens', icone: 'bi-images', ajuda: 'Galeria de fotos' },
+    { campo: 'preco', rotulo: 'Preço', icone: 'bi-cash-coin', ajuda: 'Valor do produto' },
+    { campo: 'sku', rotulo: 'SKU', icone: 'bi-upc', ajuda: 'Código abaixo do nome' },
+    { campo: 'modelo', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Modelagem abaixo do nome' },
+    { campo: 'descricao', rotulo: 'Descrição', icone: 'bi-text-paragraph', ajuda: 'Texto do cadastro' },
+    { campo: 'cores', rotulo: 'Cores', icone: 'bi-palette2', ajuda: 'Botões de cor' },
+    { campo: 'tamanhos', rotulo: 'Tamanhos', icone: 'bi-rulers', ajuda: 'Botões de tamanho' },
+    { campo: 'disponibilidade', rotulo: 'Disponibilidade', icone: 'bi-info-circle', ajuda: 'Tamanhos disponíveis na cor' }
+  ];
+
+  // Frases fixas do modal: cada uma liga/desliga e tem o texto editável.
+  const FRASES_MODAL = [
+    { campo: 'etiqueta', texto: 'textoEtiqueta', rotulo: 'Etiqueta do topo', limite: 40 },
+    { campo: 'oferta', texto: 'textoOferta', rotulo: 'Selo de oferta (com o preço antigo riscado)', limite: 20 },
+    { campo: 'aviso', texto: 'textoAviso', rotulo: 'Aviso de estoque', limite: 120 },
+    { campo: 'botao', texto: 'textoBotao', rotulo: 'Botão do WhatsApp', limite: 40 }
+  ];
+
+  // Produto de exemplo da prévia do modal (não existe no banco). Sem imagem, aparece a imagem padrão.
+  const PRODUTO_EXEMPLO = {
+    id: 0,
+    nome: 'Camiseta Exemplo',
+    sku: 'CAM-EXEMPLO',
+    modelo: 'T-shirt',
+    preco: 89.9,
+    precoPromocional: 69.9,
+    status: 'ativo',
+    descricao: 'Camiseta de algodão com toque macio e caimento confortável. Este é um produto de exemplo, só para a prévia.',
+    imagens: []
+  };
+  const TAMANHOS_EXEMPLO = ['P', 'M', 'G', 'GG'];
+  const CORES_EXEMPLO = [{ nome: 'Preto', hex: '#000000' }, { nome: 'Branco', hex: '#ffffff' }];
 
   const TIPOS_LOGO = ['image/jpeg', 'image/png', 'image/webp'];
   const TAMANHO_MAXIMO_LOGO = 5 * 1024 * 1024;
@@ -42,6 +81,8 @@
         onSalvarBanner: '&',
         onSalvarLoja: '&',
         onSalvarFiltros: '&',
+        onSalvarWhatsapp: '&',
+        onSalvarModal: '&',
         onAviso: '&'
       },
       controller: 'SecaoVisualController'
@@ -69,12 +110,20 @@
       this.salvandoBanner = false;
       this.salvandoLoja = false;
       this.salvandoFiltros = false;
+      this.salvandoWhatsapp = false;
+      this.salvandoModal = false;
+      this.infosModal = INFOS_MODAL;
+      this.frasesModal = FRASES_MODAL;
+      this.produtoPrevia = null;
+      this.filtrosPrevia = { termo: '', cores: [], tamanho: '', modelo: '' };
       this.opcoesFiltro = OPCOES_FILTRO;
       this.preview = {};
       this.previewOpcoes = { tamanhos: [], modelos: [], cores: [] };
       this.descartarBanner();
       this.descartarLoja();
       this.descartarFiltros();
+      this.descartarWhatsapp();
+      this.descartarModal();
     }
 
     $onChanges(mudancas) {
@@ -84,6 +133,8 @@
       if (mudancas.loja) {
         this.descartarLoja();
         this.descartarFiltros();
+        this.descartarWhatsapp();
+        this.descartarModal();
       }
       if (mudancas.tamanhos || mudancas.modelos || mudancas.cores) {
         this.previewOpcoes = {
@@ -285,6 +336,123 @@
         .catch(angular.noop)
         .finally(() => {
           this.salvandoFiltros = false;
+        });
+    }
+
+    // WhatsApp
+
+    descartarWhatsapp() {
+      const loja = this.loja || {};
+      this.dadosWhatsapp = {
+        whatsapp: loja.whatsapp || null,
+        mensagemWhatsapp: loja.mensagemWhatsapp || MENSAGEM_WHATSAPP_PADRAO,
+        mensagemProduto: loja.mensagemProduto || MENSAGEM_PRODUTO_PADRAO
+      };
+    }
+
+    isWhatsappAlterado() {
+      if (!this.loja) {
+        return true;
+      }
+      return (this.dadosWhatsapp.whatsapp || null) !== (this.loja.whatsapp || null)
+        || this.dadosWhatsapp.mensagemWhatsapp !== this.loja.mensagemWhatsapp
+        || this.dadosWhatsapp.mensagemProduto !== this.loja.mensagemProduto;
+    }
+
+    salvarWhatsapp() {
+      if (this.salvandoWhatsapp || !this.isWhatsappAlterado()) {
+        return;
+      }
+      const dados = {
+        whatsapp: this.dadosWhatsapp.whatsapp || null,
+        mensagemWhatsapp: (this.dadosWhatsapp.mensagemWhatsapp || '').trim(),
+        mensagemProduto: (this.dadosWhatsapp.mensagemProduto || '').trim()
+      };
+      if (dados.whatsapp && !/^\d{12,13}$/.test(dados.whatsapp)) {
+        this.onAviso({ tipo: 'erro', texto: 'Informe o número com DDI e DDD, ex.: +55 (47) 99999-9999.' });
+        return;
+      }
+      if (!dados.mensagemWhatsapp || !dados.mensagemProduto) {
+        this.onAviso({ tipo: 'erro', texto: 'Preencha as duas frases do WhatsApp.' });
+        return;
+      }
+      this.salvandoWhatsapp = true;
+      this.$q.when(this.onSalvarWhatsapp({ dados: dados }))
+        .catch(angular.noop)
+        .finally(() => {
+          this.salvandoWhatsapp = false;
+        });
+    }
+
+    // Modal do produto
+
+    descartarModal() {
+      this.modal = this.lojaService.modal(this.loja);
+    }
+
+    // Toggles e textos trocam o objeto inteiro para a prévia (<app-produto-modal>) receber a mudança.
+    alternarModal(campo) {
+      this.modal = Object.assign({}, this.modal, { [campo]: !this.modal[campo] });
+    }
+
+    atualizarModal() {
+      this.modal = Object.assign({}, this.modal);
+    }
+
+    isModalAlterado() {
+      if (!this.loja) {
+        return true;
+      }
+      const salvo = this.lojaService.modal(this.loja);
+      return Object.keys(salvo).some((campo) => this.modal[campo] !== salvo[campo]);
+    }
+
+    // Abre o modal de verdade com o produto de exemplo, usando a configuração ainda não salva. Grade e cores vêm das
+    // cadastradas (até 4 tamanhos e 3 cores); o último tamanho fica sem estoque para mostrar o botão desabilitado.
+    verPreviaModal() {
+      let tamanhos = this.previewOpcoes.tamanhos.slice(0, 4);
+      if (!tamanhos.length) {
+        tamanhos = TAMANHOS_EXEMPLO;
+      }
+      let cores = this.previewOpcoes.cores.slice(0, 3);
+      if (!cores.length) {
+        cores = CORES_EXEMPLO;
+      }
+      const ultimo = tamanhos.length - 1;
+      this.produtoPrevia = Object.assign({}, PRODUTO_EXEMPLO, {
+        tamanhos: tamanhos,
+        cores: cores.map((cor) => {
+          const estoque = {};
+          tamanhos.forEach((tamanho, indice) => {
+            estoque[tamanho] = indice === ultimo && tamanhos.length > 1 ? 0 : 5;
+          });
+          return { nome: cor.nome, hex: cor.hex, estoque: estoque };
+        })
+      });
+    }
+
+    fecharPreviaModal() {
+      this.produtoPrevia = null;
+    }
+
+    salvarModal() {
+      if (this.salvandoModal || !this.isModalAlterado()) {
+        return;
+      }
+      const modal = Object.assign({}, this.modal);
+      const vazia = FRASES_MODAL.find((frase) => {
+        modal[frase.texto] = (modal[frase.texto] || '').trim();
+        return !modal[frase.texto];
+      });
+      if (vazia) {
+        this.onAviso({ tipo: 'erro', texto: 'Preencha o texto de "' + vazia.rotulo + '", mesmo que fique desligado.' });
+        return;
+      }
+      this.salvandoModal = true;
+      this.$q.when(this.onSalvarModal({ modal: modal }))
+        .catch(angular.noop)
+        .finally(() => {
+          this.salvandoModal = false;
         });
     }
 

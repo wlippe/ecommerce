@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  // <app-modal-produto aberto="..." produto="..." modelos="..." on-fechar on-salvar="fn(produto)" on-aviso="fn(tipo, texto)">:
-  // cadastro e edição do produto, com a galeria de imagens (a primeira é a capa).
+  // <app-modal-produto aberto="..." produto="..." modelos="..." tamanhos="..." on-fechar on-salvar="fn(produto)" on-aviso="fn(tipo, texto)">:
+  // cadastro e edição do produto, com a grade de tamanhos (quais o produto tem) e a galeria de imagens (a primeira é a capa).
   angular
     .module('luci.modal-produto', ['luci.modal', 'luci.status', 'luci.galeria-upload'])
     .component('appModalProduto', {
@@ -11,6 +11,7 @@
         aberto: '<',
         produto: '<',
         modelos: '<',
+        tamanhos: '<',
         onFechar: '&',
         onSalvar: '&',
         onAviso: '&'
@@ -35,6 +36,10 @@
       if (mudancas.produto && this.produto) {
         this.preencher(this.produto);
       }
+      // Cadastro novo começa com todos os tamanhos marcados.
+      if (mudancas.tamanhos && !this.form.id && !this.gradeAlterada) {
+        this.form = Object.assign({}, this.form, { tamanhos: this.todosTamanhos() });
+      }
     }
 
     reiniciar() {
@@ -47,9 +52,37 @@
         preco: null,
         precoPromocional: null,
         status: 'ativo',
-        descricao: ''
+        descricao: '',
+        tamanhos: this.todosTamanhos()
       };
+      this.gradeAlterada = false;
       this.imagens = [];
+    }
+
+    todosTamanhos() {
+      return (this.tamanhos || []).map((tamanho) => tamanho.nome);
+    }
+
+    isNaGrade(nome) {
+      return this.form.tamanhos.indexOf(nome) > -1;
+    }
+
+    // Marca ou desmarca o tamanho mantendo a ordem dos tamanhos cadastrados.
+    alternarTamanho(nome) {
+      const marcados = this.form.tamanhos;
+      let novos = marcados.concat([nome]);
+      if (marcados.indexOf(nome) > -1) {
+        novos = marcados.filter((item) => item !== nome);
+      }
+      const ordem = this.todosTamanhos();
+      novos.sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b));
+      this.gradeAlterada = true;
+      this.form = Object.assign({}, this.form, { tamanhos: novos });
+    }
+
+    marcarTodos(marcar) {
+      this.gradeAlterada = true;
+      this.form = Object.assign({}, this.form, { tamanhos: marcar ? this.todosTamanhos() : [] });
     }
 
     // Edição: os dados no mesmo formato do cadastro e as imagens já salvas, identificadas pelo nome do arquivo.
@@ -63,7 +96,8 @@
         preco: produto.preco,
         precoPromocional: produto.precoPromocional,
         status: produto.status,
-        descricao: produto.descricao || ''
+        descricao: produto.descricao || '',
+        tamanhos: (produto.tamanhos || []).slice()
       };
       this.imagens = (produto.imagens || []).map((url, indice) => ({
         id: 'salva-' + indice,
@@ -85,6 +119,10 @@
     // Em caso de erro o formulário continua preenchido para correção.
     enviar() {
       if (this.salvando) {
+        return;
+      }
+      if (!this.form.tamanhos.length) {
+        this.onAviso({ tipo: 'erro', texto: 'Selecione pelo menos um tamanho para o produto.' });
         return;
       }
       this.salvando = true;

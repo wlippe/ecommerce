@@ -6,13 +6,15 @@ use Exception;
 use Model\ModelLoja;
 use Persistencia\PersistenciaLoja;
 use Utils\Log;
+use Utils\Sanitizacao;
 use Utils\Upload;
 use Utils\Validate;
 
 use const DIR_ROOT;
 
 /**
- * API dos dados da loja (nome, localização, logo e cor principal): leitura pública e edição pelo administrador.
+ * API dos dados da loja (nome, localização, logo, cor principal, filtros, WhatsApp e modal do produto): leitura pública
+ * e edição pelo administrador.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
@@ -120,6 +122,111 @@ class ControllerLoja extends ControllerPadrao {
         $loja->setFiltroTamanho($tamanho);
         $loja->setFiltroModelo($modelo);
         $loja->setFiltroCor($cor);
+
+        if ($novo) {
+            $gravou = $persistencia->insere($loja) !== null;
+        } else {
+            $gravou = $persistencia->altera($loja);
+        }
+        if (!$gravou) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($loja);
+    }
+
+    /**
+     * POST (whatsapp, mensagem_whatsapp, mensagem_produto): número (opcional, máscara ignorada) e frases do WhatsApp do catálogo.
+     */
+    public function salvarWhatsapp() {
+        $whatsapp = Sanitizacao::digitos($this->getTexto("whatsapp"));
+        $mensagemWhatsapp = $this->getTexto("mensagem_whatsapp");
+        $mensagemProduto = $this->getTexto("mensagem_produto");
+
+        $validate = new Validate();
+        $validate->telefone("whatsapp", $whatsapp);
+        $validate->required("mensagem_whatsapp", $mensagemWhatsapp)->max("mensagem_whatsapp", $mensagemWhatsapp, ModelLoja::TAMANHO_MENSAGEM);
+        $validate->required("mensagem_produto", $mensagemProduto)->max("mensagem_produto", $mensagemProduto, ModelLoja::TAMANHO_MENSAGEM);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaLoja();
+        $loja = $persistencia->getAtual();
+        $novo = $loja === null;
+        if ($novo) {
+            $loja = new ModelLoja();
+        }
+        $loja->setWhatsapp($whatsapp);
+        $loja->setMensagemWhatsapp($mensagemWhatsapp);
+        $loja->setMensagemProduto($mensagemProduto);
+
+        if ($novo) {
+            $gravou = $persistencia->insere($loja) !== null;
+        } else {
+            $gravou = $persistencia->altera($loja);
+        }
+        if (!$gravou) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($loja);
+    }
+
+    /**
+     * POST (imagens, preco, oferta, sku, modelo, descricao, cores, tamanhos, disponibilidade, etiqueta, aviso, botao: sim/não;
+     * texto_etiqueta, texto_oferta, texto_aviso, texto_botao): o que o modal do produto mostra; cria o registro se não existe.
+     */
+    public function salvarModal() {
+        $validate = new Validate();
+        $modalImagens = $this->getLigado("imagens", $validate);
+        $modalPreco = $this->getLigado("preco", $validate);
+        $modalOferta = $this->getLigado("oferta", $validate);
+        $modalSku = $this->getLigado("sku", $validate);
+        $modalModelo = $this->getLigado("modelo", $validate);
+        $modalDescricao = $this->getLigado("descricao", $validate);
+        $modalCores = $this->getLigado("cores", $validate);
+        $modalTamanhos = $this->getLigado("tamanhos", $validate);
+        $modalDisponibilidade = $this->getLigado("disponibilidade", $validate);
+        $modalEtiqueta = $this->getLigado("etiqueta", $validate);
+        $modalAviso = $this->getLigado("aviso", $validate);
+        $modalBotao = $this->getLigado("botao", $validate);
+        $modalTextoEtiqueta = $this->getTexto("texto_etiqueta");
+        $modalTextoOferta = $this->getTexto("texto_oferta");
+        $modalTextoAviso = $this->getTexto("texto_aviso");
+        $modalTextoBotao = $this->getTexto("texto_botao");
+        $validate->required("texto_etiqueta", $modalTextoEtiqueta)->max("texto_etiqueta", $modalTextoEtiqueta, ModelLoja::TAMANHO_MODAL_ETIQUETA);
+        $validate->required("texto_oferta", $modalTextoOferta)->max("texto_oferta", $modalTextoOferta, ModelLoja::TAMANHO_MODAL_OFERTA);
+        $validate->required("texto_aviso", $modalTextoAviso)->max("texto_aviso", $modalTextoAviso, ModelLoja::TAMANHO_MODAL_AVISO);
+        $validate->required("texto_botao", $modalTextoBotao)->max("texto_botao", $modalTextoBotao, ModelLoja::TAMANHO_MODAL_BOTAO);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaLoja();
+        $loja = $persistencia->getAtual();
+        $novo = $loja === null;
+        if ($novo) {
+            $loja = new ModelLoja();
+        }
+        $loja->setModalImagens($modalImagens);
+        $loja->setModalPreco($modalPreco);
+        $loja->setModalOferta($modalOferta);
+        $loja->setModalSku($modalSku);
+        $loja->setModalModelo($modalModelo);
+        $loja->setModalDescricao($modalDescricao);
+        $loja->setModalCores($modalCores);
+        $loja->setModalTamanhos($modalTamanhos);
+        $loja->setModalDisponibilidade($modalDisponibilidade);
+        $loja->setModalEtiqueta($modalEtiqueta);
+        $loja->setModalAviso($modalAviso);
+        $loja->setModalBotao($modalBotao);
+        $loja->setModalTextoEtiqueta($modalTextoEtiqueta);
+        $loja->setModalTextoOferta($modalTextoOferta);
+        $loja->setModalTextoAviso($modalTextoAviso);
+        $loja->setModalTextoBotao($modalTextoBotao);
 
         if ($novo) {
             $gravou = $persistencia->insere($loja) !== null;

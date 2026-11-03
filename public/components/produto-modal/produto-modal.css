@@ -28,6 +28,16 @@ app-produto-modal .modal-header {
   letter-spacing: -.03em;
 }
 
+.detail-dados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+}
+
+.detail-descricao {
+  white-space: pre-line;
+}
+
 .detail-img .carousel,
 .detail-img .carousel-inner,
 .detail-img .carousel-item {

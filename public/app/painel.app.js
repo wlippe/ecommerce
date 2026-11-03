@@ -23,6 +23,7 @@
     'luci.secao-estoque',
     'luci.secao-atributos',
     'luci.filtros',
+    'luci.produto-modal',
     'luci.secao-visual',
     'luci.secao-conta',
     'luci.galeria-upload',

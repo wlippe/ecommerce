@@ -95,6 +95,37 @@ body {
   color: var(--orange-d);
 }
 
+/* Campo de busca padrão do site (catálogo, tabelas do painel): pílula com a lupa à esquerda. */
+.campo-busca {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+}
+
+.campo-busca .bi-search {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Seletor duplo para vencer o .form-control do painel.css (carregado depois), mantendo o mesmo campo em todo o site. */
+.campo-busca .campo-busca-input {
+  min-height: 0;
+  padding: .75rem 1rem .75rem 2.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: .92rem;
+}
+
+.campo-busca .campo-busca-input:focus {
+  border-color: var(--orange-d);
+  box-shadow: 0 0 0 .22rem rgba(var(--orange-rgb), .15);
+}
+
 .filter-label {
   font-size: .72rem;
   font-weight: 700;
@@ -171,6 +202,11 @@ body {
 .form-select:focus {
   border-color: var(--orange-line);
   box-shadow: 0 0 0 .25rem rgba(var(--orange-rgb), .18);
+}
+
+/* X de fechar dos modais: foco/clique em vermelho fraco (tom do --rose-d) no lugar do azul do Bootstrap. */
+.modal .btn-close {
+  --bs-btn-close-focus-shadow: 0 0 0 .25rem rgba(180, 73, 92, .2);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,7 +3,6 @@
 
   // <app-modal-atributos tipo="tamanhos|modelos|cores" aberto itens on-fechar on-salvar="fn(tipo, item)" on-remover="fn(tipo, item)" on-concluir="fn(tipo)" on-aviso>:
   // cadastro de um tipo de opção de produto. As mudanças ficam num rascunho e só vão à API no "Salvar" do rodapé.
-  const COR_PADRAO = '#e8620f';
 
   const TIPOS = {
     tamanhos: {
@@ -33,7 +32,7 @@
   };
 
   angular
-    .module('luci.modal-atributos', ['luci.modal'])
+    .module('luci.modal-atributos', ['luci.core', 'luci.modal'])
     .component('appModalAtributos', {
       templateUrl: '/public/components/modal-atributos/modal-atributos.html',
       bindings: {
@@ -52,11 +51,12 @@
   class ModalAtributosController {
 
     static get $inject() {
-      return ['$q'];
+      return ['$q', 'LojaService'];
     }
 
-    constructor($q) {
+    constructor($q, LojaService) {
       this.$q = $q;
+      this.lojaService = LojaService;
       this.itens = [];
       this.salvando = false;
       this.iniciarRascunho();
@@ -84,8 +84,13 @@
       this.cancelarEdicao();
     }
 
+    // Nova cor começa na cor principal do site; o admin escolhe qualquer outra no seletor.
+    corInicial() {
+      return this.lojaService.corAtual();
+    }
+
     limparNovo() {
-      this.novo = { nome: '', hex: COR_PADRAO };
+      this.novo = { nome: '', hex: this.corInicial() };
     }
 
     aoFechar() {
@@ -97,7 +102,7 @@
     montarItem(dados, id) {
       const item = { id: id || null, nome: (dados.nome || '').trim() };
       if (this.tipo === 'cores') {
-        item.hex = (dados.hex || COR_PADRAO).toLowerCase();
+        item.hex = (dados.hex || this.corInicial()).toLowerCase();
       }
       return item;
     }
@@ -130,7 +135,7 @@
     iniciarEdicao(indice) {
       const item = this.rascunho[indice];
       this.emEdicao = indice;
-      this.editado = { nome: item.nome, hex: item.hex || COR_PADRAO };
+      this.editado = { nome: item.nome, hex: item.hex || this.corInicial() };
     }
 
     salvarEdicao(indice) {
@@ -144,7 +149,7 @@
 
     cancelarEdicao() {
       this.emEdicao = null;
-      this.editado = { nome: '', hex: COR_PADRAO };
+      this.editado = { nome: '', hex: this.corInicial() };
     }
 
     remover(indice) {

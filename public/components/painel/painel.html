@@ -24,14 +24,15 @@
     <app-secao-visual ng-show="$ctrl.secao === 'visual'" banner="$ctrl.banner" loja="$ctrl.loja"
                       tamanhos="$ctrl.tamanhos" modelos="$ctrl.modelos" cores="$ctrl.cores"
                       on-salvar-banner="$ctrl.salvarBanner(banner)" on-salvar-loja="$ctrl.salvarLoja(dados)"
-                      on-salvar-filtros="$ctrl.salvarFiltros(filtros)"
+                      on-salvar-filtros="$ctrl.salvarFiltros(filtros)" on-salvar-whatsapp="$ctrl.salvarWhatsapp(dados)"
+                      on-salvar-modal="$ctrl.salvarModal(modal)"
                       on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-visual>
   </div>
 
   <app-footer modo="simples" texto="Painel administrativo"></app-footer>
 </main>
 
-<app-modal-produto aberto="$ctrl.modais.produto" produto="$ctrl.produtoEmEdicao" modelos="$ctrl.modelos"
+<app-modal-produto aberto="$ctrl.modais.produto" produto="$ctrl.produtoEmEdicao" modelos="$ctrl.modelos" tamanhos="$ctrl.tamanhos"
                    on-fechar="$ctrl.fecharModal('produto')" on-salvar="$ctrl.salvarProduto(produto)"
                    on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-produto>
 

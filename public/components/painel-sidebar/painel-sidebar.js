@@ -30,7 +30,7 @@
         { id: 'produtos', rotulo: 'Cadastro de produtos', icone: 'bi-box-seam' },
         { id: 'estoque', rotulo: 'Controle de estoque', icone: 'bi-boxes' },
         { id: 'atributos', rotulo: 'Opções de produto', icone: 'bi-palette2' },
-        { id: 'visual', rotulo: 'Visual do site', icone: 'bi-brush' }
+        { id: 'visual', rotulo: 'Personalizar site', icone: 'bi-brush' }
       ];
     }
 

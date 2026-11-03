@@ -121,6 +121,19 @@ class Validate {
     }
 
     /**
+     * Valida celular com DDI e DDD, só dígitos (12 ou 13, ex.: 5547999999999). Valor vazio é ignorado (use required).
+     */
+    public function telefone($name, $value) {
+        if ($this->isVazio($value)) {
+            return $this;
+        }
+        if (!preg_match("/^[0-9]{12,13}$/", (string) $value)) {
+            $this->addError($name, "Informe o número com DDI e DDD, ex.: +55 (47) 99999-9999.");
+        }
+        return $this;
+    }
+
+    /**
      * Valida se a senha tem de 8 caracteres a 72 bytes e ao menos uma letra maiúscula, uma minúscula e um número.
      */
     public function password($name, $value) {

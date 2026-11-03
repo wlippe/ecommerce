@@ -1,17 +1,17 @@
 (() => {
   'use strict';
 
+  // Imagem padrão de produto sem foto (ou com foto quebrada): ícone genérico de imagem em cinza, sem texto nem cor da loja.
   const SEM_IMAGEM = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460">' +
-    '<rect width="400" height="460" fill="#ffe4d1"/>' +
-    '<text x="200" y="240" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#e8620f">Sem imagem</text>' +
+    '<rect width="400" height="460" fill="#f1f2f4"/>' +
+    '<rect x="130" y="170" width="140" height="120" rx="14" fill="none" stroke="#c3c7ce" stroke-width="8"/>' +
+    '<circle cx="232" cy="206" r="13" fill="#c3c7ce"/>' +
+    '<path d="M138 282l44-50 30 32 18-18 36 36z" fill="#c3c7ce"/>' +
     '</svg>'
   );
 
-  // O número vem do config.php, escrito pela view na meta "whatsapp".
-  const META_WHATSAPP = document.querySelector('meta[name="whatsapp"]');
-
-  // Nome, sigla, logo, localização e filtros visíveis da loja, escritos pela view (PHP) na meta "loja".
+  // Nome, sigla, logo, localização, filtros visíveis e WhatsApp da loja, escritos pela view (PHP) na meta "loja".
   // O painel atualiza este objeto ao salvar. Sem a meta, vale o padrão: busca e tamanho visíveis.
   const META_LOJA = document.querySelector('meta[name="loja"]');
 
@@ -26,6 +26,9 @@
       sigla: dados.sigla || 'In.',
       logo: dados.logo || null,
       localizacao: dados.localizacao || '',
+      whatsapp: dados.whatsapp || '',
+      mensagemWhatsapp: dados.mensagemWhatsapp || 'Olá! Tenho uma dúvida sobre as camisetas.',
+      mensagemProduto: dados.mensagemProduto || 'Olá! Tenho interesse no produto',
       filtros: {
         busca: filtros.indexOf('busca') > -1,
         tamanho: filtros.indexOf('tamanho') > -1,
@@ -38,7 +41,6 @@
   angular
     .module('luci.core', [])
     .constant('CATALOGO_CONFIG', {
-      whatsapp: META_WHATSAPP ? META_WHATSAPP.content : '',
       porPagina: 20,
       imagemFallback: SEM_IMAGEM
     })
@@ -51,6 +53,7 @@
     .directive('mascaraMoeda', mascaraMoeda)
     .directive('mascaraInteiro', mascaraInteiro)
     .directive('mascaraCodigo', mascaraCodigo)
+    .directive('mascaraTelefone', mascaraTelefone)
     .directive('bannerAjustado', ['$window', bannerAjustado]);
 
   const ESCALA_MINIMA_BANNER = 0.3;
@@ -124,15 +127,24 @@
   // Até 999.999.999,99: mais dígitos que isso são descartados.
   const MAXIMO_DIGITOS_MOEDA = 11;
   const MAXIMO_DIGITOS_INTEIRO = 6;
+  const MAXIMO_DIGITOS_TELEFONE = 13;
 
   function brl(valor) {
     return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
+  // img-fallback: usa a imagem padrão quando o ng-src está vazio (produto sem imagem) ou quando a imagem não carrega.
   function imgFallback(config) {
     return {
       restrict: 'A',
-      link: (scope, elemento) => {
+      link: (scope, elemento, atributos) => {
+        const usarPadrao = (src) => {
+          if (!src) {
+            elemento.attr('src', config.imagemFallback);
+          }
+        };
+        usarPadrao(atributos.ngSrc);
+        atributos.$observe('ngSrc', usarPadrao);
         elemento.on('error', (evento) => {
           if (evento.target.src !== config.imagemFallback) {
             evento.target.src = config.imagemFallback;
@@ -202,6 +214,37 @@
       (texto) => texto.toUpperCase().replace(/[^A-Z0-9-]/g, ''),
       (texto) => texto,
       (valor) => String(valor).toUpperCase()
+    );
+  }
+
+  // "5547999999999" vira "+55 (47) 99999-9999"; formata também enquanto digita (fixo com 8 dígitos: 9999-9999).
+  function formatarTelefone(numeros) {
+    const ddi = numeros.slice(0, 2);
+    const ddd = numeros.slice(2, 4);
+    const numero = numeros.slice(4);
+    let texto = '+' + ddi;
+    if (ddd) {
+      texto += ' (' + ddd;
+    }
+    if (numero) {
+      const corte = numero.length > 8 ? 5 : 4;
+      texto += ') ' + numero.slice(0, corte);
+      if (numero.length > corte) {
+        texto += '-' + numero.slice(corte);
+      }
+    }
+    return texto;
+  }
+
+  // <input mascara-telefone ng-model="...">: celular com DDI e DDD; o model recebe só os dígitos ou null.
+  function mascaraTelefone() {
+    return criarMascara(
+      (texto) => {
+        const numeros = texto.replace(/\D/g, '').slice(0, MAXIMO_DIGITOS_TELEFONE);
+        return numeros ? formatarTelefone(numeros) : '';
+      },
+      (texto) => texto.replace(/\D/g, '') || null,
+      (valor) => formatarTelefone(String(valor).replace(/\D/g, '').slice(0, MAXIMO_DIGITOS_TELEFONE))
     );
   }
 })();

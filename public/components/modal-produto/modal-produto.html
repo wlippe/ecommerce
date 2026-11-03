@@ -1,6 +1,6 @@
 <app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.aoFechar()" tamanho="xl" rolavel="true"
            eyebrow="Catálogo" titulo="{{ $ctrl.form.id ? 'Editar produto' : 'Cadastrar produto' }}"
-           descricao="Dados do produto, modelagem e galeria de imagens.">
+           descricao="Dados do produto, modelagem, tamanhos e galeria de imagens.">
 
   <form id="formProduto" ng-submit="$ctrl.enviar()">
     <div class="form-section">
@@ -51,6 +51,28 @@
                     placeholder="Descrição breve do produto" ng-model="$ctrl.form.descricao"></textarea>
         </div>
       </div>
+    </div>
+
+    <div class="form-section">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <h3 class="form-section-title">Tamanhos do produto *</h3>
+          <div class="form-section-help">Os tamanhos que este produto tem (a grade), independente do estoque. O estoque só aceita estes tamanhos.</div>
+        </div>
+        <div class="d-flex gap-3 flex-shrink-0">
+          <button type="button" class="btn btn-link btn-sm p-0" ng-click="$ctrl.marcarTodos(true)">Todos</button>
+          <button type="button" class="btn btn-link btn-sm p-0" ng-click="$ctrl.marcarTodos(false)">Nenhum</button>
+        </div>
+      </div>
+      <div class="grade-tamanhos" role="group" aria-label="Tamanhos do produto">
+        <button type="button" class="grade-opcao" ng-repeat="t in $ctrl.tamanhos track by t.id"
+                ng-class="{ selecionado: $ctrl.isNaGrade(t.nome) }" aria-pressed="{{ $ctrl.isNaGrade(t.nome) }}"
+                ng-click="$ctrl.alternarTamanho(t.nome)">
+          <i class="bi me-1" ng-class="$ctrl.isNaGrade(t.nome) ? 'bi-check-lg' : 'bi-plus'"></i>{{ t.nome }}
+        </button>
+        <span class="text-secondary small" ng-if="!$ctrl.tamanhos.length">Cadastre os tamanhos em Opções de produto.</span>
+      </div>
+      <div class="form-text">{{ $ctrl.form.tamanhos.length ? $ctrl.form.tamanhos.join(', ') : 'Nenhum tamanho selecionado' }}</div>
     </div>
 
     <div class="form-section">

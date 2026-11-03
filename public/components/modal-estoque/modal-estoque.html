@@ -6,7 +6,7 @@
     <div class="row g-3">
       <div class="col-md-6">
         <label class="form-label" for="movProduto">Produto *</label>
-        <select id="movProduto" class="form-select" required ng-model="$ctrl.form.produto"
+        <select id="movProduto" class="form-select" required ng-model="$ctrl.form.produto" ng-change="$ctrl.aoTrocarProduto()"
                 ng-options="p.id as p.nome for p in $ctrl.produtos">
           <option value="">Selecione um produto</option>
         </select>
@@ -19,7 +19,7 @@
       <div class="col-md-3">
         <label class="form-label" for="movTamanho">Tamanho *</label>
         <select id="movTamanho" class="form-select" required ng-model="$ctrl.form.tamanho"
-                ng-options="t.nome as t.nome for t in $ctrl.tamanhos"></select>
+                ng-options="t for t in $ctrl.tamanhosGrade"></select>
       </div>
       <div class="col-md-4">
         <label class="form-label" for="movTipo">Tipo de movimentação *</label>

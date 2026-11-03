@@ -29,6 +29,25 @@ class PersistenciaLoja extends PersistenciaPadrao {
         $this->addColuna("filtro_tamanho", "filtroTamanho")->notNull();
         $this->addColuna("filtro_modelo", "filtroModelo")->notNull();
         $this->addColuna("filtro_cor", "filtroCor")->notNull();
+        $this->addColuna("whatsapp");
+        $this->addColuna("mensagem_whatsapp", "mensagemWhatsapp")->notNull();
+        $this->addColuna("mensagem_produto", "mensagemProduto")->notNull();
+        $this->addColuna("modal_imagens", "modalImagens")->notNull();
+        $this->addColuna("modal_preco", "modalPreco")->notNull();
+        $this->addColuna("modal_oferta", "modalOferta")->notNull();
+        $this->addColuna("modal_sku", "modalSku")->notNull();
+        $this->addColuna("modal_modelo", "modalModelo")->notNull();
+        $this->addColuna("modal_descricao", "modalDescricao")->notNull();
+        $this->addColuna("modal_cores", "modalCores")->notNull();
+        $this->addColuna("modal_tamanhos", "modalTamanhos")->notNull();
+        $this->addColuna("modal_disponibilidade", "modalDisponibilidade")->notNull();
+        $this->addColuna("modal_etiqueta", "modalEtiqueta")->notNull();
+        $this->addColuna("modal_aviso", "modalAviso")->notNull();
+        $this->addColuna("modal_botao", "modalBotao")->notNull();
+        $this->addColuna("modal_texto_etiqueta", "modalTextoEtiqueta")->notNull();
+        $this->addColuna("modal_texto_oferta", "modalTextoOferta")->notNull();
+        $this->addColuna("modal_texto_aviso", "modalTextoAviso")->notNull();
+        $this->addColuna("modal_texto_botao", "modalTextoBotao")->notNull();
         $this->addColuna("atualizado_em", "atualizadoEm")->somenteLeitura();
     }
 

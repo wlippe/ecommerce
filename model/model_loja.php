@@ -6,7 +6,8 @@ use JsonSerializable;
 use ReturnTypeWillChange;
 
 /**
- * Dados da loja (registro único): nome, localização, logo, cor principal e filtros exibidos no catálogo.
+ * Dados da loja (registro único): nome, localização, logo, cor principal, filtros exibidos no catálogo, WhatsApp
+ * e o que o modal do produto mostra (informações e frases fixas).
  * Usados no topo, rodapé, títulos, e-mails e na vitrine.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
@@ -16,9 +17,20 @@ class ModelLoja implements JsonSerializable {
     const NOME_PADRAO = "Incantum";
     const COR_PADRAO = "#e8620f";
     const PASTA_LOGO = "/public/uploads/logo";
+    const MENSAGEM_WHATSAPP_PADRAO = "Olá! Tenho uma dúvida sobre as camisetas.";
+    const MENSAGEM_PRODUTO_PADRAO = "Olá! Tenho interesse no produto";
+    const MODAL_ETIQUETA_PADRAO = "Detalhes do produto";
+    const MODAL_OFERTA_PADRAO = "Oferta";
+    const MODAL_AVISO_PADRAO = "Opções desabilitadas estão sem estoque no momento.";
+    const MODAL_BOTAO_PADRAO = "Consultar pelo WhatsApp";
 
     const TAMANHO_NOME = 40;
     const TAMANHO_LOCALIZACAO = 60;
+    const TAMANHO_MENSAGEM = 200;
+    const TAMANHO_MODAL_ETIQUETA = 40;
+    const TAMANHO_MODAL_OFERTA = 20;
+    const TAMANHO_MODAL_AVISO = 120;
+    const TAMANHO_MODAL_BOTAO = 40;
 
     private $id;
     private $nome = self::NOME_PADRAO;
@@ -29,6 +41,25 @@ class ModelLoja implements JsonSerializable {
     private $filtroTamanho = 1;
     private $filtroModelo = 0;
     private $filtroCor = 0;
+    private $whatsapp;
+    private $mensagemWhatsapp = self::MENSAGEM_WHATSAPP_PADRAO;
+    private $mensagemProduto = self::MENSAGEM_PRODUTO_PADRAO;
+    private $modalImagens = 1;
+    private $modalPreco = 1;
+    private $modalOferta = 1;
+    private $modalSku = 0;
+    private $modalModelo = 0;
+    private $modalDescricao = 0;
+    private $modalCores = 1;
+    private $modalTamanhos = 1;
+    private $modalDisponibilidade = 1;
+    private $modalEtiqueta = 1;
+    private $modalAviso = 1;
+    private $modalBotao = 1;
+    private $modalTextoEtiqueta = self::MODAL_ETIQUETA_PADRAO;
+    private $modalTextoOferta = self::MODAL_OFERTA_PADRAO;
+    private $modalTextoAviso = self::MODAL_AVISO_PADRAO;
+    private $modalTextoBotao = self::MODAL_BOTAO_PADRAO;
     private $atualizadoEm;
 
     public function getId() {
@@ -112,6 +143,177 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
+    public function getWhatsapp() {
+        return $this->whatsapp;
+    }
+
+    public function setWhatsapp($whatsapp) {
+        $this->whatsapp = $whatsapp;
+        return $this;
+    }
+
+    public function getMensagemWhatsapp() {
+        return $this->mensagemWhatsapp;
+    }
+
+    public function setMensagemWhatsapp($mensagemWhatsapp) {
+        $this->mensagemWhatsapp = $mensagemWhatsapp;
+        return $this;
+    }
+
+    public function getMensagemProduto() {
+        return $this->mensagemProduto;
+    }
+
+    public function setMensagemProduto($mensagemProduto) {
+        $this->mensagemProduto = $mensagemProduto;
+        return $this;
+    }
+
+    public function getModalImagens() {
+        return $this->modalImagens;
+    }
+
+    public function setModalImagens($modalImagens) {
+        $this->modalImagens = $modalImagens;
+        return $this;
+    }
+
+    public function getModalPreco() {
+        return $this->modalPreco;
+    }
+
+    public function setModalPreco($modalPreco) {
+        $this->modalPreco = $modalPreco;
+        return $this;
+    }
+
+    public function getModalOferta() {
+        return $this->modalOferta;
+    }
+
+    public function setModalOferta($modalOferta) {
+        $this->modalOferta = $modalOferta;
+        return $this;
+    }
+
+    public function getModalSku() {
+        return $this->modalSku;
+    }
+
+    public function setModalSku($modalSku) {
+        $this->modalSku = $modalSku;
+        return $this;
+    }
+
+    public function getModalModelo() {
+        return $this->modalModelo;
+    }
+
+    public function setModalModelo($modalModelo) {
+        $this->modalModelo = $modalModelo;
+        return $this;
+    }
+
+    public function getModalDescricao() {
+        return $this->modalDescricao;
+    }
+
+    public function setModalDescricao($modalDescricao) {
+        $this->modalDescricao = $modalDescricao;
+        return $this;
+    }
+
+    public function getModalCores() {
+        return $this->modalCores;
+    }
+
+    public function setModalCores($modalCores) {
+        $this->modalCores = $modalCores;
+        return $this;
+    }
+
+    public function getModalTamanhos() {
+        return $this->modalTamanhos;
+    }
+
+    public function setModalTamanhos($modalTamanhos) {
+        $this->modalTamanhos = $modalTamanhos;
+        return $this;
+    }
+
+    public function getModalDisponibilidade() {
+        return $this->modalDisponibilidade;
+    }
+
+    public function setModalDisponibilidade($modalDisponibilidade) {
+        $this->modalDisponibilidade = $modalDisponibilidade;
+        return $this;
+    }
+
+    public function getModalEtiqueta() {
+        return $this->modalEtiqueta;
+    }
+
+    public function setModalEtiqueta($modalEtiqueta) {
+        $this->modalEtiqueta = $modalEtiqueta;
+        return $this;
+    }
+
+    public function getModalAviso() {
+        return $this->modalAviso;
+    }
+
+    public function setModalAviso($modalAviso) {
+        $this->modalAviso = $modalAviso;
+        return $this;
+    }
+
+    public function getModalBotao() {
+        return $this->modalBotao;
+    }
+
+    public function setModalBotao($modalBotao) {
+        $this->modalBotao = $modalBotao;
+        return $this;
+    }
+
+    public function getModalTextoEtiqueta() {
+        return $this->modalTextoEtiqueta;
+    }
+
+    public function setModalTextoEtiqueta($modalTextoEtiqueta) {
+        $this->modalTextoEtiqueta = $modalTextoEtiqueta;
+        return $this;
+    }
+
+    public function getModalTextoOferta() {
+        return $this->modalTextoOferta;
+    }
+
+    public function setModalTextoOferta($modalTextoOferta) {
+        $this->modalTextoOferta = $modalTextoOferta;
+        return $this;
+    }
+
+    public function getModalTextoAviso() {
+        return $this->modalTextoAviso;
+    }
+
+    public function setModalTextoAviso($modalTextoAviso) {
+        $this->modalTextoAviso = $modalTextoAviso;
+        return $this;
+    }
+
+    public function getModalTextoBotao() {
+        return $this->modalTextoBotao;
+    }
+
+    public function setModalTextoBotao($modalTextoBotao) {
+        $this->modalTextoBotao = $modalTextoBotao;
+        return $this;
+    }
+
     public function getAtualizadoEm() {
         return $this->atualizadoEm;
     }
@@ -186,7 +388,8 @@ class ModelLoja implements JsonSerializable {
 
     /**
      * Formato da API: {id, nome, sigla, localizacao, logo (endereço ou null), corPrincipal, filtroBusca, filtroTamanho,
-     * filtroModelo, filtroCor}.
+     * filtroModelo, filtroCor, whatsapp (só dígitos ou null), mensagemWhatsapp, mensagemProduto, modal* (sim/não de cada
+     * informação do modal do produto) e modalTexto* (frases fixas do modal)}.
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -200,7 +403,26 @@ class ModelLoja implements JsonSerializable {
             "filtroBusca" => $this->isLigado($this->filtroBusca),
             "filtroTamanho" => $this->isLigado($this->filtroTamanho),
             "filtroModelo" => $this->isLigado($this->filtroModelo),
-            "filtroCor" => $this->isLigado($this->filtroCor)
+            "filtroCor" => $this->isLigado($this->filtroCor),
+            "whatsapp" => $this->whatsapp,
+            "mensagemWhatsapp" => $this->mensagemWhatsapp,
+            "mensagemProduto" => $this->mensagemProduto,
+            "modalImagens" => $this->isLigado($this->modalImagens),
+            "modalPreco" => $this->isLigado($this->modalPreco),
+            "modalOferta" => $this->isLigado($this->modalOferta),
+            "modalSku" => $this->isLigado($this->modalSku),
+            "modalModelo" => $this->isLigado($this->modalModelo),
+            "modalDescricao" => $this->isLigado($this->modalDescricao),
+            "modalCores" => $this->isLigado($this->modalCores),
+            "modalTamanhos" => $this->isLigado($this->modalTamanhos),
+            "modalDisponibilidade" => $this->isLigado($this->modalDisponibilidade),
+            "modalEtiqueta" => $this->isLigado($this->modalEtiqueta),
+            "modalAviso" => $this->isLigado($this->modalAviso),
+            "modalBotao" => $this->isLigado($this->modalBotao),
+            "modalTextoEtiqueta" => $this->modalTextoEtiqueta,
+            "modalTextoOferta" => $this->modalTextoOferta,
+            "modalTextoAviso" => $this->modalTextoAviso,
+            "modalTextoBotao" => $this->modalTextoBotao
         ];
     }
 

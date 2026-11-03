@@ -6,9 +6,9 @@
       <span class="brand-name">{{ $ctrl.loja.nome }}</span>
     </a>
 
-    <form class="search-wrap ms-auto" role="search" ng-if="!$ctrl.admin && $ctrl.loja.filtros.busca" ng-submit="$ctrl.alterou()">
+    <form class="campo-busca ms-auto" role="search" ng-if="!$ctrl.admin && $ctrl.loja.filtros.busca" ng-submit="$ctrl.alterou()">
       <i class="bi bi-search" aria-hidden="true"></i>
-      <input type="search" class="form-control search-input" placeholder="Buscar camisetas" aria-label="Buscar camisetas"
+      <input type="search" class="form-control campo-busca-input" placeholder="Pesquisar" aria-label="Buscar camisetas"
              ng-model="$ctrl.valor" ng-change="$ctrl.alterou()" ng-model-options="{ debounce: 250 }">
     </form>
 

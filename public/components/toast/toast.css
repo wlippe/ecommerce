@@ -6,8 +6,16 @@ app-toast {
   bottom: 76px;
 }
 
+/* 25% maior que o padrão do Bootstrap: largura, letra e espaçamento. */
 .toast {
-  width: 440px;
+  --bs-toast-font-size: 1.09375rem;
+  --bs-toast-padding-x: .9375rem;
+  --bs-toast-padding-y: .625rem;
+  width: 550px;
   max-width: calc(100vw - 2rem);
-  border-radius: 14px;
+  border-radius: 18px;
+}
+
+.toast .btn-close {
+  font-size: 1.25em;
 }

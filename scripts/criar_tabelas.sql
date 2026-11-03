@@ -81,6 +81,18 @@ CREATE TABLE variacao (
     CONSTRAINT fk_variacao_tamanho FOREIGN KEY (id_tamanho) REFERENCES tamanho(id)
 ) ENGINE=InnoDB;
 
+-- Grade do produto: os tamanhos que ele tem (ex.: só P, M e G), independente do estoque.
+-- O estoque só movimenta tamanhos da grade; tamanho em alguma grade não pode ser apagado.
+
+CREATE TABLE grade (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_produto INT NOT NULL,
+    id_tamanho INT NOT NULL,
+    CONSTRAINT uq_grade UNIQUE (id_produto, id_tamanho),
+    CONSTRAINT fk_grade_produto FOREIGN KEY (id_produto) REFERENCES produto(id) ON DELETE CASCADE,
+    CONSTRAINT fk_grade_tamanho FOREIGN KEY (id_tamanho) REFERENCES tamanho(id)
+) ENGINE=InnoDB;
+
 -- Estoque: movimentações das variações (tipo: 1 entrada, 2 saída, 3 ajuste de inventário)
 
 CREATE TABLE estoque (
@@ -159,6 +171,9 @@ CREATE TABLE banner (
 -- Dados da loja (registro único): nome, localização (rodapé), logo (nome do arquivo enviado; sem logo, usa as iniciais)
 -- e cor principal (botões, links, destaques; os tons derivados saem dela no CSS)
 -- Filtros exibidos no catálogo (busca, tamanho, modelagem e cor): 0 oculto, 1 visível
+-- WhatsApp: celular só com dígitos (DDI + DDD + número; sem número o botão avisa que está indisponível), frase do botão
+-- flutuante e frase do detalhe do produto (o nome, a cor e o tamanho escolhidos entram depois dela)
+-- Modal do produto no catálogo: modal_* liga (1) ou desliga (0) cada informação; modal_texto_* são as frases fixas
 
 CREATE TABLE loja (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -170,5 +185,24 @@ CREATE TABLE loja (
     filtro_tamanho TINYINT NOT NULL DEFAULT 1,
     filtro_modelo TINYINT NOT NULL DEFAULT 0,
     filtro_cor TINYINT NOT NULL DEFAULT 0,
+    whatsapp VARCHAR(13) NULL,
+    mensagem_whatsapp VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho uma dúvida sobre as camisetas.',
+    mensagem_produto VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho interesse no produto',
+    modal_imagens TINYINT NOT NULL DEFAULT 1,
+    modal_preco TINYINT NOT NULL DEFAULT 1,
+    modal_oferta TINYINT NOT NULL DEFAULT 1,
+    modal_sku TINYINT NOT NULL DEFAULT 0,
+    modal_modelo TINYINT NOT NULL DEFAULT 0,
+    modal_descricao TINYINT NOT NULL DEFAULT 0,
+    modal_cores TINYINT NOT NULL DEFAULT 1,
+    modal_tamanhos TINYINT NOT NULL DEFAULT 1,
+    modal_disponibilidade TINYINT NOT NULL DEFAULT 1,
+    modal_etiqueta TINYINT NOT NULL DEFAULT 1,
+    modal_aviso TINYINT NOT NULL DEFAULT 1,
+    modal_botao TINYINT NOT NULL DEFAULT 1,
+    modal_texto_etiqueta VARCHAR(40) NOT NULL DEFAULT 'Detalhes do produto',
+    modal_texto_oferta VARCHAR(20) NOT NULL DEFAULT 'Oferta',
+    modal_texto_aviso VARCHAR(120) NOT NULL DEFAULT 'Opções desabilitadas estão sem estoque no momento.',
+    modal_texto_botao VARCHAR(40) NOT NULL DEFAULT 'Consultar pelo WhatsApp',
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;

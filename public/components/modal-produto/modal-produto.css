@@ -1,3 +1,30 @@
 app-modal-produto {
   display: block;
 }
+
+.grade-tamanhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.grade-opcao {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: .45rem .85rem;
+  font-weight: 700;
+  font-size: .88rem;
+  color: var(--muted);
+  transition: border-color .15s, background .15s, color .15s;
+}
+
+.grade-opcao:hover {
+  border-color: var(--orange-d);
+}
+
+.grade-opcao.selecionado {
+  background: var(--orange);
+  border-color: var(--orange-d);
+  color: var(--orange-ink);
+}

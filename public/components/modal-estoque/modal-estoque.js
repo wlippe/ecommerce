@@ -38,7 +38,7 @@
       if (mudancas.variacao && this.variacao) {
         this.preencher(this.variacao);
       }
-      if (mudancas.cores || mudancas.tamanhos) {
+      if (mudancas.cores || mudancas.tamanhos || mudancas.produtos) {
         this.ajustarPadroes();
       }
     }
@@ -52,6 +52,7 @@
         tipo: TIPO_AJUSTE,
         quantidade: variacao.quantidade
       });
+      this.atualizarGrade();
     }
 
     // Ajuste pode zerar o estoque; entrada e saída precisam de pelo menos 1.
@@ -71,9 +72,23 @@
       };
     }
 
+    // Só os tamanhos da grade do produto escolhido; sem produto, todos os cadastrados.
+    atualizarGrade() {
+      const produto = (this.produtos || []).find((item) => item.id === this.form.produto);
+      this.tamanhosGrade = (this.tamanhos || []).map((tamanho) => tamanho.nome);
+      if (produto) {
+        this.tamanhosGrade = produto.tamanhos || [];
+      }
+    }
+
+    aoTrocarProduto() {
+      this.ajustarPadroes();
+    }
+
     ajustarPadroes() {
+      this.atualizarGrade();
       const cores = (this.cores || []).map((cor) => cor.nome);
-      const tamanhos = (this.tamanhos || []).map((tamanho) => tamanho.nome);
+      const tamanhos = this.tamanhosGrade;
       if (cores.indexOf(this.form.cor) === -1) {
         this.form.cor = cores[0] || null;
       }

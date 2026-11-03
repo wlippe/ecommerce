@@ -1,9 +1,5 @@
-<div class="d-flex gap-2 flex-wrap filtro-tabela">
-  <div class="input-group busca-icone" ng-if="$ctrl.comIcone">
-    <span class="input-group-text"><i class="bi bi-search text-secondary"></i></span>
-    <input class="form-control" placeholder="{{ $ctrl.placeholder }}" aria-label="{{ $ctrl.rotuloBusca }}"
-           ng-model="$ctrl.termo" ng-change="$ctrl.alterou()">
-  </div>
-  <input class="form-control busca-simples" ng-if="!$ctrl.comIcone" placeholder="{{ $ctrl.placeholder }}" aria-label="{{ $ctrl.rotuloBusca }}"
+<div class="campo-busca" role="search">
+  <i class="bi bi-search" aria-hidden="true"></i>
+  <input type="search" class="form-control campo-busca-input" placeholder="{{ $ctrl.placeholder }}" aria-label="{{ $ctrl.rotuloBusca }}"
          ng-model="$ctrl.termo" ng-change="$ctrl.alterou()">
 </div>

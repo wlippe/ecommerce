@@ -15,9 +15,11 @@
             <label class="form-label" for="contaEmail">E-mail</label>
             <input id="contaEmail" class="form-control" type="email" readonly value="{{ $ctrl.usuario.email }}">
           </div>
-          <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isNomeAlterado() || $ctrl.salvandoNome">
-            <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoNome ? 'Salvando…' : 'Salvar' }}
-          </button>
+          <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isNomeAlterado() || $ctrl.salvandoNome">
+              <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoNome ? 'Salvando…' : 'Salvar' }}
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -62,9 +64,11 @@
             </div>
             <div class="form-text text-danger" ng-if="$ctrl.senhas.confirmacao && !$ctrl.isSenhasIguais()">As senhas não conferem.</div>
           </div>
-          <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.senhas.atual || !$ctrl.isSenhasIguais() || $ctrl.salvandoSenha">
-            <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoSenha ? 'Salvando…' : 'Salvar' }}
-          </button>
+          <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.senhas.atual || !$ctrl.isSenhasIguais() || $ctrl.salvandoSenha">
+              <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoSenha ? 'Salvando…' : 'Salvar' }}
+            </button>
+          </div>
         </form>
       </div>
     </div>

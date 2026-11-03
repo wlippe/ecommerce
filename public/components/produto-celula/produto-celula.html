@@ -1,5 +1,5 @@
-<div class="produto-celula" ng-class="{'com-imagem': $ctrl.imagem}">
-  <img class="produto-thumb" ng-if="$ctrl.imagem" ng-src="{{ $ctrl.imagem }}" alt="" img-fallback>
+<div class="produto-celula" ng-class="{'com-imagem': $ctrl.imagem !== undefined}">
+  <img class="produto-thumb" ng-if="$ctrl.imagem !== undefined" ng-src="{{ $ctrl.imagem }}" alt="" img-fallback>
   <div>
     <div class="produto-nome">{{ $ctrl.nome }}</div>
     <div class="produto-sku">{{ $ctrl.detalhe }}</div>
