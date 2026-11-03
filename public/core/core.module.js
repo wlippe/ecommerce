@@ -22,8 +22,8 @@
       filtros = dados.filtros.split(',');
     }
     return {
-      nome: dados.nome || 'Luyamma',
-      sigla: dados.sigla || 'Lu.',
+      nome: dados.nome || 'Incantum',
+      sigla: dados.sigla || 'In.',
       logo: dados.logo || null,
       localizacao: dados.localizacao || '',
       whatsapp: dados.whatsapp || '',

@@ -14,7 +14,7 @@ use ReturnTypeWillChange;
  */
 class ModelLoja implements JsonSerializable {
 
-    const NOME_PADRAO = "Luyamma";
+    const NOME_PADRAO = "Incantum";
     const COR_PADRAO = "#e8620f";
     const PASTA_LOGO = "/public/uploads/logo";
     const MENSAGEM_WHATSAPP_PADRAO = "Olá! Tenho uma dúvida sobre as camisetas.";
@@ -345,7 +345,7 @@ class ModelLoja implements JsonSerializable {
     }
 
     /**
-     * Marca usada quando não há logo: a sigla cadastrada ou, sem ela, as duas primeiras letras do nome e um ponto ("Lu.").
+     * Marca usada quando não há logo: a sigla cadastrada ou, sem ela, as duas primeiras letras do nome e um ponto ("In.").
      */
     public function getSigla() {
         if ($this->siglaPersonalizada !== null && $this->siglaPersonalizada !== "") {
