@@ -137,15 +137,15 @@
         this.textoEstoque = `${disponiveis} ${rotulo} na cor ${cor.nome}.`;
       }
 
-      let mensagem = this.loja.mensagemProduto + ' ' + this.produto.nome;
+      let nomeCor = null;
       if (cor && this.opcoes.cores) {
-        mensagem += ', cor ' + cor.nome;
+        nomeCor = cor.nome;
       }
+      let tamanho = null;
       if (this.tamanhoSelecionado && this.opcoes.tamanhos) {
-        mensagem += ', tamanho ' + this.tamanhoSelecionado;
+        tamanho = this.tamanhoSelecionado;
       }
-      mensagem += '.';
-
+      const mensagem = this.lojaService.montarMensagemProduto(this.opcoes.mensagemProduto, this.produto.nome, nomeCor, tamanho);
       this.link = 'https://wa.me/' + this.loja.whatsapp + '?text=' + encodeURIComponent(mensagem);
     }
 

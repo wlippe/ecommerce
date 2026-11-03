@@ -28,7 +28,6 @@
       localizacao: dados.localizacao || '',
       whatsapp: dados.whatsapp || '',
       mensagemWhatsapp: dados.mensagemWhatsapp || 'Olá! Tenho uma dúvida sobre as camisetas.',
-      mensagemProduto: dados.mensagemProduto || 'Olá! Tenho interesse no produto',
       filtros: {
         busca: filtros.indexOf('busca') > -1,
         tamanho: filtros.indexOf('tamanho') > -1,

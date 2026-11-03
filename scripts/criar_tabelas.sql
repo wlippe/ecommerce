@@ -172,7 +172,7 @@ CREATE TABLE banner (
 -- e cor principal (botões, links, destaques; os tons derivados saem dela no CSS)
 -- Filtros exibidos no catálogo (busca, tamanho, modelagem e cor): 0 oculto, 1 visível
 -- WhatsApp: celular só com dígitos (DDI + DDD + número; sem número o botão avisa que está indisponível), frase do botão
--- flutuante e frase do detalhe do produto (o nome, a cor e o tamanho escolhidos entram depois dela)
+-- flutuante e mensagem do botão do modal do produto ({produto} vira o nome; a cor e o tamanho escolhidos entram no fim)
 -- Modal do produto no catálogo: modal_* liga (1) ou desliga (0) cada informação; modal_texto_* são as frases fixas
 
 CREATE TABLE loja (
@@ -187,7 +187,7 @@ CREATE TABLE loja (
     filtro_cor TINYINT NOT NULL DEFAULT 0,
     whatsapp VARCHAR(13) NULL,
     mensagem_whatsapp VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho uma dúvida sobre as camisetas.',
-    mensagem_produto VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho interesse no produto',
+    mensagem_produto VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho interesse no produto {produto}.',
     modal_imagens TINYINT NOT NULL DEFAULT 1,
     modal_preco TINYINT NOT NULL DEFAULT 1,
     modal_oferta TINYINT NOT NULL DEFAULT 1,

@@ -18,7 +18,7 @@ class ModelLoja implements JsonSerializable {
     const COR_PADRAO = "#e8620f";
     const PASTA_LOGO = "/public/uploads/logo";
     const MENSAGEM_WHATSAPP_PADRAO = "Olá! Tenho uma dúvida sobre as camisetas.";
-    const MENSAGEM_PRODUTO_PADRAO = "Olá! Tenho interesse no produto";
+    const MENSAGEM_PRODUTO_PADRAO = "Olá! Tenho interesse no produto {produto}.";
     const MODAL_ETIQUETA_PADRAO = "Detalhes do produto";
     const MODAL_OFERTA_PADRAO = "Oferta";
     const MODAL_AVISO_PADRAO = "Opções desabilitadas estão sem estoque no momento.";

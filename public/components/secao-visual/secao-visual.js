@@ -9,7 +9,6 @@
 
   // Mesmos padrões do ModelLoja, usados enquanto a loja não foi carregada.
   const MENSAGEM_WHATSAPP_PADRAO = 'Olá! Tenho uma dúvida sobre as camisetas.';
-  const MENSAGEM_PRODUTO_PADRAO = 'Olá! Tenho interesse no produto';
 
   // Na ordem em que aparecem no catálogo: busca no topo; depois tamanho, modelagem e cor.
   const OPCOES_FILTRO = [
@@ -345,8 +344,7 @@
       const loja = this.loja || {};
       this.dadosWhatsapp = {
         whatsapp: loja.whatsapp || null,
-        mensagemWhatsapp: loja.mensagemWhatsapp || MENSAGEM_WHATSAPP_PADRAO,
-        mensagemProduto: loja.mensagemProduto || MENSAGEM_PRODUTO_PADRAO
+        mensagemWhatsapp: loja.mensagemWhatsapp || MENSAGEM_WHATSAPP_PADRAO
       };
     }
 
@@ -355,8 +353,7 @@
         return true;
       }
       return (this.dadosWhatsapp.whatsapp || null) !== (this.loja.whatsapp || null)
-        || this.dadosWhatsapp.mensagemWhatsapp !== this.loja.mensagemWhatsapp
-        || this.dadosWhatsapp.mensagemProduto !== this.loja.mensagemProduto;
+        || this.dadosWhatsapp.mensagemWhatsapp !== this.loja.mensagemWhatsapp;
     }
 
     salvarWhatsapp() {
@@ -365,15 +362,14 @@
       }
       const dados = {
         whatsapp: this.dadosWhatsapp.whatsapp || null,
-        mensagemWhatsapp: (this.dadosWhatsapp.mensagemWhatsapp || '').trim(),
-        mensagemProduto: (this.dadosWhatsapp.mensagemProduto || '').trim()
+        mensagemWhatsapp: (this.dadosWhatsapp.mensagemWhatsapp || '').trim()
       };
       if (dados.whatsapp && !/^\d{12,13}$/.test(dados.whatsapp)) {
         this.onAviso({ tipo: 'erro', texto: 'Informe o número com DDI e DDD, ex.: +55 (47) 99999-9999.' });
         return;
       }
-      if (!dados.mensagemWhatsapp || !dados.mensagemProduto) {
-        this.onAviso({ tipo: 'erro', texto: 'Preencha as duas frases do WhatsApp.' });
+      if (!dados.mensagemWhatsapp) {
+        this.onAviso({ tipo: 'erro', texto: 'Preencha a frase do botão flutuante.' });
         return;
       }
       this.salvandoWhatsapp = true;
@@ -388,6 +384,22 @@
 
     descartarModal() {
       this.modal = this.lojaService.modal(this.loja);
+      this.atualizarExemploMensagem();
+    }
+
+    // Coloca {produto} no fim da mensagem (com espaço antes, se preciso).
+    inserirVariavelProduto() {
+      const texto = this.modal.mensagemProduto || '';
+      let separador = '';
+      if (texto && !/\s$/.test(texto)) {
+        separador = ' ';
+      }
+      this.modal = Object.assign({}, this.modal, { mensagemProduto: texto + separador + this.lojaService.variavelProduto });
+      this.atualizarExemploMensagem();
+    }
+
+    atualizarExemploMensagem() {
+      this.exemploMensagem = this.lojaService.montarMensagemProduto(this.modal.mensagemProduto, PRODUTO_EXEMPLO.nome, 'Preto', 'M');
     }
 
     // Toggles e textos trocam o objeto inteiro para a prévia (<app-produto-modal>) receber a mudança.
@@ -397,6 +409,7 @@
 
     atualizarModal() {
       this.modal = Object.assign({}, this.modal);
+      this.atualizarExemploMensagem();
     }
 
     isModalAlterado() {
@@ -446,6 +459,11 @@
       });
       if (vazia) {
         this.onAviso({ tipo: 'erro', texto: 'Preencha o texto de "' + vazia.rotulo + '", mesmo que fique desligado.' });
+        return;
+      }
+      modal.mensagemProduto = (modal.mensagemProduto || '').trim();
+      if (!modal.mensagemProduto) {
+        this.onAviso({ tipo: 'erro', texto: 'Preencha a mensagem enviada pelo botão do WhatsApp.' });
         return;
       }
       this.salvandoModal = true;

@@ -22,11 +22,16 @@
     textoEtiqueta: 'Detalhes do produto',
     textoOferta: 'Oferta',
     textoAviso: 'Opções desabilitadas estão sem estoque no momento.',
-    textoBotao: 'Consultar pelo WhatsApp'
+    textoBotao: 'Consultar pelo WhatsApp',
+    mensagemProduto: 'Olá! Tenho interesse no produto {produto}.'
   };
 
+  // Variável da mensagem do botão do WhatsApp trocada pelo nome do produto consultado.
+  const VARIAVEL_PRODUTO = '{produto}';
+
   // Campos do modal no JSON da loja: "imagens" vem como "modalImagens"; "textoAviso", como "modalTextoAviso".
-  const CAMPOS_MODAL = Object.keys(MODAL_PADRAO);
+  // A mensagem do WhatsApp vem como "mensagemProduto".
+  const CAMPOS_MODAL = Object.keys(MODAL_PADRAO).filter((campo) => campo !== 'mensagemProduto');
 
   class LojaService {
 
@@ -41,6 +46,7 @@
       this.marca = LOJA;
       this.corPadrao = COR_PADRAO;
       this.modalPadrao = MODAL_PADRAO;
+      this.variavelProduto = VARIAVEL_PRODUTO;
     }
 
     obter() {
@@ -61,12 +67,11 @@
       return this.api.postArquivos('/api/loja/salvar', formulario);
     }
 
-    // dados: {whatsapp (só dígitos ou null), mensagemWhatsapp, mensagemProduto}.
+    // dados: {whatsapp (só dígitos ou null), mensagemWhatsapp}.
     salvarWhatsapp(dados) {
       return this.api.post('/api/loja/whatsapp', {
         whatsapp: dados.whatsapp || '',
-        mensagem_whatsapp: dados.mensagemWhatsapp,
-        mensagem_produto: dados.mensagemProduto
+        mensagem_whatsapp: dados.mensagemWhatsapp
       });
     }
 
@@ -79,7 +84,35 @@
           modal[campo] = valor;
         }
       });
+      if (loja && loja.mensagemProduto) {
+        modal.mensagemProduto = loja.mensagemProduto;
+      }
       return modal;
+    }
+
+    // Mensagem enviada pelo botão do WhatsApp do modal: {produto} vira o nome (frase sem a variável recebe o nome no fim,
+    // como antes); a cor e o tamanho escolhidos entram no fim: "... produto Camiseta, cor Preto, tamanho M."
+    montarMensagemProduto(frase, nome, cor, tamanho) {
+      let texto = (frase || MODAL_PADRAO.mensagemProduto).trim();
+      if (texto.indexOf(VARIAVEL_PRODUTO) > -1) {
+        texto = texto.split(VARIAVEL_PRODUTO).join(nome);
+      } else {
+        texto += ' ' + nome;
+      }
+      const detalhes = [];
+      if (cor) {
+        detalhes.push('cor ' + cor);
+      }
+      if (tamanho) {
+        detalhes.push('tamanho ' + tamanho);
+      }
+      if (detalhes.length) {
+        return texto.replace(/\.+$/, '') + ', ' + detalhes.join(', ') + '.';
+      }
+      if (!/[.!?]$/.test(texto)) {
+        texto += '.';
+      }
+      return texto;
     }
 
     // modal: {imagens, preco, ... (booleanos), textoEtiqueta, textoOferta, textoAviso, textoBotao}.
@@ -100,7 +133,8 @@
         texto_etiqueta: modal.textoEtiqueta,
         texto_oferta: modal.textoOferta,
         texto_aviso: modal.textoAviso,
-        texto_botao: modal.textoBotao
+        texto_botao: modal.textoBotao,
+        mensagem_produto: modal.mensagemProduto
       });
     }
 
@@ -120,7 +154,6 @@
         localizacao: loja.localizacao || '',
         whatsapp: loja.whatsapp || '',
         mensagemWhatsapp: loja.mensagemWhatsapp,
-        mensagemProduto: loja.mensagemProduto,
         filtros: { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelo: loja.filtroModelo, cor: loja.filtroCor }
       });
     }

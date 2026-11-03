@@ -228,7 +228,7 @@
       <div class="banner-barra">
         <div>
           <h2 class="section-title mb-1">WhatsApp</h2>
-          <div class="section-subtitle">Número que atende o catálogo e as frases que já chegam escritas na conversa.</div>
+          <div class="section-subtitle">Número que atende o catálogo e a frase do botão flutuante. A mensagem do detalhe do produto fica em "Detalhes do produto".</div>
         </div>
       </div>
 
@@ -249,15 +249,6 @@
                 <input id="lojaMensagemWhatsapp" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
                        ng-model="$ctrl.dadosWhatsapp.mensagemWhatsapp">
                 <div class="form-text">{{ ($ctrl.dadosWhatsapp.mensagemWhatsapp || '').length }}/{{ $ctrl.limites.mensagem }}</div>
-              </div>
-              <div class="col-12">
-                <label class="form-label" for="lojaMensagemProduto">Frase do detalhe do produto *</label>
-                <input id="lojaMensagemProduto" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
-                       ng-model="$ctrl.dadosWhatsapp.mensagemProduto">
-                <div class="form-text">
-                  O nome do produto, a cor e o tamanho escolhidos entram depois da frase:
-                  <em>{{ $ctrl.dadosWhatsapp.mensagemProduto }} Camiseta Básica, cor Preto, tamanho M.</em>
-                </div>
               </div>
             </div>
           </div>
@@ -310,6 +301,22 @@
             <div class="form-text">{{ ($ctrl.modal[frase.texto] || '').length }}/{{ frase.limite }}</div>
           </div>
         </div>
+      </div>
+
+      <div class="banner-grupo mt-3" ng-class="{ 'filtro-opcao-ativa': $ctrl.modal.botao }">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <label class="form-label m-0" for="modalMensagemProduto">Mensagem enviada pelo botão do WhatsApp *</label>
+          <button type="button" class="btn btn-link btn-sm p-0" ng-click="$ctrl.inserirVariavelProduto()" ng-disabled="!$ctrl.modal.botao">
+            <i class="bi bi-plus-lg me-1"></i>Inserir {{ $ctrl.lojaService.variavelProduto }}
+          </button>
+        </div>
+        <input id="modalMensagemProduto" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
+               ng-model="$ctrl.modal.mensagemProduto" ng-change="$ctrl.atualizarModal()" ng-disabled="!$ctrl.modal.botao">
+        <div class="form-text">
+          Use <code>{{ $ctrl.lojaService.variavelProduto }}</code> onde o nome do produto deve entrar; a cor e o tamanho escolhidos vão no fim.
+          {{ ($ctrl.modal.mensagemProduto || '').length }}/{{ $ctrl.limites.mensagem }}
+        </div>
+        <div class="small mt-2"><span class="text-secondary">Exemplo:</span> <em>{{ $ctrl.exemploMensagem }}</em></div>
       </div>
 
       <div class="filtros-preview modal-previa mt-4">
