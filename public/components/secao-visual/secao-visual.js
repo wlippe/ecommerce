@@ -34,7 +34,7 @@
   const FRASES_MODAL = [
     { campo: 'etiqueta', texto: 'textoEtiqueta', rotulo: 'Etiqueta do topo', limite: 40 },
     { campo: 'oferta', texto: 'textoOferta', rotulo: 'Selo de oferta (com o preço antigo riscado)', limite: 20 },
-    { campo: 'aviso', texto: 'textoAviso', rotulo: 'Aviso de estoque', limite: 120 },
+    { campo: 'aviso', texto: 'textoAviso', rotulo: 'Mensagem informativa', limite: 120 },
     { campo: 'botao', texto: 'textoBotao', rotulo: 'Botão do WhatsApp', limite: 40 }
   ];
 
