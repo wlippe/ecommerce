@@ -7,6 +7,9 @@
           <span class="brand-name brand-name-sm">{{ $ctrl.loja.nome }}</span>
         </a>
         <div class="small text-secondary mt-2" ng-if="$ctrl.loja.localizacao">{{ $ctrl.loja.localizacao }}</div>
+        <a class="footer-link d-inline-flex align-items-center gap-1 mt-2" ng-if="$ctrl.loja.instagram"
+           ng-href="https://www.instagram.com/{{ $ctrl.loja.instagram }}/" target="_blank" rel="noopener noreferrer"
+           aria-label="Instagram da loja: @{{ $ctrl.loja.instagram }}"><i class="bi bi-instagram"></i>@{{ $ctrl.loja.instagram }}</a>
       </div>
       <div class="col-md-6 text-md-end">
         <div class="small text-secondary">© {{ $ctrl.ano }} {{ $ctrl.loja.nome }}</div>

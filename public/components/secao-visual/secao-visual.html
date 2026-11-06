@@ -1,6 +1,6 @@
 <section>
   <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Personalizar site"
-                        subtitulo="Identidade da loja, banner, filtros da vitrine, WhatsApp e detalhes do produto. Nada muda no site até você salvar."></app-cabecalho-pagina>
+                        subtitulo="Identidade da loja, banner, filtros da vitrine, redes sociais e detalhes do produto. Nada muda no site até você salvar."></app-cabecalho-pagina>
 
   <form class="panel mb-4" name="formLoja" ng-submit="$ctrl.salvarLoja()" novalidate>
     <div class="panel-body">
@@ -245,42 +245,69 @@
     </div>
   </form>
 
-  <form class="panel mt-4" name="formWhatsapp" ng-submit="$ctrl.salvarWhatsapp()" novalidate>
+  <form class="panel mt-4" name="formRedes" ng-submit="$ctrl.salvarRedes()" novalidate>
     <div class="panel-body">
       <div class="banner-barra">
         <div>
-          <h2 class="section-title mb-1">WhatsApp</h2>
-          <div class="section-subtitle">Número que atende o catálogo e a frase do botão flutuante. A mensagem do detalhe do produto fica em "Detalhes do produto".</div>
+          <h2 class="section-title mb-1">Redes sociais</h2>
+          <div class="section-subtitle">WhatsApp e Instagram da loja e todas as mensagens enviadas pelo WhatsApp.</div>
         </div>
       </div>
 
       <div class="row g-3">
-        <div class="col-lg-4">
+        <div class="col-lg-6">
           <div class="banner-grupo">
-            <label class="form-label" for="lojaWhatsapp">Número</label>
+            <label class="form-label" for="lojaWhatsapp"><i class="bi bi-whatsapp me-1"></i>Número do WhatsApp</label>
             <input id="lojaWhatsapp" class="form-control" inputmode="numeric" placeholder="+55 (47) 99999-9999" mascara-telefone
-                   ng-model="$ctrl.dadosWhatsapp.whatsapp">
-            <div class="form-text">Com DDI e DDD. Sem número, o botão avisa que o WhatsApp está indisponível.</div>
+                   ng-model="$ctrl.dadosRedes.whatsapp">
+            <div class="form-text">Com DDI e DDD. Sem número, os botões avisam que o WhatsApp está indisponível.</div>
           </div>
         </div>
-        <div class="col-lg-8">
+        <div class="col-lg-6">
           <div class="banner-grupo">
-            <div class="row g-3">
-              <div class="col-12">
-                <label class="form-label" for="lojaMensagemWhatsapp">Frase do botão flutuante *</label>
-                <input id="lojaMensagemWhatsapp" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
-                       ng-model="$ctrl.dadosWhatsapp.mensagemWhatsapp">
-                <div class="form-text">{{ ($ctrl.dadosWhatsapp.mensagemWhatsapp || '').length }}/{{ $ctrl.limites.mensagem }}</div>
-              </div>
+            <label class="form-label" for="lojaInstagram"><i class="bi bi-instagram me-1"></i>Instagram</label>
+            <input id="lojaInstagram" class="form-control" maxlength="31" placeholder="@sualoja" autocapitalize="none" spellcheck="false"
+                   ng-model="$ctrl.dadosRedes.instagram">
+            <div class="form-text">O @ da loja. Aparece no rodapé do catálogo com o link para o perfil; em branco, não aparece.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-grupo-titulo mt-4">Mensagens do WhatsApp</div>
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="banner-grupo">
+            <label class="form-label" for="lojaMensagemWhatsapp">Botão flutuante do catálogo *</label>
+            <input id="lojaMensagemWhatsapp" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
+                   ng-model="$ctrl.dadosRedes.mensagemWhatsapp">
+            <div class="form-text">{{ ($ctrl.dadosRedes.mensagemWhatsapp || '').length }}/{{ $ctrl.limites.mensagem }}</div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="banner-grupo">
+            <label class="form-label" for="lojaMensagemProduto">Botão do detalhe do produto *</label>
+            <input id="lojaMensagemProduto" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
+                   ng-model="$ctrl.dadosRedes.mensagemProduto" ng-change="$ctrl.atualizarExemploMensagem()">
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+              <span class="small text-secondary">Inserir variável:</span>
+              <button type="button" class="variavel-mensagem" ng-repeat="v in $ctrl.lojaService.variaveisMensagem track by v.campo"
+                      title="{{ v.descricao }}" aria-label="Inserir {{ v.variavel }} ({{ v.descricao }})"
+                      ng-click="$ctrl.inserirVariavel(v.variavel)">{{ v.variavel }}</button>
+              <span class="small text-secondary ms-auto">{{ ($ctrl.dadosRedes.mensagemProduto || '').length }}/{{ $ctrl.limites.mensagem }}</span>
             </div>
+            <div class="form-text">
+              Cada variável vira o dado do produto consultado. Se a cor ou o tamanho ainda não foram escolhidos (ou o produto não
+              tem modelagem), o trecho entre vírgulas com a variável sai da mensagem.
+            </div>
+            <div class="small mt-2"><span class="text-secondary">Exemplo:</span> <em>{{ $ctrl.exemploMensagem }}</em></div>
           </div>
         </div>
       </div>
 
       <div class="banner-acoes">
-        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarWhatsapp()" ng-disabled="!$ctrl.isWhatsappAlterado() || $ctrl.salvandoWhatsapp">Cancelar</button>
-        <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isWhatsappAlterado() || $ctrl.salvandoWhatsapp">
-          <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoWhatsapp ? 'Salvando…' : 'Salvar' }}
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarRedes()" ng-disabled="!$ctrl.isRedesAlterado() || $ctrl.salvandoRedes">Cancelar</button>
+        <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isRedesAlterado() || $ctrl.salvandoRedes">
+          <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoRedes ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>
     </div>
@@ -325,23 +352,7 @@
         </div>
       </div>
 
-      <div class="banner-grupo mt-3" ng-class="{ 'filtro-opcao-ativa': $ctrl.modal.botao }">
-        <label class="form-label" for="modalMensagemProduto">Mensagem enviada pelo botão do WhatsApp *</label>
-        <input id="modalMensagemProduto" class="form-control" maxlength="{{ $ctrl.limites.mensagem }}" required
-               ng-model="$ctrl.modal.mensagemProduto" ng-change="$ctrl.atualizarModal()" ng-disabled="!$ctrl.modal.botao">
-        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
-          <span class="small text-secondary">Inserir variável:</span>
-          <button type="button" class="variavel-mensagem" ng-repeat="v in $ctrl.lojaService.variaveisMensagem track by v.campo"
-                  title="{{ v.descricao }}" aria-label="Inserir {{ v.variavel }} ({{ v.descricao }})"
-                  ng-click="$ctrl.inserirVariavel(v.variavel)" ng-disabled="!$ctrl.modal.botao">{{ v.variavel }}</button>
-          <span class="small text-secondary ms-auto">{{ ($ctrl.modal.mensagemProduto || '').length }}/{{ $ctrl.limites.mensagem }}</span>
-        </div>
-        <div class="form-text">
-          Cada variável vira o dado do produto consultado. Se a cor ou o tamanho ainda não foram escolhidos (ou o produto não
-          tem modelagem), o trecho entre vírgulas com a variável sai da mensagem.
-        </div>
-        <div class="small mt-2"><span class="text-secondary">Exemplo:</span> <em>{{ $ctrl.exemploMensagem }}</em></div>
-      </div>
+      <div class="small text-secondary mt-3"><i class="bi bi-whatsapp me-1"></i>A mensagem do botão do WhatsApp é configurada em Redes sociais.</div>
 
       <div class="filtros-preview modal-previa mt-4">
         <div class="filtros-preview-rotulo">Prévia no catálogo</div>
@@ -361,5 +372,5 @@
   </form>
 
   <app-produto-modal produto="$ctrl.produtoPrevia" tamanhos="$ctrl.previewOpcoes.tamanhos" filtros="$ctrl.filtrosPrevia"
-                     exibir="$ctrl.modal" on-fechar="$ctrl.fecharPreviaModal()" on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-produto-modal>
+                     exibir="$ctrl.modalPrevia" on-fechar="$ctrl.fecharPreviaModal()" on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-produto-modal>
 </section>

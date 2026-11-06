@@ -151,15 +151,23 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST (whatsapp, mensagem_whatsapp): número (opcional, máscara ignorada) e frase do botão flutuante do WhatsApp.
+     * POST (whatsapp, instagram, mensagem_whatsapp, mensagem_produto): redes sociais da loja. Número do WhatsApp (opcional,
+     * máscara ignorada), @ do Instagram (opcional, o "@" é ignorado), frase do botão flutuante e mensagem do botão do modal
+     * do produto, com as variáveis {produto}, {cor}, {tamanho} e {modelo}.
      */
-    public function salvarWhatsapp() {
+    public function salvarRedes() {
         $whatsapp = Sanitizacao::digitos($this->getTexto("whatsapp"));
+        $instagram = ModelLoja::normalizarInstagram($this->getTexto("instagram"));
         $mensagemWhatsapp = $this->getTexto("mensagem_whatsapp");
+        $mensagemProduto = $this->getTexto("mensagem_produto");
 
         $validate = new Validate();
         $validate->telefone("whatsapp", $whatsapp);
+        if ($instagram !== null && !ModelLoja::isInstagramValido($instagram)) {
+            $validate->addError("instagram", "Informe o @ do Instagram só com letras, números, ponto e sublinhado (até " . ModelLoja::TAMANHO_INSTAGRAM . " caracteres).");
+        }
         $validate->required("mensagem_whatsapp", $mensagemWhatsapp)->max("mensagem_whatsapp", $mensagemWhatsapp, ModelLoja::TAMANHO_MENSAGEM);
+        $validate->required("mensagem_produto", $mensagemProduto)->max("mensagem_produto", $mensagemProduto, ModelLoja::TAMANHO_MENSAGEM);
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
             return;
@@ -172,7 +180,9 @@ class ControllerLoja extends ControllerPadrao {
             $loja = new ModelLoja();
         }
         $loja->setWhatsapp($whatsapp);
+        $loja->setInstagram($instagram);
         $loja->setMensagemWhatsapp($mensagemWhatsapp);
+        $loja->setMensagemProduto($mensagemProduto);
 
         if ($novo) {
             $gravou = $persistencia->insere($loja) !== null;
@@ -188,8 +198,8 @@ class ControllerLoja extends ControllerPadrao {
 
     /**
      * POST (imagens, preco, oferta, sku, modelo, descricao, cores, tamanhos, etiqueta, aviso, botao: sim/não;
-     * texto_etiqueta, texto_oferta, texto_aviso, texto_botao; mensagem_produto, a frase enviada pelo botão do WhatsApp, com as
-     * variáveis {produto}, {cor}, {tamanho} e {modelo}): o que o modal do produto mostra; cria o registro se não existe.
+     * texto_etiqueta, texto_oferta, texto_aviso, texto_botao): o que o modal do produto mostra; cria o registro se não existe.
+     * A mensagem do botão do WhatsApp fica em salvarRedes.
      */
     public function salvarModal() {
         $validate = new Validate();
@@ -208,12 +218,10 @@ class ControllerLoja extends ControllerPadrao {
         $modalTextoOferta = $this->getTexto("texto_oferta");
         $modalTextoAviso = $this->getTexto("texto_aviso");
         $modalTextoBotao = $this->getTexto("texto_botao");
-        $mensagemProduto = $this->getTexto("mensagem_produto");
         $validate->required("texto_etiqueta", $modalTextoEtiqueta)->max("texto_etiqueta", $modalTextoEtiqueta, ModelLoja::TAMANHO_MODAL_ETIQUETA);
         $validate->required("texto_oferta", $modalTextoOferta)->max("texto_oferta", $modalTextoOferta, ModelLoja::TAMANHO_MODAL_OFERTA);
         $validate->required("texto_aviso", $modalTextoAviso)->max("texto_aviso", $modalTextoAviso, ModelLoja::TAMANHO_MODAL_AVISO);
         $validate->required("texto_botao", $modalTextoBotao)->max("texto_botao", $modalTextoBotao, ModelLoja::TAMANHO_MODAL_BOTAO);
-        $validate->required("mensagem_produto", $mensagemProduto)->max("mensagem_produto", $mensagemProduto, ModelLoja::TAMANHO_MENSAGEM);
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
             return;
@@ -240,7 +248,6 @@ class ControllerLoja extends ControllerPadrao {
         $loja->setModalTextoOferta($modalTextoOferta);
         $loja->setModalTextoAviso($modalTextoAviso);
         $loja->setModalTextoBotao($modalTextoBotao);
-        $loja->setMensagemProduto($mensagemProduto);
 
         if ($novo) {
             $gravou = $persistencia->insere($loja) !== null;

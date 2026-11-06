@@ -5,6 +5,9 @@
   // aplicar() troca a cor, a fonte e a marca na página aberta depois de salvar, sem recarregar.
   const COR_PADRAO = '#e8620f';
 
+  // Ícone da aba sem logo: a camiseta do ModelLoja::FAVICON_SVG, pintada com a cor principal.
+  const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M22 8 11 13 2 23l8 9 6-4v28h32V28l6 4 8-9-9-10-11-5c-2 5-6 8-10 8s-8-3-10-8z" fill="{cor}"/></svg>';
+
   // Mesma lista do ModelLoja::FONTES: as da web vêm do Google Fonts; as padrão já vêm instaladas no computador.
   const FONTES = [
     { nome: 'Plus Jakarta Sans', reserva: 'sans-serif', web: true },
@@ -107,11 +110,13 @@
       return this.api.postArquivos('/api/loja/salvar', formulario);
     }
 
-    // dados: {whatsapp (só dígitos ou null), mensagemWhatsapp}.
-    salvarWhatsapp(dados) {
-      return this.api.post('/api/loja/whatsapp', {
+    // dados: {whatsapp (só dígitos ou null), instagram (sem "@" ou null), mensagemWhatsapp, mensagemProduto}.
+    salvarRedes(dados) {
+      return this.api.post('/api/loja/redes', {
         whatsapp: dados.whatsapp || '',
-        mensagem_whatsapp: dados.mensagemWhatsapp
+        instagram: dados.instagram || '',
+        mensagem_whatsapp: dados.mensagemWhatsapp,
+        mensagem_produto: dados.mensagemProduto
       });
     }
 
@@ -167,8 +172,7 @@
         texto_etiqueta: modal.textoEtiqueta,
         texto_oferta: modal.textoOferta,
         texto_aviso: modal.textoAviso,
-        texto_botao: modal.textoBotao,
-        mensagem_produto: modal.mensagemProduto
+        texto_botao: modal.textoBotao
       });
     }
 
@@ -184,12 +188,17 @@
       this.carregarFonte(loja.fonte);
       this.raiz.style.setProperty('--fonte', this.familia(loja.fonte));
       this.raiz.style.fontSize = loja.tamanhoFonte + 'px';
+      const icone = this.documento.querySelector('link[rel="icon"]');
+      if (icone) {
+        icone.href = loja.logo || 'data:image/svg+xml,' + encodeURIComponent(FAVICON_SVG.replace('{cor}', loja.corPrincipal));
+      }
       Object.assign(this.marca, {
         nome: loja.nome,
         sigla: loja.sigla,
         logo: loja.logo,
         localizacao: loja.localizacao || '',
         whatsapp: loja.whatsapp || '',
+        instagram: loja.instagram || '',
         mensagemWhatsapp: loja.mensagemWhatsapp,
         filtros: { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelo: loja.filtroModelo, cor: loja.filtroCor }
       });

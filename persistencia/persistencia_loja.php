@@ -33,6 +33,7 @@ class PersistenciaLoja extends PersistenciaPadrao {
         $this->addColuna("filtro_modelo", "filtroModelo")->notNull();
         $this->addColuna("filtro_cor", "filtroCor")->notNull();
         $this->addColuna("whatsapp");
+        $this->addColuna("instagram");
         $this->addColuna("mensagem_whatsapp", "mensagemWhatsapp")->notNull();
         $this->addColuna("mensagem_produto", "mensagemProduto")->notNull();
         $this->addColuna("modal_imagens", "modalImagens")->notNull();

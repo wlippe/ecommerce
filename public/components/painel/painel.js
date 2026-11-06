@@ -249,8 +249,8 @@
       });
     }
 
-    salvarWhatsapp(dados) {
-      return this.executar(this.lojaService.salvarWhatsapp(dados), 'WhatsApp salvo.').then((loja) => {
+    salvarRedes(dados) {
+      return this.executar(this.lojaService.salvarRedes(dados), 'Redes sociais salvas.').then((loja) => {
         this.loja = loja;
         this.lojaService.aplicar(loja);
       });

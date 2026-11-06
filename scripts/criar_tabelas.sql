@@ -190,6 +190,7 @@ CREATE TABLE loja (
     filtro_modelo TINYINT NOT NULL DEFAULT 0,
     filtro_cor TINYINT NOT NULL DEFAULT 0,
     whatsapp VARCHAR(13) NULL,
+    instagram VARCHAR(30) NULL,
     mensagem_whatsapp VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho uma dúvida sobre as camisetas.',
     mensagem_produto VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.',
     modal_imagens TINYINT NOT NULL DEFAULT 1,

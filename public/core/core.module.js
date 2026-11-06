@@ -11,7 +11,7 @@
     '</svg>'
   );
 
-  // Nome, sigla, logo, localização, filtros visíveis e WhatsApp da loja, escritos pela view (PHP) na meta "loja".
+  // Nome, sigla, logo, localização, filtros visíveis, WhatsApp e Instagram da loja, escritos pela view (PHP) na meta "loja".
   // O painel atualiza este objeto ao salvar. Sem a meta, vale o padrão: busca e tamanho visíveis.
   const META_LOJA = document.querySelector('meta[name="loja"]');
 
@@ -27,6 +27,7 @@
       logo: dados.logo || null,
       localizacao: dados.localizacao || '',
       whatsapp: dados.whatsapp || '',
+      instagram: dados.instagram || '',
       mensagemWhatsapp: dados.mensagemWhatsapp || 'Olá! Tenho uma dúvida sobre as camisetas.',
       filtros: {
         busca: filtros.indexOf('busca') > -1,

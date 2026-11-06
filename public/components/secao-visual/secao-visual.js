@@ -2,8 +2,8 @@
   'use strict';
 
   // <app-secao-visual banner loja tamanhos modelos cores on-salvar-banner="fn(banner)" on-salvar-loja="fn(dados)"
-  // on-salvar-filtros="fn(filtros)" on-salvar-whatsapp="fn(dados)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
-  // personalizar o site: identidade da loja, banner, filtros do catálogo, WhatsApp e o modal de detalhes do produto.
+  // on-salvar-filtros="fn(filtros)" on-salvar-redes="fn(dados)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
+  // personalizar o site: identidade da loja, banner, filtros do catálogo, redes sociais e o modal de detalhes do produto.
   // Cada bloco tem o próprio rascunho (que já é o preview) e o próprio "Salvar".
   const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, sigla: 4, localizacao: 60, mensagem: 200 };
 
@@ -79,7 +79,7 @@
         onSalvarBanner: '&',
         onSalvarLoja: '&',
         onSalvarFiltros: '&',
-        onSalvarWhatsapp: '&',
+        onSalvarRedes: '&',
         onSalvarModal: '&',
         onAviso: '&'
       },
@@ -111,11 +111,12 @@
       this.salvandoBanner = false;
       this.salvandoLoja = false;
       this.salvandoFiltros = false;
-      this.salvandoWhatsapp = false;
+      this.salvandoRedes = false;
       this.salvandoModal = false;
       this.infosModal = INFOS_MODAL;
       this.frasesModal = FRASES_MODAL;
       this.produtoPrevia = null;
+      this.modalPrevia = null;
       this.filtrosPrevia = { termo: '', cores: [], tamanho: '', modelo: '' };
       this.opcoesFiltro = OPCOES_FILTRO;
       this.preview = {};
@@ -123,7 +124,7 @@
       this.descartarBanner();
       this.descartarLoja();
       this.descartarFiltros();
-      this.descartarWhatsapp();
+      this.descartarRedes();
       this.descartarModal();
     }
 
@@ -134,7 +135,7 @@
       if (mudancas.loja) {
         this.descartarLoja();
         this.descartarFiltros();
-        this.descartarWhatsapp();
+        this.descartarRedes();
         this.descartarModal();
       }
       if (mudancas.tamanhos || mudancas.modelos || mudancas.cores) {
@@ -370,68 +371,76 @@
         });
     }
 
-    // WhatsApp
+    // Redes sociais: número do WhatsApp, @ do Instagram e as duas mensagens do WhatsApp (botão flutuante e modal do produto).
 
-    descartarWhatsapp() {
+    descartarRedes() {
       const loja = this.loja || {};
-      this.dadosWhatsapp = {
+      this.dadosRedes = {
         whatsapp: loja.whatsapp || null,
-        mensagemWhatsapp: loja.mensagemWhatsapp || MENSAGEM_WHATSAPP_PADRAO
+        instagram: loja.instagram || '',
+        mensagemWhatsapp: loja.mensagemWhatsapp || MENSAGEM_WHATSAPP_PADRAO,
+        mensagemProduto: loja.mensagemProduto || this.lojaService.modalPadrao.mensagemProduto
       };
+      this.atualizarExemploMensagem();
     }
 
-    isWhatsappAlterado() {
+    isRedesAlterado() {
       if (!this.loja) {
         return true;
       }
-      return (this.dadosWhatsapp.whatsapp || null) !== (this.loja.whatsapp || null)
-        || this.dadosWhatsapp.mensagemWhatsapp !== this.loja.mensagemWhatsapp;
+      return (this.dadosRedes.whatsapp || null) !== (this.loja.whatsapp || null)
+        || (this.dadosRedes.instagram || '') !== (this.loja.instagram || '')
+        || this.dadosRedes.mensagemWhatsapp !== this.loja.mensagemWhatsapp
+        || this.dadosRedes.mensagemProduto !== this.loja.mensagemProduto;
     }
 
-    salvarWhatsapp() {
-      if (this.salvandoWhatsapp || !this.isWhatsappAlterado()) {
+    salvarRedes() {
+      if (this.salvandoRedes || !this.isRedesAlterado()) {
         return;
       }
       const dados = {
-        whatsapp: this.dadosWhatsapp.whatsapp || null,
-        mensagemWhatsapp: (this.dadosWhatsapp.mensagemWhatsapp || '').trim()
+        whatsapp: this.dadosRedes.whatsapp || null,
+        instagram: (this.dadosRedes.instagram || '').trim().replace(/^@/, '').toLowerCase() || null,
+        mensagemWhatsapp: (this.dadosRedes.mensagemWhatsapp || '').trim(),
+        mensagemProduto: (this.dadosRedes.mensagemProduto || '').trim()
       };
       if (dados.whatsapp && !/^\d{12,13}$/.test(dados.whatsapp)) {
         this.onAviso({ tipo: 'erro', texto: 'Informe o número com DDI e DDD, ex.: +55 (47) 99999-9999.' });
+        return;
+      }
+      if (dados.instagram && !/^[a-z0-9._]{1,30}$/.test(dados.instagram)) {
+        this.onAviso({ tipo: 'erro', texto: 'Informe o @ do Instagram só com letras, números, ponto e sublinhado.' });
         return;
       }
       if (!dados.mensagemWhatsapp) {
         this.onAviso({ tipo: 'erro', texto: 'Preencha a frase do botão flutuante.' });
         return;
       }
-      this.salvandoWhatsapp = true;
-      this.$q.when(this.onSalvarWhatsapp({ dados: dados }))
+      if (!dados.mensagemProduto) {
+        this.onAviso({ tipo: 'erro', texto: 'Preencha a mensagem do botão do WhatsApp no detalhe do produto.' });
+        return;
+      }
+      this.salvandoRedes = true;
+      this.$q.when(this.onSalvarRedes({ dados: dados }))
         .catch(angular.noop)
         .finally(() => {
-          this.salvandoWhatsapp = false;
+          this.salvandoRedes = false;
         });
     }
 
-    // Modal do produto
-
-    descartarModal() {
-      this.modal = this.lojaService.modal(this.loja);
-      this.atualizarExemploMensagem();
-    }
-
-    // Coloca a variável no fim da mensagem (com espaço antes, se preciso).
+    // Coloca a variável no fim da mensagem do modal (com espaço antes, se preciso).
     inserirVariavel(variavel) {
-      const texto = this.modal.mensagemProduto || '';
+      const texto = this.dadosRedes.mensagemProduto || '';
       let separador = '';
       if (texto && !/\s$/.test(texto)) {
         separador = ' ';
       }
-      this.modal = Object.assign({}, this.modal, { mensagemProduto: texto + separador + variavel });
+      this.dadosRedes = Object.assign({}, this.dadosRedes, { mensagemProduto: texto + separador + variavel });
       this.atualizarExemploMensagem();
     }
 
     atualizarExemploMensagem() {
-      this.exemploMensagem = this.lojaService.montarMensagemProduto(this.modal.mensagemProduto, {
+      this.exemploMensagem = this.lojaService.montarMensagemProduto(this.dadosRedes.mensagemProduto, {
         produto: PRODUTO_EXEMPLO.nome,
         cor: 'Preto',
         tamanho: 'M',
@@ -439,14 +448,18 @@
       });
     }
 
-    // Toggles e textos trocam o objeto inteiro para a prévia (<app-produto-modal>) receber a mudança.
+    // Modal do produto (a mensagem do botão do WhatsApp fica em Redes sociais)
+
+    descartarModal() {
+      this.modal = this.lojaService.modal(this.loja);
+    }
+
     alternarModal(campo) {
       this.modal = Object.assign({}, this.modal, { [campo]: !this.modal[campo] });
     }
 
     atualizarModal() {
       this.modal = Object.assign({}, this.modal);
-      this.atualizarExemploMensagem();
     }
 
     isModalAlterado() {
@@ -454,7 +467,7 @@
         return true;
       }
       const salvo = this.lojaService.modal(this.loja);
-      return Object.keys(salvo).some((campo) => this.modal[campo] !== salvo[campo]);
+      return Object.keys(salvo).some((campo) => campo !== 'mensagemProduto' && this.modal[campo] !== salvo[campo]);
     }
 
     // Abre o modal de verdade com o produto de exemplo, usando a configuração ainda não salva. Grade e cores vêm das
@@ -469,7 +482,9 @@
         cores = CORES_EXEMPLO;
       }
       const ultimo = tamanhos.length - 1;
-      this.produtoPrevia = Object.assign({}, PRODUTO_EXEMPLO, {
+      // A prévia usa as opções do modal e a mensagem ainda não salva de Redes sociais.
+      this.modalPrevia = Object.assign({}, this.modal, { mensagemProduto: this.dadosRedes.mensagemProduto });
+      this.produtoPrevia =Object.assign({}, PRODUTO_EXEMPLO, {
         tamanhos: tamanhos,
         cores: cores.map((cor) => {
           const estoque = {};
@@ -496,11 +511,6 @@
       });
       if (vazia) {
         this.onAviso({ tipo: 'erro', texto: 'Preencha o texto de "' + vazia.rotulo + '", mesmo que fique desligado.' });
-        return;
-      }
-      modal.mensagemProduto = (modal.mensagemProduto || '').trim();
-      if (!modal.mensagemProduto) {
-        this.onAviso({ tipo: 'erro', texto: 'Preencha a mensagem enviada pelo botão do WhatsApp.' });
         return;
       }
       this.salvandoModal = true;

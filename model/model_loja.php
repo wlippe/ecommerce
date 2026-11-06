@@ -17,6 +17,8 @@ class ModelLoja implements JsonSerializable {
     const NOME_PADRAO = "Incantum";
     const COR_PADRAO = "#e8620f";
     const PASTA_LOGO = "/public/uploads/logo";
+    // Camiseta sem fundo do ícone da aba, pintada com a cor principal ({cor}); public/favicon.svg é a mesma na cor padrão.
+    const FAVICON_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M22 8 11 13 2 23l8 9 6-4v28h32V28l6 4 8-9-9-10-11-5c-2 5-6 8-10 8s-8-3-10-8z\" fill=\"{cor}\"/></svg>";
     const MENSAGEM_WHATSAPP_PADRAO = "Olá! Tenho uma dúvida sobre as camisetas.";
     const MENSAGEM_PRODUTO_PADRAO = "Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.";
     const MODAL_ETIQUETA_PADRAO = "Detalhes do produto";
@@ -60,6 +62,7 @@ class ModelLoja implements JsonSerializable {
     const TAMANHO_SIGLA = 4;
     const TAMANHO_LOCALIZACAO = 60;
     const TAMANHO_MENSAGEM = 200;
+    const TAMANHO_INSTAGRAM = 30;
     const TAMANHO_MODAL_ETIQUETA = 40;
     const TAMANHO_MODAL_OFERTA = 20;
     const TAMANHO_MODAL_AVISO = 120;
@@ -78,6 +81,7 @@ class ModelLoja implements JsonSerializable {
     private $filtroModelo = 0;
     private $filtroCor = 0;
     private $whatsapp;
+    private $instagram;
     private $mensagemWhatsapp = self::MENSAGEM_WHATSAPP_PADRAO;
     private $mensagemProduto = self::MENSAGEM_PRODUTO_PADRAO;
     private $modalImagens = 1;
@@ -212,6 +216,36 @@ class ModelLoja implements JsonSerializable {
     public function setWhatsapp($whatsapp) {
         $this->whatsapp = $whatsapp;
         return $this;
+    }
+
+    public function getInstagram() {
+        return $this->instagram;
+    }
+
+    public function setInstagram($instagram) {
+        $this->instagram = $instagram;
+        return $this;
+    }
+
+    /**
+     * Tira espaços e o "@" do início e passa para minúsculas (o Instagram não diferencia); vazio vira null.
+     */
+    public static function normalizarInstagram($instagram) {
+        if (!is_string($instagram)) {
+            return null;
+        }
+        $usuario = strtolower(ltrim(trim($instagram), "@"));
+        if ($usuario === "") {
+            return null;
+        }
+        return $usuario;
+    }
+
+    /**
+     * Usuário do Instagram: só letras, números, ponto e sublinhado, até 30 caracteres.
+     */
+    public static function isInstagramValido($instagram) {
+        return is_string($instagram) && preg_match("/^[a-z0-9._]{1," . self::TAMANHO_INSTAGRAM . "}$/", $instagram) === 1;
     }
 
     public function getMensagemWhatsapp() {
@@ -387,6 +421,17 @@ class ModelLoja implements JsonSerializable {
     }
 
     /**
+     * Ícone da aba do navegador: a logo da loja ou, sem logo, a camiseta na cor principal (SVG em data: URI).
+     */
+    public function getUrlFavicon() {
+        $logo = $this->getUrlLogo();
+        if ($logo !== null) {
+            return $logo;
+        }
+        return "data:image/svg+xml," . rawurlencode(str_replace("{cor}", $this->getCorSegura(), self::FAVICON_SVG));
+    }
+
+    /**
      * Marca usada quando não há logo: a sigla cadastrada ou, sem ela, as duas primeiras letras do nome e um ponto ("In.").
      */
     public function getSigla() {
@@ -488,7 +533,7 @@ class ModelLoja implements JsonSerializable {
 
     /**
      * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), localizacao, logo (endereço ou null), corPrincipal, fonte, tamanhoFonte (px), filtroBusca, filtroTamanho,
-     * filtroModelo, filtroCor, whatsapp (só dígitos ou null), mensagemWhatsapp, mensagemProduto, modal* (sim/não de cada
+     * filtroModelo, filtroCor, whatsapp (só dígitos ou null), instagram (usuário sem "@" ou null), mensagemWhatsapp, mensagemProduto, modal* (sim/não de cada
      * informação do modal do produto) e modalTexto* (frases fixas do modal)}.
      */
     #[ReturnTypeWillChange]
@@ -508,6 +553,7 @@ class ModelLoja implements JsonSerializable {
             "filtroModelo" => $this->isLigado($this->filtroModelo),
             "filtroCor" => $this->isLigado($this->filtroCor),
             "whatsapp" => $this->whatsapp,
+            "instagram" => $this->instagram,
             "mensagemWhatsapp" => $this->mensagemWhatsapp,
             "mensagemProduto" => $this->mensagemProduto,
             "modalImagens" => $this->isLigado($this->modalImagens),
