@@ -4,12 +4,17 @@
 
   <form class="panel mb-4" name="formLoja" ng-submit="$ctrl.salvarLoja()" novalidate>
     <div class="panel-body">
-      <div class="banner-barra">
-        <div>
-          <h2 class="section-title mb-1">Identidade da loja</h2>
+      <div class="banner-barra" ng-class="{ 'mb-0': !$ctrl.secoes.loja }">
+        <div class="secao-cabecalho" ng-click="$ctrl.alternarSecao('loja')">
+          <h2 class="section-title mb-1">
+            <button type="button" class="secao-alternar" aria-expanded="{{ $ctrl.secoes.loja }}" aria-controls="secaoLoja">
+              <i class="bi bi-chevron-down secao-seta" ng-class="{ 'secao-seta-aberta': $ctrl.secoes.loja }" aria-hidden="true"></i>Identidade da loja
+            </button>
+          </h2>
           <div class="section-subtitle">Nome, texto do rodapé e logo do topo, do rodapé e dos títulos; cor dos botões, links e destaques.</div>
         </div>
       </div>
+      <div class="secao-conteudo" id="secaoLoja" ng-show="$ctrl.secoes.loja">
 
       <div class="row g-3 align-items-stretch">
         <div class="col-lg-6">
@@ -22,7 +27,8 @@
               <div class="col-sm-4">
                 <label class="form-label" for="lojaSigla">Sigla</label>
                 <input id="lojaSigla" class="form-control" maxlength="{{ $ctrl.limites.sigla }}" placeholder="{{ $ctrl.getSiglaAutomatica() }}"
-                       ng-model="$ctrl.dadosLoja.sigla">              </div>
+                       ng-model="$ctrl.dadosLoja.sigla">
+              </div>
               <div class="col-12">
                 <label class="form-label" for="lojaLocalizacao">Texto do rodapé</label>
                 <input id="lojaLocalizacao" class="form-control" maxlength="{{ $ctrl.limites.localizacao }}" placeholder="Ex.: Indaial — SC ou Atendimento de segunda a sexta"
@@ -99,14 +105,19 @@
           <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoLoja ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>
+      </div>
     </div>
   </form>
 
   <form class="panel" name="formBanner" ng-submit="$ctrl.salvarBanner()" novalidate>
     <div class="panel-body">
-      <div class="banner-barra">
-        <div>
-          <h2 class="section-title mb-1">Banner da vitrine</h2>
+      <div class="banner-barra" ng-class="{ 'mb-0': !$ctrl.secoes.banner }">
+        <div class="secao-cabecalho" ng-click="$ctrl.alternarSecao('banner')">
+          <h2 class="section-title mb-1">
+            <button type="button" class="secao-alternar" aria-expanded="{{ $ctrl.secoes.banner }}" aria-controls="secaoBanner">
+              <i class="bi bi-chevron-down secao-seta" ng-class="{ 'secao-seta-aberta': $ctrl.secoes.banner }" aria-hidden="true"></i>Banner da vitrine
+            </button>
+          </h2>
           <div class="section-subtitle">Clique nos textos do banner para editar.</div>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-3">
@@ -120,6 +131,7 @@
           </div>
         </div>
       </div>
+      <div class="secao-conteudo" id="secaoBanner" ng-show="$ctrl.secoes.banner">
 
       <div class="row g-3 banner-ajustes">
         <div class="col-lg-4">
@@ -196,17 +208,23 @@
           <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoBanner ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>
+      </div>
     </div>
   </form>
 
   <form class="panel mt-4" name="formFiltros" ng-submit="$ctrl.salvarFiltros()" novalidate>
     <div class="panel-body">
-      <div class="banner-barra">
-        <div>
-          <h2 class="section-title mb-1">Filtros do catálogo</h2>
+      <div class="banner-barra" ng-class="{ 'mb-0': !$ctrl.secoes.filtros }">
+        <div class="secao-cabecalho" ng-click="$ctrl.alternarSecao('filtros')">
+          <h2 class="section-title mb-1">
+            <button type="button" class="secao-alternar" aria-expanded="{{ $ctrl.secoes.filtros }}" aria-controls="secaoFiltros">
+              <i class="bi bi-chevron-down secao-seta" ng-class="{ 'secao-seta-aberta': $ctrl.secoes.filtros }" aria-hidden="true"></i>Filtros do catálogo
+            </button>
+          </h2>
           <div class="section-subtitle">Escolha o que o cliente pode usar para encontrar as camisetas.</div>
         </div>
       </div>
+      <div class="secao-conteudo" id="secaoFiltros" ng-show="$ctrl.secoes.filtros">
 
       <div class="row g-3 banner-ajustes">
         <div class="col-md-6 col-xl-3" ng-repeat="opcao in $ctrl.opcoesFiltro track by opcao.campo">
@@ -242,17 +260,23 @@
           <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoFiltros ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>
+      </div>
     </div>
   </form>
 
   <form class="panel mt-4" name="formRedes" ng-submit="$ctrl.salvarRedes()" novalidate>
     <div class="panel-body">
-      <div class="banner-barra">
-        <div>
-          <h2 class="section-title mb-1">Redes sociais</h2>
+      <div class="banner-barra" ng-class="{ 'mb-0': !$ctrl.secoes.redes }">
+        <div class="secao-cabecalho" ng-click="$ctrl.alternarSecao('redes')">
+          <h2 class="section-title mb-1">
+            <button type="button" class="secao-alternar" aria-expanded="{{ $ctrl.secoes.redes }}" aria-controls="secaoRedes">
+              <i class="bi bi-chevron-down secao-seta" ng-class="{ 'secao-seta-aberta': $ctrl.secoes.redes }" aria-hidden="true"></i>Redes sociais
+            </button>
+          </h2>
           <div class="section-subtitle">WhatsApp e Instagram da loja e todas as mensagens enviadas pelo WhatsApp.</div>
         </div>
       </div>
+      <div class="secao-conteudo" id="secaoRedes" ng-show="$ctrl.secoes.redes">
 
       <div class="row g-3">
         <div class="col-lg-6">
@@ -310,17 +334,23 @@
           <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoRedes ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>
+      </div>
     </div>
   </form>
 
   <form class="panel mt-4" name="formModal" ng-submit="$ctrl.salvarModal()" novalidate>
     <div class="panel-body">
-      <div class="banner-barra">
-        <div>
-          <h2 class="section-title mb-1">Detalhes do produto</h2>
+      <div class="banner-barra" ng-class="{ 'mb-0': !$ctrl.secoes.modal }">
+        <div class="secao-cabecalho" ng-click="$ctrl.alternarSecao('modal')">
+          <h2 class="section-title mb-1">
+            <button type="button" class="secao-alternar" aria-expanded="{{ $ctrl.secoes.modal }}" aria-controls="secaoModal">
+              <i class="bi bi-chevron-down secao-seta" ng-class="{ 'secao-seta-aberta': $ctrl.secoes.modal }" aria-hidden="true"></i>Detalhes do produto
+            </button>
+          </h2>
           <div class="section-subtitle">O que aparece no modal aberto ao clicar num produto do catálogo. O nome do produto sempre aparece.</div>
         </div>
       </div>
+      <div class="secao-conteudo" id="secaoModal" ng-show="$ctrl.secoes.modal">
 
       <div class="banner-grupo-titulo">Informações</div>
       <div class="row g-3 banner-ajustes">
@@ -367,6 +397,7 @@
         <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isModalAlterado() || $ctrl.salvandoModal">
           <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoModal ? 'Salvando…' : 'Salvar' }}
         </button>
+      </div>
       </div>
     </div>
   </form>

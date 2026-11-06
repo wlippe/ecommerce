@@ -2,6 +2,44 @@ app-secao-visual {
   display: block;
 }
 
+/* Seções expansíveis: o cabeçalho inteiro abre e fecha; a seta gira quando aberta. */
+.secao-cabecalho {
+  flex: 1 1 18rem;
+  cursor: pointer;
+}
+
+.secao-alternar {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.secao-seta {
+  font-size: .85rem;
+  color: var(--muted);
+  transform: rotate(-90deg);
+  transition: transform .2s ease;
+}
+
+.secao-seta-aberta {
+  transform: rotate(0deg);
+  color: var(--orange-d);
+}
+
+.secao-cabecalho:hover .secao-seta {
+  color: var(--orange-d);
+}
+
+.secao-cabecalho .section-subtitle {
+  padding-left: 1.35rem;
+}
+
 .banner-barra {
   display: flex;
   flex-wrap: wrap;

@@ -108,6 +108,8 @@
       this.previewFonte = {};
       this.alturaBanner = BannerService.altura;
       this.textos = TEXTOS;
+      // Seções expansíveis: todas começam recolhidas.
+      this.secoes = { loja: false, banner: false, filtros: false, redes: false, modal: false };
       this.salvandoBanner = false;
       this.salvandoLoja = false;
       this.salvandoFiltros = false;
@@ -151,6 +153,10 @@
     $postLink() {
       this.campoLogo = this.$element[0].querySelector('.campo-logo');
       this.campoLogo.addEventListener('change', this.aoEscolherLogo);
+    }
+
+    alternarSecao(nome) {
+      this.secoes = Object.assign({}, this.secoes, { [nome]: !this.secoes[nome] });
     }
 
     $onDestroy() {
