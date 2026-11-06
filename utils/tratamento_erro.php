@@ -15,7 +15,7 @@ use const EXIBIR_ERROS;
 class TratamentoErro {
 
     const ERROS_FATAIS = E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR;
-    const VIEW_ERRO_INTERNO = "view/view_500.html";
+    const VIEW_ERRO_INTERNO = "view/view_500.php";
 
     // Formulários nativos (POST): para onde voltar quando der erro; o link de redefinição não é repassado.
     const DESTINOS_FORMULARIO = [
@@ -74,7 +74,7 @@ class TratamentoErro {
 
     /**
      * Descarta a saída parcial e responde: JSON para quem espera JSON, formulário nativo volta à tela com
-     * ?erro=interno, demais casos recebem a tela de erro (view_500.html) com o status informado.
+     * ?erro=interno, demais casos recebem a tela de erro (view_500.php) com o status informado.
      */
     public static function responderErro($status = HttpStatus::INTERNAL_SERVER_ERROR) {
         while (ob_get_level() > 0) {

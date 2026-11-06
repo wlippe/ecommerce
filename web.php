@@ -10,9 +10,9 @@
 $rotas = new Controller\ControllerRoute();
 
 // Telas
-$rotas->view("/", "view/view_catalogo.html");
-$rotas->view("/admin/login", "view/view_login.html");
-$rotas->view("/admin/dashboard", "view/view_dashboard.html")->admin();
+$rotas->view("/", "view/view_catalogo.php");
+$rotas->view("/admin/login", "view/view_login.php");
+$rotas->view("/admin/dashboard", "view/view_dashboard.php")->admin();
 
 // Login (formulário nativo) e sessão
 $rotas->post("/admin/login", "Controller\ControllerLogin", "autenticar");
@@ -20,9 +20,9 @@ $rotas->post("/admin/sair", "Controller\ControllerLogin", "sair");
 $rotas->get("/api/sessao/token", "Controller\ControllerLogin", "token");
 
 // Recuperação de senha (mesma tela do login; o componente escolhe o formulário pelo caminho)
-$rotas->view("/admin/recuperar-senha", "view/view_login.html");
+$rotas->view("/admin/recuperar-senha", "view/view_login.php");
 $rotas->post("/admin/recuperar-senha", "Controller\ControllerSenha", "recuperar");
-$rotas->view("/admin/redefinir-senha", "view/view_login.html");
+$rotas->view("/admin/redefinir-senha", "view/view_login.php");
 $rotas->post("/admin/redefinir-senha", "Controller\ControllerSenha", "redefinir");
 
 // Vitrine pública
@@ -72,6 +72,6 @@ $rotas->post("/api/usuarios/cadastrar", "Controller\ControllerUsuario", "cadastr
 $rotas->post("/api/usuarios/alterar-nome", "Controller\ControllerUsuario", "alterarNome")->admin();
 $rotas->post("/api/usuarios/alterar-senha", "Controller\ControllerUsuario", "alterarSenha")->admin();
 
-$rotas->fallback("view/view_404.html");
+$rotas->fallback("view/view_404.php");
 
 $rotas->process();

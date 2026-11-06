@@ -15,15 +15,15 @@ Catálogo público de camisetas (modelos, cores, tamanhos, estoque) + painel adm
 `index.php` (só chama classes, cada linha com um comentário, sem função nem `__DIR__`) → `config.php` → `autoloader.php` (`Autoloader::registrar()`) → `Ambiente::isArquivoPublico()` (servidor embutido entrega o arquivo de `public/`) → `Ambiente::configurar()` (`ob_start` e fuso) → `TratamentoErro::registrar()` → `Sessao::retomar()` (só retoma a sessão se o navegador mandou o cookie) → `web.php` (declara as rotas e chama `process()`).
 
 - `Autoloader` só carrega os namespaces `Controller`, `Model`, `Persistencia` e `Utils`, e só inclui arquivo que existe.
-- `Utils\TratamentoErro` captura avisos, exceções e erros fatais não tratados: grava no `Log`, descarta a saída parcial (o `Ambiente::configurar()` liga `ob_start()`) e responde 500: JSON para quem espera JSON, formulário nativo do login/senha volta à tela com `?erro=interno` (toast), telas recebem `view_500.html`.
+- `Utils\TratamentoErro` captura avisos, exceções e erros fatais não tratados: grava no `Log`, descarta a saída parcial (o `Ambiente::configurar()` liga `ob_start()`) e responde 500: JSON para quem espera JSON, formulário nativo do login/senha volta à tela com `?erro=interno` (toast), telas recebem `view_500.php`.
 - `web.php` usa `Controller\ControllerRoute`:
 
 ```php
-$rotas->view("/", "view/view_catalogo.html");
-$rotas->view("/admin/dashboard", "view/view_dashboard.html")->admin();
+$rotas->view("/", "view/view_catalogo.php");
+$rotas->view("/admin/dashboard", "view/view_dashboard.php")->admin();
 $rotas->get("/api/cores", "Controller\ControllerCor", "listar");
 $rotas->post("/api/cores", "Controller\ControllerCor", "salvar")->admin();
-$rotas->fallback("view/view_404.html");
+$rotas->fallback("view/view_404.php");
 $rotas->process();
 ```
 
@@ -45,7 +45,7 @@ $rotas->process();
 | `persistencia/` | Acesso ao banco, namespace `Persistencia` | `persistencia_cor.php` → `PersistenciaCor` |
 | `scripts/` | Scripts SQL (bloqueados na web) | `criar_tabelas.sql`, `dados_iniciais.sql` |
 | `utils/` | Utilitários, namespace `Utils` | `date_utils.php` → `DateUtils` |
-| `view/` | Páginas HTML que montam o `<app-...>` raiz | `view_catalogo.html` |
+| `view/` | Páginas em PHP (HTML com os dados da loja no `<head>`) que montam o `<app-...>` raiz | `view_catalogo.php` |
 | `public/app/` | Módulos raiz Angular, um por tela | `catalogo.app.js`, `painel.app.js` |
 | `public/core/` | Base Angular de todas as telas | `core.module.js`, `csrf.service.js`, `api.service.js` |
 | `public/services/` | Serviços Angular por assunto | `produto.service.js`, `estoque.service.js` |
@@ -143,7 +143,7 @@ Regras de produto: SKU único (opcional); grade de tamanhos (`tamanhos[]`, nomes
 | `POST /admin/login` | `ControllerLogin::autenticar` | público + CSRF | form `email`, `password`, `token_csrf` → 302 para `/admin/dashboard` ou `/admin/login?erro=1` |
 | `POST /admin/sair` | `ControllerLogin::sair` | CSRF | → 302 `/admin/login` (encerra a sessão e o "Manter conectado") |
 | `GET /api/sessao/token` | `ControllerLogin::token` | público | token CSRF (string) |
-| `GET /admin/recuperar-senha`, `GET /admin/redefinir-senha` | view (`view_login.html`) | público | o `<app-login>` escolhe o formulário pelo caminho |
+| `GET /admin/recuperar-senha`, `GET /admin/redefinir-senha` | view (`view_login.php`) | público | o `<app-login>` escolhe o formulário pelo caminho |
 | `POST /admin/recuperar-senha` | `ControllerSenha::recuperar` | público + CSRF | form `email` → 302 `/admin/recuperar-senha?enviado=1` |
 | `POST /admin/redefinir-senha` | `ControllerSenha::redefinir` | público + CSRF | form `token`, `senha`, `confirmacao` → 302 `/admin/login?senha=redefinida`, `?erro=senha` ou `/admin/recuperar-senha?erro=link` |
 | `GET /api/catalogo/produtos` | `ControllerHome::produtos` | público | `ModelProduto[]` |
@@ -274,7 +274,7 @@ Schema `luciloja` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `s
 
 ## Front-end: como funciona
 
-- Cada `view/*.html` carrega CDNs, o CSS de cada componente, os JS dos componentes e o módulo raiz, e declara um único elemento raiz (`<app-catalogo>`, `<app-painel>`, `<app-login>`, `<app-erro-pagina>`).
+- Cada `view/*.php` carrega CDNs, o CSS de cada componente, os JS dos componentes e o módulo raiz, e declara um único elemento raiz (`<app-catalogo>`, `<app-painel>`, `<app-login>`, `<app-erro-pagina>`).
 - Módulos raiz em `public/app/<tela>.app.js` (`catalogo`, `login`, `painel`, `erro`) apenas listam dependências e se chamam `luci.app.<tela>` (o `ng-app` da view). Os demais módulos usam o prefixo `luci.` (`luci.core`, `luci.navbar`, `luci.modal-produto`).
 - `public/core/` é a base de todas as telas; `public/services/` tem as regras e chamadas da API por assunto. Todos os serviços são registrados no `luci.core`.
 - `core.module.js`: constante `CATALOGO_CONFIG` (20 itens por página, imagem padrão de produto: ícone genérico em cinza, usado pela diretiva `img-fallback` quando o produto não tem imagem ou ela não carrega), constante `LOJA` (lida da `<meta name="loja">`; inclui o card do produto, que o catálogo já recebe configurado (`LojaService.cardDaPagina`), e as redes sociais: número do WhatsApp, @ do Instagram (link no rodapé do catálogo) e frase do botão flutuante, editados em Personalizar site → Redes sociais e gravados na tabela `loja` por `POST /api/loja/redes`; a mensagem do botão do WhatsApp do modal do produto também fica em Redes sociais (a seção do modal só tem a prévia), com as variáveis `{produto}`, `{cor}`, `{tamanho}` e `{modelo}` trocadas em `LojaService.montarMensagemProduto`; trecho entre vírgulas com variável sem valor some), constante `PAINEL_CONFIG` (10 linhas por página nas tabelas do painel), filtro `brl`, diretivas `img-fallback` e máscaras de campo (`criarMascara`): `mascara-moeda` (valor digitado da direita para a esquerda no formato 0,00; model número ou `null`), `mascara-inteiro` (só dígitos, até 6; model inteiro ou `null`) `mascara-codigo` (maiúsculas, só A-Z, 0-9 e hífen: SKU e tamanho) e `mascara-telefone` (`+55 (47) 99999-9999`; model só dígitos ou `null`). Tamanhos, cores e modelagens vêm da API.
@@ -304,7 +304,7 @@ Schema `luciloja` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `s
 - Fundos: `--bg` (página e corpo dos modais) e `--surface` (cards, menus, barra lateral, topo/rodapé dos modais e campos; o Bootstrap usa a mesma via `--bs-body-bg`) vêm de Personalizar site; nunca use `#fff` fixo como fundo, use `var(--surface)`. As duas cores do banner também podem seguir a cor principal.
 - Cores e raio em variáveis CSS de `public/styles/base.css` (`--orange`/`--orange-d` (cor principal: botões, hover, foco), `--pink`, `--gradient` (degradê laranja → rosa dos blocos de destaque), `--ink`, `--muted`, `--radius`...; o verde `--mint` fica só no status "Disponível"). Use as variáveis, não valores soltos.
 - **Fonte e tamanho do texto seguem a loja** (regra fixa: aplique sempre, sem esperar pedido): a fonte vem de `--fonte` (herdada do `body`; não declare `font-family` em componente) e o tamanho base vai no `html` (Personalizar site). Todo `font-size` é em `rem` (px ÷ 16), nunca em `px`, inclusive o que é montado em JS (`BannerService.rem`); assim o painel, o banner e o catálogo acompanham o tamanho escolhido.
-- Login, recuperação e redefinição de senha: formulários HTML com `action` e POST nativo para o PHP (Angular não intercepta). As três telas usam `view_login.html`; o `<app-login>` escolhe `<app-login-form>`, `<app-recuperar-senha>` ou `<app-redefinir-senha>` pelo caminho e monta o aviso pela query string, exibido no `<app-toast>`.
+- Login, recuperação e redefinição de senha: formulários HTML com `action` e POST nativo para o PHP (Angular não intercepta). As três telas usam `view_login.php`; o `<app-login>` escolhe `<app-login-form>`, `<app-recuperar-senha>` ou `<app-redefinir-senha>` pelo caminho e monta o aviso pela query string, exibido no `<app-toast>`.
 
 ## Padrão de código
 
