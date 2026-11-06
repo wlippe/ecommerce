@@ -59,6 +59,13 @@ a {
   transition: .15s;
 }
 
+/* Excluir: no hover fica vermelho em vez da cor principal. */
+.icon-btn.icon-btn-perigo:hover {
+  background: var(--rose);
+  color: var(--rose-d);
+  border-color: transparent;
+}
+
 .icon-btn:hover {
   background: var(--orange);
   color: var(--orange-ink);

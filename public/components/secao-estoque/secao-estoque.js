@@ -1,8 +1,9 @@
 (() => {
   'use strict';
 
-  // <app-secao-estoque variacoes="..." tamanhos="..." on-movimentar="fn(variacao)">: tabela de variações com busca, colunas
-  // ordenáveis e paginação. O tamanho ordena pela ordem cadastrada (lista de tamanhos), não pelo nome.
+  // <app-secao-estoque variacoes="..." tamanhos="..." on-movimentar="fn(variacao)" on-excluir="fn(variacao)">: tabela de variações
+  // com busca, colunas ordenáveis e paginação. O tamanho ordena pela ordem cadastrada (lista de tamanhos), não pelo nome.
+  // Excluir só avisa o container, que pede a confirmação.
   angular
     .module('luci.secao-estoque', ['luci.core'])
     .component('appSecaoEstoque', {
@@ -10,7 +11,8 @@
       bindings: {
         variacoes: '<',
         tamanhos: '<',
-        onMovimentar: '&'
+        onMovimentar: '&',
+        onExcluir: '&'
       },
       controller: 'SecaoEstoqueController'
     });

@@ -40,6 +40,10 @@
       return this.api.postArquivos('/api/produtos/alterar', formulario);
     }
 
+    remover(produto) {
+      return this.api.post('/api/produtos/remover', { id: produto.id });
+    }
+
     montarFormulario(produto) {
       const formulario = new FormData();
       this.anexar(formulario, 'nome', produto.nome);

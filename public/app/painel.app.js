@@ -30,6 +30,7 @@
     'luci.galeria-upload',
     'luci.modal-produto',
     'luci.modal-estoque',
+    'luci.modal-confirm',
     'luci.modal-atributos',
     'luci.painel-view'
   ]);

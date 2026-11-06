@@ -27,7 +27,12 @@
             <td>{{ p.preco | brl }}</td>
             <td>{{ p.estoqueTotal }} un.</td>
             <td><app-status tipo="{{ p.situacao.tipo }}">{{ p.situacao.texto }}</app-status></td>
-            <td><button type="button" class="icon-btn" aria-label="Editar produto" title="Editar" ng-click="$ctrl.onEditar({produto: p})"><i class="bi bi-pencil"></i></button></td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" aria-label="Editar produto {{ p.nome }}" title="Editar" ng-click="$ctrl.onEditar({produto: p})"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn icon-btn-perigo" aria-label="Excluir produto {{ p.nome }}" title="Excluir" ng-click="$ctrl.onExcluir({produto: p})"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
           </tr>
           <tr ng-if="!$ctrl.linhas.length">
             <td colspan="6" class="text-center text-secondary py-4">Nenhum produto encontrado.</td>

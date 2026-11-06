@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="/public/components/galeria-upload/galeria-upload.css">
   <link rel="stylesheet" href="/public/components/modal-produto/modal-produto.css">
   <link rel="stylesheet" href="/public/components/modal-estoque/modal-estoque.css">
+  <link rel="stylesheet" href="/public/components/modal-confirm/modal-confirm.css">
   <link rel="stylesheet" href="/public/components/modal-atributos/modal-atributos.css">
 
   <link rel="stylesheet" href="/public/components/painel/painel.css">
@@ -101,6 +102,7 @@
   <script src="/public/components/galeria-upload/galeria-upload.js"></script>
   <script src="/public/components/modal-produto/modal-produto.js"></script>
   <script src="/public/components/modal-estoque/modal-estoque.js"></script>
+  <script src="/public/components/modal-confirm/modal-confirm.js"></script>
   <script src="/public/components/modal-atributos/modal-atributos.js"></script>
 
   <script src="/public/components/painel/painel.js"></script>

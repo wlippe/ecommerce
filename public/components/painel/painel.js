@@ -60,7 +60,9 @@
       this.secao = 'dashboard';
       this.titulo = SECOES.dashboard;
       this.menuAberto = false;
-      this.modais = { produto: false, estoque: false, tamanhos: false, modelos: false, cores: false, conta: false };
+      this.modais = { produto: false, estoque: false, tamanhos: false, modelos: false, cores: false, conta: false, confirmar: false };
+      // Pedido de confirmação aberto no <app-modal-confirm>: {titulo, mensagem, detalhe, executar()}.
+      this.confirmacao = null;
       this.produtoEmEdicao = null;
       this.variacaoEmAjuste = null;
       this.notificacao = null;
@@ -136,6 +138,45 @@
       if (nome === 'estoque') {
         this.variacaoEmAjuste = null;
       }
+      if (nome === 'confirmar') {
+        this.confirmacao = null;
+      }
+    }
+
+    // Toda exclusão passa pelo modal de confirmação; executar() devolve a promessa da exclusão.
+    pedirConfirmacao(confirmacao) {
+      this.confirmacao = confirmacao;
+      this.abrirModal('confirmar');
+    }
+
+    // No sucesso fecha o modal e recarrega as listas; no erro o toast avisa e o modal continua aberto.
+    confirmar() {
+      if (!this.confirmacao) {
+        return this.$q.when();
+      }
+      return this.confirmacao.executar().then(() => {
+        this.modais.confirmar = false;
+        this.carregarDados();
+      });
+    }
+
+    excluirProduto(produto) {
+      this.pedirConfirmacao({
+        titulo: 'Excluir produto',
+        mensagem: 'Excluir o produto "' + produto.nome + '"?',
+        detalhe: 'O estoque, o histórico de movimentações e as imagens dele também serão excluídos. Esta ação não pode ser desfeita.',
+        executar: () => this.executar(this.produtoService.remover(produto), 'Produto excluído.')
+      });
+    }
+
+    excluirVariacao(variacao) {
+      this.pedirConfirmacao({
+        titulo: 'Excluir estoque',
+        mensagem: 'Excluir o estoque de "' + variacao.nomeProduto + '" na cor ' + variacao.cor + ', tamanho ' + variacao.tamanho + '?',
+        detalhe: 'A quantidade atual (' + variacao.quantidade + ' un.) e o histórico de movimentações desta linha também serão excluídos. '
+          + 'Esta ação não pode ser desfeita.',
+        executar: () => this.executar(this.estoqueService.remover(variacao), 'Estoque excluído.')
+      });
     }
 
     novoProduto() {

@@ -61,6 +61,7 @@ $rotas->post("/api/produtos/remover", "Controller\ControllerProduto", "remover")
 
 $rotas->get("/api/estoque", "Controller\ControllerEstoque", "listar")->admin();
 $rotas->post("/api/estoque/movimentar", "Controller\ControllerEstoque", "movimentar")->admin();
+$rotas->post("/api/estoque/remover", "Controller\ControllerEstoque", "remover")->admin();
 
 $rotas->get("/api/painel/resumo", "Controller\ControllerDashboard", "resumo")->admin();
 $rotas->get("/api/painel/alertas", "Controller\ControllerDashboard", "alertas")->admin();

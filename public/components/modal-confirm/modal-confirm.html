@@ -1,0 +1,17 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="md" eyebrow="Confirmação" titulo="{{ $ctrl.dados.titulo }}">
+
+  <div class="confirm-corpo">
+    <span class="confirm-icone" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+    <div>
+      <p class="confirm-mensagem mb-1">{{ $ctrl.dados.mensagem }}</p>
+      <p class="confirm-detalhe mb-0" ng-if="$ctrl.dados.detalhe">{{ $ctrl.dados.detalhe }}</p>
+    </div>
+  </div>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.processando">Cancelar</button>
+    <button type="button" class="btn btn-perigo" ng-click="$ctrl.confirmar()" ng-disabled="$ctrl.processando">
+      <i class="bi bi-trash me-2"></i>{{ $ctrl.processando ? 'Excluindo…' : ($ctrl.dados.botao || 'Excluir') }}
+    </button>
+  </modal-rodape>
+</app-modal>

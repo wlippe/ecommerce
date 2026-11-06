@@ -119,6 +119,31 @@ class ControllerEstoque extends ControllerPadrao {
     }
 
     /**
+     * POST: id da variação; exclui a linha do estoque e, em cascata no banco, o histórico de movimentações dela.
+     */
+    public function remover() {
+        $id = $this->getInteiro("id");
+        if ($id === null) {
+            $validate = new Validate();
+            $validate->addError("id", "Informe a variação a excluir.");
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaVariacao();
+        $variacao = $persistencia->getById($id);
+        if ($variacao === null) {
+            $this->responderNaoEncontrado("Variação não encontrada.");
+            return;
+        }
+        if (!$persistencia->delete($variacao)) {
+            $this->responderErro("Não foi possível excluir. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
+            return;
+        }
+        $this->responderSemConteudo();
+    }
+
+    /**
      * Lê e valida tipo, quantidade, referência e observações; o usuário é o da sessão.
      */
     private function lerMovimentacao($validate) {

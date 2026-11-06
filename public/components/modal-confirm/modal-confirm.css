@@ -1,0 +1,51 @@
+app-modal-confirm {
+  display: block;
+}
+
+.confirm-corpo {
+  display: flex;
+  align-items: flex-start;
+  gap: .85rem;
+}
+
+.confirm-icone {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--rose);
+  color: var(--rose-d);
+  font-size: 1.15rem;
+}
+
+.confirm-mensagem {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.confirm-detalhe {
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+/* Botão da ação que não tem volta: vermelho, no mesmo formato dos outros botões do painel. */
+app-modal-confirm .btn-perigo {
+  --bs-btn-bg: var(--rose-d);
+  --bs-btn-border-color: var(--rose-d);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--rose-d) 85%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--rose-d) 85%, #000);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: color-mix(in srgb, var(--rose-d) 75%, #000);
+  --bs-btn-active-color: #fff;
+  --bs-btn-disabled-bg: var(--rose-d);
+  --bs-btn-disabled-border-color: var(--rose-d);
+  --bs-btn-disabled-color: #fff;
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-size: .7813rem;
+  font-weight: 600;
+}

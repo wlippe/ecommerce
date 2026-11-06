@@ -32,6 +32,11 @@
       });
     }
 
+    // Exclui a variação (linha do estoque) e o histórico de movimentações dela.
+    remover(variacao) {
+      return this.api.post('/api/estoque/remover', { id: variacao.id });
+    }
+
     situacao(quantidade) {
       if (quantidade <= 0) {
         return { tipo: 'out', texto: 'Sem estoque' };
