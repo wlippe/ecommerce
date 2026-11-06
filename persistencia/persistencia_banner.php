@@ -27,6 +27,10 @@ class PersistenciaBanner extends PersistenciaPadrao {
         $this->addColuna("exibir")->notNull();
         $this->addColuna("cor_inicial", "corInicial")->notNull();
         $this->addColuna("cor_final", "corFinal")->notNull();
+        $this->addColuna("seguir_inicial", "seguirInicial")->notNull();
+        $this->addColuna("percentual_inicial", "percentualInicial")->notNull();
+        $this->addColuna("seguir_final", "seguirFinal")->notNull();
+        $this->addColuna("percentual_final", "percentualFinal")->notNull();
         $this->addColuna("altura")->notNull();
         $this->addColuna("tamanho_etiqueta", "tamanhoEtiqueta")->notNull();
         $this->addColuna("tamanho_titulo", "tamanhoTitulo")->notNull();

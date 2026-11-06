@@ -29,7 +29,7 @@ app-estado-vazio {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: .55rem;
-  background: #fff;
+  background: var(--surface);
   text-align: left;
   width: 100%;
   transition: border-color .15s;

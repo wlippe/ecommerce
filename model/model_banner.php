@@ -27,6 +27,10 @@ class ModelBanner implements JsonSerializable {
     const FONTE_TEXTO_MINIMA = 12;
     const FONTE_TEXTO_MAXIMA = 32;
 
+    // Cada cor do degradê pode seguir a cor principal da loja: percentual dela misturado com branco (0 a 100).
+    const PERCENTUAL_MINIMO = 0;
+    const PERCENTUAL_MAXIMO = 100;
+
     private $id;
     private $etiqueta;
     private $titulo;
@@ -34,6 +38,10 @@ class ModelBanner implements JsonSerializable {
     private $exibir = 1;
     private $corInicial = "#ffe4d1";
     private $corFinal = "#ffdfeb";
+    private $seguirInicial = 0;
+    private $percentualInicial = 18;
+    private $seguirFinal = 0;
+    private $percentualFinal = 10;
     private $altura = 200;
     private $tamanhoEtiqueta = 11;
     private $tamanhoTitulo = 45;
@@ -106,6 +114,42 @@ class ModelBanner implements JsonSerializable {
 
     public function setCorFinal($corFinal) {
         $this->corFinal = $corFinal;
+        return $this;
+    }
+
+    public function getSeguirInicial() {
+        return $this->seguirInicial;
+    }
+
+    public function setSeguirInicial($seguirInicial) {
+        $this->seguirInicial = $seguirInicial;
+        return $this;
+    }
+
+    public function getPercentualInicial() {
+        return $this->percentualInicial;
+    }
+
+    public function setPercentualInicial($percentualInicial) {
+        $this->percentualInicial = $percentualInicial;
+        return $this;
+    }
+
+    public function getSeguirFinal() {
+        return $this->seguirFinal;
+    }
+
+    public function setSeguirFinal($seguirFinal) {
+        $this->seguirFinal = $seguirFinal;
+        return $this;
+    }
+
+    public function getPercentualFinal() {
+        return $this->percentualFinal;
+    }
+
+    public function setPercentualFinal($percentualFinal) {
+        $this->percentualFinal = $percentualFinal;
         return $this;
     }
 
@@ -223,7 +267,7 @@ class ModelBanner implements JsonSerializable {
     }
 
     /**
-     * Formato da API: {id, etiqueta, titulo, texto, exibir, corInicial, corFinal, altura, tamanho<Campo>, negrito<Campo>, italico<Campo>}.
+     * Formato da API: {id, etiqueta, titulo, texto, exibir, corInicial, corFinal, seguir/percentual Inicial e Final, altura, tamanho<Campo>, negrito<Campo>, italico<Campo>}.
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -235,6 +279,10 @@ class ModelBanner implements JsonSerializable {
             "exibir" => $this->isExibir(),
             "corInicial" => $this->corInicial,
             "corFinal" => $this->corFinal,
+            "seguirInicial" => $this->isLigado($this->seguirInicial),
+            "percentualInicial" => (float) $this->percentualInicial,
+            "seguirFinal" => $this->isLigado($this->seguirFinal),
+            "percentualFinal" => (float) $this->percentualFinal,
             "altura" => (int) $this->altura,
             "tamanhoEtiqueta" => (int) $this->tamanhoEtiqueta,
             "tamanhoTitulo" => (int) $this->tamanhoTitulo,

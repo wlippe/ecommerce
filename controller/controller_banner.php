@@ -23,7 +23,7 @@ class ControllerBanner extends ControllerPadrao {
     }
 
     /**
-     * POST (etiqueta, titulo, texto, exibir, cor_inicial, cor_final, altura, tamanho_*, negrito_* e italico_* de etiqueta, titulo e texto):
+     * POST (etiqueta, titulo, texto, exibir, cor_inicial, cor_final, seguir_/percentual_ inicial e final (seguir a cor principal), altura, tamanho_*, negrito_* e italico_* de etiqueta, titulo e texto):
      * grava o banner; cria o registro se ainda não existe.
      */
     public function salvar() {
@@ -33,6 +33,8 @@ class ControllerBanner extends ControllerPadrao {
         $exibir = $this->getBooleano("exibir");
         $corInicial = $this->getTexto("cor_inicial");
         $corFinal = $this->getTexto("cor_final");
+        $percentualInicial = $this->getDecimal("percentual_inicial");
+        $percentualFinal = $this->getDecimal("percentual_final");
         $altura = $this->getInteiro("altura");
         $tamanhoEtiqueta = $this->getInteiro("tamanho_etiqueta");
         $tamanhoTitulo = $this->getInteiro("tamanho_titulo");
@@ -53,6 +55,14 @@ class ControllerBanner extends ControllerPadrao {
         }
         $validate->required("cor_inicial", $corInicial)->hexadecimal("cor_inicial", $corInicial);
         $validate->required("cor_final", $corFinal)->hexadecimal("cor_final", $corFinal);
+        $seguirInicial = $this->getLigado("seguir_inicial", $validate);
+        $seguirFinal = $this->getLigado("seguir_final", $validate);
+        $validate->required("percentual_inicial", $percentualInicial)
+            ->minValor("percentual_inicial", $percentualInicial, ModelBanner::PERCENTUAL_MINIMO)
+            ->maxValor("percentual_inicial", $percentualInicial, ModelBanner::PERCENTUAL_MAXIMO);
+        $validate->required("percentual_final", $percentualFinal)
+            ->minValor("percentual_final", $percentualFinal, ModelBanner::PERCENTUAL_MINIMO)
+            ->maxValor("percentual_final", $percentualFinal, ModelBanner::PERCENTUAL_MAXIMO);
         $validate->required("altura", $altura)
             ->minValor("altura", $altura, ModelBanner::ALTURA_MINIMA)
             ->maxValor("altura", $altura, ModelBanner::ALTURA_MAXIMA);
@@ -81,6 +91,10 @@ class ControllerBanner extends ControllerPadrao {
         $banner->setTexto($texto);
         $banner->setCorInicial(strtolower($corInicial));
         $banner->setCorFinal(strtolower($corFinal));
+        $banner->setSeguirInicial($seguirInicial);
+        $banner->setPercentualInicial(round($percentualInicial, 1));
+        $banner->setSeguirFinal($seguirFinal);
+        $banner->setPercentualFinal(round($percentualFinal, 1));
         $banner->setAltura($altura);
         $banner->setTamanhoEtiqueta($tamanhoEtiqueta);
         $banner->setTamanhoTitulo($tamanhoTitulo);

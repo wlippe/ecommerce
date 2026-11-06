@@ -4,6 +4,7 @@ namespace Model;
 
 use JsonSerializable;
 use ReturnTypeWillChange;
+use Utils\CorUtils;
 
 /**
  * Dados da loja (registro único): nome, localização, logo, cor principal, filtros exibidos no catálogo, WhatsApp
@@ -16,6 +17,11 @@ class ModelLoja implements JsonSerializable {
 
     const NOME_PADRAO = "Incantum";
     const COR_PADRAO = "#e8620f";
+    // Fundos: a página segue a cor principal (3,5% dela com branco); cards e menus são brancos.
+    const PERCENTUAL_PAGINA_PADRAO = 3.5;
+    const PERCENTUAL_SUPERFICIE_PADRAO = 3;
+    const PERCENTUAL_MINIMO = 0;
+    const PERCENTUAL_MAXIMO = 100;
     const PASTA_LOGO = "/public/uploads/logo";
     // Camiseta sem fundo do ícone da aba, pintada com a cor principal ({cor}); public/favicon.svg é a mesma na cor padrão.
     const FAVICON_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M22 8 11 13 2 23l8 9 6-4v28h32V28l6 4 8-9-9-10-11-5c-2 5-6 8-10 8s-8-3-10-8z\" fill=\"{cor}\"/></svg>";
@@ -94,6 +100,12 @@ class ModelLoja implements JsonSerializable {
     private $localizacao;
     private $logo;
     private $corPrincipal = self::COR_PADRAO;
+    private $corPagina = CorUtils::BRANCO;
+    private $seguirPagina = 1;
+    private $percentualPagina = self::PERCENTUAL_PAGINA_PADRAO;
+    private $corSuperficie = CorUtils::BRANCO;
+    private $seguirSuperficie = 0;
+    private $percentualSuperficie = self::PERCENTUAL_SUPERFICIE_PADRAO;
     private $fonte = self::FONTE_PADRAO;
     private $tamanhoFonte = self::TAMANHO_FONTE_PADRAO;
     private $filtroBusca = 1;
@@ -186,6 +198,104 @@ class ModelLoja implements JsonSerializable {
     public function setCorPrincipal($corPrincipal) {
         $this->corPrincipal = $corPrincipal;
         return $this;
+    }
+
+    public function getCorPagina() {
+        return $this->corPagina;
+    }
+
+    public function setCorPagina($corPagina) {
+        $this->corPagina = $corPagina;
+        return $this;
+    }
+
+    public function getSeguirPagina() {
+        return $this->seguirPagina;
+    }
+
+    public function setSeguirPagina($seguirPagina) {
+        $this->seguirPagina = $seguirPagina;
+        return $this;
+    }
+
+    public function getPercentualPagina() {
+        return $this->percentualPagina;
+    }
+
+    public function setPercentualPagina($percentualPagina) {
+        $this->percentualPagina = $percentualPagina;
+        return $this;
+    }
+
+    public function getCorSuperficie() {
+        return $this->corSuperficie;
+    }
+
+    public function setCorSuperficie($corSuperficie) {
+        $this->corSuperficie = $corSuperficie;
+        return $this;
+    }
+
+    public function getSeguirSuperficie() {
+        return $this->seguirSuperficie;
+    }
+
+    public function setSeguirSuperficie($seguirSuperficie) {
+        $this->seguirSuperficie = $seguirSuperficie;
+        return $this;
+    }
+
+    public function getPercentualSuperficie() {
+        return $this->percentualSuperficie;
+    }
+
+    public function setPercentualSuperficie($percentualSuperficie) {
+        $this->percentualSuperficie = $percentualSuperficie;
+        return $this;
+    }
+
+    /**
+     * Percentual de 0 a 100; fora da faixa (ou sem número) volta para o padrão informado.
+     */
+    private function getPercentualSeguro($percentual, $padrao) {
+        if (is_numeric($percentual) && (float) $percentual >= self::PERCENTUAL_MINIMO && (float) $percentual <= self::PERCENTUAL_MAXIMO) {
+            return (float) $percentual;
+        }
+        return $padrao;
+    }
+
+    /**
+     * Cor de um fundo: a cor principal misturada com branco (quando segue a cor principal) ou a cor fixa escolhida.
+     */
+    private function getCorFundo($cor, $seguir, $percentual, $padrao) {
+        if ($this->isLigado($seguir)) {
+            return CorUtils::misturarComBranco($this->getCorSegura(), $this->getPercentualSeguro($percentual, $padrao));
+        }
+        return $this->getFixaSegura($cor);
+    }
+
+    /**
+     * Cor fixa válida (#rrggbb, minúscula); qualquer outro valor vira branco.
+     */
+    private function getFixaSegura($cor) {
+        if (CorUtils::isHex($cor)) {
+            return strtolower($cor);
+        }
+        return CorUtils::BRANCO;
+    }
+
+    /**
+     * Fundo da página (e do corpo dos modais).
+     */
+    public function getCorPaginaFinal() {
+        return $this->getCorFundo($this->corPagina, $this->seguirPagina, $this->percentualPagina, self::PERCENTUAL_PAGINA_PADRAO);
+    }
+
+    /**
+     * Fundo de cards, menus, barra lateral e topo/rodapé dos modais.
+     */
+    public function getCorSuperficieFinal() {
+        return $this->getCorFundo($this->corSuperficie, $this->seguirSuperficie, $this->percentualSuperficie, self::PERCENTUAL_SUPERFICIE_PADRAO);
     }
 
     public function getFonte() {
@@ -671,7 +781,8 @@ class ModelLoja implements JsonSerializable {
         $cor = $this->getCorSegura();
         $rgb = hexdec(substr($cor, 1, 2)) . ", " . hexdec(substr($cor, 3, 2)) . ", " . hexdec(substr($cor, 5, 2));
         $fonte = $this->getFonteSegura();
-        return ":root { --orange-d: " . $cor . "; --orange-rgb: " . $rgb . "; --fonte: \"" . $fonte . "\", " . self::FONTES[$fonte] . "; }"
+        return ":root { --orange-d: " . $cor . "; --orange-rgb: " . $rgb . "; --bg: " . $this->getCorPaginaFinal()
+            . "; --surface: " . $this->getCorSuperficieFinal() . "; --fonte: \"" . $fonte . "\", " . self::FONTES[$fonte] . "; }"
             . " html { font-size: " . $this->getTamanhoFonteSeguro() . "px; }";
     }
 
@@ -703,7 +814,7 @@ class ModelLoja implements JsonSerializable {
     }
 
     /**
-     * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), localizacao, logo (endereço ou null), corPrincipal, fonte, tamanhoFonte (px), filtroBusca, filtroTamanho,
+     * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), localizacao, logo (endereço ou null), corPrincipal, cor/seguir/percentual da Pagina e da Superficie (fundos), fonte, tamanhoFonte (px), filtroBusca, filtroTamanho,
      * filtroModelo, filtroCor, whatsapp (só dígitos ou null), instagram (usuário sem "@" ou null), mensagemWhatsapp, mensagemProduto, modal* (sim/não de cada
      * informação do modal do produto), modalTexto* (frases fixas do modal), card* (sim/não de cada informação do card do
      * catálogo), cardTextoOferta e cardPosicaoOferta (canto do selo de oferta)}.
@@ -718,6 +829,12 @@ class ModelLoja implements JsonSerializable {
             "localizacao" => $this->localizacao,
             "logo" => $this->getUrlLogo(),
             "corPrincipal" => $this->getCorSegura(),
+            "corPagina" => $this->getFixaSegura($this->corPagina),
+            "seguirPagina" => $this->isLigado($this->seguirPagina),
+            "percentualPagina" => $this->getPercentualSeguro($this->percentualPagina, self::PERCENTUAL_PAGINA_PADRAO),
+            "corSuperficie" => $this->getFixaSegura($this->corSuperficie),
+            "seguirSuperficie" => $this->isLigado($this->seguirSuperficie),
+            "percentualSuperficie" => $this->getPercentualSeguro($this->percentualSuperficie, self::PERCENTUAL_SUPERFICIE_PADRAO),
             "fonte" => $this->getFonteSegura(),
             "tamanhoFonte" => $this->getTamanhoFonteSeguro(),
             "filtroBusca" => $this->isLigado($this->filtroBusca),

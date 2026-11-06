@@ -21,7 +21,7 @@ app-modal-produto .modal-body {
 
 .grade-opcao {
   border: 1.5px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   border-radius: 12px;
   padding: .45rem .85rem;
   font-weight: 700;

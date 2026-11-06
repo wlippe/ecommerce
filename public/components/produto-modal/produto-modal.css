@@ -92,7 +92,7 @@ app-produto-modal .modal-header {
 
 .opt-btn {
   border: 1.5px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   border-radius: 12px;
   padding: .6rem .95rem;
   font-weight: 700;

@@ -12,7 +12,7 @@ app-modal {
 .modal-admin .modal-header,
 .modal-admin .modal-footer {
   padding: 20px 26px;
-  background: #fff;
+  background: var(--surface);
   border-color: var(--line);
 }
 

@@ -9,6 +9,10 @@
     exibir: true,
     corInicial: '#ffe4d1',
     corFinal: '#ffdfeb',
+    seguirInicial: false,
+    percentualInicial: 18,
+    seguirFinal: false,
+    percentualFinal: 10,
     altura: 200,
     tamanhoEtiqueta: 11,
     tamanhoTitulo: 45,
@@ -36,11 +40,12 @@
   class BannerService {
 
     static get $inject() {
-      return ['ApiService'];
+      return ['ApiService', 'LojaService'];
     }
 
-    constructor(ApiService) {
+    constructor(ApiService, LojaService) {
       this.api = ApiService;
+      this.lojaService = LojaService;
       this.padrao = PADRAO;
       this.fontes = FONTES;
       this.altura = ALTURA;
@@ -58,6 +63,10 @@
         exibir: banner.exibir,
         cor_inicial: banner.corInicial,
         cor_final: banner.corFinal,
+        seguir_inicial: banner.seguirInicial,
+        percentual_inicial: banner.percentualInicial,
+        seguir_final: banner.seguirFinal,
+        percentual_final: banner.percentualFinal,
         altura: banner.altura,
         tamanho_etiqueta: banner.tamanhoEtiqueta,
         tamanho_titulo: banner.tamanhoTitulo,
@@ -72,13 +81,16 @@
     }
 
     // A altura é fixa; a diretiva banner-ajustado reduz --escala-banner quando o texto não cabe.
-    // O título também encolhe em telas estreitas (9vw).
+    // O título também encolhe em telas estreitas (9vw). Cor que segue a principal usa a cor em uso na página.
     estilos(banner) {
       const dados = Object.assign({}, PADRAO, banner || {});
+      const principal = this.lojaService.corAtual();
+      const inicial = this.lojaService.fundo(principal, dados.corInicial, dados.seguirInicial, dados.percentualInicial);
+      const final = this.lojaService.fundo(principal, dados.corFinal, dados.seguirFinal, dados.percentualFinal);
       return {
         altura: dados.altura,
         fundo: {
-          background: 'linear-gradient(120deg, ' + dados.corInicial + ' 0%, ' + dados.corFinal + ' 100%)',
+          background: 'linear-gradient(120deg, ' + inicial + ' 0%, ' + final + ' 100%)',
           height: dados.altura + 'px'
         },
         etiqueta: this.estiloTexto(dados, 'Etiqueta', this.rem(dados.tamanhoEtiqueta)),

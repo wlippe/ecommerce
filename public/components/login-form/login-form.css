@@ -66,7 +66,7 @@ app-login-form {
 
 .login-form .form-control:focus {
   border-color: var(--orange-d);
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 0 0 .25rem rgba(var(--orange-rgb), .14);
 }
 

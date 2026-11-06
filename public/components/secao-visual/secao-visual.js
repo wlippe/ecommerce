@@ -83,7 +83,19 @@
     { campo: 'Texto', rotulo: 'Texto' }
   ];
 
-  const APARENCIA = ['corInicial', 'corFinal', 'altura', 'tamanhoEtiqueta', 'tamanhoTitulo', 'tamanhoTexto',
+  // Fundos do site: cada um tem cor fixa ou segue a cor principal (percentual dela com branco). Padrões = ModelLoja.
+  const FUNDOS = [
+    { campo: 'Pagina', rotulo: 'Fundo da página', ajuda: 'Atrás do conteúdo e no corpo dos modais.', seguir: true, percentual: 3.5 },
+    { campo: 'Superficie', rotulo: 'Fundo de cards e menus', ajuda: 'Cards, barra lateral, topo dos modais e campos.', seguir: false, percentual: 3 }
+  ];
+
+  // As duas cores do degradê do banner, que também podem seguir a cor principal.
+  const CORES_BANNER = [
+    { campo: 'Inicial', rotulo: 'Cor inicial' },
+    { campo: 'Final', rotulo: 'Cor final' }
+  ];
+
+  const APARENCIA = ['corInicial', 'corFinal', 'seguirInicial', 'percentualInicial', 'seguirFinal', 'percentualFinal', 'altura', 'tamanhoEtiqueta', 'tamanhoTitulo', 'tamanhoTexto',
     'negritoEtiqueta', 'negritoTitulo', 'negritoTexto', 'italicoEtiqueta', 'italicoTitulo', 'italicoTexto'];
 
   const CAMPOS = ['etiqueta', 'titulo', 'texto', 'exibir'].concat(APARENCIA);
@@ -129,6 +141,10 @@
       this.opcoesFonte = LojaService.fontes;
       this.tamanhoFonte = LojaService.tamanhoFonte;
       this.previewFonte = {};
+      this.fundos = FUNDOS;
+      this.coresBanner = CORES_BANNER;
+      this.previewFundos = {};
+      this.previewCoresBanner = {};
       this.alturaBanner = BannerService.altura;
       this.textos = TEXTOS;
       // Seções expansíveis: todas começam recolhidas.
@@ -204,6 +220,12 @@
         sigla: loja.siglaPersonalizada || '',
         localizacao: loja.localizacao || '',
         corPrincipal: loja.corPrincipal || this.lojaService.corPadrao,
+        corPagina: loja.corPagina || '#ffffff',
+        seguirPagina: this.valorOuPadrao(loja.seguirPagina, FUNDOS[0].seguir),
+        percentualPagina: this.valorOuPadrao(loja.percentualPagina, FUNDOS[0].percentual),
+        corSuperficie: loja.corSuperficie || '#ffffff',
+        seguirSuperficie: this.valorOuPadrao(loja.seguirSuperficie, FUNDOS[1].seguir),
+        percentualSuperficie: this.valorOuPadrao(loja.percentualSuperficie, FUNDOS[1].percentual),
         fonte: loja.fonte || this.lojaService.fontePadrao,
         tamanhoFonte: loja.tamanhoFonte || this.lojaService.tamanhoFonte.padrao,
         logo: null,
@@ -297,6 +319,7 @@
     }
 
     // A prévia usa tons calculados como no base.css (color-mix), sem mudar o resto da página antes de salvar.
+    // Os fundos que seguem a cor principal mudam junto.
     atualizarCor() {
       const cor = this.dadosLoja.corPrincipal;
       this.corClara = this.lojaService.isClara(cor);
@@ -309,6 +332,46 @@
           color: 'color-mix(in srgb, ' + cor + ' 67%, #000)'
         }
       };
+      this.atualizarFundos();
+    }
+
+    // Campo booleano/numérico ausente na loja (registro antigo) fica com o padrão.
+    valorOuPadrao(valor, padrao) {
+      if (valor === undefined || valor === null) {
+        return padrao;
+      }
+      return valor;
+    }
+
+    // Percentual com vírgula para a tela ("3,5").
+    formatarPercentual(valor) {
+      return String(Number(valor) || 0).replace('.', ',');
+    }
+
+    alternarSeguirFundo(campo) {
+      this.dadosLoja = Object.assign({}, this.dadosLoja, { ['seguir' + campo]: !this.dadosLoja['seguir' + campo] });
+      this.atualizarFundos();
+    }
+
+    restaurarFundos() {
+      const padrao = {};
+      FUNDOS.forEach((fundo) => {
+        padrao['cor' + fundo.campo] = '#ffffff';
+        padrao['seguir' + fundo.campo] = fundo.seguir;
+        padrao['percentual' + fundo.campo] = fundo.percentual;
+      });
+      this.dadosLoja = Object.assign({}, this.dadosLoja, padrao);
+      this.atualizarFundos();
+    }
+
+    // Cor final de cada fundo para as amostras e a prévia (com a cor principal ainda não salva).
+    atualizarFundos() {
+      const previa = {};
+      FUNDOS.forEach((fundo) => {
+        previa[fundo.campo] = this.lojaService.fundo(this.dadosLoja.corPrincipal, this.dadosLoja['cor' + fundo.campo],
+          this.dadosLoja['seguir' + fundo.campo], this.dadosLoja['percentual' + fundo.campo]);
+      });
+      this.previewFundos = previa;
     }
 
     isLojaAlterada() {
@@ -321,6 +384,9 @@
         || this.dadosLoja.sigla !== (this.loja.siglaPersonalizada || '')
         || this.dadosLoja.localizacao !== (this.loja.localizacao || '')
         || this.dadosLoja.corPrincipal !== this.loja.corPrincipal
+        || FUNDOS.some((fundo) => ['cor', 'seguir', 'percentual'].some((campo) => {
+          return this.dadosLoja[campo + fundo.campo] !== this.valorOuPadrao(this.loja[campo + fundo.campo], this.dadosLoja[campo + fundo.campo]);
+        }))
         || this.dadosLoja.fonte !== this.loja.fonte
         || this.dadosLoja.tamanhoFonte !== this.loja.tamanhoFonte;
     }
@@ -666,8 +732,21 @@
       this.atualizarEstilos();
     }
 
+    // A cor que segue a principal usa a cor salva da loja (a mesma que o catálogo usa).
     atualizarEstilos() {
       this.estilos = this.bannerService.estilos(this.rascunho);
+      const principal = this.lojaService.corAtual();
+      const previa = {};
+      CORES_BANNER.forEach((cor) => {
+        previa[cor.campo] = this.lojaService.fundo(principal, this.rascunho['cor' + cor.campo],
+          this.rascunho['seguir' + cor.campo], this.rascunho['percentual' + cor.campo]);
+      });
+      this.previewCoresBanner = previa;
+    }
+
+    alternarSeguirBanner(campo) {
+      this.rascunho = Object.assign({}, this.rascunho, { ['seguir' + campo]: !this.rascunho['seguir' + campo] });
+      this.atualizarEstilos();
     }
 
     isBannerAlterado() {

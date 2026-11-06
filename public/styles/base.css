@@ -1,7 +1,9 @@
 :root {
-  /* Fundo das páginas: quase branco, levemente puxado para a cor principal. */
+  /* Fundos (Personalizar site → Cores de fundo; as views trocam pelos escolhidos): --bg é o da página e do corpo dos
+     modais, quase branco e puxado para a cor principal; --surface é o de cards, menus, barra lateral e campos. */
   --bg: color-mix(in srgb, var(--orange-d) 3.5%, #fff);
   --surface: #ffffff;
+  --bs-body-bg: var(--surface);
   --ink: #2f2a36;
   --muted: #8a8593;
   --line: #eee8e4;

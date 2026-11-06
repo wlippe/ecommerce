@@ -40,6 +40,17 @@ app-secao-visual {
   padding-left: 1.35rem;
 }
 
+/* O .panel-body tem pouco espaço em cima; aqui fica igual ao de baixo para o título não parecer deslocado. */
+app-secao-visual .panel-body {
+  padding-top: 16px;
+}
+
+@media (max-width: 575.98px) {
+  app-secao-visual .panel-body {
+    padding-top: 12px;
+  }
+}
+
 .banner-barra {
   display: flex;
   flex-wrap: wrap;
@@ -94,6 +105,50 @@ app-secao-visual {
   font-size: .8rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Cor ajustável (fundos e cores do banner): cor fixa ou a cor principal com um percentual de branco. */
+.cor-ajustavel {
+  padding: .75rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.cor-ajustavel-titulo {
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.cor-amostra {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04);
+}
+
+/* Prévia dos fundos: a página com um card por cima. */
+.fundos-preview {
+  height: 100%;
+  min-height: 10rem;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+
+.fundos-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
 /* Canto do selo de oferta: 2 × 2, na mesma disposição da imagem do card. */

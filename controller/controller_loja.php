@@ -29,7 +29,8 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST multipart (nome, sigla?, localizacao, cor_principal, fonte, tamanho_fonte, logo? arquivo, remover_logo?): grava a loja;
+     * POST multipart (nome, sigla?, localizacao, cor_principal, cor_/seguir_/percentual_ da pagina e da superficie (fundos),
+     * fonte, tamanho_fonte, logo? arquivo, remover_logo?): grava a loja;
      * cria o registro se não existe. A fonte precisa ser uma das ModelLoja::FONTES.
      * A logo antiga só é apagada depois de gravar; se a gravação falhar, a nova é apagada.
      */
@@ -38,6 +39,10 @@ class ControllerLoja extends ControllerPadrao {
         $sigla = $this->getTexto("sigla");
         $localizacao = $this->getTexto("localizacao");
         $cor = $this->getTexto("cor_principal");
+        $corPagina = $this->getTexto("cor_pagina");
+        $percentualPagina = $this->getDecimal("percentual_pagina");
+        $corSuperficie = $this->getTexto("cor_superficie");
+        $percentualSuperficie = $this->getDecimal("percentual_superficie");
         $fonte = $this->getTexto("fonte");
         $tamanhoFonte = $this->getInteiro("tamanho_fonte");
         $removerLogo = $this->getBooleano("remover_logo") === true;
@@ -48,6 +53,16 @@ class ControllerLoja extends ControllerPadrao {
         $validate->max("sigla", $sigla, ModelLoja::TAMANHO_SIGLA);
         $validate->max("localizacao", $localizacao, ModelLoja::TAMANHO_LOCALIZACAO);
         $validate->required("cor_principal", $cor)->hexadecimal("cor_principal", $cor);
+        $seguirPagina = $this->getLigado("seguir_pagina", $validate);
+        $seguirSuperficie = $this->getLigado("seguir_superficie", $validate);
+        $validate->required("cor_pagina", $corPagina)->hexadecimal("cor_pagina", $corPagina);
+        $validate->required("cor_superficie", $corSuperficie)->hexadecimal("cor_superficie", $corSuperficie);
+        $validate->required("percentual_pagina", $percentualPagina)
+            ->minValor("percentual_pagina", $percentualPagina, ModelLoja::PERCENTUAL_MINIMO)
+            ->maxValor("percentual_pagina", $percentualPagina, ModelLoja::PERCENTUAL_MAXIMO);
+        $validate->required("percentual_superficie", $percentualSuperficie)
+            ->minValor("percentual_superficie", $percentualSuperficie, ModelLoja::PERCENTUAL_MINIMO)
+            ->maxValor("percentual_superficie", $percentualSuperficie, ModelLoja::PERCENTUAL_MAXIMO);
         $validate->required("fonte", $fonte);
         if ($fonte !== null && !ModelLoja::isFonteValida($fonte)) {
             $validate->addError("fonte", "Selecione uma das fontes da lista.");
@@ -87,6 +102,12 @@ class ControllerLoja extends ControllerPadrao {
         $loja->setSiglaPersonalizada($sigla);
         $loja->setLocalizacao($localizacao);
         $loja->setCorPrincipal(strtolower($cor));
+        $loja->setCorPagina(strtolower($corPagina));
+        $loja->setSeguirPagina($seguirPagina);
+        $loja->setPercentualPagina(round($percentualPagina, 1));
+        $loja->setCorSuperficie(strtolower($corSuperficie));
+        $loja->setSeguirSuperficie($seguirSuperficie);
+        $loja->setPercentualSuperficie(round($percentualSuperficie, 1));
         $loja->setFonte($fonte);
         $loja->setTamanhoFonte($tamanhoFonte);
 

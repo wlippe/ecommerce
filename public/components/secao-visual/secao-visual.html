@@ -19,6 +19,7 @@
       <div class="row g-3 align-items-stretch">
         <div class="col-lg-6">
           <div class="banner-grupo">
+            <div class="banner-grupo-titulo">Dados da loja</div>
             <div class="row g-3">
               <div class="col-sm-8">
                 <label class="form-label" for="lojaNome">Nome da loja *</label>
@@ -34,27 +35,30 @@
                 <input id="lojaLocalizacao" class="form-control" maxlength="{{ $ctrl.limites.localizacao }}" placeholder="Ex.: Indaial — SC ou Atendimento de segunda a sexta"
                        ng-model="$ctrl.dadosLoja.localizacao">
               </div>
-              <div class="col-12">
-                <span class="form-label d-block">Logo</span>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                  <span class="brand-mark loja-logo-preview" ng-class="{ 'brand-mark-logo': $ctrl.getLogoPreview() }">
-                    <img ng-if="$ctrl.getLogoPreview()" ng-src="{{ $ctrl.getLogoPreview() }}" alt="Prévia da logo">
-                    <span ng-if="!$ctrl.getLogoPreview()">{{ $ctrl.getSiglaPreview() }}</span>
-                  </span>
-                  <input type="file" class="d-none campo-logo" accept="image/jpeg,image/png,image/webp" aria-label="Escolher logo">
-                  <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.escolherLogo()">
-                    <i class="bi bi-upload me-2"></i>{{ $ctrl.getLogoPreview() ? 'Trocar logo' : 'Enviar logo' }}
-                  </button>
-                  <button type="button" class="btn btn-sm btn-icon-perigo loja-remover-logo" title="Excluir" aria-label="Excluir logo"
-                          ng-if="$ctrl.getLogoPreview()" ng-click="$ctrl.removerLogo()"><i class="bi bi-trash"></i></button>
-                </div>
-                <div class="form-text">JPG, PNG ou WEBP até 5 MB. A logo mantém a proporção original; sem logo, aparece a sigla.</div>
-              </div>
             </div>
           </div>
         </div>
-        <div class="col-lg-6 d-flex flex-column gap-3">
-          <div class="banner-grupo h-auto">
+        <div class="col-lg-6">
+          <div class="banner-grupo">
+            <div class="banner-grupo-titulo">Logo</div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="brand-mark loja-logo-preview" ng-class="{ 'brand-mark-logo': $ctrl.getLogoPreview() }">
+                <img ng-if="$ctrl.getLogoPreview()" ng-src="{{ $ctrl.getLogoPreview() }}" alt="Prévia da logo">
+                <span ng-if="!$ctrl.getLogoPreview()">{{ $ctrl.getSiglaPreview() }}</span>
+              </span>
+              <input type="file" class="d-none campo-logo" accept="image/jpeg,image/png,image/webp" aria-label="Escolher logo">
+              <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.escolherLogo()">
+                <i class="bi bi-upload me-2"></i>{{ $ctrl.getLogoPreview() ? 'Trocar logo' : 'Enviar logo' }}
+              </button>
+              <button type="button" class="btn btn-sm btn-icon-perigo loja-remover-logo" title="Excluir" aria-label="Excluir logo"
+                      ng-if="$ctrl.getLogoPreview()" ng-click="$ctrl.removerLogo()"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="form-text">JPG, PNG ou WEBP até 5 MB. A logo mantém a proporção original e também vira o ícone da aba; sem logo, aparece a sigla.</div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="banner-grupo">
             <div class="banner-grupo-titulo d-flex justify-content-between align-items-center">
               Fonte
               <button type="button" class="btn btn-link btn-sm p-0 banner-restaurar" ng-click="$ctrl.restaurarFonte()">
@@ -72,7 +76,9 @@
             </div>
             <p class="fonte-preview mb-0" ng-style="$ctrl.previewFonte">Camisetas com estilo para todos os dias. R$ 89,90</p>
           </div>
-          <div class="banner-grupo h-auto flex-grow-1">
+        </div>
+        <div class="col-lg-6">
+          <div class="banner-grupo">
             <div class="banner-grupo-titulo d-flex justify-content-between align-items-center">
               Cor principal
               <button type="button" class="btn btn-link btn-sm p-0 banner-restaurar" ng-click="$ctrl.restaurarCor()">
@@ -93,6 +99,53 @@
                 <span class="btn btn-accent tema-preview-botao" ng-style="$ctrl.preview.botao"><i class="bi bi-check-lg me-2"></i>Salvar</span>
                 <span class="tema-preview-link" ng-style="$ctrl.preview.link">Ver produtos <i class="bi bi-arrow-right ms-1"></i></span>
                 <span class="tema-preview-selo" ng-style="$ctrl.preview.selo">Novidade</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="banner-grupo">
+            <div class="banner-grupo-titulo d-flex justify-content-between align-items-center">
+              Cores de fundo
+              <button type="button" class="btn btn-link btn-sm p-0 banner-restaurar" ng-click="$ctrl.restaurarFundos()">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar padrão
+              </button>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6 col-xl-4" ng-repeat="f in $ctrl.fundos track by f.campo">
+                <div class="cor-ajustavel h-100">
+                  <div class="d-flex justify-content-between align-items-center gap-2">
+                    <span class="cor-ajustavel-titulo">{{ f.rotulo }}</span>
+                    <span class="cor-amostra" ng-style="{ background: $ctrl.previewFundos[f.campo] }" title="{{ $ctrl.previewFundos[f.campo] }}"></span>
+                  </div>
+                  <div class="form-check form-switch mt-2 mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="seguir{{ f.campo }}"
+                           ng-checked="$ctrl.dadosLoja['seguir' + f.campo]" ng-click="$ctrl.alternarSeguirFundo(f.campo)">
+                    <label class="form-check-label" for="seguir{{ f.campo }}">Seguir a cor principal</label>
+                  </div>
+                  <div class="mt-2" ng-if="$ctrl.dadosLoja['seguir' + f.campo]">
+                    <label class="banner-fonte" for="percentual{{ f.campo }}">Quanto da cor principal <strong>{{ $ctrl.formatarPercentual($ctrl.dadosLoja['percentual' + f.campo]) }}%</strong></label>
+                    <input type="range" class="form-range" id="percentual{{ f.campo }}" min="0" max="100" step="0.5"
+                           ng-model="$ctrl.dadosLoja['percentual' + f.campo]" ng-change="$ctrl.atualizarFundos()">
+                  </div>
+                  <label class="banner-cor mt-2" ng-if="!$ctrl.dadosLoja['seguir' + f.campo]">
+                    <input type="color" class="form-control form-control-color" aria-label="Cor fixa: {{ f.rotulo }}"
+                           ng-model="$ctrl.dadosLoja['cor' + f.campo]" ng-change="$ctrl.atualizarFundos()">
+                    <span>Cor fixa <small class="text-secondary text-uppercase d-block">{{ $ctrl.dadosLoja['cor' + f.campo] }}</small></span>
+                  </label>
+                  <div class="form-text">{{ f.ajuda }}</div>
+                </div>
+              </div>
+              <div class="col-xl-4">
+                <div class="fundos-preview" ng-style="{ background: $ctrl.previewFundos.Pagina }">
+                  <span class="eyebrow" ng-style="$ctrl.preview.etiqueta">Prévia</span>
+                  <div class="fundos-preview-card" ng-style="{ background: $ctrl.previewFundos.Superficie }">
+                    <strong>Camiseta Exemplo</strong>
+                    <span class="small text-secondary">R$ 89,90</span>
+                    <span class="btn btn-accent btn-sm align-self-start" ng-style="$ctrl.preview.botao">Ver detalhes</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -136,18 +189,29 @@
       <div class="row g-3 banner-ajustes">
         <div class="col-lg-4">
           <div class="banner-grupo">
-            <div class="banner-grupo-titulo">Fundo</div>
-            <div class="d-flex flex-wrap gap-3">
-              <label class="banner-cor">
-                <input type="color" class="form-control form-control-color" aria-label="Cor inicial do fundo (laranja)"
-                       ng-model="$ctrl.rascunho.corInicial" ng-change="$ctrl.atualizarEstilos()">
-                <span>Laranja <small class="text-secondary text-uppercase d-block">{{ $ctrl.rascunho.corInicial }}</small></span>
-              </label>
-              <label class="banner-cor">
-                <input type="color" class="form-control form-control-color" aria-label="Cor final do fundo (rosa)"
-                       ng-model="$ctrl.rascunho.corFinal" ng-change="$ctrl.atualizarEstilos()">
-                <span>Rosa <small class="text-secondary text-uppercase d-block">{{ $ctrl.rascunho.corFinal }}</small></span>
-              </label>
+            <div class="banner-grupo-titulo">Fundo em degradê</div>
+            <div class="d-flex flex-column gap-2">
+              <div class="cor-ajustavel" ng-repeat="c in $ctrl.coresBanner track by c.campo">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <span class="cor-ajustavel-titulo">{{ c.rotulo }}</span>
+                  <span class="cor-amostra" ng-style="{ background: $ctrl.previewCoresBanner[c.campo] }" title="{{ $ctrl.previewCoresBanner[c.campo] }}"></span>
+                </div>
+                <div class="form-check form-switch mt-2 mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="bannerSeguir{{ c.campo }}"
+                         ng-checked="$ctrl.rascunho['seguir' + c.campo]" ng-click="$ctrl.alternarSeguirBanner(c.campo)">
+                  <label class="form-check-label" for="bannerSeguir{{ c.campo }}">Seguir a cor principal</label>
+                </div>
+                <div class="mt-2" ng-if="$ctrl.rascunho['seguir' + c.campo]">
+                  <label class="banner-fonte" for="bannerPercentual{{ c.campo }}">Quanto da cor principal <strong>{{ $ctrl.formatarPercentual($ctrl.rascunho['percentual' + c.campo]) }}%</strong></label>
+                  <input type="range" class="form-range" id="bannerPercentual{{ c.campo }}" min="0" max="100" step="0.5"
+                         ng-model="$ctrl.rascunho['percentual' + c.campo]" ng-change="$ctrl.atualizarEstilos()">
+                </div>
+                <label class="banner-cor mt-2" ng-if="!$ctrl.rascunho['seguir' + c.campo]">
+                  <input type="color" class="form-control form-control-color" aria-label="{{ c.rotulo }} do fundo do banner"
+                         ng-model="$ctrl.rascunho['cor' + c.campo]" ng-change="$ctrl.atualizarEstilos()">
+                  <span>Cor fixa <small class="text-secondary text-uppercase d-block">{{ $ctrl.rascunho['cor' + c.campo] }}</small></span>
+                </label>
+              </div>
             </div>
             <div class="mt-3">
               <label class="banner-fonte" for="bannerAltura">Altura <strong>{{ $ctrl.rascunho.altura }}px</strong></label>

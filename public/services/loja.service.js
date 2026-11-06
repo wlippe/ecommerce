@@ -129,6 +129,11 @@
       formulario.append('sigla', dados.sigla || '');
       formulario.append('localizacao', dados.localizacao || '');
       formulario.append('cor_principal', dados.corPrincipal);
+      ['Pagina', 'Superficie'].forEach((fundo) => {
+        formulario.append('cor_' + fundo.toLowerCase(), dados['cor' + fundo]);
+        formulario.append('seguir_' + fundo.toLowerCase(), dados['seguir' + fundo] ? '1' : '0');
+        formulario.append('percentual_' + fundo.toLowerCase(), String(dados['percentual' + fundo]));
+      });
       formulario.append('fonte', dados.fonte);
       formulario.append('tamanho_fonte', String(dados.tamanhoFonte));
       if (dados.logo) {
@@ -262,6 +267,8 @@
     aplicar(loja) {
       this.raiz.style.setProperty('--orange-d', loja.corPrincipal);
       this.raiz.style.setProperty('--orange-rgb', this.rgb(loja.corPrincipal).join(', '));
+      this.raiz.style.setProperty('--bg', this.fundo(loja.corPrincipal, loja.corPagina, loja.seguirPagina, loja.percentualPagina));
+      this.raiz.style.setProperty('--surface', this.fundo(loja.corPrincipal, loja.corSuperficie, loja.seguirSuperficie, loja.percentualSuperficie));
       this.carregarFonte(loja.fonte);
       this.raiz.style.setProperty('--fonte', this.familia(loja.fonte));
       this.raiz.style.fontSize = loja.tamanhoFonte + 'px';
@@ -311,6 +318,22 @@
         return cor.toLowerCase();
       }
       return COR_PADRAO;
+    }
+
+    // Mistura a cor com branco: o percentual (0 a 100) é da cor, como o color-mix do CSS (igual ao CorUtils do servidor).
+    misturar(cor, percentual) {
+      const fracao = Math.max(0, Math.min(100, Number(percentual) || 0)) / 100;
+      return '#' + this.rgb(cor).map((canal) => {
+        return Math.round(canal * fracao + 255 * (1 - fracao)).toString(16).padStart(2, '0');
+      }).join('');
+    }
+
+    // Cor final de um fundo (ou de uma cor do banner): a principal misturada com branco ou a cor fixa.
+    fundo(corPrincipal, cor, seguir, percentual) {
+      if (seguir) {
+        return this.misturar(corPrincipal, percentual);
+      }
+      return cor;
     }
 
     rgb(cor) {
