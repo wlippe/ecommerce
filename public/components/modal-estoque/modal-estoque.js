@@ -43,9 +43,11 @@
       }
     }
 
-    // Ajuste de inventário da variação, partindo da quantidade atual.
+    // Ajuste de inventário da variação, partindo da quantidade atual. Com o id, trocar produto, cor ou tamanho
+    // corrige a própria variação em vez de criar outra.
     preencher(variacao) {
       this.form = Object.assign(this.novoForm(), {
+        idVariacao: variacao.id,
         produto: variacao.idProduto,
         cor: variacao.cor,
         tamanho: variacao.tamanho,
@@ -62,6 +64,7 @@
 
     novoForm() {
       return {
+        idVariacao: null,
         produto: null,
         cor: null,
         tamanho: null,

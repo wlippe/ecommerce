@@ -59,12 +59,14 @@ class ControllerEstoque extends ControllerPadrao {
     }
 
     /**
-     * POST: id_produto, cor e tamanho (nomes), tipo (1/2/3 ou o texto da tela), quantidade, referencia, observacoes.
-     * Entrada e ajuste criam a variação se ela não existir; saída nunca deixa o estoque negativo.
+     * POST: id_variacao?, id_produto, cor e tamanho (nomes), tipo (1/2/3 ou o texto da tela), quantidade, referencia, observacoes.
+     * Com id_variacao (edição), corrige produto, cor e tamanho da própria variação; sem ele, entrada e ajuste criam a
+     * variação se ela não existir. Saída nunca deixa o estoque negativo.
      */
     public function movimentar() {
         $validate = new Validate();
         $movimentacao = $this->lerMovimentacao($validate);
+        $idVariacao = $this->getInteiro("id_variacao");
         $idProduto = $this->getInteiro("id_produto");
         $nomeCor = $this->getTexto("cor");
         $nomeTamanho = $this->getTexto("tamanho");
@@ -100,7 +102,7 @@ class ControllerEstoque extends ControllerPadrao {
             return;
         }
 
-        $variacao = $this->aplicarMovimentacao($movimentacao, $produto, $cor, $tamanho, $validate);
+        $variacao = $this->aplicarMovimentacao($movimentacao, $idVariacao, $produto, $cor, $tamanho, $validate);
         if ($variacao === null) {
             if (!$validate->check()) {
                 $this->responderErroValidacao($validate);
@@ -151,23 +153,27 @@ class ControllerEstoque extends ControllerPadrao {
      * Numa transação: trava a variação (FOR UPDATE), calcula o saldo, atualiza e grava o histórico.
      * Retorna a variação atualizada, ou null (regra violada vai para o Validate; erro técnico vai para o Log).
      */
-    private function aplicarMovimentacao($movimentacao, $produto, $cor, $tamanho, $validate) {
+    private function aplicarMovimentacao($movimentacao, $idVariacao, $produto, $cor, $tamanho, $validate) {
         if (!Conexao::iniciarTransacao()) {
             return null;
         }
 
         try {
             $persistenciaVariacao = new PersistenciaVariacao();
-            $criada = true;
-            if (!$movimentacao->isSaida()) {
-                $criada = $persistenciaVariacao->criarSeNaoExistir($produto->getId(), $cor->getId(), $tamanho->getId());
-            }
             $variacao = null;
-            if ($criada) {
-                $variacao = $persistenciaVariacao->getByProdutoCorTamanho($produto->getId(), $cor->getId(), $tamanho->getId(), true);
-            }
-            if ($variacao === null && $movimentacao->isSaida()) {
-                $validate->addError("quantidade", "Este produto não tem estoque nesta cor e tamanho.");
+            if ($idVariacao !== null) {
+                $variacao = $this->corrigirVariacao($idVariacao, $produto, $cor, $tamanho, $persistenciaVariacao, $validate);
+            } else {
+                $criada = true;
+                if (!$movimentacao->isSaida()) {
+                    $criada = $persistenciaVariacao->criarSeNaoExistir($produto->getId(), $cor->getId(), $tamanho->getId());
+                }
+                if ($criada) {
+                    $variacao = $persistenciaVariacao->getByProdutoCorTamanho($produto->getId(), $cor->getId(), $tamanho->getId(), true);
+                }
+                if ($variacao === null && $movimentacao->isSaida()) {
+                    $validate->addError("quantidade", "Este produto não tem estoque nesta cor e tamanho.");
+                }
             }
 
             if ($variacao !== null) {
@@ -196,6 +202,29 @@ class ControllerEstoque extends ControllerPadrao {
 
         Conexao::desfazerTransacao();
         return null;
+    }
+
+    /**
+     * Edição pelo lápis: trava a variação pelo id e troca produto, cor e tamanho pelos informados.
+     * Retorna null se ela não existir mais ou se outra variação já tiver a nova combinação (erro no Validate).
+     */
+    private function corrigirVariacao($idVariacao, $produto, $cor, $tamanho, $persistenciaVariacao, $validate) {
+        $variacao = $persistenciaVariacao->getById($idVariacao, true);
+        if ($variacao === null) {
+            $validate->addError("id_variacao", "Esta variação não existe mais. Atualize a página.");
+            return null;
+        }
+
+        $existente = $persistenciaVariacao->getByProdutoCorTamanho($produto->getId(), $cor->getId(), $tamanho->getId(), true);
+        if ($existente !== null && (int) $existente->getId() !== (int) $variacao->getId()) {
+            $validate->addError("cor", "Já existe estoque deste produto na cor " . $cor->getNome() . " e tamanho " . $tamanho->getNome() . ". Ajuste aquela linha.");
+            return null;
+        }
+
+        $variacao->setIdProduto($produto->getId());
+        $variacao->setIdCor($cor->getId());
+        $variacao->setIdTamanho($tamanho->getId());
+        return $variacao;
     }
 
 }

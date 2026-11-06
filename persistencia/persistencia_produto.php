@@ -40,13 +40,6 @@ class PersistenciaProduto extends PersistenciaPadrao {
     }
 
     /**
-     * Retorna todos os produtos, dos atualizados mais recentemente para os mais antigos.
-     */
-    public function getAllModels() {
-        return $this->getModelsBySql("SELECT * FROM produto ORDER BY atualizado_em DESC, id DESC");
-    }
-
-    /**
      * Retorna os últimos produtos cadastrados, pelos maiores ids (painel "Produtos recentes").
      */
     public function getRecentes($limite) {
@@ -118,7 +111,7 @@ class PersistenciaProduto extends PersistenciaPadrao {
      * Retorna só os produtos publicados, para o catálogo público.
      */
     public function getPublicados() {
-        $sql = "SELECT * FROM produto WHERE status = :status ORDER BY nome";
+        $sql = "SELECT * FROM produto WHERE status = :status ORDER BY nome, id";
         return $this->getModelsBySql($sql, [":status" => ModelProduto::STATUS_PUBLICADO]);
     }
 

@@ -21,6 +21,7 @@
 
     movimentar(movimentacao) {
       return this.api.post('/api/estoque/movimentar', {
+        id_variacao: movimentacao.idVariacao,
         id_produto: movimentacao.produto,
         cor: movimentacao.cor,
         tamanho: movimentacao.tamanho,

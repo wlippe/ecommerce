@@ -41,7 +41,6 @@ class PersistenciaLoja extends PersistenciaPadrao {
         $this->addColuna("modal_descricao", "modalDescricao")->notNull();
         $this->addColuna("modal_cores", "modalCores")->notNull();
         $this->addColuna("modal_tamanhos", "modalTamanhos")->notNull();
-        $this->addColuna("modal_disponibilidade", "modalDisponibilidade")->notNull();
         $this->addColuna("modal_etiqueta", "modalEtiqueta")->notNull();
         $this->addColuna("modal_aviso", "modalAviso")->notNull();
         $this->addColuna("modal_botao", "modalBotao")->notNull();

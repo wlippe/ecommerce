@@ -175,7 +175,7 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST (imagens, preco, oferta, sku, modelo, descricao, cores, tamanhos, disponibilidade, etiqueta, aviso, botao: sim/não;
+     * POST (imagens, preco, oferta, sku, modelo, descricao, cores, tamanhos, etiqueta, aviso, botao: sim/não;
      * texto_etiqueta, texto_oferta, texto_aviso, texto_botao; mensagem_produto, a frase enviada pelo botão do WhatsApp, com as
      * variáveis {produto}, {cor}, {tamanho} e {modelo}): o que o modal do produto mostra; cria o registro se não existe.
      */
@@ -189,7 +189,6 @@ class ControllerLoja extends ControllerPadrao {
         $modalDescricao = $this->getLigado("descricao", $validate);
         $modalCores = $this->getLigado("cores", $validate);
         $modalTamanhos = $this->getLigado("tamanhos", $validate);
-        $modalDisponibilidade = $this->getLigado("disponibilidade", $validate);
         $modalEtiqueta = $this->getLigado("etiqueta", $validate);
         $modalAviso = $this->getLigado("aviso", $validate);
         $modalBotao = $this->getLigado("botao", $validate);
@@ -222,7 +221,6 @@ class ControllerLoja extends ControllerPadrao {
         $loja->setModalDescricao($modalDescricao);
         $loja->setModalCores($modalCores);
         $loja->setModalTamanhos($modalTamanhos);
-        $loja->setModalDisponibilidade($modalDisponibilidade);
         $loja->setModalEtiqueta($modalEtiqueta);
         $loja->setModalAviso($modalAviso);
         $loja->setModalBotao($modalBotao);

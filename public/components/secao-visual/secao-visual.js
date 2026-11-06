@@ -26,8 +26,7 @@
     { campo: 'modelo', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Modelagem abaixo do nome' },
     { campo: 'descricao', rotulo: 'Descrição', icone: 'bi-text-paragraph', ajuda: 'Texto do cadastro' },
     { campo: 'cores', rotulo: 'Cores', icone: 'bi-palette2', ajuda: 'Botões de cor' },
-    { campo: 'tamanhos', rotulo: 'Tamanhos', icone: 'bi-rulers', ajuda: 'Botões de tamanho' },
-    { campo: 'disponibilidade', rotulo: 'Disponibilidade', icone: 'bi-info-circle', ajuda: 'Tamanhos disponíveis na cor' }
+    { campo: 'tamanhos', rotulo: 'Tamanhos', icone: 'bi-rulers', ajuda: 'Botões de tamanho' }
   ];
 
   // Frases fixas do modal: cada uma liga/desliga e tem o texto editável.

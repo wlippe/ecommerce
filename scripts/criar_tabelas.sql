@@ -198,7 +198,6 @@ CREATE TABLE loja (
     modal_descricao TINYINT NOT NULL DEFAULT 0,
     modal_cores TINYINT NOT NULL DEFAULT 1,
     modal_tamanhos TINYINT NOT NULL DEFAULT 1,
-    modal_disponibilidade TINYINT NOT NULL DEFAULT 1,
     modal_etiqueta TINYINT NOT NULL DEFAULT 1,
     modal_aviso TINYINT NOT NULL DEFAULT 1,
     modal_botao TINYINT NOT NULL DEFAULT 1,

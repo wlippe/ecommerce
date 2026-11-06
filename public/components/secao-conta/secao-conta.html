@@ -62,7 +62,7 @@
                 <i class="bi" ng-class="$ctrl.mostrar.confirmacao ? 'bi-eye-slash' : 'bi-eye'"></i>
               </button>
             </div>
-            <div class="form-text text-danger" ng-if="$ctrl.senhas.confirmacao && !$ctrl.isSenhasIguais()">As senhas não conferem.</div>
+            <div class="form-text text-danger" ng-class="{ invisible: !$ctrl.senhas.confirmacao || $ctrl.isSenhasIguais() }">As senhas não conferem.</div>
           </div>
           <div class="d-flex justify-content-end">
             <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.senhas.atual || !$ctrl.isSenhasIguais() || $ctrl.salvandoSenha">

@@ -38,7 +38,6 @@
       this.corSelecionada = null;
       this.tamanhoSelecionado = null;
       this.promo = false;
-      this.textoEstoque = '';
       this.link = '#';
       this.aoFechar = this.aoFechar.bind(this);
     }
@@ -129,14 +128,6 @@
 
     atualizar() {
       const cor = this.corSelecionada;
-      const disponiveis = (this.grade || []).filter((tamanho) => this.qtd(tamanho) > 0).length;
-
-      this.textoEstoque = 'Selecione uma cor.';
-      if (cor) {
-        const rotulo = disponiveis === 1 ? 'tamanho disponível' : 'tamanhos disponíveis';
-        this.textoEstoque = `${disponiveis} ${rotulo} na cor ${cor.nome}.`;
-      }
-
       let nomeCor = null;
       if (cor && this.opcoes.cores) {
         nomeCor = cor.nome;

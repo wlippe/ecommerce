@@ -54,7 +54,7 @@ class PersistenciaToken extends PersistenciaPadrao {
             return null;
         }
 
-        $sql = "SELECT * FROM token WHERE seletor = :seletor AND tipo = :tipo AND expira_em > NOW()";
+        $sql = "SELECT * FROM token WHERE seletor = :seletor AND tipo = :tipo AND expira_em > NOW() ORDER BY id LIMIT 1";
         $token = $this->getModelBySql($sql, [
             ":seletor" => ModelToken::extrairSeletor($tokenPublico),
             ":tipo" => (int) $tipo

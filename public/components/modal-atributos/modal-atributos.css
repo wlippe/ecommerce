@@ -2,8 +2,9 @@ app-modal-atributos {
   display: block;
 }
 
+/* Altura fixa: incluir ou excluir itens não muda o tamanho do modal; a lista rola. */
 app-modal-atributos .modal-body {
-  min-height: 49vh;
+  height: 49vh;
 }
 
 @media (min-width: 992px) {

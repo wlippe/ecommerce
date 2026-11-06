@@ -54,7 +54,6 @@ class ModelLoja implements JsonSerializable {
     private $modalDescricao = 0;
     private $modalCores = 1;
     private $modalTamanhos = 1;
-    private $modalDisponibilidade = 1;
     private $modalEtiqueta = 1;
     private $modalAviso = 1;
     private $modalBotao = 1;
@@ -253,15 +252,6 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getModalDisponibilidade() {
-        return $this->modalDisponibilidade;
-    }
-
-    public function setModalDisponibilidade($modalDisponibilidade) {
-        $this->modalDisponibilidade = $modalDisponibilidade;
-        return $this;
-    }
-
     public function getModalEtiqueta() {
         return $this->modalEtiqueta;
     }
@@ -430,7 +420,6 @@ class ModelLoja implements JsonSerializable {
             "modalDescricao" => $this->isLigado($this->modalDescricao),
             "modalCores" => $this->isLigado($this->modalCores),
             "modalTamanhos" => $this->isLigado($this->modalTamanhos),
-            "modalDisponibilidade" => $this->isLigado($this->modalDisponibilidade),
             "modalEtiqueta" => $this->isLigado($this->modalEtiqueta),
             "modalAviso" => $this->isLigado($this->modalAviso),
             "modalBotao" => $this->isLigado($this->modalBotao),

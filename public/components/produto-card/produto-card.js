@@ -48,8 +48,6 @@
         match: filtrandoPorCor && casam.indexOf(cor.nome) > -1
       }));
 
-      this.rotuloCores = produto.cores.length + (produto.cores.length === 1 ? ' cor' : ' cores');
-
       this.opcoesTamanho = this.catalogoService.gradeDoProduto(produto, this.tamanhos).map((nome) => ({
         nome: nome,
         disponivel: this.catalogoService.temTamanho(produto, nome)

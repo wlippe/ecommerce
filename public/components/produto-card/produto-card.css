@@ -90,12 +90,6 @@ app-produto-card {
   box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--orange-d);
 }
 
-.swatch-count {
-  color: var(--muted);
-  font-size: .74rem;
-  margin-left: .2rem;
-}
-
 .size-row {
   display: flex;
   gap: .3rem;

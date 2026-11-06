@@ -3,7 +3,6 @@
 namespace Persistencia;
 
 use Model\ModelGrade;
-use Utils\Query;
 
 /**
  * Persistência da grade de tamanhos dos produtos.
@@ -52,17 +51,17 @@ class PersistenciaGrade extends PersistenciaPadrao {
      * Indica se o tamanho faz parte da grade do produto.
      */
     public function isNaGrade($idProduto, $idTamanho) {
-        $sql = "SELECT * FROM grade WHERE id_produto = :id_produto AND id_tamanho = :id_tamanho LIMIT 1";
+        $sql = "SELECT * FROM grade WHERE id_produto = :id_produto AND id_tamanho = :id_tamanho ORDER BY id LIMIT 1";
         $grade = $this->getModelBySql($sql, [":id_produto" => (int) $idProduto, ":id_tamanho" => (int) $idTamanho]);
         return $grade !== null;
     }
 
     /**
-     * Apaga a grade inteira do produto (a alteração regrava a grade a partir da tela).
+     * Retorna a grade do produto, ou null se deu erro no banco.
      */
-    public function removerPorProduto($idProduto) {
-        $query = new Query();
-        return $query->executeSql("DELETE FROM grade WHERE id_produto = :id_produto", [":id_produto" => (int) $idProduto]);
+    public function getByProduto($idProduto) {
+        $sql = "SELECT * FROM grade WHERE id_produto = :id_produto ORDER BY id";
+        return $this->getModelsBySql($sql, [":id_produto" => (int) $idProduto]);
     }
 
 }

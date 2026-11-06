@@ -75,7 +75,7 @@ class ControllerProduto extends ControllerPadrao {
     /**
      * POST multipart: altera os dados do produto informado em id. Com imagens_editadas=1, ordem_imagens[] traz a galeria
      * final em ordem (a primeira é a capa): o nome do arquivo de uma imagem atual ou "nova" para cada arquivo de imagens[].
-     * As imagens atuais que não vierem na lista são apagadas. tamanhos[] regrava a grade; tamanho com estoque não pode sair.
+     * As imagens atuais que não vierem na lista são apagadas. tamanhos[] sincroniza a grade (mantém, inclui e tira só o que mudou); tamanho com estoque não pode sair.
      * Variações não mudam aqui.
      */
     public function alterar() {
@@ -262,6 +262,46 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
+     * Na alteração, mantém as linhas da grade que continuam, grava só os tamanhos novos e apaga os desmarcados.
+     * Retorna false se alguma operação falhar.
+     */
+    private function sincronizarGrade($produto) {
+        $persistencia = new PersistenciaGrade();
+        $atuais = $persistencia->getByProduto($produto->getId());
+        if ($atuais === null) {
+            return false;
+        }
+
+        $marcados = [];
+        foreach ($produto->getTamanhos() as $tamanho) {
+            $marcados[(int) $tamanho->getId()] = true;
+        }
+        $existentes = [];
+        foreach ($atuais as $grade) {
+            $idTamanho = (int) $grade->getIdTamanho();
+            if (!isset($marcados[$idTamanho])) {
+                if (!$persistencia->delete($grade)) {
+                    return false;
+                }
+            } else {
+                $existentes[$idTamanho] = true;
+            }
+        }
+
+        foreach ($produto->getTamanhos() as $tamanho) {
+            if (!isset($existentes[(int) $tamanho->getId()])) {
+                $grade = new ModelGrade();
+                $grade->setIdProduto($produto->getId());
+                $grade->setIdTamanho($tamanho->getId());
+                if ($persistencia->insere($grade) === null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * Troca o nome da modelagem vindo da tela pelo id; nome vazio deixa sem modelagem.
      */
     private function aplicarModelo($produto, $validate) {
@@ -396,10 +436,7 @@ class ControllerProduto extends ControllerPadrao {
         try {
             $persistenciaProduto = new PersistenciaProduto();
             $persistenciaImagem = new PersistenciaImagem();
-            $persistenciaGrade = new PersistenciaGrade();
-            $sucesso = $persistenciaProduto->altera($produto)
-                && $persistenciaGrade->removerPorProduto($produto->getId())
-                && $this->gravarGrade($produto);
+            $sucesso = $persistenciaProduto->altera($produto) && $this->sincronizarGrade($produto);
 
             if ($editarImagens) {
                 $mantidas = [];

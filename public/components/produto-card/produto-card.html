@@ -17,7 +17,6 @@
     <div class="swatches">
       <span class="dot" ng-repeat="ponto in $ctrl.pontos track by $index"
             ng-class="{match: ponto.match}" ng-style="{background: ponto.hex}" title="{{ ponto.nome }}"></span>
-      <span class="swatch-count">{{ $ctrl.rotuloCores }}</span>
     </div>
 
     <div class="size-row" aria-label="Tamanhos disponíveis">

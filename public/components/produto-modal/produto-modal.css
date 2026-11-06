@@ -2,11 +2,14 @@ app-produto-modal {
   display: block;
 }
 
+/* Altura fixa: trocar imagem, cor ou tamanho não muda o tamanho do modal; o excesso rola por dentro. */
 app-produto-modal .modal-content {
   border: 0;
   border-radius: 26px;
   overflow: hidden;
   background: var(--bg);
+  height: calc(100vh - 3.5rem);
+  max-height: 680px;
 }
 
 app-produto-modal .modal-header {
@@ -15,8 +18,7 @@ app-produto-modal .modal-header {
 }
 
 .detail-img {
-  height: 100%;
-  min-height: 380px;
+  height: 340px;
 }
 
 .detail-carousel {
@@ -47,9 +49,27 @@ app-produto-modal .modal-header {
 .detail-img img {
   width: 100%;
   height: 100%;
-  min-height: 380px;
-  max-height: 620px;
   object-fit: cover;
+}
+
+/* No desktop a imagem ocupa a altura toda e só a coluna de informações rola. */
+@media (min-width: 992px) {
+  app-produto-modal .modal-body {
+    overflow: hidden;
+  }
+
+  app-produto-modal .modal-body > .row,
+  app-produto-modal .modal-body > .row > div {
+    height: 100%;
+  }
+
+  app-produto-modal .modal-body > .row > div:last-child {
+    overflow-y: auto;
+  }
+
+  .detail-img {
+    height: 100%;
+  }
 }
 
 .carousel-control-prev-icon,
@@ -140,9 +160,7 @@ app-produto-modal .modal-header {
 }
 
 @media (max-width: 767.98px) {
-  .detail-img,
-  .detail-img img {
-    min-height: 300px;
-    max-height: 380px;
+  .detail-img {
+    height: 300px;
   }
 }

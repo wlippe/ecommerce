@@ -71,6 +71,17 @@ class PersistenciaVariacao extends PersistenciaPadrao {
     }
 
     /**
+     * Busca a variação pelo id, ou null. Com $bloquear, trava a linha até o fim da transação (FOR UPDATE).
+     */
+    public function getById($id, $bloquear = false) {
+        $sql = "SELECT * FROM variacao WHERE id = :id";
+        if ($bloquear) {
+            $sql .= " FOR UPDATE";
+        }
+        return $this->getModelBySql($sql, [":id" => (int) $id]);
+    }
+
+    /**
      * Retorna as variações do produto.
      */
     public function getByProduto($idProduto) {
@@ -98,7 +109,7 @@ class PersistenciaVariacao extends PersistenciaPadrao {
      * Com $bloquear, trava a linha até o fim da transação (SELECT ... FOR UPDATE), para movimentar estoque.
      */
     public function getByProdutoCorTamanho($idProduto, $idCor, $idTamanho, $bloquear = false) {
-        $sql = "SELECT * FROM variacao WHERE id_produto = :id_produto AND id_cor = :id_cor AND id_tamanho = :id_tamanho";
+        $sql = "SELECT * FROM variacao WHERE id_produto = :id_produto AND id_cor = :id_cor AND id_tamanho = :id_tamanho ORDER BY id";
         if ($bloquear) {
             $sql .= " FOR UPDATE";
         }

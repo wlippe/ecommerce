@@ -2,6 +2,17 @@ app-modal-produto {
   display: block;
 }
 
+/* Altura fixa: adicionar imagens ou mudar a grade não muda o tamanho do modal; o conteúdo rola. */
+app-modal-produto .modal-body {
+  height: calc(100vh - 180px);
+}
+
+@media (max-width: 575.98px) {
+  app-modal-produto .modal-body {
+    height: calc(100vh - 145px);
+  }
+}
+
 .grade-tamanhos {
   display: flex;
   flex-wrap: wrap;

@@ -66,6 +66,17 @@ abstract class PersistenciaPadrao implements Persistencia {
     }
 
     /**
+     * Monta a ordenação padrão pelas chaves primárias: "id" ou "id, ...".
+     */
+    private function getOrdemPrimaryKeys() {
+        $nomes = [];
+        foreach ($this->getPrimaryKeysObrigatorias() as $coluna) {
+            $nomes[] = $coluna->getNomeBanco();
+        }
+        return implode(", ", $nomes);
+    }
+
+    /**
      * Retorna a coluna autoIncrement ou null se a tabela não tiver.
      */
     private function getColunaAutoIncrement() {
@@ -263,7 +274,7 @@ abstract class PersistenciaPadrao implements Persistencia {
             throw new Exception("A coluna $coluna não está mapeada na tabela " . $this->getTable() . ".");
         }
 
-        $sql = "SELECT * FROM " . $this->getTable() . " WHERE $coluna = :$coluna";
+        $sql = "SELECT * FROM " . $this->getTable() . " WHERE $coluna = :$coluna ORDER BY " . $this->getOrdemPrimaryKeys() . " LIMIT 1";
         return $this->getModelBySql($sql, [":$coluna" => $valor]);
     }
 
@@ -280,10 +291,10 @@ abstract class PersistenciaPadrao implements Persistencia {
     }
 
     /**
-     * Retorna todos os registros da tabela como modelos, ou null se deu erro no banco.
+     * Retorna todos os registros da tabela como modelos, pela chave primária, ou null se deu erro no banco.
      */
     public function getAllModels() {
-        return $this->getModelsBySql("SELECT * FROM " . $this->getTable());
+        return $this->getModelsBySql("SELECT * FROM " . $this->getTable() . " ORDER BY " . $this->getOrdemPrimaryKeys());
     }
 
     /**
