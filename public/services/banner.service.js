@@ -81,10 +81,15 @@
           background: 'linear-gradient(120deg, ' + dados.corInicial + ' 0%, ' + dados.corFinal + ' 100%)',
           height: dados.altura + 'px'
         },
-        etiqueta: this.estiloTexto(dados, 'Etiqueta', dados.tamanhoEtiqueta + 'px'),
-        titulo: this.estiloTexto(dados, 'Titulo', 'min(' + dados.tamanhoTitulo + 'px, 9vw)'),
-        texto: this.estiloTexto(dados, 'Texto', dados.tamanhoTexto + 'px')
+        etiqueta: this.estiloTexto(dados, 'Etiqueta', this.rem(dados.tamanhoEtiqueta)),
+        titulo: this.estiloTexto(dados, 'Titulo', 'min(' + this.rem(dados.tamanhoTitulo) + ', 9vw)'),
+        texto: this.estiloTexto(dados, 'Texto', this.rem(dados.tamanhoTexto))
       };
+    }
+
+    // Os tamanhos são gravados em px para o texto base de 16px; em rem acompanham o tamanho da fonte do site.
+    rem(px) {
+      return (px / 16) + 'rem';
     }
 
     estiloTexto(dados, campo, tamanho) {

@@ -21,12 +21,12 @@ app-produto-celula {
 }
 
 .produto-nome {
-  font-size: 12.5px;
+  font-size: .7813rem;
   font-weight: 700;
 }
 
 .produto-sku {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: .6563rem;
   margin-top: 3px;
 }

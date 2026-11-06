@@ -8,7 +8,7 @@ app-status {
   gap: 5px;
   padding: 5px 10px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: .6563rem;
   font-weight: 700;
   white-space: nowrap;
 }

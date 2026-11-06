@@ -1,9 +1,38 @@
 (() => {
   'use strict';
 
-  // Dados da loja (nome, localização, logo e cor principal). A view já chega com eles (PHP);
-  // aplicar() troca a cor e a marca na página aberta depois de salvar, sem recarregar.
+  // Dados da loja (nome, localização, logo, cor principal e fonte). A view já chega com eles (PHP);
+  // aplicar() troca a cor, a fonte e a marca na página aberta depois de salvar, sem recarregar.
   const COR_PADRAO = '#e8620f';
+
+  // Mesma lista do ModelLoja::FONTES: as da web vêm do Google Fonts; as padrão já vêm instaladas no computador.
+  const FONTES = [
+    { nome: 'Plus Jakarta Sans', reserva: 'sans-serif', web: true },
+    { nome: 'Inter', reserva: 'sans-serif', web: true },
+    { nome: 'Roboto', reserva: 'sans-serif', web: true },
+    { nome: 'Open Sans', reserva: 'sans-serif', web: true },
+    { nome: 'Montserrat', reserva: 'sans-serif', web: true },
+    { nome: 'Poppins', reserva: 'sans-serif', web: true },
+    { nome: 'Nunito', reserva: 'sans-serif', web: true },
+    { nome: 'Raleway', reserva: 'sans-serif', web: true },
+    { nome: 'DM Sans', reserva: 'sans-serif', web: true },
+    { nome: 'Playfair Display', reserva: 'serif', web: true },
+    { nome: 'Arial', reserva: 'sans-serif', web: false },
+    { nome: 'Helvetica', reserva: 'sans-serif', web: false },
+    { nome: 'Verdana', reserva: 'sans-serif', web: false },
+    { nome: 'Tahoma', reserva: 'sans-serif', web: false },
+    { nome: 'Trebuchet MS', reserva: 'sans-serif', web: false },
+    { nome: 'Georgia', reserva: 'serif', web: false },
+    { nome: 'Times New Roman', reserva: 'serif', web: false },
+    { nome: 'Garamond', reserva: 'serif', web: false },
+    { nome: 'Courier New', reserva: 'monospace', web: false },
+    { nome: 'Comic Sans MS', reserva: 'cursive', web: false }
+  ].map((fonte) => Object.assign(fonte, { grupo: fonte.web ? 'Fontes da web' : 'Fontes padrão' }));
+
+  const FONTE_PADRAO = 'Plus Jakarta Sans';
+
+  // Tamanho base do texto em pixels, a mesma faixa do ModelLoja.
+  const TAMANHO_FONTE = { minimo: 10, maximo: 20, padrao: 16 };
 
   // Modal do produto como é hoje (mesmos padrões do ModelLoja): o que aparece e as frases fixas.
   const MODAL_PADRAO = {
@@ -45,7 +74,11 @@
 
     constructor($document, $window, ApiService, LOJA) {
       this.$window = $window;
+      this.documento = $document[0];
       this.raiz = $document[0].documentElement;
+      this.fontes = FONTES;
+      this.fontePadrao = FONTE_PADRAO;
+      this.tamanhoFonte = TAMANHO_FONTE;
       this.api = ApiService;
       this.marca = LOJA;
       this.corPadrao = COR_PADRAO;
@@ -57,13 +90,15 @@
       return this.api.get('/api/loja');
     }
 
-    // dados: {nome, sigla (vazia = automática), localizacao, corPrincipal, logo (File ou null), removerLogo}.
+    // dados: {nome, sigla (vazia = automática), localizacao, corPrincipal, fonte, tamanhoFonte, logo (File ou null), removerLogo}.
     salvar(dados) {
       const formulario = new FormData();
       formulario.append('nome', dados.nome);
       formulario.append('sigla', dados.sigla || '');
       formulario.append('localizacao', dados.localizacao || '');
       formulario.append('cor_principal', dados.corPrincipal);
+      formulario.append('fonte', dados.fonte);
+      formulario.append('tamanho_fonte', String(dados.tamanhoFonte));
       if (dados.logo) {
         formulario.append('logo', dados.logo);
       } else if (dados.removerLogo) {
@@ -146,6 +181,9 @@
     aplicar(loja) {
       this.raiz.style.setProperty('--orange-d', loja.corPrincipal);
       this.raiz.style.setProperty('--orange-rgb', this.rgb(loja.corPrincipal).join(', '));
+      this.carregarFonte(loja.fonte);
+      this.raiz.style.setProperty('--fonte', this.familia(loja.fonte));
+      this.raiz.style.fontSize = loja.tamanhoFonte + 'px';
       Object.assign(this.marca, {
         nome: loja.nome,
         sigla: loja.sigla,
@@ -155,6 +193,29 @@
         mensagemWhatsapp: loja.mensagemWhatsapp,
         filtros: { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelo: loja.filtroModelo, cor: loja.filtroCor }
       });
+    }
+
+    // Família CSS da fonte (nome + reserva genérica); fonte fora da lista vira a padrão.
+    familia(nome) {
+      const fonte = FONTES.find((item) => item.nome === nome) || FONTES.find((item) => item.nome === FONTE_PADRAO);
+      return '"' + fonte.nome + '", ' + fonte.reserva;
+    }
+
+    // Fontes da web são baixadas do Google Fonts uma vez só (prévia e página depois de salvar); as padrão já existem.
+    carregarFonte(nome) {
+      const fonte = FONTES.find((item) => item.nome === nome);
+      if (!fonte || !fonte.web) {
+        return;
+      }
+      const id = 'fonte-' + fonte.nome.replace(/ /g, '-').toLowerCase();
+      if (this.documento.getElementById(id)) {
+        return;
+      }
+      const link = this.documento.createElement('link');
+      link.id = id;
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=' + fonte.nome.replace(/ /g, '+') + ':wght@400;500;600;700;800&display=swap';
+      this.documento.head.appendChild(link);
     }
 
     // Cor principal em uso na página (a do banco ou a recém-salva), lida da variável do base.css.

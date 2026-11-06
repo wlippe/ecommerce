@@ -58,6 +58,15 @@ app-secao-visual {
   cursor: pointer;
 }
 
+.fonte-preview {
+  margin-top: .75rem;
+  padding: .6rem .8rem;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.4;
+}
+
 .banner-fonte {
   display: flex;
   justify-content: space-between;

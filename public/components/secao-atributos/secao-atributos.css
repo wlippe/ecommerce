@@ -11,7 +11,7 @@ app-secao-atributos {
   border-radius: 10px;
   background: var(--surface);
   color: var(--orange-d);
-  font-size: 15px;
+  font-size: .9375rem;
   transition: .15s;
 }
 
@@ -26,5 +26,5 @@ app-secao-atributos {
   border: 0;
   border-radius: 14px;
   color: var(--orange-ink);
-  font-size: 12px;
+  font-size: .75rem;
 }

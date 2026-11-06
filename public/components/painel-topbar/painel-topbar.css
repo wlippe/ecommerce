@@ -18,7 +18,7 @@ app-painel-topbar {
 
 .breadcrumb-text {
   color: var(--muted);
-  font-size: 12px;
+  font-size: .75rem;
 }
 
 .breadcrumb-text strong {
@@ -33,7 +33,7 @@ app-painel-topbar {
 }
 
 .data-atual {
-  font-size: 12px;
+  font-size: .75rem;
 }
 
 .mobile-menu {

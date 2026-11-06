@@ -29,7 +29,8 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST multipart (nome, sigla?, localizacao, cor_principal, logo? arquivo, remover_logo?): grava a loja; cria o registro se não existe.
+     * POST multipart (nome, sigla?, localizacao, cor_principal, fonte, tamanho_fonte, logo? arquivo, remover_logo?): grava a loja;
+     * cria o registro se não existe. A fonte precisa ser uma das ModelLoja::FONTES.
      * A logo antiga só é apagada depois de gravar; se a gravação falhar, a nova é apagada.
      */
     public function salvar() {
@@ -37,6 +38,8 @@ class ControllerLoja extends ControllerPadrao {
         $sigla = $this->getTexto("sigla");
         $localizacao = $this->getTexto("localizacao");
         $cor = $this->getTexto("cor_principal");
+        $fonte = $this->getTexto("fonte");
+        $tamanhoFonte = $this->getInteiro("tamanho_fonte");
         $removerLogo = $this->getBooleano("remover_logo") === true;
         $arquivos = $this->getRequest()->getArquivos("logo");
 
@@ -45,6 +48,13 @@ class ControllerLoja extends ControllerPadrao {
         $validate->max("sigla", $sigla, ModelLoja::TAMANHO_SIGLA);
         $validate->max("localizacao", $localizacao, ModelLoja::TAMANHO_LOCALIZACAO);
         $validate->required("cor_principal", $cor)->hexadecimal("cor_principal", $cor);
+        $validate->required("fonte", $fonte);
+        if ($fonte !== null && !ModelLoja::isFonteValida($fonte)) {
+            $validate->addError("fonte", "Selecione uma das fontes da lista.");
+        }
+        $validate->required("tamanho_fonte", $tamanhoFonte)
+            ->minValor("tamanho_fonte", $tamanhoFonte, ModelLoja::TAMANHO_FONTE_MINIMO)
+            ->maxValor("tamanho_fonte", $tamanhoFonte, ModelLoja::TAMANHO_FONTE_MAXIMO);
         if (count($arquivos) > 1) {
             $validate->addError("logo", "Envie uma imagem só para a logo.");
         } else if (count($arquivos) === 1) {
@@ -77,6 +87,8 @@ class ControllerLoja extends ControllerPadrao {
         $loja->setSiglaPersonalizada($sigla);
         $loja->setLocalizacao($localizacao);
         $loja->setCorPrincipal(strtolower($cor));
+        $loja->setFonte($fonte);
+        $loja->setTamanhoFonte($tamanhoFonte);
 
         try {
             if ($novo) {

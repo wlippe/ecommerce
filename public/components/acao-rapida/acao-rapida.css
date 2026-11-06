@@ -27,7 +27,7 @@ app-acao-rapida {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
+  font-size: 1.0625rem;
   flex: 0 0 auto;
 }
 
@@ -43,12 +43,12 @@ app-acao-rapida {
 
 .quick-action strong {
   display: block;
-  font-size: 12.5px;
+  font-size: .7813rem;
 }
 
 .quick-action div span {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: .6875rem;
   margin-top: 3px;
 }

@@ -103,6 +103,9 @@
       this.aoEscolherLogo = this.aoEscolherLogo.bind(this);
       this.limites = LIMITES;
       this.fontes = BannerService.fontes;
+      this.opcoesFonte = LojaService.fontes;
+      this.tamanhoFonte = LojaService.tamanhoFonte;
+      this.previewFonte = {};
       this.alturaBanner = BannerService.altura;
       this.textos = TEXTOS;
       this.salvandoBanner = false;
@@ -163,6 +166,8 @@
         sigla: loja.siglaPersonalizada || '',
         localizacao: loja.localizacao || '',
         corPrincipal: loja.corPrincipal || this.lojaService.corPadrao,
+        fonte: loja.fonte || this.lojaService.fontePadrao,
+        tamanhoFonte: loja.tamanhoFonte || this.lojaService.tamanhoFonte.padrao,
         logo: null,
         removerLogo: false
       };
@@ -172,6 +177,7 @@
         this.campoLogo.value = '';
       }
       this.atualizarCor();
+      this.atualizarFonte();
     }
 
     aoEscolherLogo() {
@@ -230,6 +236,23 @@
       return this.lojaService.sigla((this.dadosLoja.nome || '').trim());
     }
 
+    restaurarFonte() {
+      this.dadosLoja = Object.assign({}, this.dadosLoja, {
+        fonte: this.lojaService.fontePadrao,
+        tamanhoFonte: this.lojaService.tamanhoFonte.padrao
+      });
+      this.atualizarFonte();
+    }
+
+    // Só a prévia muda; a página toda troca de fonte depois de salvar.
+    atualizarFonte() {
+      this.lojaService.carregarFonte(this.dadosLoja.fonte);
+      this.previewFonte = {
+        'font-family': this.lojaService.familia(this.dadosLoja.fonte),
+        'font-size': this.dadosLoja.tamanhoFonte + 'px'
+      };
+    }
+
     restaurarCor() {
       this.dadosLoja = Object.assign({}, this.dadosLoja, { corPrincipal: this.lojaService.corPadrao });
       this.atualizarCor();
@@ -259,7 +282,9 @@
         || this.dadosLoja.nome !== (this.loja.nome || '')
         || this.dadosLoja.sigla !== (this.loja.siglaPersonalizada || '')
         || this.dadosLoja.localizacao !== (this.loja.localizacao || '')
-        || this.dadosLoja.corPrincipal !== this.loja.corPrincipal;
+        || this.dadosLoja.corPrincipal !== this.loja.corPrincipal
+        || this.dadosLoja.fonte !== this.loja.fonte
+        || this.dadosLoja.tamanhoFonte !== this.loja.tamanhoFonte;
     }
 
     salvarLoja() {

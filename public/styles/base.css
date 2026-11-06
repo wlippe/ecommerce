@@ -25,6 +25,8 @@
   --rose-d: #b4495c;
   --radius: 20px;
   --shadow: 0 10px 30px rgba(80, 60, 110, .08);
+  /* Fonte do site; as views trocam pela escolhida em Personalizar site (o tamanho base vai no html). */
+  --fonte: "Plus Jakarta Sans", sans-serif;
 }
 
 * {
@@ -34,13 +36,38 @@
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--fonte);
   -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
   outline: 3px solid var(--orange-d);
   outline-offset: 2px;
+}
+
+/* Controle deslizante na cor do site (o Bootstrap usa azul fixo). */
+.form-range::-webkit-slider-thumb {
+  background-color: var(--orange-d);
+}
+
+.form-range::-moz-range-thumb {
+  background-color: var(--orange-d);
+}
+
+.form-range::-webkit-slider-thumb:active {
+  background-color: var(--orange-line);
+}
+
+.form-range::-moz-range-thumb:active {
+  background-color: var(--orange-line);
+}
+
+.form-range:focus::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px #fff, 0 0 0 .25rem rgba(var(--orange-rgb), .25);
+}
+
+.form-range:focus::-moz-range-thumb {
+  box-shadow: 0 0 0 1px #fff, 0 0 0 .25rem rgba(var(--orange-rgb), .25);
 }
 
 [ng-cloak],

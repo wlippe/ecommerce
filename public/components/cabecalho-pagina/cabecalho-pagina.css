@@ -3,7 +3,7 @@ app-cabecalho-pagina {
 }
 
 .cabecalho-pagina h1 {
-  font-size: 28px;
+  font-size: 1.75rem;
   letter-spacing: -.04em;
   font-weight: 800;
   margin: 0;
@@ -12,12 +12,12 @@ app-cabecalho-pagina {
 .cabecalho-pagina .subheading {
   color: var(--muted);
   margin-top: 8px;
-  font-size: 13px;
+  font-size: .8125rem;
 }
 
 @media (max-width: 575.98px) {
   .cabecalho-pagina h1 {
-    font-size: 23px;
+    font-size: 1.4375rem;
   }
 
   .cabecalho-acoes .btn-outline-soft {

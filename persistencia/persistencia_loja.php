@@ -26,6 +26,8 @@ class PersistenciaLoja extends PersistenciaPadrao {
         $this->addColuna("localizacao");
         $this->addColuna("logo");
         $this->addColuna("cor_principal", "corPrincipal")->notNull();
+        $this->addColuna("fonte")->notNull();
+        $this->addColuna("tamanho_fonte", "tamanhoFonte")->notNull();
         $this->addColuna("filtro_busca", "filtroBusca")->notNull();
         $this->addColuna("filtro_tamanho", "filtroTamanho")->notNull();
         $this->addColuna("filtro_modelo", "filtroModelo")->notNull();

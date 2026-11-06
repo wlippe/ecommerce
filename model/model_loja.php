@@ -24,6 +24,38 @@ class ModelLoja implements JsonSerializable {
     const MODAL_AVISO_PADRAO = "Opções desabilitadas estão sem estoque no momento.";
     const MODAL_BOTAO_PADRAO = "Consultar pelo WhatsApp";
 
+    const FONTE_PADRAO = "Plus Jakarta Sans";
+    const TAMANHO_FONTE_PADRAO = 16;
+    const TAMANHO_FONTE_MINIMO = 10;
+    const TAMANHO_FONTE_MAXIMO = 20;
+
+    // Fontes aceitas (nome => família genérica de reserva); a lista da tela (LojaService) é a mesma.
+    const FONTES = [
+        "Plus Jakarta Sans" => "sans-serif",
+        "Inter" => "sans-serif",
+        "Roboto" => "sans-serif",
+        "Open Sans" => "sans-serif",
+        "Montserrat" => "sans-serif",
+        "Poppins" => "sans-serif",
+        "Nunito" => "sans-serif",
+        "Raleway" => "sans-serif",
+        "DM Sans" => "sans-serif",
+        "Playfair Display" => "serif",
+        "Arial" => "sans-serif",
+        "Helvetica" => "sans-serif",
+        "Verdana" => "sans-serif",
+        "Tahoma" => "sans-serif",
+        "Trebuchet MS" => "sans-serif",
+        "Georgia" => "serif",
+        "Times New Roman" => "serif",
+        "Garamond" => "serif",
+        "Courier New" => "monospace",
+        "Comic Sans MS" => "cursive"
+    ];
+
+    // Fontes carregadas do Google Fonts; as demais já vêm instaladas no computador.
+    const FONTES_WEB = ["Plus Jakarta Sans", "Inter", "Roboto", "Open Sans", "Montserrat", "Poppins", "Nunito", "Raleway", "DM Sans", "Playfair Display"];
+
     const TAMANHO_NOME = 40;
     const TAMANHO_SIGLA = 4;
     const TAMANHO_LOCALIZACAO = 60;
@@ -39,6 +71,8 @@ class ModelLoja implements JsonSerializable {
     private $localizacao;
     private $logo;
     private $corPrincipal = self::COR_PADRAO;
+    private $fonte = self::FONTE_PADRAO;
+    private $tamanhoFonte = self::TAMANHO_FONTE_PADRAO;
     private $filtroBusca = 1;
     private $filtroTamanho = 1;
     private $filtroModelo = 0;
@@ -114,6 +148,24 @@ class ModelLoja implements JsonSerializable {
 
     public function setCorPrincipal($corPrincipal) {
         $this->corPrincipal = $corPrincipal;
+        return $this;
+    }
+
+    public function getFonte() {
+        return $this->fonte;
+    }
+
+    public function setFonte($fonte) {
+        $this->fonte = $fonte;
+        return $this;
+    }
+
+    public function getTamanhoFonte() {
+        return $this->tamanhoFonte;
+    }
+
+    public function setTamanhoFonte($tamanhoFonte) {
+        $this->tamanhoFonte = $tamanhoFonte;
         return $this;
     }
 
@@ -355,12 +407,56 @@ class ModelLoja implements JsonSerializable {
     }
 
     /**
-     * Regra CSS que troca a cor principal da página (variáveis do base.css), escrita pela view antes do primeiro desenho.
+     * Indica se a fonte está na lista de fontes aceitas.
+     */
+    public static function isFonteValida($fonte) {
+        return is_string($fonte) && isset(self::FONTES[$fonte]);
+    }
+
+    /**
+     * Fonte da lista; qualquer outro valor volta para a fonte padrão.
+     */
+    public function getFonteSegura() {
+        if (self::isFonteValida($this->fonte)) {
+            return $this->fonte;
+        }
+        return self::FONTE_PADRAO;
+    }
+
+    /**
+     * Tamanho base da fonte em pixels, dentro da faixa aceita; fora dela volta para o padrão.
+     */
+    public function getTamanhoFonteSeguro() {
+        if (is_numeric($this->tamanhoFonte)) {
+            $tamanho = (int) $this->tamanhoFonte;
+            if ($tamanho >= self::TAMANHO_FONTE_MINIMO && $tamanho <= self::TAMANHO_FONTE_MAXIMO) {
+                return $tamanho;
+            }
+        }
+        return self::TAMANHO_FONTE_PADRAO;
+    }
+
+    /**
+     * Endereço do Google Fonts da fonte escolhida, ou null se ela já vem instalada no computador.
+     */
+    public function getUrlFonte() {
+        $fonte = $this->getFonteSegura();
+        if (!in_array($fonte, self::FONTES_WEB, true)) {
+            return null;
+        }
+        return "https://fonts.googleapis.com/css2?family=" . str_replace(" ", "+", $fonte) . ":wght@400;500;600;700;800&display=swap";
+    }
+
+    /**
+     * Regra CSS que troca a cor principal, a fonte e o tamanho base da página (variáveis do base.css), escrita pela view
+     * antes do primeiro desenho. A fonte vem da lista fixa, então o nome entra no CSS sem risco.
      */
     public function getCss() {
         $cor = $this->getCorSegura();
         $rgb = hexdec(substr($cor, 1, 2)) . ", " . hexdec(substr($cor, 3, 2)) . ", " . hexdec(substr($cor, 5, 2));
-        return ":root { --orange-d: " . $cor . "; --orange-rgb: " . $rgb . "; }";
+        $fonte = $this->getFonteSegura();
+        return ":root { --orange-d: " . $cor . "; --orange-rgb: " . $rgb . "; --fonte: \"" . $fonte . "\", " . self::FONTES[$fonte] . "; }"
+            . " html { font-size: " . $this->getTamanhoFonteSeguro() . "px; }";
     }
 
     /**
@@ -391,7 +487,7 @@ class ModelLoja implements JsonSerializable {
     }
 
     /**
-     * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), localizacao, logo (endereço ou null), corPrincipal, filtroBusca, filtroTamanho,
+     * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), localizacao, logo (endereço ou null), corPrincipal, fonte, tamanhoFonte (px), filtroBusca, filtroTamanho,
      * filtroModelo, filtroCor, whatsapp (só dígitos ou null), mensagemWhatsapp, mensagemProduto, modal* (sim/não de cada
      * informação do modal do produto) e modalTexto* (frases fixas do modal)}.
      */
@@ -405,6 +501,8 @@ class ModelLoja implements JsonSerializable {
             "localizacao" => $this->localizacao,
             "logo" => $this->getUrlLogo(),
             "corPrincipal" => $this->getCorSegura(),
+            "fonte" => $this->getFonteSegura(),
+            "tamanhoFonte" => $this->getTamanhoFonteSeguro(),
             "filtroBusca" => $this->isLigado($this->filtroBusca),
             "filtroTamanho" => $this->isLigado($this->filtroTamanho),
             "filtroModelo" => $this->isLigado($this->filtroModelo),

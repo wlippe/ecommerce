@@ -183,6 +183,8 @@ CREATE TABLE loja (
     localizacao VARCHAR(60) NULL,
     logo VARCHAR(40) NULL,
     cor_principal CHAR(7) NOT NULL DEFAULT '#e8620f',
+    fonte VARCHAR(40) NOT NULL DEFAULT 'Plus Jakarta Sans',
+    tamanho_fonte TINYINT NOT NULL DEFAULT 16,
     filtro_busca TINYINT NOT NULL DEFAULT 1,
     filtro_tamanho TINYINT NOT NULL DEFAULT 1,
     filtro_modelo TINYINT NOT NULL DEFAULT 0,
