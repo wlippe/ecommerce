@@ -96,6 +96,39 @@ app-secao-visual {
   cursor: pointer;
 }
 
+/* Canto do selo de oferta: 2 × 2, na mesma disposição da imagem do card. */
+.posicoes-oferta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.posicao-oferta {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: .45rem .6rem;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: border-color .15s, background .15s, color .15s;
+}
+
+.posicao-oferta:hover:not(:disabled) {
+  border-color: var(--orange-d);
+}
+
+.posicao-oferta-ativa {
+  background: var(--orange);
+  border-color: var(--orange-d);
+  color: var(--orange-ink);
+}
+
+.posicao-oferta:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 .fonte-preview {
   margin-top: .75rem;
   padding: .6rem .8rem;

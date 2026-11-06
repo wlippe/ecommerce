@@ -57,6 +57,33 @@
     mensagemProduto: 'Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.'
   };
 
+  // Card do produto no catálogo (mesmos padrões do ModelLoja): ligado só o que o card já mostrava.
+  const CARD_PADRAO = {
+    preco: true,
+    oferta: true,
+    cores: true,
+    tamanhos: true,
+    modelo: false,
+    sku: false,
+    descricao: false,
+    desconto: false,
+    segundaImagem: false,
+    ultimas: false,
+    textoOferta: 'Oferta',
+    posicaoOferta: 'superior-esquerdo'
+  };
+
+  // Campos sim/não do card; no JSON da loja vêm com o prefixo "card" ("preco" vem como "cardPreco").
+  const CAMPOS_CARD = Object.keys(CARD_PADRAO).filter((campo) => typeof CARD_PADRAO[campo] === 'boolean');
+
+  // Cantos da imagem onde o selo de oferta pode ficar (os mesmos do ModelLoja::POSICOES_OFERTA).
+  const POSICOES_OFERTA = [
+    { valor: 'superior-esquerdo', rotulo: 'Superior esquerdo', icone: 'bi-arrow-up-left' },
+    { valor: 'superior-direito', rotulo: 'Superior direito', icone: 'bi-arrow-up-right' },
+    { valor: 'inferior-esquerdo', rotulo: 'Inferior esquerdo', icone: 'bi-arrow-down-left' },
+    { valor: 'inferior-direito', rotulo: 'Inferior direito', icone: 'bi-arrow-down-right' }
+  ];
+
   // Variáveis da mensagem do botão do WhatsApp, trocadas pelos dados do produto consultado.
   const VARIAVEIS_MENSAGEM = [
     { campo: 'produto', variavel: '{produto}', descricao: 'nome do produto' },
@@ -86,6 +113,8 @@
       this.marca = LOJA;
       this.corPadrao = COR_PADRAO;
       this.modalPadrao = MODAL_PADRAO;
+      this.cardPadrao = CARD_PADRAO;
+      this.posicoesOferta = POSICOES_OFERTA;
       this.variaveisMensagem = VARIAVEIS_MENSAGEM;
     }
 
@@ -133,6 +162,54 @@
         modal.mensagemProduto = loja.mensagemProduto;
       }
       return modal;
+    }
+
+    // Configuração do card a partir da loja (API); campo ausente fica com o padrão.
+    card(loja) {
+      const card = Object.assign({}, CARD_PADRAO);
+      CAMPOS_CARD.concat(['textoOferta', 'posicaoOferta']).forEach((campo) => {
+        const valor = (loja || {})['card' + campo.charAt(0).toUpperCase() + campo.slice(1)];
+        if (valor !== undefined && valor !== null) {
+          card[campo] = valor;
+        }
+      });
+      return card;
+    }
+
+    // Configuração do card escrita pela view na meta "loja" (constante LOJA), para o catálogo já abrir certo.
+    cardDaPagina() {
+      const pagina = this.marca.card || {};
+      const card = Object.assign({}, CARD_PADRAO);
+      if (Array.isArray(pagina.ligados)) {
+        CAMPOS_CARD.forEach((campo) => {
+          card[campo] = pagina.ligados.indexOf(campo) > -1;
+        });
+      }
+      if (pagina.textoOferta) {
+        card.textoOferta = pagina.textoOferta;
+      }
+      if (POSICOES_OFERTA.some((posicao) => posicao.valor === pagina.posicaoOferta)) {
+        card.posicaoOferta = pagina.posicaoOferta;
+      }
+      return card;
+    }
+
+    // card: {preco, oferta, ... (booleanos), textoOferta, posicaoOferta}.
+    salvarCard(card) {
+      return this.api.post('/api/loja/card', {
+        preco: card.preco,
+        oferta: card.oferta,
+        cores: card.cores,
+        tamanhos: card.tamanhos,
+        modelo: card.modelo,
+        sku: card.sku,
+        descricao: card.descricao,
+        desconto: card.desconto,
+        segunda_imagem: card.segundaImagem,
+        ultimas: card.ultimas,
+        texto_oferta: card.textoOferta,
+        posicao_oferta: card.posicaoOferta
+      });
     }
 
     // Mensagem do botão do WhatsApp do modal. valores: {produto, cor, tamanho, modelo} (null quando não há).

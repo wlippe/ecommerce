@@ -1,6 +1,11 @@
 (() => {
   'use strict';
 
+  // Estoque total até este valor mostra "Últimas unidades" (o mesmo limite de estoque baixo do painel).
+  const LIMITE_ULTIMAS = 5;
+
+  // <app-produto-card produto tamanhos filtros exibir on-abrir="fn(produto)">: card do produto no catálogo.
+  // exibir: o que o card mostra, o texto e o canto do selo de oferta (LojaService.card); sem ele, o padrão.
   angular
     .module('luci.produto-card', ['luci.core'])
     .component('appProdutoCard', {
@@ -9,6 +14,7 @@
         produto: '<',
         tamanhos: '<',
         filtros: '<',
+        exibir: '<',
         onAbrir: '&'
       },
       controller: 'ProdutoCardController'
@@ -17,16 +23,21 @@
   class ProdutoCardController {
 
     static get $inject() {
-      return ['CatalogoService'];
+      return ['CatalogoService', 'LojaService'];
     }
 
-    constructor(CatalogoService) {
+    constructor(CatalogoService, LojaService) {
       this.catalogoService = CatalogoService;
+      this.lojaService = LojaService;
+      this.opcoes = LojaService.cardPadrao;
       this.opcoesTamanho = [];
     }
 
     $onChanges(mudancas) {
-      if (mudancas.produto || mudancas.tamanhos || mudancas.filtros) {
+      if (mudancas.exibir) {
+        this.opcoes = this.exibir || this.lojaService.cardPadrao;
+      }
+      if (mudancas.produto || mudancas.tamanhos || mudancas.filtros || mudancas.exibir) {
         this.montar();
       }
     }
@@ -41,6 +52,19 @@
       const casam = this.catalogoService.coresCorrespondentes(produto, this.filtros).map((cor) => cor.nome);
 
       this.promo = this.catalogoService.ehPromocao(produto);
+      this.classeOferta = 'badge-offer-' + this.opcoes.posicaoOferta;
+      this.textoSelo = this.opcoes.textoOferta;
+      if (this.promo && this.opcoes.desconto && produto.preco > 0) {
+        const desconto = Math.round((1 - produto.precoPromocional / produto.preco) * 100);
+        if (desconto > 0) {
+          this.textoSelo = this.opcoes.textoOferta + ' −' + desconto + '%';
+        }
+      }
+      this.segundaImagem = null;
+      if (this.opcoes.segundaImagem && produto.imagens && produto.imagens.length > 1) {
+        this.segundaImagem = produto.imagens[1];
+      }
+      this.ultimas = !!this.opcoes.ultimas && produto.estoqueTotal > 0 && produto.estoqueTotal <= LIMITE_ULTIMAS;
 
       this.pontos = produto.cores.slice(0, 5).map((cor) => ({
         nome: cor.nome,

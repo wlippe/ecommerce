@@ -2,7 +2,7 @@
   'use strict';
 
   // <app-secao-visual banner loja tamanhos modelos cores on-salvar-banner="fn(banner)" on-salvar-loja="fn(dados)"
-  // on-salvar-filtros="fn(filtros)" on-salvar-redes="fn(dados)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
+  // on-salvar-filtros="fn(filtros)" on-salvar-redes="fn(dados)" on-salvar-card="fn(card)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
   // personalizar o site: identidade da loja, banner, filtros do catálogo, redes sociais e o modal de detalhes do produto.
   // Cada bloco tem o próprio rascunho (que já é o preview) e o próprio "Salvar".
   const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, sigla: 4, localizacao: 60, mensagem: 200 };
@@ -50,6 +50,28 @@
     imagens: []
   };
   const TAMANHOS_EXEMPLO = ['P', 'M', 'G', 'GG'];
+
+  // Informações do card do catálogo que podem ser ligadas e desligadas (o nome e a imagem sempre aparecem).
+  const INFOS_CARD = [
+    { campo: 'preco', rotulo: 'Preço', icone: 'bi-cash-coin', ajuda: 'Valor do produto' },
+    { campo: 'oferta', rotulo: 'Desconto', icone: 'bi-tags', ajuda: 'Selo e preço antigo riscado' },
+    { campo: 'cores', rotulo: 'Cores', icone: 'bi-palette2', ajuda: 'Bolinhas das cores' },
+    { campo: 'tamanhos', rotulo: 'Tamanhos', icone: 'bi-rulers', ajuda: 'Tamanhos com e sem estoque' },
+    { campo: 'modelo', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Acima do nome' },
+    { campo: 'sku', rotulo: 'SKU', icone: 'bi-upc', ajuda: 'Código abaixo do nome' },
+    { campo: 'descricao', rotulo: 'Descrição', icone: 'bi-text-paragraph', ajuda: 'Duas linhas do texto do cadastro' },
+    { campo: 'desconto', rotulo: 'Oferta', icone: 'bi-percent', ajuda: 'Percentual no selo de oferta' },
+    { campo: 'segundaImagem', rotulo: 'Segunda imagem', icone: 'bi-images', ajuda: 'Troca a foto ao passar o mouse' },
+    { campo: 'ultimas', rotulo: 'Últimas unidades', icone: 'bi-hourglass-split', ajuda: 'Aviso com 5 peças ou menos' }
+  ];
+
+  // Produtos de exemplo da prévia do card: um em oferta com pouco estoque e um com preço normal.
+  const PRODUTOS_CARD_EXEMPLO = [
+    { id: -1, nome: 'Camiseta Exemplo', sku: 'CAM-EXEMPLO', modelo: 'T-shirt', preco: 89.9, precoPromocional: 69.9, estoque: 1,
+      descricao: 'Camiseta de algodão com toque macio e caimento confortável para o dia a dia.' },
+    { id: -2, nome: 'Camiseta Básica', sku: 'CAM-BASICA', modelo: 'Oversized', preco: 59.9, precoPromocional: null, estoque: 8,
+      descricao: 'Modelagem ampla, gola reforçada e malha que não desbota.' }
+  ];
   const CORES_EXEMPLO = [{ nome: 'Preto', hex: '#000000' }, { nome: 'Branco', hex: '#ffffff' }];
 
   const TIPOS_LOGO = ['image/jpeg', 'image/png', 'image/webp'];
@@ -80,6 +102,7 @@
         onSalvarLoja: '&',
         onSalvarFiltros: '&',
         onSalvarRedes: '&',
+        onSalvarCard: '&',
         onSalvarModal: '&',
         onAviso: '&'
       },
@@ -109,12 +132,16 @@
       this.alturaBanner = BannerService.altura;
       this.textos = TEXTOS;
       // Seções expansíveis: todas começam recolhidas.
-      this.secoes = { loja: false, banner: false, filtros: false, redes: false, modal: false };
+      this.secoes = { loja: false, banner: false, filtros: false, redes: false, card: false, modal: false };
       this.salvandoBanner = false;
       this.salvandoLoja = false;
       this.salvandoFiltros = false;
       this.salvandoRedes = false;
       this.salvandoModal = false;
+      this.salvandoCard = false;
+      this.infosCard = INFOS_CARD;
+      this.posicoesOferta = LojaService.posicoesOferta;
+      this.produtosCardPrevia = [];
       this.infosModal = INFOS_MODAL;
       this.frasesModal = FRASES_MODAL;
       this.produtoPrevia = null;
@@ -127,7 +154,9 @@
       this.descartarLoja();
       this.descartarFiltros();
       this.descartarRedes();
+      this.descartarCard();
       this.descartarModal();
+      this.montarPreviaCard();
     }
 
     $onChanges(mudancas) {
@@ -138,6 +167,7 @@
         this.descartarLoja();
         this.descartarFiltros();
         this.descartarRedes();
+        this.descartarCard();
         this.descartarModal();
       }
       if (mudancas.tamanhos || mudancas.modelos || mudancas.cores) {
@@ -146,6 +176,7 @@
           modelos: (this.modelos || []).map((item) => item.nome),
           cores: (this.cores || []).map((item) => ({ nome: item.nome, hex: item.hex }))
         };
+        this.montarPreviaCard();
       }
     }
 
@@ -452,6 +483,84 @@
         tamanho: 'M',
         modelo: PRODUTO_EXEMPLO.modelo
       });
+    }
+
+    // Card do produto no catálogo
+
+    descartarCard() {
+      this.card = this.lojaService.card(this.loja);
+    }
+
+    // Toggles, texto e canto trocam o objeto inteiro para os cards da prévia receberem a mudança ($onChanges).
+    alternarCard(campo) {
+      this.card = Object.assign({}, this.card, { [campo]: !this.card[campo] });
+    }
+
+    atualizarCard() {
+      this.card = Object.assign({}, this.card);
+    }
+
+    escolherPosicaoOferta(posicao) {
+      this.card = Object.assign({}, this.card, { posicaoOferta: posicao });
+    }
+
+    isCardAlterado() {
+      if (!this.loja) {
+        return true;
+      }
+      const salvo = this.lojaService.card(this.loja);
+      return Object.keys(salvo).some((campo) => this.card[campo] !== salvo[campo]);
+    }
+
+    // Produtos de exemplo com as cores e os tamanhos cadastrados (até 3 cores e 4 tamanhos); o último tamanho fica
+    // sem estoque para mostrar o tamanho riscado.
+    montarPreviaCard() {
+      let tamanhos = this.previewOpcoes.tamanhos.slice(0, 4);
+      if (!tamanhos.length) {
+        tamanhos = TAMANHOS_EXEMPLO;
+      }
+      let cores = this.previewOpcoes.cores.slice(0, 3);
+      if (!cores.length) {
+        cores = CORES_EXEMPLO;
+      }
+      this.produtosCardPrevia = PRODUTOS_CARD_EXEMPLO.map((exemplo) => {
+        const comEstoque = tamanhos.filter((tamanho, indice) => tamanhos.length === 1 || indice < tamanhos.length - 1);
+        const porCor = Math.max(1, Math.floor(exemplo.estoque / cores.length));
+        return Object.assign({}, exemplo, {
+          status: 'ativo',
+          imagens: [],
+          tamanhos: tamanhos,
+          estoqueTotal: exemplo.estoque,
+          cores: cores.map((cor) => {
+            const estoque = {};
+            tamanhos.forEach((tamanho) => {
+              estoque[tamanho] = 0;
+            });
+            estoque[comEstoque[0]] = porCor;
+            comEstoque.slice(1).forEach((tamanho) => {
+              estoque[tamanho] = exemplo.estoque > 1 ? 1 : 0;
+            });
+            return { nome: cor.nome, hex: cor.hex, estoque: estoque };
+          })
+        });
+      });
+    }
+
+    salvarCard() {
+      if (this.salvandoCard || !this.isCardAlterado()) {
+        return;
+      }
+      const card = Object.assign({}, this.card, { textoOferta: (this.card.textoOferta || '').trim() });
+      if (!card.textoOferta) {
+        this.onAviso({ tipo: 'erro', texto: 'Preencha o texto do selo de oferta, mesmo que fique desligado.' });
+        return;
+      }
+      this.salvandoCard = true;
+      this.$q.when(this.onSalvarCard({ card: card }))
+        .catch(angular.noop)
+        .finally(() => {
+          this.salvandoCard = false;
+        });
     }
 
     // Modal do produto (a mensagem do botão do WhatsApp fica em Redes sociais)

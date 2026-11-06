@@ -22,6 +22,8 @@
       this.lojaService = LojaService;
       this.config = config;
       this.exibirModal = LojaService.modalPadrao;
+      // O card já vem configurado na página (meta "loja"), para não mudar depois que o catálogo aparece.
+      this.exibirCard = LojaService.cardDaPagina();
 
       this.banner = null;
       this.tamanhos = [];

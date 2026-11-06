@@ -197,6 +197,65 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
+     * POST (preco, oferta, cores, tamanhos, modelo, sku, descricao, desconto, segunda_imagem, ultimas: sim/não;
+     * texto_oferta; posicao_oferta, um dos 4 cantos da imagem): o que o card do produto mostra no catálogo; cria o registro
+     * se não existe.
+     */
+    public function salvarCard() {
+        $validate = new Validate();
+        $cardPreco = $this->getLigado("preco", $validate);
+        $cardOferta = $this->getLigado("oferta", $validate);
+        $cardCores = $this->getLigado("cores", $validate);
+        $cardTamanhos = $this->getLigado("tamanhos", $validate);
+        $cardModelo = $this->getLigado("modelo", $validate);
+        $cardSku = $this->getLigado("sku", $validate);
+        $cardDescricao = $this->getLigado("descricao", $validate);
+        $cardDesconto = $this->getLigado("desconto", $validate);
+        $cardSegundaImagem = $this->getLigado("segunda_imagem", $validate);
+        $cardUltimas = $this->getLigado("ultimas", $validate);
+        $cardTextoOferta = $this->getTexto("texto_oferta");
+        $cardPosicaoOferta = $this->getTexto("posicao_oferta");
+        $validate->required("texto_oferta", $cardTextoOferta)->max("texto_oferta", $cardTextoOferta, ModelLoja::TAMANHO_CARD_OFERTA);
+        if (!ModelLoja::isPosicaoOfertaValida($cardPosicaoOferta)) {
+            $validate->addError("posicao_oferta", "Escolha um dos quatro cantos para o selo de oferta.");
+        }
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaLoja();
+        $loja = $persistencia->getAtual();
+        $novo = $loja === null;
+        if ($novo) {
+            $loja = new ModelLoja();
+        }
+        $loja->setCardPreco($cardPreco);
+        $loja->setCardOferta($cardOferta);
+        $loja->setCardCores($cardCores);
+        $loja->setCardTamanhos($cardTamanhos);
+        $loja->setCardModelo($cardModelo);
+        $loja->setCardSku($cardSku);
+        $loja->setCardDescricao($cardDescricao);
+        $loja->setCardDesconto($cardDesconto);
+        $loja->setCardSegundaImagem($cardSegundaImagem);
+        $loja->setCardUltimas($cardUltimas);
+        $loja->setCardTextoOferta($cardTextoOferta);
+        $loja->setCardPosicaoOferta($cardPosicaoOferta);
+
+        if ($novo) {
+            $gravou = $persistencia->insere($loja) !== null;
+        } else {
+            $gravou = $persistencia->altera($loja);
+        }
+        if (!$gravou) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($loja);
+    }
+
+    /**
      * POST (imagens, preco, oferta, sku, modelo, descricao, cores, tamanhos, etiqueta, aviso, botao: sim/não;
      * texto_etiqueta, texto_oferta, texto_aviso, texto_botao): o que o modal do produto mostra; cria o registro se não existe.
      * A mensagem do botão do WhatsApp fica em salvarRedes.

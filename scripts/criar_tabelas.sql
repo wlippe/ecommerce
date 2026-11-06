@@ -208,5 +208,17 @@ CREATE TABLE loja (
     modal_texto_oferta VARCHAR(20) NOT NULL DEFAULT 'Oferta',
     modal_texto_aviso VARCHAR(120) NOT NULL DEFAULT 'Opções desabilitadas estão sem estoque no momento.',
     modal_texto_botao VARCHAR(40) NOT NULL DEFAULT 'Consultar pelo WhatsApp',
+    card_preco TINYINT NOT NULL DEFAULT 1,
+    card_oferta TINYINT NOT NULL DEFAULT 1,
+    card_cores TINYINT NOT NULL DEFAULT 1,
+    card_tamanhos TINYINT NOT NULL DEFAULT 1,
+    card_modelo TINYINT NOT NULL DEFAULT 0,
+    card_sku TINYINT NOT NULL DEFAULT 0,
+    card_descricao TINYINT NOT NULL DEFAULT 0,
+    card_desconto TINYINT NOT NULL DEFAULT 0,
+    card_segunda_imagem TINYINT NOT NULL DEFAULT 0,
+    card_ultimas TINYINT NOT NULL DEFAULT 0,
+    card_texto_oferta VARCHAR(20) NOT NULL DEFAULT 'Oferta',
+    card_posicao_oferta VARCHAR(20) NOT NULL DEFAULT 'superior-esquerdo',
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;

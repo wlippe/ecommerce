@@ -25,6 +25,25 @@ class ModelLoja implements JsonSerializable {
     const MODAL_OFERTA_PADRAO = "Oferta";
     const MODAL_AVISO_PADRAO = "Opções desabilitadas estão sem estoque no momento.";
     const MODAL_BOTAO_PADRAO = "Consultar pelo WhatsApp";
+    const CARD_OFERTA_PADRAO = "Oferta";
+
+    // Cantos da imagem do card onde o selo de oferta pode ficar.
+    const POSICOES_OFERTA = ["superior-esquerdo", "superior-direito", "inferior-esquerdo", "inferior-direito"];
+    const POSICAO_OFERTA_PADRAO = "superior-esquerdo";
+
+    // Informações do card do catálogo que podem ser ligadas (campo do JSON sem o prefixo "card" => propriedade).
+    const CAMPOS_CARD = [
+        "preco" => "cardPreco",
+        "oferta" => "cardOferta",
+        "cores" => "cardCores",
+        "tamanhos" => "cardTamanhos",
+        "modelo" => "cardModelo",
+        "sku" => "cardSku",
+        "descricao" => "cardDescricao",
+        "desconto" => "cardDesconto",
+        "segundaImagem" => "cardSegundaImagem",
+        "ultimas" => "cardUltimas"
+    ];
 
     const FONTE_PADRAO = "Plus Jakarta Sans";
     const TAMANHO_FONTE_PADRAO = 16;
@@ -67,6 +86,7 @@ class ModelLoja implements JsonSerializable {
     const TAMANHO_MODAL_OFERTA = 20;
     const TAMANHO_MODAL_AVISO = 120;
     const TAMANHO_MODAL_BOTAO = 40;
+    const TAMANHO_CARD_OFERTA = 20;
 
     private $id;
     private $nome = self::NOME_PADRAO;
@@ -99,6 +119,19 @@ class ModelLoja implements JsonSerializable {
     private $modalTextoOferta = self::MODAL_OFERTA_PADRAO;
     private $modalTextoAviso = self::MODAL_AVISO_PADRAO;
     private $modalTextoBotao = self::MODAL_BOTAO_PADRAO;
+    // Card do catálogo: ligado por padrão só o que o card já mostrava (preço, oferta, cores e tamanhos).
+    private $cardPreco = 1;
+    private $cardOferta = 1;
+    private $cardCores = 1;
+    private $cardTamanhos = 1;
+    private $cardModelo = 0;
+    private $cardSku = 0;
+    private $cardDescricao = 0;
+    private $cardDesconto = 0;
+    private $cardSegundaImagem = 0;
+    private $cardUltimas = 0;
+    private $cardTextoOferta = self::CARD_OFERTA_PADRAO;
+    private $cardPosicaoOferta = self::POSICAO_OFERTA_PADRAO;
     private $atualizadoEm;
 
     public function getId() {
@@ -401,6 +434,144 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
+    public function getCardPreco() {
+        return $this->cardPreco;
+    }
+
+    public function setCardPreco($cardPreco) {
+        $this->cardPreco = $cardPreco;
+        return $this;
+    }
+
+    public function getCardOferta() {
+        return $this->cardOferta;
+    }
+
+    public function setCardOferta($cardOferta) {
+        $this->cardOferta = $cardOferta;
+        return $this;
+    }
+
+    public function getCardCores() {
+        return $this->cardCores;
+    }
+
+    public function setCardCores($cardCores) {
+        $this->cardCores = $cardCores;
+        return $this;
+    }
+
+    public function getCardTamanhos() {
+        return $this->cardTamanhos;
+    }
+
+    public function setCardTamanhos($cardTamanhos) {
+        $this->cardTamanhos = $cardTamanhos;
+        return $this;
+    }
+
+    public function getCardModelo() {
+        return $this->cardModelo;
+    }
+
+    public function setCardModelo($cardModelo) {
+        $this->cardModelo = $cardModelo;
+        return $this;
+    }
+
+    public function getCardSku() {
+        return $this->cardSku;
+    }
+
+    public function setCardSku($cardSku) {
+        $this->cardSku = $cardSku;
+        return $this;
+    }
+
+    public function getCardDescricao() {
+        return $this->cardDescricao;
+    }
+
+    public function setCardDescricao($cardDescricao) {
+        $this->cardDescricao = $cardDescricao;
+        return $this;
+    }
+
+    public function getCardDesconto() {
+        return $this->cardDesconto;
+    }
+
+    public function setCardDesconto($cardDesconto) {
+        $this->cardDesconto = $cardDesconto;
+        return $this;
+    }
+
+    public function getCardSegundaImagem() {
+        return $this->cardSegundaImagem;
+    }
+
+    public function setCardSegundaImagem($cardSegundaImagem) {
+        $this->cardSegundaImagem = $cardSegundaImagem;
+        return $this;
+    }
+
+    public function getCardUltimas() {
+        return $this->cardUltimas;
+    }
+
+    public function setCardUltimas($cardUltimas) {
+        $this->cardUltimas = $cardUltimas;
+        return $this;
+    }
+
+    public function getCardTextoOferta() {
+        return $this->cardTextoOferta;
+    }
+
+    public function setCardTextoOferta($cardTextoOferta) {
+        $this->cardTextoOferta = $cardTextoOferta;
+        return $this;
+    }
+
+    public function getCardPosicaoOferta() {
+        return $this->cardPosicaoOferta;
+    }
+
+    public function setCardPosicaoOferta($cardPosicaoOferta) {
+        $this->cardPosicaoOferta = $cardPosicaoOferta;
+        return $this;
+    }
+
+    /**
+     * Indica se a posição é um dos 4 cantos aceitos para o selo de oferta do card.
+     */
+    public static function isPosicaoOfertaValida($posicao) {
+        return is_string($posicao) && in_array($posicao, self::POSICOES_OFERTA, true);
+    }
+
+    /**
+     * Posição do selo de oferta; qualquer outro valor volta para o canto padrão.
+     */
+    public function getPosicaoOfertaSegura() {
+        if (self::isPosicaoOfertaValida($this->cardPosicaoOferta)) {
+            return $this->cardPosicaoOferta;
+        }
+        return self::POSICAO_OFERTA_PADRAO;
+    }
+
+    /**
+     * Informações ligadas no card do catálogo, separadas por vírgula ("preco,oferta"), para a meta "loja" do catálogo.
+     */
+    public function getCardVisivel() {
+        $ligados = [];
+        foreach (self::CAMPOS_CARD as $campo => $propriedade) {
+            if ($this->isLigado($this->$propriedade)) {
+                $ligados[] = $campo;
+            }
+        }
+        return implode(",", $ligados);
+    }
+
     public function getAtualizadoEm() {
         return $this->atualizadoEm;
     }
@@ -534,7 +705,8 @@ class ModelLoja implements JsonSerializable {
     /**
      * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), localizacao, logo (endereço ou null), corPrincipal, fonte, tamanhoFonte (px), filtroBusca, filtroTamanho,
      * filtroModelo, filtroCor, whatsapp (só dígitos ou null), instagram (usuário sem "@" ou null), mensagemWhatsapp, mensagemProduto, modal* (sim/não de cada
-     * informação do modal do produto) e modalTexto* (frases fixas do modal)}.
+     * informação do modal do produto), modalTexto* (frases fixas do modal), card* (sim/não de cada informação do card do
+     * catálogo), cardTextoOferta e cardPosicaoOferta (canto do selo de oferta)}.
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -570,7 +742,19 @@ class ModelLoja implements JsonSerializable {
             "modalTextoEtiqueta" => $this->modalTextoEtiqueta,
             "modalTextoOferta" => $this->modalTextoOferta,
             "modalTextoAviso" => $this->modalTextoAviso,
-            "modalTextoBotao" => $this->modalTextoBotao
+            "modalTextoBotao" => $this->modalTextoBotao,
+            "cardPreco" => $this->isLigado($this->cardPreco),
+            "cardOferta" => $this->isLigado($this->cardOferta),
+            "cardCores" => $this->isLigado($this->cardCores),
+            "cardTamanhos" => $this->isLigado($this->cardTamanhos),
+            "cardModelo" => $this->isLigado($this->cardModelo),
+            "cardSku" => $this->isLigado($this->cardSku),
+            "cardDescricao" => $this->isLigado($this->cardDescricao),
+            "cardDesconto" => $this->isLigado($this->cardDesconto),
+            "cardSegundaImagem" => $this->isLigado($this->cardSegundaImagem),
+            "cardUltimas" => $this->isLigado($this->cardUltimas),
+            "cardTextoOferta" => $this->cardTextoOferta,
+            "cardPosicaoOferta" => $this->getPosicaoOfertaSegura()
         ];
     }
 

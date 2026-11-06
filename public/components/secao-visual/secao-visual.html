@@ -338,6 +338,77 @@
     </div>
   </form>
 
+  <form class="panel mt-4" name="formCard" ng-submit="$ctrl.salvarCard()" novalidate>
+    <div class="panel-body">
+      <div class="banner-barra" ng-class="{ 'mb-0': !$ctrl.secoes.card }">
+        <div class="secao-cabecalho" ng-click="$ctrl.alternarSecao('card')">
+          <h2 class="section-title mb-1">
+            <button type="button" class="secao-alternar" aria-expanded="{{ $ctrl.secoes.card }}" aria-controls="secaoCard">
+              <i class="bi bi-chevron-down secao-seta" ng-class="{ 'secao-seta-aberta': $ctrl.secoes.card }" aria-hidden="true"></i>Card do produto
+            </button>
+          </h2>
+          <div class="section-subtitle">O que aparece em cada produto da vitrine do catálogo. O nome e a imagem sempre aparecem.</div>
+        </div>
+      </div>
+      <div class="secao-conteudo" id="secaoCard" ng-show="$ctrl.secoes.card">
+
+      <div class="banner-grupo-titulo">Informações</div>
+      <div class="row g-3 banner-ajustes">
+        <div class="col-md-6 col-xl-3" ng-repeat="info in $ctrl.infosCard track by info.campo">
+          <div class="banner-grupo filtro-opcao" ng-class="{ 'filtro-opcao-ativa': $ctrl.card[info.campo] }">
+            <div class="form-check form-switch m-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="card{{ info.campo }}"
+                     ng-checked="$ctrl.card[info.campo]" ng-click="$ctrl.alternarCard(info.campo)"
+                     ng-disabled="info.campo === 'desconto' && !$ctrl.card.oferta">
+              <label class="form-check-label" for="card{{ info.campo }}"><i class="bi me-1" ng-class="info.icone"></i>{{ info.rotulo }}</label>
+            </div>
+            <div class="small text-secondary mt-1">{{ info.ajuda }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-grupo-titulo mt-4">Selo de oferta</div>
+      <div class="banner-grupo filtro-opcao" ng-class="{ 'filtro-opcao-ativa': $ctrl.card.oferta }">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <label class="form-label" for="cardTextoOferta">Texto do selo *</label>
+            <input id="cardTextoOferta" class="form-control" maxlength="20" required
+                   ng-model="$ctrl.card.textoOferta" ng-change="$ctrl.atualizarCard()" ng-disabled="!$ctrl.card.oferta">
+            <div class="form-text">{{ ($ctrl.card.textoOferta || '').length }}/20 · Aparece só nos produtos com preço promocional.</div>
+          </div>
+          <div class="col-lg-6">
+            <span class="form-label d-block" id="cardPosicaoRotulo">Canto da imagem</span>
+            <div class="posicoes-oferta" role="radiogroup" aria-labelledby="cardPosicaoRotulo">
+              <button type="button" class="posicao-oferta" ng-repeat="p in $ctrl.posicoesOferta track by p.valor" role="radio"
+                      aria-checked="{{ $ctrl.card.posicaoOferta === p.valor }}" ng-class="{ 'posicao-oferta-ativa': $ctrl.card.posicaoOferta === p.valor }"
+                      ng-click="$ctrl.escolherPosicaoOferta(p.valor)" ng-disabled="!$ctrl.card.oferta">
+                <i class="bi me-1" ng-class="p.icone" aria-hidden="true"></i>{{ p.rotulo }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filtros-preview mt-4">
+        <div class="filtros-preview-rotulo">Prévia no catálogo</div>
+        <div class="row g-3 card-previa">
+          <div class="col-sm-6 col-lg-4 col-xl-3" ng-repeat="p in $ctrl.produtosCardPrevia track by p.id">
+            <app-produto-card produto="p" tamanhos="$ctrl.previewOpcoes.tamanhos" filtros="$ctrl.filtrosPrevia" exibir="$ctrl.card"></app-produto-card>
+          </div>
+        </div>
+        <div class="small text-secondary mt-2">Produtos de exemplo com as opções acima, mesmo antes de salvar. A segunda imagem aparece nos produtos com duas fotos ou mais.</div>
+      </div>
+
+      <div class="banner-acoes">
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarCard()" ng-disabled="!$ctrl.isCardAlterado() || $ctrl.salvandoCard">Cancelar</button>
+        <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isCardAlterado() || $ctrl.salvandoCard">
+          <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoCard ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+      </div>
+    </div>
+  </form>
+
   <form class="panel mt-4" name="formModal" ng-submit="$ctrl.salvarModal()" novalidate>
     <div class="panel-body">
       <div class="banner-barra" ng-class="{ 'mb-0': !$ctrl.secoes.modal }">

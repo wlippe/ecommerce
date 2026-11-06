@@ -51,6 +51,18 @@ class PersistenciaLoja extends PersistenciaPadrao {
         $this->addColuna("modal_texto_oferta", "modalTextoOferta")->notNull();
         $this->addColuna("modal_texto_aviso", "modalTextoAviso")->notNull();
         $this->addColuna("modal_texto_botao", "modalTextoBotao")->notNull();
+        $this->addColuna("card_preco", "cardPreco")->notNull();
+        $this->addColuna("card_oferta", "cardOferta")->notNull();
+        $this->addColuna("card_cores", "cardCores")->notNull();
+        $this->addColuna("card_tamanhos", "cardTamanhos")->notNull();
+        $this->addColuna("card_modelo", "cardModelo")->notNull();
+        $this->addColuna("card_sku", "cardSku")->notNull();
+        $this->addColuna("card_descricao", "cardDescricao")->notNull();
+        $this->addColuna("card_desconto", "cardDesconto")->notNull();
+        $this->addColuna("card_segunda_imagem", "cardSegundaImagem")->notNull();
+        $this->addColuna("card_ultimas", "cardUltimas")->notNull();
+        $this->addColuna("card_texto_oferta", "cardTextoOferta")->notNull();
+        $this->addColuna("card_posicao_oferta", "cardPosicaoOferta")->notNull();
         $this->addColuna("atualizado_em", "atualizadoEm")->somenteLeitura();
     }
 

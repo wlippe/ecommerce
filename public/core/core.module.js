@@ -11,7 +11,7 @@
     '</svg>'
   );
 
-  // Nome, sigla, logo, localização, filtros visíveis, WhatsApp e Instagram da loja, escritos pela view (PHP) na meta "loja".
+  // Nome, sigla, logo, localização, filtros visíveis, card do catálogo, WhatsApp e Instagram da loja, escritos pela view (PHP) na meta "loja".
   // O painel atualiza este objeto ao salvar. Sem a meta, vale o padrão: busca e tamanho visíveis.
   const META_LOJA = document.querySelector('meta[name="loja"]');
 
@@ -21,6 +21,11 @@
     if (typeof dados.filtros === 'string') {
       filtros = dados.filtros.split(',');
     }
+    // Informações ligadas no card do catálogo (LojaService.cardDaPagina converte); sem a meta, as de sempre.
+    let card = ['preco', 'oferta', 'cores', 'tamanhos'];
+    if (typeof dados.card === 'string') {
+      card = dados.card.split(',');
+    }
     return {
       nome: dados.nome || 'Incantum',
       sigla: dados.sigla || 'In.',
@@ -29,6 +34,11 @@
       whatsapp: dados.whatsapp || '',
       instagram: dados.instagram || '',
       mensagemWhatsapp: dados.mensagemWhatsapp || 'Olá! Tenho uma dúvida sobre as camisetas.',
+      card: {
+        ligados: card,
+        textoOferta: dados.cardTextoOferta || 'Oferta',
+        posicaoOferta: dados.cardPosicaoOferta || 'superior-esquerdo'
+      },
       filtros: {
         busca: filtros.indexOf('busca') > -1,
         tamanho: filtros.indexOf('tamanho') > -1,

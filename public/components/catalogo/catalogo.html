@@ -33,7 +33,7 @@
 
     <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4" ng-if="$ctrl.itensPagina.length">
       <div class="col" ng-repeat="produto in $ctrl.itensPagina track by produto.id">
-        <app-produto-card produto="produto" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" on-abrir="$ctrl.abrirProduto(produto)"></app-produto-card>
+        <app-produto-card produto="produto" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" exibir="$ctrl.exibirCard" on-abrir="$ctrl.abrirProduto(produto)"></app-produto-card>
       </div>
     </div>
 

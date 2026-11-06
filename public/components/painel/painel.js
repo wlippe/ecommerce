@@ -256,6 +256,12 @@
       });
     }
 
+    salvarCard(card) {
+      return this.executar(this.lojaService.salvarCard(card), 'Card do produto salvo.').then((loja) => {
+        this.loja = loja;
+      });
+    }
+
     salvarModal(modal) {
       return this.executar(this.lojaService.salvarModal(modal), 'Detalhes do produto salvos.').then((loja) => {
         this.loja = loja;
