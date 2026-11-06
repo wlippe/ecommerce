@@ -7,7 +7,7 @@
       <div class="banner-barra">
         <div>
           <h2 class="section-title mb-1">Identidade da loja</h2>
-          <div class="section-subtitle">Nome, localização e logo do topo, do rodapé e dos títulos; cor dos botões, links e destaques.</div>
+          <div class="section-subtitle">Nome, texto do rodapé e logo do topo, do rodapé e dos títulos; cor dos botões, links e destaques.</div>
         </div>
       </div>
 
@@ -22,12 +22,10 @@
               <div class="col-sm-4">
                 <label class="form-label" for="lojaSigla">Sigla</label>
                 <input id="lojaSigla" class="form-control" maxlength="{{ $ctrl.limites.sigla }}" placeholder="{{ $ctrl.getSiglaAutomatica() }}"
-                       ng-model="$ctrl.dadosLoja.sigla">
-                <div class="form-text">Aparece sem logo. Em branco: {{ $ctrl.getSiglaAutomatica() }}</div>
-              </div>
+                       ng-model="$ctrl.dadosLoja.sigla">              </div>
               <div class="col-12">
-                <label class="form-label" for="lojaLocalizacao">Localização</label>
-                <input id="lojaLocalizacao" class="form-control" maxlength="{{ $ctrl.limites.localizacao }}" placeholder="Ex.: Indaial — SC"
+                <label class="form-label" for="lojaLocalizacao">Texto do rodapé</label>
+                <input id="lojaLocalizacao" class="form-control" maxlength="{{ $ctrl.limites.localizacao }}" placeholder="Ex.: Indaial — SC ou Atendimento de segunda a sexta"
                        ng-model="$ctrl.dadosLoja.localizacao">
               </div>
               <div class="col-12">
