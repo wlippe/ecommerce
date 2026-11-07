@@ -7,7 +7,7 @@ Catálogo público de camisetas (modelagens, cores, tamanhos, estoque) + painel 
 - Back-end: PHP puro, sem frameworks e sem Composer. MVC + camada de persistência própria. PDO + MySQL.
 - Front-end: AngularJS 1.8.3 (componentes `.component`), Bootstrap 5.3.3 + Bootstrap Icons 1.11.3, servidos do próprio site em `public/lib/` (sem CDN; o único recurso externo é o Google Fonts das fontes da web da loja).
 - Servidor: Apache com `.htaccess`. Só arquivos existentes em `public/` e de tipos estáticos (`Ambiente::EXTENSOES_PUBLICAS`: css, js, html, imagens, fontes) são servidos direto; todo o resto (PHP, `scripts/`, `logs/`, `view/`, `CLAUDE.md`...) é reescrito para `index.php`. Também desliga listagem de diretórios e envia `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Content-Security-Policy` (scripts só do próprio site, sem inline e sem eval; externo só o Google Fonts; as views usam `ng-csp="no-unsafe-eval"` e `<head ng-non-bindable>`, para dados da loja escritos no HTML não virarem expressão do Angular) e HSTS em HTTPS (`mod_headers`). Bibliotecas em `public/lib/`, um arquivo minificado por item (`angular.min.js`, `bootstrap.min.css`, `bootstrap.bundle.min.js`, `bootstrap-icons.min.css` com a fonte woff2 embutida em base64, sem `sourceMappingURL`): ao trocar a versão, substitua o arquivo inteiro do mesmo jeito. O site precisa ficar na raiz do domínio (`/public/...` é caminho absoluto). Em desenvolvimento, rode `php -S localhost:8080 index.php`: o `index.php` serve só os arquivos de `public/` e manda o resto para as rotas, como o `.htaccess` (sem o `index.php` no comando, o servidor expõe todos os arquivos). Limite de upload: o `.htaccess` define `upload_max_filesize`/`post_max_size` só com mod_php; com PHP-FPM, configure no `php.ini`.
-- Banco: schema `luciloja`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelagens, cores e o administrador inicial).
+- Banco: schema `luciloja`. Scripts em `scripts/`: `criar_tabelas.sql` (schema e tabelas) e depois `dados_iniciais.sql` (tamanhos, modelagens, cores e o administrador inicial). Mudanças no banco: ver "Alterações no banco".
 - Configuração: `config.php` (`DIR_ROOT`, `TIMEZONE`, `EXIBIR_ERROS`, `DB_*`, `URL_SITE` para os links dos e-mails, `EMAIL_REMETENTE`/`NOME_REMETENTE`, `PROXIES_CONFIAVEIS`) fica fora do git; o modelo versionado é `config.exemplo.php`. `EXIBIR_ERROS = true` só em desenvolvimento.
 
 ## Fluxo de uma requisição
@@ -254,6 +254,8 @@ Upload de imagens: `Upload::validarImagem($arquivo, $validate, $campo)` aceita J
 
 ### Banco de dados
 Schema `luciloja` (utf8mb4, InnoDB), scripts em `scripts/criar_tabelas.sql` e `scripts/dados_iniciais.sql`. Tabelas com nome de uma palavra só (ver "Nomes de uma palavra só"); colunas em snake_case; chave estrangeira `id_<tabela>`.
+
+**Alterações no banco** (regra fixa: aplique sempre, sem esperar pedido): toda mudança de estrutura é aplicada direto no banco local de desenvolvimento com `ALTER TABLE`/`CREATE TABLE` (o Claude pode executar, usando o PDO com as credenciais do `config.php`, pois não há cliente `mysql` instalado). Na mesma alteração, a mudança SEMPRE entra também nos scripts: `criar_tabelas.sql` com a tabela/coluna já no formato final (o script cria o banco do zero) e `dados_iniciais.sql` com os dados padronizados novos (opções, configurações padrão). Banco e scripts nunca ficam diferentes.
 
 | Tabela | Colunas | Model / Persistência | Regras no model |
 |---|---|---|---|
