@@ -2,6 +2,8 @@
   'use strict';
 
   const MENSAGEM_ERRO = 'Não foi possível concluir a operação. Tente novamente.';
+  const PREFIXO_ADMIN = '/admin';
+  const ROTA_LOGIN = '/admin/login';
 
   // Cliente da API PHP: respostas vêm como {data}; o token CSRF é anexado pelo CsrfInterceptor.
   class ApiService {
@@ -38,12 +40,17 @@
         .catch((resposta) => this.tratarFalha(resposta));
     }
 
-    // Sessão expirada (401) volta para o login.
+    // Sessão expirada (401) no painel volta para o login; na loja pública a falha segue para quem chamou (toast).
     tratarFalha(resposta) {
-      if (resposta && resposta.status === 401) {
-        this.$window.location.href = '/admin/login';
+      if (resposta && resposta.status === 401 && this.isAreaAdmin()) {
+        this.$window.location.href = ROTA_LOGIN;
       }
       return this.$q.reject(resposta);
+    }
+
+    isAreaAdmin() {
+      const caminho = this.$window.location.pathname;
+      return caminho === PREFIXO_ADMIN || caminho.indexOf(PREFIXO_ADMIN + '/') === 0;
     }
 
     // Mensagem amigável a partir do erro da API: primeiro erro de campo, senão a mensagem geral.

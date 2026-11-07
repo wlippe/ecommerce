@@ -7,7 +7,7 @@
   const CAMPO_TOKEN = 'token_csrf';
   const METODOS_ESCRITA = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
-  // Token CSRF da sessão: busca uma vez e reaproveita até o servidor recusá-lo.
+  // Token CSRF da sessão: busca só na primeira escrita (navegar não cria sessão) e reaproveita até o servidor recusá-lo.
   class CsrfService {
 
     static get $inject() {
