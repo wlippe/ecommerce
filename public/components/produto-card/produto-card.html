@@ -4,7 +4,7 @@
   <div class="product-image-wrap">
     <img class="product-image" ng-src="{{ $ctrl.produto.imagens[0] }}" alt="{{ $ctrl.produto.nome }}" loading="lazy" img-fallback>
     <img class="product-image product-image-alt" ng-if="$ctrl.segundaImagem" ng-src="{{ $ctrl.segundaImagem }}" alt="" aria-hidden="true" loading="lazy">
-    <span class="badge-offer" ng-class="$ctrl.classeOferta" ng-if="$ctrl.promo && $ctrl.opcoes.desconto">{{ $ctrl.textoSelo }}</span>
+    <span class="badge-offer" ng-class="$ctrl.classeOferta" ng-if="$ctrl.promo && $ctrl.opcoes.desconto && $ctrl.opcoes.selo">{{ $ctrl.textoSelo }}</span>
   </div>
 
   <div class="product-info">

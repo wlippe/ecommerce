@@ -557,6 +557,11 @@
       this.card = this.lojaService.card(this.loja);
     }
 
+    // Volta todas as opções do card ao padrão; só grava ao salvar.
+    restaurarCard() {
+      this.card = Object.assign({}, this.lojaService.cardPadrao);
+    }
+
     // Toggles, texto e canto trocam o objeto inteiro para os cards da prévia receberem a mudança ($onChanges).
     alternarCard(campo) {
       this.card = Object.assign({}, this.card, { [campo]: !this.card[campo] });
@@ -633,6 +638,11 @@
 
     descartarModal() {
       this.modal = this.lojaService.modal(this.loja);
+    }
+
+    // Volta as opções e frases do modal ao padrão; só grava ao salvar. A mensagem do WhatsApp não muda (é de Redes sociais).
+    restaurarModal() {
+      this.modal = Object.assign({}, this.lojaService.modalPadrao);
     }
 
     alternarModal(campo) {

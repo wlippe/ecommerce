@@ -41,6 +41,7 @@ class ModelLoja implements JsonSerializable {
     const CAMPOS_CARD = [
         "preco" => "cardPreco",
         "desconto" => "cardDesconto",
+        "selo" => "cardSelo",
         "cores" => "cardCores",
         "tamanhos" => "cardTamanhos",
         "modelagem" => "cardModelagem",
@@ -131,9 +132,10 @@ class ModelLoja implements JsonSerializable {
     private $modalTextoOferta = self::MODAL_OFERTA_PADRAO;
     private $modalTextoInformativo = self::MODAL_INFORMATIVO_PADRAO;
     private $modalTextoBotao = self::MODAL_BOTAO_PADRAO;
-    // Card do catálogo: ligado por padrão só o que o card já mostrava (preço, desconto, cores e tamanhos).
+    // Card do catálogo: ligado por padrão só o que o card já mostrava (preço, desconto, selo, cores e tamanhos).
     private $cardPreco = 1;
     private $cardDesconto = 1;
+    private $cardSelo = 1;
     private $cardCores = 1;
     private $cardTamanhos = 1;
     private $cardModelagem = 0;
@@ -562,6 +564,15 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
+    public function getCardSelo() {
+        return $this->cardSelo;
+    }
+
+    public function setCardSelo($cardSelo) {
+        $this->cardSelo = $cardSelo;
+        return $this;
+    }
+
     public function getCardCores() {
         return $this->cardCores;
     }
@@ -862,6 +873,7 @@ class ModelLoja implements JsonSerializable {
             "modalTextoBotao" => $this->modalTextoBotao,
             "cardPreco" => $this->isLigado($this->cardPreco),
             "cardDesconto" => $this->isLigado($this->cardDesconto),
+            "cardSelo" => $this->isLigado($this->cardSelo),
             "cardCores" => $this->isLigado($this->cardCores),
             "cardTamanhos" => $this->isLigado($this->cardTamanhos),
             "cardModelagem" => $this->isLigado($this->cardModelagem),
