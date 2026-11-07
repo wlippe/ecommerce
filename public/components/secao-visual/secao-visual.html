@@ -173,7 +173,7 @@
           </h2>
           <div class="section-subtitle">Clique nos textos do banner para editar.</div>
         </div>
-        <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-3" ng-if="$ctrl.secoes.banner">
           <span class="banner-situacao" ng-class="{ 'banner-situacao-oculto': !$ctrl.rascunho.exibir }">
             <i class="bi" ng-class="$ctrl.rascunho.exibir ? 'bi-eye' : 'bi-eye-slash'"></i>
             {{ $ctrl.rascunho.exibir ? 'Visível no catálogo' : 'Oculto no catálogo' }}
@@ -251,11 +251,11 @@
 
       <div class="banner-preview" ng-class="{ 'banner-preview-oculto': !$ctrl.rascunho.exibir }">
         <section class="hero" ng-style="$ctrl.estilos.fundo" banner-ajustado="$ctrl.estilos">
-          <input class="eyebrow banner-campo" maxlength="{{ $ctrl.limites.etiqueta }}" required ng-style="$ctrl.estilos.etiqueta"
-                 aria-label="Etiqueta do banner" placeholder="Etiqueta" ng-model="$ctrl.rascunho.etiqueta">
-          <h1 ng-style="$ctrl.estilos.titulo"><input class="banner-campo" maxlength="{{ $ctrl.limites.titulo }}" required
-                     aria-label="Título do banner" placeholder="Título do banner" ng-model="$ctrl.rascunho.titulo"></h1>
-          <textarea class="banner-campo banner-campo-texto" rows="2" maxlength="{{ $ctrl.limites.texto }}" required ng-style="$ctrl.estilos.texto"
+          <textarea class="eyebrow banner-campo" rows="1" maxlength="{{ $ctrl.limites.etiqueta }}" required ng-style="$ctrl.estilos.etiqueta"
+                    aria-label="Etiqueta do banner" placeholder="Etiqueta" ng-model="$ctrl.rascunho.etiqueta"></textarea>
+          <h1 ng-style="$ctrl.estilos.titulo"><textarea class="banner-campo" rows="1" maxlength="{{ $ctrl.limites.titulo }}" required
+                     aria-label="Título do banner" placeholder="Título do banner" ng-model="$ctrl.rascunho.titulo"></textarea></h1>
+          <textarea class="banner-campo banner-campo-texto" rows="1" maxlength="{{ $ctrl.limites.texto }}" required ng-style="$ctrl.estilos.texto"
                     aria-label="Texto do banner" placeholder="Texto de apoio" ng-model="$ctrl.rascunho.texto"></textarea>
         </section>
       </div>

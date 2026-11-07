@@ -89,10 +89,19 @@
           }
           const computado = $window.getComputedStyle(banner);
           const espacamento = parseFloat(computado.paddingTop) + parseFloat(computado.paddingBottom);
+          const campos = banner.querySelectorAll('textarea');
           let escala = 1;
           banner.style.height = 'auto';
           for (let tentativa = 0; tentativa < 6; tentativa++) {
             banner.style.setProperty('--escala-banner', escala);
+            // Prévia do painel: os campos (rows="1") crescem com o texto, como os parágrafos do catálogo.
+            // Conta em linhas porque o scrollHeight inclui a sobra da fonte em letras grandes.
+            campos.forEach((campo) => {
+              campo.style.height = 'auto';
+              const linha = parseFloat($window.getComputedStyle(campo).lineHeight);
+              const extras = Math.round((campo.scrollHeight - campo.clientHeight) / linha);
+              campo.style.height = (campo.getBoundingClientRect().height + extras * linha) + 'px';
+            });
             const conteudo = banner.offsetHeight - espacamento;
             const disponivel = estilos.altura - espacamento;
             if (conteudo <= disponivel || conteudo <= 0) {
@@ -120,6 +129,12 @@
 
         scope.$watch(atributos.bannerAjustado, agendar);
         elemento.on('input', agendar);
+        // No catálogo o texto é corrido: Enter não cria linha nos campos da prévia.
+        elemento.on('keydown', (evento) => {
+          if (evento.key === 'Enter' && evento.target.tagName === 'TEXTAREA') {
+            evento.preventDefault();
+          }
+        });
         observador.observe(banner);
         if ($window.document.fonts) {
           $window.document.fonts.ready.then(agendar);
