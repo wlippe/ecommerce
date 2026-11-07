@@ -29,6 +29,7 @@ abstract class ControllerPadrao {
 
     private static $usuarioLogado = null;
     private static $usuarioCarregado = false;
+    private static $erroUsuarioLogado = false;
 
     private $request;
     private $response;
@@ -146,11 +147,18 @@ abstract class ControllerPadrao {
         if (!self::$usuarioCarregado) {
             self::$usuarioCarregado = true;
             self::$usuarioLogado = self::carregarUsuarioDaSessao();
-            if (self::$usuarioLogado === null) {
+            if (self::$usuarioLogado === null && !self::$erroUsuarioLogado) {
                 self::$usuarioLogado = self::restaurarUsuarioConectado();
             }
         }
         return self::$usuarioLogado;
+    }
+
+    /**
+     * Indica se getUsuarioLogado devolveu null por erro no banco (e não por falta de login): a sessão e o cookie são mantidos.
+     */
+    public static function isErroUsuarioLogado() {
+        return self::$erroUsuarioLogado;
     }
 
     /**
@@ -223,6 +231,10 @@ abstract class ControllerPadrao {
         }
         $persistencia = new PersistenciaUsuario();
         $usuario = $persistencia->getById($id);
+        if ($usuario === null && $persistencia->isErro()) {
+            self::$erroUsuarioLogado = true;
+            return null;
+        }
         if ($usuario === null || !Criptografia::compararToken($usuario->getAssinaturaSessao(), Sessao::getAssinatura())) {
             Sessao::encerrar();
             return null;
@@ -243,9 +255,15 @@ abstract class ControllerPadrao {
         $persistenciaToken = new PersistenciaToken();
         $token = $persistenciaToken->getValido($tokenPublico, ModelToken::TIPO_CONECTADO);
         $usuario = null;
+        $erro = $persistenciaToken->isErro();
         if ($token !== null) {
             $persistencia = new PersistenciaUsuario();
             $usuario = $persistencia->getById($token->getIdUsuario());
+            $erro = $persistencia->isErro();
+        }
+        if ($usuario === null && $erro) {
+            self::$erroUsuarioLogado = true;
+            return null;
         }
         if ($usuario === null || !$usuario->isAdmin()) {
             Cookie::remover(self::COOKIE_CONECTADO);

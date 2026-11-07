@@ -94,6 +94,10 @@ class ControllerRoute {
 
         if ($route->isAdmin()) {
             $usuario = ControllerPadrao::getUsuarioLogado();
+            if ($usuario === null && ControllerPadrao::isErroUsuarioLogado()) {
+                $this->responderErro(HttpResponse::MENSAGEM_ERRO_INTERNO, HttpStatus::INTERNAL_SERVER_ERROR);
+                return;
+            }
             if ($usuario === null) {
                 $this->processNaoAutorizado($route);
                 return;

@@ -82,6 +82,10 @@ class ControllerEstoque extends ControllerPadrao {
         $produto = $persistenciaProduto->getById($idProduto);
         $cor = $persistenciaCor->getByNome($nomeCor);
         $tamanho = $persistenciaTamanho->getByNome($nomeTamanho);
+        if ($persistenciaProduto->isErro() || $persistenciaCor->isErro() || $persistenciaTamanho->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         if ($produto === null) {
             $validate->addError("id_produto", "Selecione um produto cadastrado.");
         }
@@ -126,6 +130,10 @@ class ControllerEstoque extends ControllerPadrao {
 
         $persistencia = new PersistenciaVariacao();
         $variacao = $persistencia->getById($id);
+        if ($variacao === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         if ($variacao === null) {
             $this->responderNaoEncontrado("Variação não encontrada.");
             return;
@@ -225,6 +233,10 @@ class ControllerEstoque extends ControllerPadrao {
                 $persistenciaEstoque = new PersistenciaEstoque();
                 if ($persistenciaVariacao->altera($variacao) && $persistenciaEstoque->insere($movimentacao) !== null && Conexao::confirmarTransacao()) {
                     return $variacao;
+                }
+                // Outra requisição gravou a mesma combinação depois da conferência do lápis: regra violada, não falha.
+                if ($persistenciaVariacao->isDuplicidade()) {
+                    $validate->addError("cor", "Já existe estoque deste produto na cor " . $cor->getNome() . " e tamanho " . $tamanho->getNome() . ". Ajuste aquela linha.");
                 }
             }
         } catch (Throwable $ex) {

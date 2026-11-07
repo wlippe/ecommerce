@@ -64,6 +64,10 @@ abstract class ControllerAtributo extends ControllerPadrao {
         $model = $this->criarModel();
         if ($id !== null) {
             $model = $persistencia->getById($id);
+            if ($model === null && $persistencia->isErro()) {
+                $this->responderErroInterno();
+                return;
+            }
             if ($model === null) {
                 $this->responderNaoEncontrado();
                 return;
@@ -74,8 +78,12 @@ abstract class ControllerAtributo extends ControllerPadrao {
         $validate->required("nome", $nome)->max("nome", $nome, $this->getTamanhoMaximoNome());
         if ($nome !== null) {
             $existente = $persistencia->getByNome($nome);
+            if ($existente === null && $persistencia->isErro()) {
+                $this->responderErroInterno();
+                return;
+            }
             if ($existente !== null && (int) $existente->getId() !== (int) $id) {
-                $validate->addError("nome", "Já existe " . $this->getRotulo() . " com este nome.");
+                $validate->addError("nome", $this->getMensagemNomeDuplicado());
             }
         }
         $this->preencherModel($model, $validate, $id === null);
@@ -87,7 +95,7 @@ abstract class ControllerAtributo extends ControllerPadrao {
         $model->setNome($nome);
         if ($id === null) {
             if ($persistencia->insere($model) === null) {
-                $this->responderErro("Não foi possível salvar. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
+                $this->responderFalhaAoSalvar($persistencia);
                 return;
             }
             $this->responderCriado($model);
@@ -95,10 +103,27 @@ abstract class ControllerAtributo extends ControllerPadrao {
         }
 
         if (!$persistencia->altera($model)) {
-            $this->responderErro("Não foi possível salvar. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
+            $this->responderFalhaAoSalvar($persistencia);
             return;
         }
         $this->responderSucesso($model);
+    }
+
+    /**
+     * Insert/update recusado: nome gravado por outra requisição depois da conferência vira 422; o resto, 500.
+     */
+    private function responderFalhaAoSalvar($persistencia) {
+        if ($persistencia->isDuplicidade()) {
+            $validate = new Validate();
+            $validate->addError("nome", $this->getMensagemNomeDuplicado());
+            $this->responderErroValidacao($validate);
+            return;
+        }
+        $this->responderErro("Não foi possível salvar. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
+    }
+
+    private function getMensagemNomeDuplicado() {
+        return "Já existe " . $this->getRotulo() . " com este nome.";
     }
 
     /**
@@ -115,6 +140,10 @@ abstract class ControllerAtributo extends ControllerPadrao {
 
         $persistencia = $this->getPersistencia();
         $model = $persistencia->getById($id);
+        if ($model === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         if ($model === null) {
             $this->responderNaoEncontrado();
             return;

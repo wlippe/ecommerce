@@ -21,6 +21,7 @@ class ControllerUsuario extends ControllerPadrao {
     const TAMANHO_NOME = 100;
     const TAMANHO_EMAIL = 150;
     const MENSAGEM_BLOQUEIO = "Muitas tentativas sem sucesso. Aguarde 15 minutos e tente novamente.";
+    const MENSAGEM_EMAIL_DUPLICADO = "Já existe um usuário cadastrado com este e-mail.";
 
     /**
      * GET: dados do usuário logado.
@@ -53,8 +54,15 @@ class ControllerUsuario extends ControllerPadrao {
         }
 
         $persistencia = new PersistenciaUsuario();
-        if ($email !== null && $persistencia->getByEmail($email) !== null) {
-            $validate->addError("email", "Já existe um usuário cadastrado com este e-mail.");
+        if ($email !== null) {
+            $existente = $persistencia->getByEmail($email);
+            if ($existente === null && $persistencia->isErro()) {
+                $this->responderErroInterno();
+                return;
+            }
+            if ($existente !== null) {
+                $validate->addError("email", self::MENSAGEM_EMAIL_DUPLICADO);
+            }
         }
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
@@ -67,6 +75,11 @@ class ControllerUsuario extends ControllerPadrao {
         $usuario->setSenha(Criptografia::gerarHash($senha));
         $usuario->setTipo($tipo);
         if ($persistencia->insere($usuario) === null) {
+            if ($persistencia->isDuplicidade()) {
+                $validate->addError("email", self::MENSAGEM_EMAIL_DUPLICADO);
+                $this->responderErroValidacao($validate);
+                return;
+            }
             $this->responderErro("Não foi possível cadastrar o usuário. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }

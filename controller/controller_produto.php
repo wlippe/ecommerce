@@ -35,6 +35,7 @@ class ControllerProduto extends ControllerPadrao {
     const LIMITE_IMAGENS = 10;
     const NOVA_IMAGEM = "nova";
     const MENSAGEM_ERRO_SALVAR = "Não foi possível salvar o produto. Tente novamente.";
+    const MENSAGEM_SKU_DUPLICADO = "Já existe um produto com este SKU.";
 
     /**
      * GET: todos os produtos com modelagem, variações e imagens.
@@ -55,9 +56,12 @@ class ControllerProduto extends ControllerPadrao {
     public function cadastrar() {
         $validate = new Validate();
         $produto = $this->lerProduto($validate);
-        $produto->setTamanhos($this->lerGrade($validate));
-        $this->aplicarModelagem($produto, $validate);
-        $this->validarRegras($produto, $validate);
+        $tamanhos = $this->lerGrade($validate);
+        if ($tamanhos === null || !$this->aplicarModelagem($produto, $validate) || !$this->validarRegras($produto, $validate)) {
+            $this->responderErroInterno();
+            return;
+        }
+        $produto->setTamanhos($tamanhos);
         $imagens = $this->getRequest()->getArquivos("imagens");
         $this->validarImagens($imagens, $validate);
         if (!$validate->check()) {
@@ -65,7 +69,11 @@ class ControllerProduto extends ControllerPadrao {
             return;
         }
 
-        if (!$this->gravarProdutoComImagens($produto, $imagens)) {
+        if (!$this->gravarProdutoComImagens($produto, $imagens, $validate)) {
+            if (!$validate->check()) {
+                $this->responderErroValidacao($validate);
+                return;
+            }
             $this->responderErro(self::MENSAGEM_ERRO_SALVAR, HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }
@@ -89,20 +97,32 @@ class ControllerProduto extends ControllerPadrao {
         $validate->required("id", $id);
         $produto = $this->lerProduto($validate);
         $produto->setId($id);
-        $produto->setTamanhos($this->lerGrade($validate));
+        $tamanhos = $this->lerGrade($validate);
+        if ($tamanhos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $produto->setTamanhos($tamanhos);
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
             return;
         }
 
         $persistencia = new PersistenciaProduto();
-        if ($persistencia->getById($id) === null) {
+        $atual = $persistencia->getById($id);
+        if ($atual === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
+        if ($atual === null) {
             $this->responderNaoEncontrado("Produto não encontrado.");
             return;
         }
 
-        $this->aplicarModelagem($produto, $validate);
-        $this->validarRegras($produto, $validate);
+        if (!$this->aplicarModelagem($produto, $validate) || !$this->validarRegras($produto, $validate)) {
+            $this->responderErroInterno();
+            return;
+        }
 
         $editarImagens = $this->getBooleano("imagens_editadas") === true;
         $ordem = $this->getListaTexto("ordem_imagens");
@@ -152,6 +172,10 @@ class ControllerProduto extends ControllerPadrao {
 
         $persistencia = new PersistenciaProduto();
         $produto = $persistencia->getById($id);
+        if ($produto === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         if ($produto === null) {
             $this->responderNaoEncontrado("Produto não encontrado.");
             return;
@@ -207,6 +231,7 @@ class ControllerProduto extends ControllerPadrao {
 
     /**
      * Lê tamanhos[] (nomes) e devolve os ModelTamanho da grade, sem repetir; precisa de pelo menos um tamanho cadastrado.
+     * Devolve null se deu erro no banco.
      */
     private function lerGrade($validate) {
         $nomes = $this->getListaTexto("tamanhos");
@@ -218,6 +243,9 @@ class ControllerProduto extends ControllerPadrao {
         $persistencia = new PersistenciaTamanho();
         foreach ($nomes as $nome) {
             $tamanho = $persistencia->getByNome($nome);
+            if ($tamanho === null && $persistencia->isErro()) {
+                return null;
+            }
             if ($tamanho === null) {
                 $validate->addError("tamanhos", "Selecione só tamanhos cadastrados.");
                 return [];
@@ -313,30 +341,37 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Troca o nome da modelagem vindo da tela pelo id; nome vazio deixa sem modelagem.
+     * Troca o nome da modelagem vindo da tela pelo id; nome vazio deixa sem modelagem. Devolve false se deu erro no banco.
      */
     private function aplicarModelagem($produto, $validate) {
         $nomeModelagem = $this->getTexto("modelagem");
         if ($nomeModelagem !== null) {
             $persistencia = new PersistenciaModelagem();
             $modelagem = $persistencia->getByNome($nomeModelagem);
+            if ($modelagem === null && $persistencia->isErro()) {
+                return false;
+            }
             if ($modelagem === null) {
                 $validate->addError("modelagem", "Selecione uma modelagem cadastrada.");
             } else {
                 $produto->setIdModelagem($modelagem->getId());
             }
         }
+        return true;
     }
 
     /**
-     * SKU único e preço promocional menor que o preço normal.
+     * SKU único e preço promocional menor que o preço normal. Devolve false se deu erro no banco.
      */
     private function validarRegras($produto, $validate) {
         if ($produto->getSku() !== null) {
             $persistencia = new PersistenciaProduto();
             $existente = $persistencia->getBySku($produto->getSku());
+            if ($existente === null && $persistencia->isErro()) {
+                return false;
+            }
             if ($existente !== null && (int) $existente->getId() !== (int) $produto->getId()) {
-                $validate->addError("sku", "Já existe um produto com este SKU.");
+                $validate->addError("sku", self::MENSAGEM_SKU_DUPLICADO);
             }
         }
 
@@ -345,6 +380,7 @@ class ControllerProduto extends ControllerPadrao {
         if ($preco !== null && $promocional !== null && (float) $promocional >= (float) $preco) {
             $validate->addError("preco_promocional", "O preço promocional deve ser menor que o preço normal.");
         }
+        return true;
     }
 
     private function validarImagens($imagens, $validate) {
@@ -401,8 +437,9 @@ class ControllerProduto extends ControllerPadrao {
 
     /**
      * Grava produto, grade e imagens numa transação. Se algo falhar, desfaz o banco e apaga os arquivos gravados.
+     * SKU gravado por outra requisição no meio do caminho vai para o Validate.
      */
-    private function gravarProdutoComImagens($produto, $imagens) {
+    private function gravarProdutoComImagens($produto, $imagens, $validate) {
         if (!Conexao::iniciarTransacao()) {
             return false;
         }
@@ -425,6 +462,9 @@ class ControllerProduto extends ControllerPadrao {
             if ($sucesso && Conexao::confirmarTransacao()) {
                 return true;
             }
+            if ($persistenciaProduto->isDuplicidade()) {
+                $validate->addError("sku", self::MENSAGEM_SKU_DUPLICADO);
+            }
         } catch (Throwable $ex) {
             Log::erro("Erro ao cadastrar produto", $ex);
         }
@@ -436,7 +476,7 @@ class ControllerProduto extends ControllerPadrao {
     /**
      * Grava os dados e a grade do produto e, se a galeria foi editada, aplica a nova ordem: atuais mudam de posição, novas são
      * gravadas e as que saíram são apagadas do banco. Os arquivos das que saíram só são apagados depois do commit.
-     * Retorna false se falhar; regra violada (tamanho com estoque fora da grade) vai para o Validate.
+     * Retorna false se falhar; regra violada (tamanho com estoque fora da grade, SKU repetido) vai para o Validate.
      */
     private function gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais, $validate) {
         if (!Conexao::iniciarTransacao()) {
@@ -482,6 +522,9 @@ class ControllerProduto extends ControllerPadrao {
                     Upload::remover($this->getDiretorioImagens(), $nome);
                 }
                 return true;
+            }
+            if ($persistenciaProduto->isDuplicidade()) {
+                $validate->addError("sku", self::MENSAGEM_SKU_DUPLICADO);
             }
         } catch (Throwable $ex) {
             Log::erro("Erro ao alterar produto", $ex);

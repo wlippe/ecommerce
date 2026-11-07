@@ -12,13 +12,23 @@ use PDOException;
  */
 class Query {
 
+    const CODIGO_DUPLICIDADE = 1062;
+
     private $erro = false;
+    private $duplicidade = false;
 
     /**
      * Indica se o último SQL desta instância deu erro: separa "não encontrado" (null sem erro) de falha no banco.
      */
     public function isErro() {
         return $this->erro;
+    }
+
+    /**
+     * Indica se o último SQL desta instância bateu numa chave única (código 1062 do MySQL): regra violada, não falha.
+     */
+    public function isDuplicidade() {
+        return $this->duplicidade;
     }
 
     /**
@@ -92,6 +102,7 @@ class Query {
 
     private function registrarErro($mensagem, $ex) {
         $this->erro = true;
+        $this->duplicidade = is_array($ex->errorInfo) && isset($ex->errorInfo[1]) && (int) $ex->errorInfo[1] === self::CODIGO_DUPLICIDADE;
         Log::erro($mensagem, $ex);
     }
 
@@ -100,6 +111,7 @@ class Query {
      */
     private function execute($sql, $parametros = []) {
         $this->erro = false;
+        $this->duplicidade = false;
         $conexao = Conexao::get();
         $stmt = $conexao->prepare($sql);
         if (is_array($parametros)) {

@@ -82,6 +82,10 @@ class ControllerBanner extends ControllerPadrao {
 
         $persistencia = new PersistenciaBanner();
         $banner = $persistencia->getAtual();
+        if ($banner === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         $novo = $banner === null;
         if ($novo) {
             $banner = new ModelBanner();

@@ -16,6 +16,7 @@ abstract class PersistenciaPadrao implements Persistencia {
 
     private $colunas = [];
     private $erro = false;
+    private $duplicidade = false;
 
     public function __construct() {
         $this->setRelacionamento();
@@ -26,6 +27,13 @@ abstract class PersistenciaPadrao implements Persistencia {
      */
     public function isErro() {
         return $this->erro;
+    }
+
+    /**
+     * Indica se o último insere/altera foi recusado por chave única (ex.: nome ou SKU gravado por outra requisição).
+     */
+    public function isDuplicidade() {
+        return $this->duplicidade;
     }
 
     /**
@@ -185,6 +193,7 @@ abstract class PersistenciaPadrao implements Persistencia {
      * Retorna null se o banco recusar a inserção ou se faltar valor obrigatório (detalhe no Log).
      */
     public function insere($model) {
+        $this->duplicidade = false;
         try {
             return $this->executarInsere($model);
         } catch (Exception $ex) {
@@ -198,6 +207,7 @@ abstract class PersistenciaPadrao implements Persistencia {
      * false se não existe, se o banco recusar ou se faltar valor obrigatório (detalhe no Log).
      */
     public function altera($model) {
+        $this->duplicidade = false;
         try {
             return $this->executarAltera($model);
         } catch (Exception $ex) {
@@ -247,6 +257,7 @@ abstract class PersistenciaPadrao implements Persistencia {
         $sql = "INSERT INTO " . $this->getTable() . " (" . implode(", ", $nomes) . ") VALUES (" . implode(", ", $placeholders) . ")";
         $query = new Query();
         $id = $query->executeInsert($sql, $parametros);
+        $this->duplicidade = $query->isDuplicidade();
         if ($id === null) {
             return null;
         }
@@ -296,6 +307,7 @@ abstract class PersistenciaPadrao implements Persistencia {
         $sql = "UPDATE " . $this->getTable() . " SET " . implode(", ", $expressoes) . " WHERE " . $this->getCondicaoPrimaryKeys();
         $query = new Query();
         $linhas = $query->executeUpdate($sql, $parametros);
+        $this->duplicidade = $query->isDuplicidade();
         return $linhas !== null && $linhas > 0;
     }
 

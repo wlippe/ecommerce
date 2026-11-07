@@ -80,6 +80,10 @@ class ControllerLoja extends ControllerPadrao {
 
         $persistencia = new PersistenciaLoja();
         $loja = $persistencia->getAtual();
+        if ($loja === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         $novo = $loja === null;
         if ($novo) {
             $loja = new ModelLoja();
@@ -143,6 +147,10 @@ class ControllerLoja extends ControllerPadrao {
 
         $persistencia = new PersistenciaLoja();
         $loja = $persistencia->getAtual();
+        if ($loja === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         $novo = $loja === null;
         if ($novo) {
             $loja = new ModelLoja();
@@ -189,6 +197,10 @@ class ControllerLoja extends ControllerPadrao {
 
         $persistencia = new PersistenciaLoja();
         $loja = $persistencia->getAtual();
+        if ($loja === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         $novo = $loja === null;
         if ($novo) {
             $loja = new ModelLoja();
@@ -241,6 +253,10 @@ class ControllerLoja extends ControllerPadrao {
 
         $persistencia = new PersistenciaLoja();
         $loja = $persistencia->getAtual();
+        if ($loja === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         $novo = $loja === null;
         if ($novo) {
             $loja = new ModelLoja();
@@ -304,6 +320,10 @@ class ControllerLoja extends ControllerPadrao {
 
         $persistencia = new PersistenciaLoja();
         $loja = $persistencia->getAtual();
+        if ($loja === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
         $novo = $loja === null;
         if ($novo) {
             $loja = new ModelLoja();
