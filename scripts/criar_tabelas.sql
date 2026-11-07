@@ -221,6 +221,7 @@ CREATE TABLE loja (
     modal_texto_botao VARCHAR(40) NOT NULL DEFAULT 'Consultar pelo WhatsApp',
     card_preco TINYINT NOT NULL DEFAULT 1,
     card_desconto TINYINT NOT NULL DEFAULT 1,
+    card_selo TINYINT NOT NULL DEFAULT 1,
     card_cores TINYINT NOT NULL DEFAULT 1,
     card_tamanhos TINYINT NOT NULL DEFAULT 1,
     card_modelagem TINYINT NOT NULL DEFAULT 0,

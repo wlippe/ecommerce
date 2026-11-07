@@ -61,6 +61,7 @@
   const CARD_PADRAO = {
     preco: true,
     desconto: true,
+    selo: true,
     cores: true,
     tamanhos: true,
     modelagem: false,
@@ -204,6 +205,7 @@
       return this.api.post('/api/loja/card', {
         preco: card.preco,
         desconto: card.desconto,
+        selo: card.selo,
         cores: card.cores,
         tamanhos: card.tamanhos,
         modelagem: card.modelagem,

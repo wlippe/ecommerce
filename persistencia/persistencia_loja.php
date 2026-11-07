@@ -59,6 +59,7 @@ class PersistenciaLoja extends PersistenciaPadrao {
         $this->addColuna("modal_texto_botao", "modalTextoBotao")->notNull();
         $this->addColuna("card_preco", "cardPreco")->notNull();
         $this->addColuna("card_desconto", "cardDesconto")->notNull();
+        $this->addColuna("card_selo", "cardSelo")->notNull();
         $this->addColuna("card_cores", "cardCores")->notNull();
         $this->addColuna("card_tamanhos", "cardTamanhos")->notNull();
         $this->addColuna("card_modelagem", "cardModelagem")->notNull();

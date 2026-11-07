@@ -22,7 +22,7 @@
       filtros = dados.filtros.split(',');
     }
     // Informações ligadas no card do catálogo (LojaService.cardDaPagina converte); sem a meta, as de sempre.
-    let card = ['preco', 'desconto', 'cores', 'tamanhos'];
+    let card = ['preco', 'desconto', 'selo', 'cores', 'tamanhos'];
     if (typeof dados.card === 'string') {
       card = dados.card.split(',');
     }
