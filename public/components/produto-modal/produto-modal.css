@@ -149,6 +149,13 @@ app-produto-modal .modal-header {
   transition-duration: .08s;
 }
 
+/* Mesmo formato do botão do WhatsApp, na cor principal da loja. */
+.btn-carrinho {
+  border-radius: 16px;
+  padding: .95rem;
+  font-weight: 700;
+}
+
 .info-box {
   background: var(--gradient);
   color: var(--orange-ink);

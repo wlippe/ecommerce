@@ -108,6 +108,19 @@ class PersistenciaProduto extends PersistenciaPadrao {
     }
 
     /**
+     * Produtos das variações informadas (itens do carrinho), sem repetir; [] sem ids, null se deu erro.
+     */
+    public function getByVariacoes($idsVariacao) {
+        if (empty($idsVariacao)) {
+            return [];
+        }
+        $parametros = $this->getParametrosIds($idsVariacao);
+        $sql = "SELECT * FROM produto WHERE id IN (SELECT id_produto FROM variacao WHERE id IN ("
+            . implode(", ", array_keys($parametros)) . ")) ORDER BY id";
+        return $this->getModelsBySql($sql, $parametros);
+    }
+
+    /**
      * Retorna só os produtos publicados, para o catálogo público.
      */
     public function getPublicados() {

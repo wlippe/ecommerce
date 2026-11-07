@@ -1,0 +1,60 @@
+<?php
+
+namespace Utils;
+
+/**
+ * Valores em dinheiro como centavos inteiros: converte o decimal do banco ("123.45") sem float e faz as contas em inteiros.
+ * @author Walter Felipe Bachmann
+ * @since 07/11/2026
+ */
+class Dinheiro {
+
+    /**
+     * Converte o decimal do banco ("123.45", "10", "9.9") em centavos inteiros (12345, 1000, 990); null se inválido.
+     * Casas além da segunda são descartadas (o banco guarda DECIMAL(10,2)).
+     */
+    public static function paraCentavos($valor) {
+        if (is_int($valor)) {
+            return $valor * 100;
+        }
+        if (!is_string($valor) || preg_match("/^(-?)(\d+)(?:\.(\d*))?$/", trim($valor), $partes) !== 1) {
+            return null;
+        }
+
+        $fracao = "";
+        if (isset($partes[3])) {
+            $fracao = $partes[3];
+        }
+        $centavos = (int) $partes[2] * 100 + (int) str_pad(substr($fracao, 0, 2), 2, "0");
+        if ($partes[1] === "-") {
+            return -$centavos;
+        }
+        return $centavos;
+    }
+
+    /**
+     * Valor unitário (centavos) vezes a quantidade, em centavos.
+     */
+    public static function multiplicar($centavos, $quantidade) {
+        return (int) $centavos * (int) $quantidade;
+    }
+
+    /**
+     * Soma uma lista de valores em centavos.
+     */
+    public static function somar($valores) {
+        $total = 0;
+        foreach ($valores as $valor) {
+            $total += (int) $valor;
+        }
+        return $total;
+    }
+
+    /**
+     * Centavos em reais para o JSON (12345 vira 123.45), o formato que o filtro brl do front já usa.
+     */
+    public static function paraDecimal($centavos) {
+        return (int) $centavos / 100;
+    }
+
+}

@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  // <app-navbar termo on-buscar="fn(termo)" modo="admin?" voltar-href voltar-texto rotulo>: topo do site com a marca da loja
-  // e a busca do catálogo; no modo admin, o link de volta e o rótulo da área.
+  // <app-navbar termo on-buscar="fn(termo)" carrinho="unidades" sem-busca="true?" modo="admin?" voltar-href voltar-texto rotulo>:
+  // topo do site com a marca da loja, a busca do catálogo e o ícone do carrinho; no modo admin, o link de volta e o rótulo da área.
   angular
     .module('luci.navbar', ['luci.core'])
     .component('appNavbar', {
@@ -10,6 +10,8 @@
       bindings: {
         termo: '<',
         onBuscar: '&',
+        carrinho: '<?',
+        semBusca: '@?',
         modo: '@?',
         voltarHref: '@?',
         voltarTexto: '@?',
@@ -37,6 +39,10 @@
       if (mudancas.modo) {
         this.admin = this.modo === 'admin';
       }
+    }
+
+    mostrarBusca() {
+      return !this.admin && this.loja.filtros.busca && this.semBusca !== 'true';
     }
 
     alterou() {

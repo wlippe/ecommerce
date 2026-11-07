@@ -212,6 +212,19 @@ body {
   transform: none;
 }
 
+/* Botão secundário (painel e loja); o painel.css ajusta o tamanho no painel. */
+.btn-outline-soft {
+  border: 1px solid var(--line);
+  color: #4e4858;
+  background: var(--surface);
+}
+
+.btn-outline-soft:hover {
+  background: var(--orange);
+  border-color: transparent;
+  color: var(--orange-ink);
+}
+
 /* Cor principal do Bootstrap (checkbox, foco dos campos e links) em laranja. */
 :root {
   --bs-primary: var(--orange-d);

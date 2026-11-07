@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  // <app-produto-modal produto tamanhos filtros exibir on-fechar="fn()" on-aviso="fn(texto, tipo)">: detalhe do produto.
+  // <app-produto-modal produto tamanhos filtros exibir adicionando on-fechar="fn()" on-aviso="fn(texto, tipo)"
+  // on-adicionar="fn(idVariacao, quantidade)">: detalhe do produto; adicionando deixa o botão do carrinho em "Adicionando…".
   // exibir: o que o modal mostra e as frases fixas (LojaService.modal); sem ele, o padrão.
   angular
     .module('luci.produto-modal', ['luci.core'])
@@ -12,8 +13,10 @@
         tamanhos: '<',
         filtros: '<',
         exibir: '<',
+        adicionando: '<',
         onFechar: '&',
-        onAviso: '&'
+        onAviso: '&',
+        onAdicionar: '&'
       },
       controller: 'ProdutoModalController'
     });
@@ -124,6 +127,32 @@
         evento.preventDefault();
         this.onAviso({ tipo: 'erro', texto: 'WhatsApp indisponível no momento. Tente novamente mais tarde.' });
       }
+    }
+
+    // Só envia a variação escolhida na tela; se a personalização esconde cor ou tamanho, não há o que escolher e nada é enviado.
+    adicionarAoCarrinho() {
+      if (this.adicionando) {
+        return;
+      }
+      if (!this.opcoes.cores || !this.opcoes.tamanhos) {
+        this.onAviso({ tipo: 'erro', texto: 'Não é possível escolher cor e tamanho por aqui. Fale com a loja pelo WhatsApp.' });
+        return;
+      }
+      const idVariacao = this.idVariacaoSelecionada();
+      if (!idVariacao) {
+        this.onAviso({ tipo: 'erro', texto: 'Escolha a cor e o tamanho para adicionar ao carrinho.' });
+        return;
+      }
+      this.onAdicionar({ idVariacao: idVariacao, quantidade: 1 });
+    }
+
+    idVariacaoSelecionada() {
+      const cor = this.corSelecionada;
+      const tamanho = this.tamanhoSelecionado;
+      if (!cor || !tamanho || !cor.variacoes || this.qtd(tamanho) <= 0) {
+        return null;
+      }
+      return cor.variacoes[tamanho] || null;
     }
 
     atualizar() {

@@ -1,0 +1,194 @@
+<?php
+
+namespace Model;
+
+use JsonSerializable;
+use ReturnTypeWillChange;
+use Utils\Criptografia;
+use Utils\Dinheiro;
+
+/**
+ * Item do carrinho do visitante. chave é o hash SHA-256 do token guardado no cookie do navegador (o token não vai ao banco).
+ * variacao é relacionamento (com produto, cor e tamanho) carregado por PersistenciaCarrinho::carregarRelacionamentos.
+ * @author Walter Felipe Bachmann
+ * @since 07/11/2026
+ */
+class ModelCarrinho implements JsonSerializable {
+
+    const MINUTOS_COOKIE = 43200;
+    const BYTES_TOKEN = 32;
+    const LIMITE_ITENS = 30;
+
+    private $id;
+    private $chave;
+    private $idVariacao;
+    private $quantidade = 1;
+    private $criadoEm;
+    private $atualizadoEm;
+
+    // Relacionamento: não é coluna, a persistência não grava.
+    private $variacao = null;
+
+    public function getId() {
+        return $this->id;
+    }
+
+    public function setId($id) {
+        $this->id = $id;
+        return $this;
+    }
+
+    public function getChave() {
+        return $this->chave;
+    }
+
+    public function setChave($chave) {
+        $this->chave = $chave;
+        return $this;
+    }
+
+    public function getIdVariacao() {
+        return $this->idVariacao;
+    }
+
+    public function setIdVariacao($idVariacao) {
+        $this->idVariacao = $idVariacao;
+        return $this;
+    }
+
+    public function getQuantidade() {
+        return $this->quantidade;
+    }
+
+    public function setQuantidade($quantidade) {
+        $this->quantidade = $quantidade;
+        return $this;
+    }
+
+    public function getCriadoEm() {
+        return $this->criadoEm;
+    }
+
+    public function setCriadoEm($criadoEm) {
+        $this->criadoEm = $criadoEm;
+        return $this;
+    }
+
+    public function getAtualizadoEm() {
+        return $this->atualizadoEm;
+    }
+
+    public function setAtualizadoEm($atualizadoEm) {
+        $this->atualizadoEm = $atualizadoEm;
+        return $this;
+    }
+
+    public function getVariacao() {
+        return $this->variacao;
+    }
+
+    public function setVariacao($variacao) {
+        $this->variacao = $variacao;
+        return $this;
+    }
+
+    /**
+     * Token do cookie no formato esperado (só hexadecimal, tamanho exato); o resto vira carrinho vazio.
+     */
+    public static function isTokenValido($token) {
+        $tamanho = self::BYTES_TOKEN * 2;
+        return is_string($token) && preg_match("/^[0-9a-f]{" . $tamanho . "}$/", $token) === 1;
+    }
+
+    public static function gerarToken() {
+        return Criptografia::gerarToken(self::BYTES_TOKEN);
+    }
+
+    /**
+     * Chave gravada no banco a partir do token do cookie.
+     */
+    public static function getChavePorToken($token) {
+        return Criptografia::hashToken($token);
+    }
+
+    public function getProduto() {
+        if ($this->variacao === null) {
+            return null;
+        }
+        return $this->variacao->getProduto();
+    }
+
+    /**
+     * Unidades que podem ser compradas agora: o estoque da variação, ou 0 se o produto não está publicado.
+     */
+    public function getEstoqueDisponivel() {
+        $produto = $this->getProduto();
+        if ($produto === null || !$produto->isPublicado()) {
+            return 0;
+        }
+        return (int) $this->variacao->getQuantidade();
+    }
+
+    /**
+     * O item pode ser comprado na quantidade escolhida (produto publicado e estoque suficiente).
+     */
+    public function isDisponivel() {
+        return (int) $this->quantidade >= 1 && (int) $this->quantidade <= $this->getEstoqueDisponivel();
+    }
+
+    /**
+     * Preço unitário em centavos, sempre do produto (promocional se houver); 0 sem produto carregado.
+     */
+    public function getPrecoCentavos() {
+        $produto = $this->getProduto();
+        if ($produto === null) {
+            return 0;
+        }
+        return (int) $produto->getPrecoEfetivoCentavos();
+    }
+
+    public function getSubtotalCentavos() {
+        return Dinheiro::multiplicar($this->getPrecoCentavos(), $this->quantidade);
+    }
+
+    /**
+     * Formato da API (tela do carrinho): {idVariacao, idProduto, nome, capa, cor: {id, nome, hex}, tamanho, quantidade, preco,
+     * subtotal, estoque, disponivel}. Preço e subtotal em reais, calculados aqui; estoque é o máximo que pode ser comprado.
+     */
+    #[ReturnTypeWillChange]
+    public function jsonSerialize() {
+        $produto = $this->getProduto();
+        $idProduto = null;
+        $nome = null;
+        $capa = null;
+        if ($produto !== null) {
+            $idProduto = (int) $produto->getId();
+            $nome = $produto->getNome();
+            $capa = $produto->getUrlCapa();
+        }
+
+        $cor = null;
+        $tamanho = null;
+        if ($this->variacao !== null) {
+            $cor = $this->variacao->getCor();
+        }
+        if ($this->variacao !== null && $this->variacao->getTamanho() !== null) {
+            $tamanho = $this->variacao->getTamanho()->getNome();
+        }
+
+        return [
+            "idVariacao" => (int) $this->idVariacao,
+            "idProduto" => $idProduto,
+            "nome" => $nome,
+            "capa" => $capa,
+            "cor" => $cor,
+            "tamanho" => $tamanho,
+            "quantidade" => (int) $this->quantidade,
+            "preco" => Dinheiro::paraDecimal($this->getPrecoCentavos()),
+            "subtotal" => Dinheiro::paraDecimal($this->getSubtotalCentavos()),
+            "estoque" => $this->getEstoqueDisponivel(),
+            "disponivel" => $this->isDisponivel()
+        ];
+    }
+
+}

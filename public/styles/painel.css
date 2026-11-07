@@ -30,20 +30,12 @@ a {
   transform: translateY(-1px);
 }
 
+/* Cores no base.css; aqui só o tamanho do painel. */
 .btn-outline-soft {
-  border: 1px solid var(--line);
-  color: #4e4858;
-  background: var(--surface);
   border-radius: 12px;
   padding: 9px 14px;
   font-size: .7813rem;
   font-weight: 600;
-}
-
-.btn-outline-soft:hover {
-  background: var(--orange);
-  border-color: transparent;
-  color: var(--orange-ink);
 }
 
 .icon-btn {

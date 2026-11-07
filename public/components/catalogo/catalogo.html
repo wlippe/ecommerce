@@ -1,4 +1,4 @@
-<app-navbar termo="$ctrl.filtros.termo" on-buscar="$ctrl.buscar(termo)"></app-navbar>
+<app-navbar termo="$ctrl.filtros.termo" on-buscar="$ctrl.buscar(termo)" carrinho="$ctrl.quantidadeCarrinho"></app-navbar>
 
 <main class="container">
   <app-hero ng-if="$ctrl.banner && $ctrl.banner.exibir" banner="$ctrl.banner"></app-hero>
@@ -52,4 +52,5 @@
 <app-toast notificacao="$ctrl.notificacao" elevado="true"></app-toast>
 
 <app-produto-modal produto="$ctrl.produtoAtivo" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" exibir="$ctrl.exibirModal" on-fechar="$ctrl.fecharProduto()"
+                   adicionando="$ctrl.adicionando" on-adicionar="$ctrl.adicionarAoCarrinho(idVariacao, quantidade)"
                    on-aviso="$ctrl.avisar(texto, tipo)"></app-produto-modal>

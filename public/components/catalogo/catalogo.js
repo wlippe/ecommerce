@@ -11,13 +11,15 @@
   class CatalogoController {
 
     static get $inject() {
-      return ['$element', '$q', 'CatalogoService', 'BannerService', 'LojaService', 'CATALOGO_CONFIG', 'LOJA'];
+      return ['$element', '$q', 'ApiService', 'CatalogoService', 'CarrinhoService', 'BannerService', 'LojaService', 'CATALOGO_CONFIG', 'LOJA'];
     }
 
-    constructor($element, $q, CatalogoService, BannerService, LojaService, config, LOJA) {
+    constructor($element, $q, ApiService, CatalogoService, CarrinhoService, BannerService, LojaService, config, LOJA) {
       this.$element = $element;
       this.$q = $q;
+      this.api = ApiService;
       this.catalogoService = CatalogoService;
+      this.carrinhoService = CarrinhoService;
       this.bannerService = BannerService;
       this.lojaService = LojaService;
       this.config = config;
@@ -44,6 +46,8 @@
       this.sugestoes = [];
       this.produtoAtivo = null;
       this.notificacao = null;
+      this.quantidadeCarrinho = 0;
+      this.adicionando = false;
     }
 
     $onInit() {
@@ -55,6 +59,11 @@
       // Sem a configuração (erro), o modal do produto fica no padrão.
       this.lojaService.obter().then((loja) => {
         this.exibirModal = this.lojaService.modal(loja);
+      }).catch(angular.noop);
+
+      // Contagem do ícone do carrinho; sem cookie o servidor só devolve a lista vazia.
+      this.carrinhoService.listar().then((itens) => {
+        this.quantidadeCarrinho = this.carrinhoService.contar(itens);
       }).catch(angular.noop);
 
       this.$q.all([this.catalogoService.listar(), this.catalogoService.tamanhos()])
@@ -158,6 +167,23 @@
 
     fecharProduto() {
       this.produtoAtivo = null;
+    }
+
+    // Quantidade acima do estoque ou produto indisponível voltam como 422 e a mensagem do servidor vai para o toast.
+    adicionarAoCarrinho(idVariacao, quantidade) {
+      if (this.adicionando) {
+        return;
+      }
+      this.adicionando = true;
+      this.carrinhoService.adicionar(idVariacao, quantidade)
+        .then((itens) => {
+          this.quantidadeCarrinho = this.carrinhoService.contar(itens);
+          this.avisar('Produto adicionado ao carrinho.', 'sucesso');
+        })
+        .catch((resposta) => this.avisar(this.api.mensagemErro(resposta), 'erro'))
+        .finally(() => {
+          this.adicionando = false;
+        });
     }
 
   }

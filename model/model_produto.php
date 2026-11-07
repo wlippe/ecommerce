@@ -4,6 +4,7 @@ namespace Model;
 
 use JsonSerializable;
 use ReturnTypeWillChange;
+use Utils\Dinheiro;
 
 /**
  * Produto da vitrine: dados básicos e preços. Imagens, variações e grade de tamanhos ficam em tabelas próprias e são
@@ -218,6 +219,16 @@ class ModelProduto implements JsonSerializable {
     }
 
     /**
+     * Preço cobrado em centavos inteiros, lido do decimal do banco sem passar por float (contas do carrinho).
+     */
+    public function getPrecoEfetivoCentavos() {
+        if ($this->isPromocao()) {
+            return Dinheiro::paraCentavos($this->precoPromocional);
+        }
+        return Dinheiro::paraCentavos($this->preco);
+    }
+
+    /**
      * Soma das quantidades de todas as variações.
      */
     public function getEstoqueTotal() {
@@ -254,7 +265,8 @@ class ModelProduto implements JsonSerializable {
 
     /**
      * Formato único da API, usado pelo painel e pelo catálogo.
-     * cores traz o estoque por tamanho de cada cor: [{nome, hex, estoque: {"P": 3}}]; tamanhos é a grade (["P", "M"]).
+     * cores traz, por tamanho de cada cor, o estoque e o id da variação (usado pelo carrinho):
+     * [{nome, hex, estoque: {"P": 3}, variacoes: {"P": 12}}]; tamanhos é a grade (["P", "M"]).
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -292,7 +304,7 @@ class ModelProduto implements JsonSerializable {
     }
 
     /**
-     * Agrupa as variações por cor para o JSON: cada cor com o mapa tamanho => quantidade.
+     * Agrupa as variações por cor para o JSON: cada cor com os mapas tamanho => quantidade e tamanho => id da variação.
      */
     private function getCoresComEstoque() {
         $cores = [];
@@ -307,15 +319,18 @@ class ModelProduto implements JsonSerializable {
                 $cores[$chave] = [
                     "nome" => $cor->getNome(),
                     "hex" => $cor->getHex(),
-                    "estoque" => []
+                    "estoque" => [],
+                    "variacoes" => []
                 ];
             }
             $cores[$chave]["estoque"][$tamanho->getNome()] = (int) $variacao->getQuantidade();
+            $cores[$chave]["variacoes"][$tamanho->getNome()] = (int) $variacao->getId();
         }
 
         $lista = [];
         foreach ($cores as $cor) {
             $cor["estoque"] = (object) $cor["estoque"];
+            $cor["variacoes"] = (object) $cor["variacoes"];
             $lista[] = $cor;
         }
         return $lista;

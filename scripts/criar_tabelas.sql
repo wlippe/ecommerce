@@ -110,6 +110,21 @@ CREATE TABLE estoque (
     CONSTRAINT ck_estoque_tipo CHECK (tipo IN (1, 2, 3))
 ) ENGINE=InnoDB;
 
+-- Carrinho do visitante: uma linha por item. chave é o hash SHA-256 do token do cookie LUCICARRINHO (o token só fica
+-- no navegador); a chave única (chave, id_variacao) também serve de índice da chave
+
+CREATE TABLE carrinho (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    chave CHAR(64) NOT NULL,
+    id_variacao INT NOT NULL,
+    quantidade INT UNSIGNED NOT NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_carrinho UNIQUE (chave, id_variacao),
+    CONSTRAINT fk_carrinho_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE CASCADE,
+    CONSTRAINT ck_carrinho_quantidade CHECK (quantidade >= 1)
+) ENGINE=InnoDB;
+
 -- Histórico de logins no painel (sucessos e falhas). Falhas repetidas bloqueiam por 15 minutos
 
 CREATE TABLE login (

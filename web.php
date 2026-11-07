@@ -11,6 +11,7 @@ $rotas = new Controller\ControllerRoute();
 
 // Telas
 $rotas->view("/", "view/view_catalogo.php");
+$rotas->view("/carrinho", "view/view_carrinho.php");
 $rotas->view("/admin/login", "view/view_login.php");
 $rotas->view("/admin/dashboard", "view/view_dashboard.php")->admin();
 
@@ -27,6 +28,12 @@ $rotas->post("/admin/redefinir-senha", "Controller\ControllerSenha", "redefinir"
 
 // Vitrine pública
 $rotas->get("/api/catalogo/produtos", "Controller\ControllerHome", "produtos");
+
+// Carrinho do visitante (cookie LUCICARRINHO, sem login); o cookie só nasce na primeira inclusão
+$rotas->get("/api/carrinho", "Controller\ControllerCarrinho", "listar");
+$rotas->post("/api/carrinho/adicionar", "Controller\ControllerCarrinho", "adicionar");
+$rotas->post("/api/carrinho/alterar", "Controller\ControllerCarrinho", "alterar");
+$rotas->post("/api/carrinho/remover", "Controller\ControllerCarrinho", "remover");
 
 // Banner da vitrine: leitura pública, edição só do administrador
 $rotas->get("/api/banner", "Controller\ControllerBanner", "obter");

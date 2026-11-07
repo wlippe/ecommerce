@@ -1,0 +1,48 @@
+<?php $persistenciaLoja = new \Persistencia\PersistenciaLoja(); $loja = $persistenciaLoja->getAtualOuPadrao(); ?>
+<!doctype html>
+<html lang="pt-BR" ng-app="luci.app.carrinho" ng-csp="no-unsafe-eval">
+<head ng-non-bindable>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="loja" data-nome="<?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?>" data-sigla="<?php echo htmlspecialchars($loja->getSigla(), ENT_QUOTES, "UTF-8"); ?>" data-logo="<?php echo htmlspecialchars((string) $loja->getUrlLogo(), ENT_QUOTES, "UTF-8"); ?>" data-texto-rodape="<?php echo htmlspecialchars((string) $loja->getTextoRodape(), ENT_QUOTES, "UTF-8"); ?>" data-filtros="<?php echo htmlspecialchars($loja->getFiltrosVisiveis(), ENT_QUOTES, "UTF-8"); ?>" data-whatsapp="<?php echo htmlspecialchars((string) $loja->getWhatsapp(), ENT_QUOTES, "UTF-8"); ?>" data-instagram="<?php echo htmlspecialchars((string) $loja->getInstagram(), ENT_QUOTES, "UTF-8"); ?>" data-card="<?php echo htmlspecialchars($loja->getCardVisivel(), ENT_QUOTES, "UTF-8"); ?>" data-card-texto-oferta="<?php echo htmlspecialchars((string) $loja->getCardTextoOferta(), ENT_QUOTES, "UTF-8"); ?>" data-card-posicao-oferta="<?php echo htmlspecialchars($loja->getPosicaoOfertaSegura(), ENT_QUOTES, "UTF-8"); ?>" data-mensagem-flutuante="<?php echo htmlspecialchars($loja->getMensagemFlutuante(), ENT_QUOTES, "UTF-8"); ?>">
+  <meta name="description" content="Carrinho de compras: itens escolhidos, quantidades e total.">
+  <title>Carrinho · <?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?></title>
+  <link rel="icon" href="<?php echo htmlspecialchars($loja->getUrlFavicon(), ENT_QUOTES, "UTF-8"); ?>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <?php if ($loja->getUrlFonte() !== null) { ?><link href="<?php echo htmlspecialchars($loja->getUrlFonte(), ENT_QUOTES, "UTF-8"); ?>" rel="stylesheet"><?php } ?>
+  <link rel="stylesheet" href="/public/lib/bootstrap.min.css">
+  <link rel="stylesheet" href="/public/lib/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="/public/styles/base.css">
+  <style><?php echo $loja->getCss(); ?></style>
+  <link rel="stylesheet" href="/public/components/navbar/navbar.css">
+  <link rel="stylesheet" href="/public/components/footer/footer.css">
+  <link rel="stylesheet" href="/public/components/toast/toast.css">
+  <link rel="stylesheet" href="/public/components/modal/modal.css">
+  <link rel="stylesheet" href="/public/components/modal-confirm/modal-confirm.css">
+  <link rel="stylesheet" href="/public/components/carrinho/carrinho.css">
+</head>
+<body>
+
+  <app-carrinho></app-carrinho>
+
+  <script src="/public/lib/angular.min.js"></script>
+  <script src="/public/lib/bootstrap.bundle.min.js"></script>
+
+  <script src="/public/core/core.module.js"></script>
+  <script src="/public/core/csrf.service.js"></script>
+  <script src="/public/core/api.service.js"></script>
+  <script src="/public/services/carrinho.service.js"></script>
+
+  <script src="/public/components/navbar/navbar.js"></script>
+  <script src="/public/components/footer/footer.js"></script>
+  <script src="/public/components/toast/toast.js"></script>
+  <script src="/public/components/modal/modal.js"></script>
+  <script src="/public/components/modal-confirm/modal-confirm.js"></script>
+  <script src="/public/components/carrinho/carrinho.js"></script>
+
+  <script src="/public/app/carrinho.app.js"></script>
+</body>
+</html>

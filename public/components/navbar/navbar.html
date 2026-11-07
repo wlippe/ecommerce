@@ -6,11 +6,17 @@
       <span class="brand-name">{{ $ctrl.loja.nome }}</span>
     </a>
 
-    <form class="campo-busca ms-auto" role="search" ng-if="!$ctrl.admin && $ctrl.loja.filtros.busca" ng-submit="$ctrl.alterou()">
+    <form class="campo-busca ms-auto" role="search" ng-if="$ctrl.mostrarBusca()" ng-submit="$ctrl.alterou()">
       <i class="bi bi-search" aria-hidden="true"></i>
       <input type="search" class="form-control campo-busca-input" placeholder="Pesquisar" aria-label="Buscar camisetas"
              ng-model="$ctrl.valor" ng-change="$ctrl.alterou()" ng-model-options="{ debounce: 250 }">
     </form>
+
+    <a class="carrinho-link" ng-class="{ 'ms-auto': !$ctrl.mostrarBusca() }" href="/carrinho" ng-if="!$ctrl.admin" title="Carrinho"
+       aria-label="Carrinho: {{ $ctrl.carrinho || 0 }} {{ $ctrl.carrinho === 1 ? 'item' : 'itens' }}">
+      <i class="bi bi-bag" aria-hidden="true"></i>
+      <span class="carrinho-contagem" ng-if="$ctrl.carrinho > 0" aria-hidden="true">{{ $ctrl.carrinho > 99 ? '99+' : $ctrl.carrinho }}</span>
+    </a>
 
     <a class="back-link" ng-href="{{ $ctrl.voltarHref || '/' }}" ng-if="$ctrl.admin">
       <i class="bi bi-arrow-left"></i>
