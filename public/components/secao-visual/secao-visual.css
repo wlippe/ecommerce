@@ -221,15 +221,39 @@ app-secao-visual .panel-body {
 /* O painel.css muda o .eyebrow; no preview ele fica igual ao da vitrine. */
 .banner-preview .eyebrow {
   letter-spacing: .14em;
-  margin-bottom: 0;
+  margin-bottom: calc(-.1rem - 1px);
 }
 
-/* Campos com a mesma tipografia do banner; a borda tracejada mostra o que é editável. */
+/* Até o lg, o banner do catálogo tem a largura do .container; a prévia usa a mesma e sai do padding do painel. */
+@media (max-width: 991.98px) {
+  .banner-preview {
+    --largura-banner: calc(720px - 1.5rem);
+    width: var(--largura-banner);
+    margin-left: calc(50% - var(--largura-banner) / 2);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .banner-preview {
+    --largura-banner: calc(540px - 1.5rem);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .banner-preview {
+    --largura-banner: calc(100vw - 1.5rem);
+  }
+}
+
+/* Campos com a tipografia do banner; a borda tracejada mostra o que é editável. A folga dela sai na margem
+   negativa e a altura segue o texto (banner-ajustado), para as linhas quebrarem como no catálogo. */
 .banner-campo {
   display: block;
-  width: 100%;
+  width: calc(100% + .7rem + 2px);
   padding: .1rem .35rem;
-  margin-left: -.35rem;
+  margin: calc(-.1rem - 1px) calc(-.35rem - 1px);
+  overflow: hidden;
+  resize: none;
   border: 1px dashed transparent;
   border-radius: 8px;
   background: transparent;
@@ -255,18 +279,15 @@ app-secao-visual .panel-body {
   opacity: .4;
 }
 
-/* O color: inherit do .banner-campo apagava a cor da etiqueta; volta a do catálogo (.eyebrow). */
+/* Os inherit do .banner-campo apagavam a cor e as maiúsculas da etiqueta; voltam as do catálogo (.eyebrow). */
 .hero .eyebrow.banner-campo {
   color: var(--orange-d);
-  width: auto;
-  min-width: 12rem;
-  max-width: 100%;
+  text-transform: uppercase;
 }
 
 .banner-campo-texto {
   color: #5f5868;
   line-height: 1.55;
-  resize: none;
 }
 
 .banner-limites {
