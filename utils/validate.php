@@ -137,7 +137,10 @@ class Validate {
      * Valida se a senha tem de 8 caracteres a 72 bytes e ao menos uma letra maiúscula, uma minúscula e um número.
      */
     public function password($name, $value) {
-        $senha = (string) $value;
+        $senha = "";
+        if (is_string($value)) {
+            $senha = $value;
+        }
         $senhaValida = mb_strlen($senha) >= self::SENHA_TAMANHO_MINIMO
             && strlen($senha) <= self::SENHA_BYTES_MAXIMO
             && preg_match("/[A-Z]/", $senha)

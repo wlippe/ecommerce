@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // Opções do produto. tipo: 'tamanhos', 'cores' ou 'modelos' (mesmo nome da rota).
+  // Opções do produto. tipo: 'tamanhos', 'cores' ou 'modelagens' (mesmo nome da rota).
   class AtributoService {
 
     static get $inject() {

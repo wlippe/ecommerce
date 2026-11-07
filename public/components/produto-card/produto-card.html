@@ -4,12 +4,12 @@
   <div class="product-image-wrap">
     <img class="product-image" ng-src="{{ $ctrl.produto.imagens[0] }}" alt="{{ $ctrl.produto.nome }}" loading="lazy" img-fallback>
     <img class="product-image product-image-alt" ng-if="$ctrl.segundaImagem" ng-src="{{ $ctrl.segundaImagem }}" alt="" aria-hidden="true" loading="lazy">
-    <span class="badge-offer" ng-class="$ctrl.classeOferta" ng-if="$ctrl.promo && $ctrl.opcoes.oferta">{{ $ctrl.textoSelo }}</span>
+    <span class="badge-offer" ng-class="$ctrl.classeOferta" ng-if="$ctrl.promo && $ctrl.opcoes.desconto">{{ $ctrl.textoSelo }}</span>
   </div>
 
   <div class="product-info">
     <div class="product-titulo">
-      <div class="product-modelo" ng-if="$ctrl.opcoes.modelo && $ctrl.produto.modelo">{{ $ctrl.produto.modelo }}</div>
+      <div class="product-modelagem" ng-if="$ctrl.opcoes.modelagem && $ctrl.produto.modelagem">{{ $ctrl.produto.modelagem }}</div>
       <h3 class="product-name">{{ $ctrl.produto.nome }}</h3>
       <div class="product-sku" ng-if="$ctrl.opcoes.sku && $ctrl.produto.sku">SKU {{ $ctrl.produto.sku }}</div>
     </div>
@@ -19,7 +19,7 @@
     <div class="product-preco" ng-if="$ctrl.opcoes.preco || $ctrl.ultimas">
       <span ng-if="$ctrl.opcoes.preco">
         <span class="price-now">{{ ($ctrl.promo ? $ctrl.produto.precoPromocional : $ctrl.produto.preco) | brl }}</span>
-        <span class="price-old" ng-if="$ctrl.promo && $ctrl.opcoes.oferta">{{ $ctrl.produto.preco | brl }}</span>
+        <span class="price-old" ng-if="$ctrl.promo && $ctrl.opcoes.desconto">{{ $ctrl.produto.preco | brl }}</span>
       </span>
       <span class="product-ultimas" ng-if="$ctrl.ultimas">Últimas unidades</span>
     </div>

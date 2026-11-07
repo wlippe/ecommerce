@@ -2,24 +2,24 @@
 
 namespace Controller;
 
-use Model\ModelModelo;
-use Persistencia\PersistenciaModelo;
+use Model\ModelModelagem;
+use Persistencia\PersistenciaModelagem;
 
 /**
  * API das modelagens (tipo de corte: T-shirt, Oversize...), nome até 30 caracteres.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ControllerModelo extends ControllerAtributo {
+class ControllerModelagem extends ControllerAtributo {
 
     const TAMANHO_NOME = 30;
 
     protected function getPersistencia() {
-        return new PersistenciaModelo();
+        return new PersistenciaModelagem();
     }
 
     protected function criarModel() {
-        return new ModelModelo();
+        return new ModelModelagem();
     }
 
     protected function getTamanhoMaximoNome() {

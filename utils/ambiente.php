@@ -13,6 +13,8 @@ use const TIMEZONE;
 class Ambiente {
 
     const PASTA_PUBLICA = "/public";
+    // Mesma lista do .htaccess: só estes tipos de public/ são servidos direto.
+    const EXTENSOES_PUBLICAS = ["css", "js", "html", "svg", "png", "jpg", "jpeg", "webp", "gif", "ico", "woff", "woff2"];
 
     /**
      * Liga o buffer de saída (o TratamentoErro descarta a saída parcial em caso de erro) e define o fuso do config.php.
@@ -23,8 +25,25 @@ class Ambiente {
     }
 
     /**
+     * Entrega ao navegador a resposta já montada e deixa o script continuar (PHP-FPM). Em outros servidores não faz nada,
+     * e o restante roda antes da resposta sair.
+     */
+    public static function encerrarResposta() {
+        if (!function_exists("fastcgi_finish_request")) {
+            return;
+        }
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        while (ob_get_level() > 0) {
+            ob_end_flush();
+        }
+        fastcgi_finish_request();
+    }
+
+    /**
      * No servidor embutido (php -S localhost:8080 index.php), indica se a URL é um arquivo de public/ que pode ser
-     * servido direto, como o .htaccess faz no Apache. Arquivos .php e de fora de public/ nunca são servidos.
+     * servido direto, como o .htaccess faz no Apache. Só as EXTENSOES_PUBLICAS e só de dentro de public/.
      */
     public static function isArquivoPublico() {
         if (PHP_SAPI !== "cli-server") {
@@ -44,7 +63,7 @@ class Ambiente {
         if (!str_starts_with($arquivo, $pastaPublica . DIRECTORY_SEPARATOR)) {
             return false;
         }
-        return strtolower(pathinfo($arquivo, PATHINFO_EXTENSION)) !== "php";
+        return in_array(strtolower(pathinfo($arquivo, PATHINFO_EXTENSION)), self::EXTENSOES_PUBLICAS, true);
     }
 
 }

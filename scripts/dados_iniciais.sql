@@ -5,7 +5,7 @@ USE luciloja;
 INSERT INTO tamanho (nome, ordem) VALUES
     ('PP', 1), ('P', 2), ('M', 3), ('G', 4), ('GG', 5);
 
-INSERT INTO modelo (nome) VALUES
+INSERT INTO modelagem (nome) VALUES
     ('T-shirt'), ('Oversize');
 
 INSERT INTO cor (nome, hex) VALUES
@@ -14,7 +14,7 @@ INSERT INTO cor (nome, hex) VALUES
 INSERT INTO banner (etiqueta, titulo, texto, exibir) VALUES
     ('Catálogo', 'Camisetas para todos os dias', 'Modelos essenciais, cores suaves e tamanhos para você escolher com calma.', 1);
 
-INSERT INTO loja (nome, localizacao, cor_principal) VALUES ('Incantum', 'Indaial — SC', '#e8620f');
+INSERT INTO loja (nome, texto_rodape, cor_principal) VALUES ('Incantum', 'Indaial — SC', '#e8620f');
 
 -- Administrador inicial (tipo 0). Antes de rodar, troque o e-mail e gere o hash da senha com:
 -- php -r "echo password_hash('SuaSenhaForte1', PASSWORD_DEFAULT);"

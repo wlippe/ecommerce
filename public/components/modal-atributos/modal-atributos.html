@@ -22,7 +22,7 @@
 
       <div class="management-item-conteudo" ng-if="$ctrl.emEdicao !== $index">
         <span class="management-item-amostra" ng-if="$ctrl.tipo === 'cores'" ng-style="{ 'background-color': item.hex }"></span>
-        <span class="management-item-icone" ng-if="$ctrl.tipo === 'modelos'"><i class="bi bi-tag"></i></span>
+        <span class="management-item-icone" ng-if="$ctrl.tipo === 'modelagens'"><i class="bi bi-tag"></i></span>
         <span class="management-item-texto">{{ item.nome }}</span>
         <small class="text-muted text-uppercase" ng-if="$ctrl.tipo === 'cores'">{{ item.hex }}</small>
         <div class="management-item-acoes">

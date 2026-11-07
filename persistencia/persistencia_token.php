@@ -67,6 +67,7 @@ class PersistenciaToken extends PersistenciaPadrao {
 
     /**
      * Indica se já foi criado um token do tipo para o usuário nos últimos $minutos (evita reenvio em sequência).
+     * Erro no banco conta como criado: na dúvida, não reenvia.
      */
     public function isCriadoRecentemente($idUsuario, $tipo, $minutos) {
         $sql = "SELECT 1 FROM token WHERE id_usuario = :id_usuario AND tipo = :tipo"
@@ -77,7 +78,16 @@ class PersistenciaToken extends PersistenciaPadrao {
             ":tipo" => (int) $tipo,
             ":minutos" => (int) $minutos
         ]);
-        return $linha !== null;
+        return $linha !== null || $query->isErro();
+    }
+
+    /**
+     * Faz o token expirar em no máximo $minutos (nunca aumenta a validade). Usado ao trocar o token "Manter conectado".
+     */
+    public function encurtarValidade($token, $minutos) {
+        $sql = "UPDATE token SET expira_em = LEAST(expira_em, NOW() + INTERVAL :minutos MINUTE) WHERE id = :id";
+        $query = new Query();
+        return $query->executeSql($sql, [":minutos" => (int) $minutos, ":id" => (int) $token->getId()]);
     }
 
     /**

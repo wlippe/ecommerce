@@ -48,7 +48,7 @@
       const formulario = new FormData();
       this.anexar(formulario, 'nome', produto.nome);
       this.anexar(formulario, 'sku', produto.sku);
-      this.anexar(formulario, 'modelo', produto.modelo);
+      this.anexar(formulario, 'modelagem', produto.modelagem);
       this.anexar(formulario, 'preco', produto.preco);
       this.anexar(formulario, 'preco_promocional', produto.precoPromocional);
       this.anexar(formulario, 'status', produto.status);

@@ -48,10 +48,14 @@ class PersistenciaGrade extends PersistenciaPadrao {
     }
 
     /**
-     * Indica se o tamanho faz parte da grade do produto.
+     * Indica se o tamanho faz parte da grade do produto. Com $bloquear, impede que a linha saia da grade até o fim da
+     * transação (LOCK IN SHARE MODE); se outra transação estiver tirando, espera ela terminar.
      */
-    public function isNaGrade($idProduto, $idTamanho) {
+    public function isNaGrade($idProduto, $idTamanho, $bloquear = false) {
         $sql = "SELECT * FROM grade WHERE id_produto = :id_produto AND id_tamanho = :id_tamanho ORDER BY id LIMIT 1";
+        if ($bloquear) {
+            $sql .= " LOCK IN SHARE MODE";
+        }
         $grade = $this->getModelBySql($sql, [":id_produto" => (int) $idProduto, ":id_tamanho" => (int) $idTamanho]);
         return $grade !== null;
     }

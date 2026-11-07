@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // Dados da loja (nome, localização, logo, cor principal e fonte). A view já chega com eles (PHP);
+  // Dados da loja (nome, texto do rodapé, logo, cor principal e fonte). A view já chega com eles (PHP);
   // aplicar() troca a cor, a fonte e a marca na página aberta depois de salvar, sem recarregar.
   const COR_PADRAO = '#e8620f';
 
@@ -43,16 +43,16 @@
     preco: true,
     oferta: true,
     sku: false,
-    modelo: false,
+    modelagem: false,
     descricao: false,
     cores: true,
     tamanhos: true,
     etiqueta: true,
-    aviso: true,
+    informativo: true,
     botao: true,
     textoEtiqueta: 'Detalhes do produto',
     textoOferta: 'Oferta',
-    textoAviso: 'Opções desabilitadas estão sem estoque no momento.',
+    textoInformativo: 'Opções desabilitadas estão sem estoque no momento.',
     textoBotao: 'Consultar pelo WhatsApp',
     mensagemProduto: 'Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.'
   };
@@ -60,13 +60,13 @@
   // Card do produto no catálogo (mesmos padrões do ModelLoja): ligado só o que o card já mostrava.
   const CARD_PADRAO = {
     preco: true,
-    oferta: true,
+    desconto: true,
     cores: true,
     tamanhos: true,
-    modelo: false,
+    modelagem: false,
     sku: false,
     descricao: false,
-    desconto: false,
+    oferta: false,
     segundaImagem: false,
     ultimas: false,
     textoOferta: 'Oferta',
@@ -89,10 +89,10 @@
     { campo: 'produto', variavel: '{produto}', descricao: 'nome do produto' },
     { campo: 'cor', variavel: '{cor}', descricao: 'cor escolhida' },
     { campo: 'tamanho', variavel: '{tamanho}', descricao: 'tamanho escolhido' },
-    { campo: 'modelo', variavel: '{modelo}', descricao: 'modelagem' }
+    { campo: 'modelagem', variavel: '{modelagem}', descricao: 'modelagem' }
   ];
 
-  // Campos do modal no JSON da loja: "imagens" vem como "modalImagens"; "textoAviso", como "modalTextoAviso".
+  // Campos do modal no JSON da loja: "imagens" vem como "modalImagens"; "textoInformativo", como "modalTextoInformativo".
   // A mensagem do WhatsApp vem como "mensagemProduto".
   const CAMPOS_MODAL = Object.keys(MODAL_PADRAO).filter((campo) => campo !== 'mensagemProduto');
 
@@ -122,14 +122,14 @@
       return this.api.get('/api/loja');
     }
 
-    // dados: {nome, sigla (vazia = automática), localizacao, corPrincipal, fonte, tamanhoFonte, logo (File ou null), removerLogo}.
+    // dados: {nome, sigla (vazia = automática), textoRodape, corPrincipal, fonte, tamanhoFonte, logo (File ou null), removerLogo}.
     salvar(dados) {
       const formulario = new FormData();
       formulario.append('nome', dados.nome);
       formulario.append('sigla', dados.sigla || '');
-      formulario.append('localizacao', dados.localizacao || '');
+      formulario.append('texto_rodape', dados.textoRodape || '');
       formulario.append('cor_principal', dados.corPrincipal);
-      ['Pagina', 'Superficie'].forEach((fundo) => {
+      ['Pagina', 'Cards'].forEach((fundo) => {
         formulario.append('cor_' + fundo.toLowerCase(), dados['cor' + fundo]);
         formulario.append('seguir_' + fundo.toLowerCase(), dados['seguir' + fundo] ? '1' : '0');
         formulario.append('percentual_' + fundo.toLowerCase(), String(dados['percentual' + fundo]));
@@ -144,12 +144,12 @@
       return this.api.postArquivos('/api/loja/salvar', formulario);
     }
 
-    // dados: {whatsapp (só dígitos ou null), instagram (sem "@" ou null), mensagemWhatsapp, mensagemProduto}.
+    // dados: {whatsapp (só dígitos ou null), instagram (sem "@" ou null), mensagemFlutuante, mensagemProduto}.
     salvarRedes(dados) {
       return this.api.post('/api/loja/redes', {
         whatsapp: dados.whatsapp || '',
         instagram: dados.instagram || '',
-        mensagem_whatsapp: dados.mensagemWhatsapp,
+        mensagem_flutuante: dados.mensagemFlutuante,
         mensagem_produto: dados.mensagemProduto
       });
     }
@@ -199,17 +199,17 @@
       return card;
     }
 
-    // card: {preco, oferta, ... (booleanos), textoOferta, posicaoOferta}.
+    // card: {preco, desconto, ... (booleanos), textoOferta, posicaoOferta}.
     salvarCard(card) {
       return this.api.post('/api/loja/card', {
         preco: card.preco,
-        oferta: card.oferta,
+        desconto: card.desconto,
         cores: card.cores,
         tamanhos: card.tamanhos,
-        modelo: card.modelo,
+        modelagem: card.modelagem,
         sku: card.sku,
         descricao: card.descricao,
-        desconto: card.desconto,
+        oferta: card.oferta,
         segunda_imagem: card.segundaImagem,
         ultimas: card.ultimas,
         texto_oferta: card.textoOferta,
@@ -217,7 +217,7 @@
       });
     }
 
-    // Mensagem do botão do WhatsApp do modal. valores: {produto, cor, tamanho, modelo} (null quando não há).
+    // Mensagem do botão do WhatsApp do modal. valores: {produto, cor, tamanho, modelagem} (null quando não há).
     // Cada variável vira o valor; o trecho entre vírgulas com variável sem valor some ("cor {cor}" sem cor escolhida).
     // Frase antiga sem nenhuma variável recebe nome, cor e tamanho no fim, como antes.
     montarMensagemProduto(frase, valores) {
@@ -237,28 +237,28 @@
       return resultado + (final || '.');
     }
 
-    // modal: {imagens, preco, ... (booleanos), textoEtiqueta, textoOferta, textoAviso, textoBotao}.
+    // modal: {imagens, preco, ... (booleanos), textoEtiqueta, textoOferta, textoInformativo, textoBotao}.
     salvarModal(modal) {
       return this.api.post('/api/loja/modal', {
         imagens: modal.imagens,
         preco: modal.preco,
         oferta: modal.oferta,
         sku: modal.sku,
-        modelo: modal.modelo,
+        modelagem: modal.modelagem,
         descricao: modal.descricao,
         cores: modal.cores,
         tamanhos: modal.tamanhos,
         etiqueta: modal.etiqueta,
-        aviso: modal.aviso,
+        informativo: modal.informativo,
         botao: modal.botao,
         texto_etiqueta: modal.textoEtiqueta,
         texto_oferta: modal.textoOferta,
-        texto_aviso: modal.textoAviso,
+        texto_informativo: modal.textoInformativo,
         texto_botao: modal.textoBotao
       });
     }
 
-    // filtros: {busca, tamanho, modelo, cor} (booleanos).
+    // filtros: {busca, tamanho, modelagem, cor} (booleanos).
     salvarFiltros(filtros) {
       return this.api.post('/api/loja/filtros', filtros);
     }
@@ -268,7 +268,7 @@
       this.raiz.style.setProperty('--orange-d', loja.corPrincipal);
       this.raiz.style.setProperty('--orange-rgb', this.rgb(loja.corPrincipal).join(', '));
       this.raiz.style.setProperty('--bg', this.fundo(loja.corPrincipal, loja.corPagina, loja.seguirPagina, loja.percentualPagina));
-      this.raiz.style.setProperty('--surface', this.fundo(loja.corPrincipal, loja.corSuperficie, loja.seguirSuperficie, loja.percentualSuperficie));
+      this.raiz.style.setProperty('--surface', this.fundo(loja.corPrincipal, loja.corCards, loja.seguirCards, loja.percentualCards));
       this.carregarFonte(loja.fonte);
       this.raiz.style.setProperty('--fonte', this.familia(loja.fonte));
       this.raiz.style.fontSize = loja.tamanhoFonte + 'px';
@@ -280,11 +280,11 @@
         nome: loja.nome,
         sigla: loja.sigla,
         logo: loja.logo,
-        localizacao: loja.localizacao || '',
+        textoRodape: loja.textoRodape || '',
         whatsapp: loja.whatsapp || '',
         instagram: loja.instagram || '',
-        mensagemWhatsapp: loja.mensagemWhatsapp,
-        filtros: { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelo: loja.filtroModelo, cor: loja.filtroCor }
+        mensagemFlutuante: loja.mensagemFlutuante,
+        filtros: { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelagem: loja.filtroModelagem, cor: loja.filtroCor }
       });
     }
 

@@ -32,10 +32,10 @@
       this.erroCarregar = false;
       this.produtos = [];
       this.coresDisponiveis = [];
-      this.modelosDisponiveis = [];
+      this.modelagensDisponiveis = [];
       this.exibirFiltros = LOJA.filtros;
 
-      this.filtros = { termo: '', cores: [], tamanho: '', modelo: '' };
+      this.filtros = { termo: '', cores: [], tamanho: '', modelagem: '' };
 
       this.pagina = 1;
       this.totalPaginas = 1;
@@ -64,7 +64,7 @@
           this.tamanhosDisponiveis = this.catalogoService.tamanhosDoCatalogo(lista, this.tamanhos);
           this.produtos = lista;
           this.coresDisponiveis = this.catalogoService.coresDoCatalogo(lista);
-          this.modelosDisponiveis = this.catalogoService.modelosDoCatalogo(lista);
+          this.modelagensDisponiveis = this.catalogoService.modelagensDoCatalogo(lista);
           this.atualizar();
         })
         .catch(() => {
@@ -99,17 +99,17 @@
       this.definirFiltros({ tamanho: tamanho });
     }
 
-    escolherModelo(modelo) {
-      this.definirFiltros({ modelo: modelo });
+    escolherModelagem(modelagem) {
+      this.definirFiltros({ modelagem: modelagem });
     }
 
     limpar() {
-      this.definirFiltros({ termo: '', cores: [], tamanho: '', modelo: '' });
+      this.definirFiltros({ termo: '', cores: [], tamanho: '', modelagem: '' });
     }
 
     temFiltros() {
       const exibir = this.exibirFiltros;
-      return exibir.tamanho || exibir.modelo || exibir.cor;
+      return exibir.tamanho || exibir.modelagem || exibir.cor;
     }
 
     atualizar() {

@@ -2,7 +2,9 @@
 
 namespace Controller;
 
+use Model\ModelLogin;
 use Model\ModelToken;
+use Persistencia\PersistenciaLogin;
 use Persistencia\PersistenciaToken;
 use Persistencia\PersistenciaUsuario;
 use Utils\Cookie;
@@ -152,6 +154,38 @@ abstract class ControllerPadrao {
     }
 
     /**
+     * Grava a tentativa de senha (login ou senha atual) como falha antes de conferir, para requisições em paralelo não
+     * passarem do limite. Retorna o ModelLogin gravado, ou null se deu erro no banco.
+     */
+    protected function registrarTentativa($email) {
+        $login = new ModelLogin();
+        $login->setEmail(mb_substr((string) $email, 0, ModelLogin::TAMANHO_EMAIL));
+        $login->setIp($this->request->getIp());
+        $login->setSucesso(false);
+        $persistencia = new PersistenciaLogin();
+        return $persistencia->insere($login);
+    }
+
+    /**
+     * Indica se a tentativa passou do limite de falhas recentes (contando ela mesma); erro no banco bloqueia.
+     */
+    protected function isTentativaBloqueada($tentativa) {
+        $persistencia = new PersistenciaLogin();
+        $falhasEmailIp = $persistencia->contarFalhasRecentesPorEmailIp($tentativa->getEmail(), $tentativa->getIp());
+        $falhasIp = $persistencia->contarFalhasRecentesPorIp($tentativa->getIp());
+        return ModelLogin::isBloqueado($falhasEmailIp, $falhasIp);
+    }
+
+    /**
+     * Senha conferida: marca a tentativa como sucesso, o que zera a contagem de falhas do e-mail e do IP.
+     */
+    protected function confirmarTentativa($tentativa) {
+        $tentativa->setSucesso(true);
+        $persistencia = new PersistenciaLogin();
+        return $persistencia->altera($tentativa);
+    }
+
+    /**
      * Cria o token "Manter conectado" e grava o cookie com ele, válido por 30 dias.
      */
     protected static function manterConectado($usuario) {
@@ -197,7 +231,8 @@ abstract class ControllerPadrao {
     }
 
     /**
-     * Sem sessão, mas com o cookie "Manter conectado" válido de um administrador: abre a sessão de novo.
+     * Sem sessão, mas com o cookie "Manter conectado" válido de um administrador: abre a sessão de novo e troca o token.
+     * O antigo vale só mais um minuto, para as requisições que o painel faz em paralelo não perderem o login.
      */
     private static function restaurarUsuarioConectado() {
         $tokenPublico = Cookie::get(self::COOKIE_CONECTADO);
@@ -218,6 +253,8 @@ abstract class ControllerPadrao {
         }
 
         Sessao::iniciarUsuario($usuario->getId(), $usuario->getAssinaturaSessao());
+        $persistenciaToken->encurtarValidade($token, ModelToken::MINUTOS_TROCA_CONECTADO);
+        self::manterConectado($usuario);
         return $usuario;
     }
 

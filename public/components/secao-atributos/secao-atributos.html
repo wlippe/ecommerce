@@ -19,11 +19,11 @@
       <app-card-painel class="h-100" titulo="Modelagens" subtitulo="Tipos de corte das camisas" corpo-classe="py-3">
         <card-acao>
           <button type="button" class="btn-gerenciar" title="Gerenciar modelagens" aria-label="Gerenciar modelagens"
-                  ng-click="$ctrl.onGerenciar({tipo: 'modelos'})"><i class="bi bi-gear"></i></button>
+                  ng-click="$ctrl.onGerenciar({tipo: 'modelagens'})"><i class="bi bi-gear"></i></button>
         </card-acao>
         <div class="management-list">
-          <app-pilula ng-repeat="m in $ctrl.modelos track by m.id" texto="{{ m.nome }}"></app-pilula>
-          <span class="text-secondary small" ng-if="!$ctrl.modelos.length">Nenhuma modelagem cadastrada.</span>
+          <app-pilula ng-repeat="m in $ctrl.modelagens track by m.id" texto="{{ m.nome }}"></app-pilula>
+          <span class="text-secondary small" ng-if="!$ctrl.modelagens.length">Nenhuma modelagem cadastrada.</span>
         </div>
       </app-card-painel>
     </div>

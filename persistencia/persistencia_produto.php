@@ -23,7 +23,7 @@ class PersistenciaProduto extends PersistenciaPadrao {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("nome")->notNull();
         $this->addColuna("sku");
-        $this->addColuna("id_modelo", "idModelo")->foreignKey();
+        $this->addColuna("id_modelagem", "idModelagem")->foreignKey();
         $this->addColuna("preco")->notNull();
         $this->addColuna("preco_promocional", "precoPromocional");
         $this->addColuna("status")->notNull();
@@ -57,7 +57,7 @@ class PersistenciaProduto extends PersistenciaPadrao {
             return null;
         }
 
-        $persistenciaModelo = new PersistenciaModelo();
+        $persistenciaModelagem = new PersistenciaModelagem();
         $persistenciaVariacao = new PersistenciaVariacao();
         $persistenciaImagem = new PersistenciaImagem();
         $persistenciaGrade = new PersistenciaGrade();
@@ -66,20 +66,20 @@ class PersistenciaProduto extends PersistenciaPadrao {
         foreach ($produtos as $produto) {
             $ids[] = (int) $produto->getId();
         }
-        $modelos = $persistenciaModelo->getMapaPorId();
+        $modelagens = $persistenciaModelagem->getMapaPorId();
         $variacoes = $persistenciaVariacao->getAgrupadasPorProduto($ids);
         $imagens = $persistenciaImagem->getAgrupadasPorProduto($ids);
         $grades = $persistenciaGrade->getAgrupadasPorProduto($ids);
         $tamanhos = $persistenciaTamanho->getMapaPorId();
-        if ($modelos === null || $variacoes === null || $imagens === null || $grades === null || $tamanhos === null) {
+        if ($modelagens === null || $variacoes === null || $imagens === null || $grades === null || $tamanhos === null) {
             return null;
         }
 
         foreach ($produtos as $produto) {
             $id = (int) $produto->getId();
-            $produto->setModelo(null);
-            if ($produto->getIdModelo() !== null && isset($modelos[(int) $produto->getIdModelo()])) {
-                $produto->setModelo($modelos[(int) $produto->getIdModelo()]);
+            $produto->setModelagem(null);
+            if ($produto->getIdModelagem() !== null && isset($modelagens[(int) $produto->getIdModelagem()])) {
+                $produto->setModelagem($modelagens[(int) $produto->getIdModelagem()]);
             }
 
             $produto->setVariacoes([]);

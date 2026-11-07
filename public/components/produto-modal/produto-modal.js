@@ -140,7 +140,7 @@
         produto: this.produto.nome,
         cor: nomeCor,
         tamanho: tamanho,
-        modelo: this.produto.modelo
+        modelagem: this.produto.modelagem
       });
       this.link = 'https://wa.me/' + this.loja.whatsapp + '?text=' + encodeURIComponent(mensagem);
     }

@@ -6,7 +6,7 @@
   // A situação ordena pelo estoque total, que é de onde ela vem.
   const COLUNAS = [
     { campo: 'nome', rotulo: 'Produto', valor: (p) => p.nome },
-    { campo: 'modelo', rotulo: 'Modelagem', valor: (p) => p.modelo },
+    { campo: 'modelagem', rotulo: 'Modelagem', valor: (p) => p.modelagem },
     { campo: 'preco', rotulo: 'Preço', valor: (p) => p.preco },
     { campo: 'estoqueTotal', rotulo: 'Estoque total', valor: (p) => p.estoqueTotal },
     { campo: 'situacao', rotulo: 'Situação', valor: (p) => p.estoqueTotal }

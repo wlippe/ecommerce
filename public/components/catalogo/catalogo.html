@@ -4,8 +4,8 @@
   <app-hero ng-if="$ctrl.banner && $ctrl.banner.exibir" banner="$ctrl.banner"></app-hero>
 
   <app-filtros ng-if="$ctrl.temFiltros()" exibir="$ctrl.exibirFiltros"
-               cores="$ctrl.coresDisponiveis" tamanhos="$ctrl.tamanhosDisponiveis" modelos="$ctrl.modelosDisponiveis" filtros="$ctrl.filtros"
-               on-cor="$ctrl.alternarCor(nome)" on-tamanho="$ctrl.escolherTamanho(tamanho)" on-modelo="$ctrl.escolherModelo(modelo)"
+               cores="$ctrl.coresDisponiveis" tamanhos="$ctrl.tamanhosDisponiveis" modelagens="$ctrl.modelagensDisponiveis" filtros="$ctrl.filtros"
+               on-cor="$ctrl.alternarCor(nome)" on-tamanho="$ctrl.escolherTamanho(tamanho)" on-modelagem="$ctrl.escolherModelagem(modelagem)"
                on-limpar="$ctrl.limpar()"></app-filtros>
 
   <section id="vitrine" aria-label="Vitrine de produtos">
@@ -20,9 +20,9 @@
                 ng-click="$ctrl.alternarCor(nome)" aria-label="Remover filtro {{ nome }}">
           {{ nome }} <i class="bi bi-x"></i>
         </button>
-        <button type="button" class="tag" ng-if="$ctrl.filtros.modelo"
-                ng-click="$ctrl.escolherModelo('')" aria-label="Remover filtro modelagem {{ $ctrl.filtros.modelo }}">
-          {{ $ctrl.filtros.modelo }} <i class="bi bi-x"></i>
+        <button type="button" class="tag" ng-if="$ctrl.filtros.modelagem"
+                ng-click="$ctrl.escolherModelagem('')" aria-label="Remover filtro modelagem {{ $ctrl.filtros.modelagem }}">
+          {{ $ctrl.filtros.modelagem }} <i class="bi bi-x"></i>
         </button>
         <button type="button" class="tag" ng-if="$ctrl.filtros.tamanho"
                 ng-click="$ctrl.escolherTamanho('')" aria-label="Remover filtro tamanho {{ $ctrl.filtros.tamanho }}">

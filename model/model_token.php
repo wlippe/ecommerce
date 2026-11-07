@@ -15,6 +15,7 @@ class ModelToken {
     const TIPO_CONECTADO = 1;
     const TIPO_SENHA = 2;
     const MINUTOS_CONECTADO = 43200;
+    const MINUTOS_TROCA_CONECTADO = 1;
     const MINUTOS_SENHA = 60;
     const MINUTOS_REENVIO_SENHA = 5;
     const BYTES_SELETOR = 12;

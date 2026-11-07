@@ -99,7 +99,7 @@ app-produto-card {
   gap: .15rem;
 }
 
-.product-modelo {
+.product-modelagem {
   color: var(--orange-ink);
   font-size: .66rem;
   font-weight: 700;

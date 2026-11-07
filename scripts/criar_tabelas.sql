@@ -13,10 +13,10 @@ CREATE TABLE tamanho (
     CONSTRAINT uq_tamanho_nome UNIQUE (nome)
 ) ENGINE=InnoDB;
 
-CREATE TABLE modelo (
+CREATE TABLE modelagem (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(30) NOT NULL,
-    CONSTRAINT uq_modelo_nome UNIQUE (nome)
+    CONSTRAINT uq_modelagem_nome UNIQUE (nome)
 ) ENGINE=InnoDB;
 
 CREATE TABLE cor (
@@ -44,7 +44,7 @@ CREATE TABLE produto (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     sku VARCHAR(30) NULL,
-    id_modelo INT NULL,
+    id_modelagem INT NULL,
     preco DECIMAL(10,2) NOT NULL,
     preco_promocional DECIMAL(10,2) NULL,
     status TINYINT NOT NULL DEFAULT 1,
@@ -52,7 +52,7 @@ CREATE TABLE produto (
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_produto_sku UNIQUE (sku),
-    CONSTRAINT fk_produto_modelo FOREIGN KEY (id_modelo) REFERENCES modelo(id),
+    CONSTRAINT fk_produto_modelagem FOREIGN KEY (id_modelagem) REFERENCES modelagem(id),
     CONSTRAINT ck_produto_preco CHECK (preco >= 0),
     CONSTRAINT ck_produto_preco_promocional CHECK (preco_promocional IS NULL OR preco_promocional >= 0)
 ) ENGINE=InnoDB;
@@ -172,61 +172,61 @@ CREATE TABLE banner (
     CONSTRAINT ck_banner_tamanho_texto CHECK (tamanho_texto BETWEEN 12 AND 32)
 ) ENGINE=InnoDB;
 
--- Dados da loja (registro único): nome, sigla (mostrada sem logo; vazia, usa as duas primeiras letras do nome), localização
+-- Dados da loja (registro único): nome, sigla (mostrada sem logo; vazia, usa as duas primeiras letras do nome), texto do rodapé
 -- (rodapé), logo (nome do arquivo enviado)
 -- e cor principal (botões, links, destaques; os tons derivados saem dela no CSS)
 -- Filtros exibidos no catálogo (busca, tamanho, modelagem e cor): 0 oculto, 1 visível
 -- WhatsApp: celular só com dígitos (DDI + DDD + número; sem número o botão avisa que está indisponível), frase do botão
--- flutuante e mensagem do botão do modal do produto (variáveis {produto}, {cor}, {tamanho} e {modelo})
+-- flutuante e mensagem do botão do modal do produto (variáveis {produto}, {cor}, {tamanho} e {modelagem})
 -- Modal do produto no catálogo: modal_* liga (1) ou desliga (0) cada informação; modal_texto_* são as frases fixas
 
 CREATE TABLE loja (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(40) NOT NULL,
     sigla VARCHAR(4) NULL,
-    localizacao VARCHAR(60) NULL,
+    texto_rodape VARCHAR(60) NULL,
     logo VARCHAR(40) NULL,
     cor_principal CHAR(7) NOT NULL DEFAULT '#e8620f',
     -- Fundos da página e de cards/menus: cor fixa ou a cor principal misturada com branco (seguir = 1, percentual 0 a 100)
     cor_pagina CHAR(7) NOT NULL DEFAULT '#ffffff',
     seguir_pagina TINYINT NOT NULL DEFAULT 1,
     percentual_pagina DECIMAL(4,1) NOT NULL DEFAULT 3.5,
-    cor_superficie CHAR(7) NOT NULL DEFAULT '#ffffff',
-    seguir_superficie TINYINT NOT NULL DEFAULT 0,
-    percentual_superficie DECIMAL(4,1) NOT NULL DEFAULT 3.0,
+    cor_cards CHAR(7) NOT NULL DEFAULT '#ffffff',
+    seguir_cards TINYINT NOT NULL DEFAULT 0,
+    percentual_cards DECIMAL(4,1) NOT NULL DEFAULT 3.0,
     fonte VARCHAR(40) NOT NULL DEFAULT 'Plus Jakarta Sans',
     tamanho_fonte TINYINT NOT NULL DEFAULT 16,
     filtro_busca TINYINT NOT NULL DEFAULT 1,
     filtro_tamanho TINYINT NOT NULL DEFAULT 1,
-    filtro_modelo TINYINT NOT NULL DEFAULT 0,
+    filtro_modelagem TINYINT NOT NULL DEFAULT 0,
     filtro_cor TINYINT NOT NULL DEFAULT 0,
     whatsapp VARCHAR(13) NULL,
     instagram VARCHAR(30) NULL,
-    mensagem_whatsapp VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho uma dúvida sobre as camisetas.',
+    mensagem_flutuante VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho uma dúvida sobre as camisetas.',
     mensagem_produto VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.',
     modal_imagens TINYINT NOT NULL DEFAULT 1,
     modal_preco TINYINT NOT NULL DEFAULT 1,
     modal_oferta TINYINT NOT NULL DEFAULT 1,
     modal_sku TINYINT NOT NULL DEFAULT 0,
-    modal_modelo TINYINT NOT NULL DEFAULT 0,
+    modal_modelagem TINYINT NOT NULL DEFAULT 0,
     modal_descricao TINYINT NOT NULL DEFAULT 0,
     modal_cores TINYINT NOT NULL DEFAULT 1,
     modal_tamanhos TINYINT NOT NULL DEFAULT 1,
     modal_etiqueta TINYINT NOT NULL DEFAULT 1,
-    modal_aviso TINYINT NOT NULL DEFAULT 1,
+    modal_informativo TINYINT NOT NULL DEFAULT 1,
     modal_botao TINYINT NOT NULL DEFAULT 1,
     modal_texto_etiqueta VARCHAR(40) NOT NULL DEFAULT 'Detalhes do produto',
     modal_texto_oferta VARCHAR(20) NOT NULL DEFAULT 'Oferta',
-    modal_texto_aviso VARCHAR(120) NOT NULL DEFAULT 'Opções desabilitadas estão sem estoque no momento.',
+    modal_texto_informativo VARCHAR(120) NOT NULL DEFAULT 'Opções desabilitadas estão sem estoque no momento.',
     modal_texto_botao VARCHAR(40) NOT NULL DEFAULT 'Consultar pelo WhatsApp',
     card_preco TINYINT NOT NULL DEFAULT 1,
-    card_oferta TINYINT NOT NULL DEFAULT 1,
+    card_desconto TINYINT NOT NULL DEFAULT 1,
     card_cores TINYINT NOT NULL DEFAULT 1,
     card_tamanhos TINYINT NOT NULL DEFAULT 1,
-    card_modelo TINYINT NOT NULL DEFAULT 0,
+    card_modelagem TINYINT NOT NULL DEFAULT 0,
     card_sku TINYINT NOT NULL DEFAULT 0,
     card_descricao TINYINT NOT NULL DEFAULT 0,
-    card_desconto TINYINT NOT NULL DEFAULT 0,
+    card_oferta TINYINT NOT NULL DEFAULT 0,
     card_segunda_imagem TINYINT NOT NULL DEFAULT 0,
     card_ultimas TINYINT NOT NULL DEFAULT 0,
     card_texto_oferta VARCHAR(20) NOT NULL DEFAULT 'Oferta',

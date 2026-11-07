@@ -35,9 +35,9 @@
             <div class="detail-info">
               <h2 id="modalProductName" class="h3 fw-bold mb-2 detail-titulo">{{ $ctrl.produto.nome }}</h2>
 
-              <div class="detail-dados small text-secondary mb-3" ng-if="($ctrl.opcoes.sku && $ctrl.produto.sku) || ($ctrl.opcoes.modelo && $ctrl.produto.modelo)">
+              <div class="detail-dados small text-secondary mb-3" ng-if="($ctrl.opcoes.sku && $ctrl.produto.sku) || ($ctrl.opcoes.modelagem && $ctrl.produto.modelagem)">
                 <span ng-if="$ctrl.opcoes.sku && $ctrl.produto.sku">SKU {{ $ctrl.produto.sku }}</span>
-                <span ng-if="$ctrl.opcoes.modelo && $ctrl.produto.modelo">Modelagem {{ $ctrl.produto.modelo }}</span>
+                <span ng-if="$ctrl.opcoes.modelagem && $ctrl.produto.modelagem">Modelagem {{ $ctrl.produto.modelagem }}</span>
               </div>
 
               <div class="mb-4" ng-if="$ctrl.opcoes.preco">
@@ -70,7 +70,7 @@
                 </div>
               </div>
 
-              <div class="info-box mb-4" ng-if="$ctrl.opcoes.aviso"><i class="bi bi-info-circle"></i><div>{{ $ctrl.opcoes.textoAviso }}</div></div>
+              <div class="info-box mb-4" ng-if="$ctrl.opcoes.informativo"><i class="bi bi-info-circle"></i><div>{{ $ctrl.opcoes.textoInformativo }}</div></div>
 
               <a class="btn btn-whats w-100" ng-if="$ctrl.opcoes.botao" ng-href="{{ $ctrl.link }}" target="_blank" rel="noopener noreferrer"
                  ng-click="$ctrl.consultar($event)">

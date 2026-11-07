@@ -19,11 +19,11 @@
                        on-movimentar="$ctrl.movimentar(variacao)" on-excluir="$ctrl.excluirVariacao(variacao)"></app-secao-estoque>
 
     <app-secao-atributos ng-show="$ctrl.secao === 'atributos'"
-                         tamanhos="$ctrl.tamanhos" modelos="$ctrl.modelos" cores="$ctrl.cores"
+                         tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelagens" cores="$ctrl.cores"
                          on-gerenciar="$ctrl.abrirModal(tipo)"></app-secao-atributos>
 
     <app-secao-visual ng-show="$ctrl.secao === 'visual'" banner="$ctrl.banner" loja="$ctrl.loja"
-                      tamanhos="$ctrl.tamanhos" modelos="$ctrl.modelos" cores="$ctrl.cores"
+                      tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelagens" cores="$ctrl.cores"
                       on-salvar-banner="$ctrl.salvarBanner(banner)" on-salvar-loja="$ctrl.salvarLoja(dados)"
                       on-salvar-filtros="$ctrl.salvarFiltros(filtros)" on-salvar-redes="$ctrl.salvarRedes(dados)"
                       on-salvar-card="$ctrl.salvarCard(card)" on-salvar-modal="$ctrl.salvarModal(modal)"
@@ -33,7 +33,7 @@
   <app-footer modo="simples" texto="Painel administrativo"></app-footer>
 </main>
 
-<app-modal-produto aberto="$ctrl.modais.produto" produto="$ctrl.produtoEmEdicao" modelos="$ctrl.modelos" tamanhos="$ctrl.tamanhos"
+<app-modal-produto aberto="$ctrl.modais.produto" produto="$ctrl.produtoEmEdicao" modelagens="$ctrl.modelagens" tamanhos="$ctrl.tamanhos"
                    on-fechar="$ctrl.fecharModal('produto')" on-salvar="$ctrl.salvarProduto(produto)"
                    on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-produto>
 
@@ -45,7 +45,7 @@
                      on-salvar="$ctrl.salvarOpcao(tipo, item)" on-remover="$ctrl.removerOpcao(tipo, item)"
                      on-concluir="$ctrl.concluirOpcoes(tipo)" on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-atributos>
 
-<app-modal-atributos tipo="modelos" aberto="$ctrl.modais.modelos" itens="$ctrl.modelos" on-fechar="$ctrl.fecharModal('modelos')"
+<app-modal-atributos tipo="modelagens" aberto="$ctrl.modais.modelagens" itens="$ctrl.modelagens" on-fechar="$ctrl.fecharModal('modelagens')"
                      on-salvar="$ctrl.salvarOpcao(tipo, item)" on-remover="$ctrl.removerOpcao(tipo, item)"
                      on-concluir="$ctrl.concluirOpcoes(tipo)" on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-atributos>
 

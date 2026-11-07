@@ -81,11 +81,11 @@
       return (todos || []).filter((nome) => vistos[nome]);
     }
 
-    modelosDoCatalogo(lista) {
+    modelagensDoCatalogo(lista) {
       const vistos = {};
       lista.forEach((produto) => {
-        if (produto.modelo && this.estoqueTotal(produto) > 0) {
-          vistos[produto.modelo] = true;
+        if (produto.modelagem && this.estoqueTotal(produto) > 0) {
+          vistos[produto.modelagem] = true;
         }
       });
       return Object.keys(vistos).sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -103,12 +103,12 @@
 
     filtrar(lista, filtros) {
       const termo = this.normalizar((filtros.termo || '').trim());
-      const modelo = filtros.modelo || '';
+      const modelagem = filtros.modelagem || '';
       return lista.filter((produto) => {
         if (this.estoqueTotal(produto) <= 0) {
           return false;
         }
-        if (modelo && produto.modelo !== modelo) {
+        if (modelagem && produto.modelagem !== modelagem) {
           return false;
         }
         const texto = this.normalizar([produto.nome, ...produto.cores.map((cor) => cor.nome)].join(' '));

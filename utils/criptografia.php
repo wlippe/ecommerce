@@ -29,6 +29,14 @@ class Criptografia {
     }
 
     /**
+     * Gasta o mesmo tempo de verificarSenha sem senha cadastrada (e-mail inexistente), para o tempo de resposta não
+     * revelar quais e-mails existem. Gera um hash com o algoritmo e o custo atuais, os mesmos das senhas gravadas.
+     */
+    public static function simularVerificacao($senha) {
+        password_hash((string) $senha, PASSWORD_DEFAULT);
+    }
+
+    /**
      * Indica se o hash foi gerado com algoritmo/custo antigo e deve ser refeito após o login.
      */
     public static function precisaNovoHash($hash) {

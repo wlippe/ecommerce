@@ -1,20 +1,20 @@
 (() => {
   'use strict';
 
-  // <app-secao-visual banner loja tamanhos modelos cores on-salvar-banner="fn(banner)" on-salvar-loja="fn(dados)"
+  // <app-secao-visual banner loja tamanhos modelagens cores on-salvar-banner="fn(banner)" on-salvar-loja="fn(dados)"
   // on-salvar-filtros="fn(filtros)" on-salvar-redes="fn(dados)" on-salvar-card="fn(card)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
   // personalizar o site: identidade da loja, banner, filtros do catálogo, redes sociais e o modal de detalhes do produto.
   // Cada bloco tem o próprio rascunho (que já é o preview) e o próprio "Salvar".
-  const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, sigla: 4, localizacao: 60, mensagem: 200 };
+  const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, sigla: 4, textoRodape: 60, mensagem: 200 };
 
   // Mesmos padrões do ModelLoja, usados enquanto a loja não foi carregada.
-  const MENSAGEM_WHATSAPP_PADRAO = 'Olá! Tenho uma dúvida sobre as camisetas.';
+  const MENSAGEM_FLUTUANTE_PADRAO = 'Olá! Tenho uma dúvida sobre as camisetas.';
 
   // Na ordem em que aparecem no catálogo: busca no topo; depois tamanho, modelagem e cor.
   const OPCOES_FILTRO = [
     { campo: 'busca', rotulo: 'Busca', icone: 'bi-search', ajuda: 'Campo de busca no topo' },
     { campo: 'tamanho', rotulo: 'Tamanho', icone: 'bi-rulers', ajuda: 'Botões de tamanho' },
-    { campo: 'modelo', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Botões de modelagem' },
+    { campo: 'modelagem', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Botões de modelagem' },
     { campo: 'cor', rotulo: 'Cor', icone: 'bi-palette2', ajuda: 'Botões de cor' }
   ];
 
@@ -23,7 +23,7 @@
     { campo: 'imagens', rotulo: 'Imagens', icone: 'bi-images', ajuda: 'Galeria de fotos' },
     { campo: 'preco', rotulo: 'Preço', icone: 'bi-cash-coin', ajuda: 'Valor do produto' },
     { campo: 'sku', rotulo: 'SKU', icone: 'bi-upc', ajuda: 'Código abaixo do nome' },
-    { campo: 'modelo', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Modelagem abaixo do nome' },
+    { campo: 'modelagem', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Modelagem abaixo do nome' },
     { campo: 'descricao', rotulo: 'Descrição', icone: 'bi-text-paragraph', ajuda: 'Texto do cadastro' },
     { campo: 'cores', rotulo: 'Cores', icone: 'bi-palette2', ajuda: 'Botões de cor' },
     { campo: 'tamanhos', rotulo: 'Tamanhos', icone: 'bi-rulers', ajuda: 'Botões de tamanho' }
@@ -33,7 +33,7 @@
   const FRASES_MODAL = [
     { campo: 'etiqueta', texto: 'textoEtiqueta', rotulo: 'Etiqueta do topo', limite: 40 },
     { campo: 'oferta', texto: 'textoOferta', rotulo: 'Selo de oferta (com o preço antigo riscado)', limite: 20 },
-    { campo: 'aviso', texto: 'textoAviso', rotulo: 'Mensagem informativa', limite: 120 },
+    { campo: 'informativo', texto: 'textoInformativo', rotulo: 'Mensagem informativa', limite: 120 },
     { campo: 'botao', texto: 'textoBotao', rotulo: 'Botão do WhatsApp', limite: 40 }
   ];
 
@@ -42,7 +42,7 @@
     id: 0,
     nome: 'Camiseta Exemplo',
     sku: 'CAM-EXEMPLO',
-    modelo: 'T-shirt',
+    modelagem: 'T-shirt',
     preco: 89.9,
     precoPromocional: 69.9,
     status: 'ativo',
@@ -54,22 +54,22 @@
   // Informações do card do catálogo que podem ser ligadas e desligadas (o nome e a imagem sempre aparecem).
   const INFOS_CARD = [
     { campo: 'preco', rotulo: 'Preço', icone: 'bi-cash-coin', ajuda: 'Valor do produto' },
-    { campo: 'oferta', rotulo: 'Desconto', icone: 'bi-tags', ajuda: 'Selo e preço antigo riscado' },
+    { campo: 'desconto', rotulo: 'Desconto', icone: 'bi-tags', ajuda: 'Selo e preço antigo riscado' },
     { campo: 'cores', rotulo: 'Cores', icone: 'bi-palette2', ajuda: 'Bolinhas das cores' },
     { campo: 'tamanhos', rotulo: 'Tamanhos', icone: 'bi-rulers', ajuda: 'Tamanhos com e sem estoque' },
-    { campo: 'modelo', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Acima do nome' },
+    { campo: 'modelagem', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Acima do nome' },
     { campo: 'sku', rotulo: 'SKU', icone: 'bi-upc', ajuda: 'Código abaixo do nome' },
     { campo: 'descricao', rotulo: 'Descrição', icone: 'bi-text-paragraph', ajuda: 'Duas linhas do texto do cadastro' },
-    { campo: 'desconto', rotulo: 'Oferta', icone: 'bi-percent', ajuda: 'Percentual no selo de oferta' },
+    { campo: 'oferta', rotulo: 'Oferta', icone: 'bi-percent', ajuda: 'Percentual no selo de oferta' },
     { campo: 'segundaImagem', rotulo: 'Segunda imagem', icone: 'bi-images', ajuda: 'Troca a foto ao passar o mouse' },
     { campo: 'ultimas', rotulo: 'Últimas unidades', icone: 'bi-hourglass-split', ajuda: 'Aviso com 5 peças ou menos' }
   ];
 
   // Produtos de exemplo da prévia do card: um em oferta com pouco estoque e um com preço normal.
   const PRODUTOS_CARD_EXEMPLO = [
-    { id: -1, nome: 'Camiseta Exemplo', sku: 'CAM-EXEMPLO', modelo: 'T-shirt', preco: 89.9, precoPromocional: 69.9, estoque: 1,
+    { id: -1, nome: 'Camiseta Exemplo', sku: 'CAM-EXEMPLO', modelagem: 'T-shirt', preco: 89.9, precoPromocional: 69.9, estoque: 1,
       descricao: 'Camiseta de algodão com toque macio e caimento confortável para o dia a dia.' },
-    { id: -2, nome: 'Camiseta Básica', sku: 'CAM-BASICA', modelo: 'Oversized', preco: 59.9, precoPromocional: null, estoque: 8,
+    { id: -2, nome: 'Camiseta Básica', sku: 'CAM-BASICA', modelagem: 'Oversized', preco: 59.9, precoPromocional: null, estoque: 8,
       descricao: 'Modelagem ampla, gola reforçada e malha que não desbota.' }
   ];
   const CORES_EXEMPLO = [{ nome: 'Preto', hex: '#000000' }, { nome: 'Branco', hex: '#ffffff' }];
@@ -86,7 +86,7 @@
   // Fundos do site: cada um tem cor fixa ou segue a cor principal (percentual dela com branco). Padrões = ModelLoja.
   const FUNDOS = [
     { campo: 'Pagina', rotulo: 'Fundo da página', ajuda: 'Atrás do conteúdo e no corpo dos modais.', seguir: true, percentual: 3.5 },
-    { campo: 'Superficie', rotulo: 'Fundo de cards e menus', ajuda: 'Cards, barra lateral, topo dos modais e campos.', seguir: false, percentual: 3 }
+    { campo: 'Cards', rotulo: 'Fundo de cards e menus', ajuda: 'Cards, barra lateral, topo dos modais e campos.', seguir: false, percentual: 3 }
   ];
 
   // As duas cores do degradê do banner, que também podem seguir a cor principal.
@@ -108,7 +108,7 @@
         banner: '<',
         loja: '<',
         tamanhos: '<',
-        modelos: '<',
+        modelagens: '<',
         cores: '<',
         onSalvarBanner: '&',
         onSalvarLoja: '&',
@@ -162,10 +162,10 @@
       this.frasesModal = FRASES_MODAL;
       this.produtoPrevia = null;
       this.modalPrevia = null;
-      this.filtrosPrevia = { termo: '', cores: [], tamanho: '', modelo: '' };
+      this.filtrosPrevia = { termo: '', cores: [], tamanho: '', modelagem: '' };
       this.opcoesFiltro = OPCOES_FILTRO;
       this.preview = {};
-      this.previewOpcoes = { tamanhos: [], modelos: [], cores: [] };
+      this.previewOpcoes = { tamanhos: [], modelagens: [], cores: [] };
       this.descartarBanner();
       this.descartarLoja();
       this.descartarFiltros();
@@ -186,10 +186,10 @@
         this.descartarCard();
         this.descartarModal();
       }
-      if (mudancas.tamanhos || mudancas.modelos || mudancas.cores) {
+      if (mudancas.tamanhos || mudancas.modelagens || mudancas.cores) {
         this.previewOpcoes = {
           tamanhos: (this.tamanhos || []).map((item) => item.nome),
-          modelos: (this.modelos || []).map((item) => item.nome),
+          modelagens: (this.modelagens || []).map((item) => item.nome),
           cores: (this.cores || []).map((item) => ({ nome: item.nome, hex: item.hex }))
         };
         this.montarPreviaCard();
@@ -218,14 +218,14 @@
       this.dadosLoja = {
         nome: loja.nome || '',
         sigla: loja.siglaPersonalizada || '',
-        localizacao: loja.localizacao || '',
+        textoRodape: loja.textoRodape || '',
         corPrincipal: loja.corPrincipal || this.lojaService.corPadrao,
         corPagina: loja.corPagina || '#ffffff',
         seguirPagina: this.valorOuPadrao(loja.seguirPagina, FUNDOS[0].seguir),
         percentualPagina: this.valorOuPadrao(loja.percentualPagina, FUNDOS[0].percentual),
-        corSuperficie: loja.corSuperficie || '#ffffff',
-        seguirSuperficie: this.valorOuPadrao(loja.seguirSuperficie, FUNDOS[1].seguir),
-        percentualSuperficie: this.valorOuPadrao(loja.percentualSuperficie, FUNDOS[1].percentual),
+        corCards: loja.corCards || '#ffffff',
+        seguirCards: this.valorOuPadrao(loja.seguirCards, FUNDOS[1].seguir),
+        percentualCards: this.valorOuPadrao(loja.percentualCards, FUNDOS[1].percentual),
         fonte: loja.fonte || this.lojaService.fontePadrao,
         tamanhoFonte: loja.tamanhoFonte || this.lojaService.tamanhoFonte.padrao,
         logo: null,
@@ -382,7 +382,7 @@
         || this.dadosLoja.removerLogo
         || this.dadosLoja.nome !== (this.loja.nome || '')
         || this.dadosLoja.sigla !== (this.loja.siglaPersonalizada || '')
-        || this.dadosLoja.localizacao !== (this.loja.localizacao || '')
+        || this.dadosLoja.textoRodape !== (this.loja.textoRodape || '')
         || this.dadosLoja.corPrincipal !== this.loja.corPrincipal
         || FUNDOS.some((fundo) => ['cor', 'seguir', 'percentual'].some((campo) => {
           return this.dadosLoja[campo + fundo.campo] !== this.valorOuPadrao(this.loja[campo + fundo.campo], this.dadosLoja[campo + fundo.campo]);
@@ -398,7 +398,7 @@
       const dados = Object.assign({}, this.dadosLoja, {
         nome: (this.dadosLoja.nome || '').trim(),
         sigla: (this.dadosLoja.sigla || '').trim(),
-        localizacao: (this.dadosLoja.localizacao || '').trim()
+        textoRodape: (this.dadosLoja.textoRodape || '').trim()
       });
       if (!dados.nome) {
         this.onAviso({ tipo: 'erro', texto: 'Informe o nome da loja.' });
@@ -418,11 +418,11 @@
     descartarFiltros() {
       const loja = this.loja;
       if (loja) {
-        this.filtros = { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelo: loja.filtroModelo, cor: loja.filtroCor };
+        this.filtros = { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelagem: loja.filtroModelagem, cor: loja.filtroCor };
       } else {
         this.filtros = Object.assign({}, this.lojaService.marca.filtros);
       }
-      this.previewSelecao = { tamanho: '', modelo: '', cores: [] };
+      this.previewSelecao = { tamanho: '', modelagem: '', cores: [] };
     }
 
     // Os toggles trocam o objeto inteiro para o <app-filtros> da prévia receber a mudança ($onChanges).
@@ -435,8 +435,8 @@
       this.previewSelecao = Object.assign({}, this.previewSelecao, { tamanho: tamanho });
     }
 
-    previewModelo(modelo) {
-      this.previewSelecao = Object.assign({}, this.previewSelecao, { modelo: modelo });
+    previewModelagem(modelagem) {
+      this.previewSelecao = Object.assign({}, this.previewSelecao, { modelagem: modelagem });
     }
 
     previewCor(nome) {
@@ -449,7 +449,7 @@
     }
 
     temFiltroVisivel() {
-      return this.filtros.tamanho || this.filtros.modelo || this.filtros.cor;
+      return this.filtros.tamanho || this.filtros.modelagem || this.filtros.cor;
     }
 
     isFiltrosAlterados() {
@@ -458,7 +458,7 @@
       }
       return this.filtros.busca !== this.loja.filtroBusca
         || this.filtros.tamanho !== this.loja.filtroTamanho
-        || this.filtros.modelo !== this.loja.filtroModelo
+        || this.filtros.modelagem !== this.loja.filtroModelagem
         || this.filtros.cor !== this.loja.filtroCor;
     }
 
@@ -481,7 +481,7 @@
       this.dadosRedes = {
         whatsapp: loja.whatsapp || null,
         instagram: loja.instagram || '',
-        mensagemWhatsapp: loja.mensagemWhatsapp || MENSAGEM_WHATSAPP_PADRAO,
+        mensagemFlutuante: loja.mensagemFlutuante || MENSAGEM_FLUTUANTE_PADRAO,
         mensagemProduto: loja.mensagemProduto || this.lojaService.modalPadrao.mensagemProduto
       };
       this.atualizarExemploMensagem();
@@ -493,7 +493,7 @@
       }
       return (this.dadosRedes.whatsapp || null) !== (this.loja.whatsapp || null)
         || (this.dadosRedes.instagram || '') !== (this.loja.instagram || '')
-        || this.dadosRedes.mensagemWhatsapp !== this.loja.mensagemWhatsapp
+        || this.dadosRedes.mensagemFlutuante !== this.loja.mensagemFlutuante
         || this.dadosRedes.mensagemProduto !== this.loja.mensagemProduto;
     }
 
@@ -504,7 +504,7 @@
       const dados = {
         whatsapp: this.dadosRedes.whatsapp || null,
         instagram: (this.dadosRedes.instagram || '').trim().replace(/^@/, '').toLowerCase() || null,
-        mensagemWhatsapp: (this.dadosRedes.mensagemWhatsapp || '').trim(),
+        mensagemFlutuante: (this.dadosRedes.mensagemFlutuante || '').trim(),
         mensagemProduto: (this.dadosRedes.mensagemProduto || '').trim()
       };
       if (dados.whatsapp && !/^\d{12,13}$/.test(dados.whatsapp)) {
@@ -515,7 +515,7 @@
         this.onAviso({ tipo: 'erro', texto: 'Informe o @ do Instagram só com letras, números, ponto e sublinhado.' });
         return;
       }
-      if (!dados.mensagemWhatsapp) {
+      if (!dados.mensagemFlutuante) {
         this.onAviso({ tipo: 'erro', texto: 'Preencha a frase do botão flutuante.' });
         return;
       }
@@ -547,7 +547,7 @@
         produto: PRODUTO_EXEMPLO.nome,
         cor: 'Preto',
         tamanho: 'M',
-        modelo: PRODUTO_EXEMPLO.modelo
+        modelagem: PRODUTO_EXEMPLO.modelagem
       });
     }
 

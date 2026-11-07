@@ -31,7 +31,7 @@
     }
 
     $onInit() {
-      this.href = 'https://wa.me/' + this.loja.whatsapp + '?text=' + encodeURIComponent(this.loja.mensagemWhatsapp);
+      this.href = 'https://wa.me/' + this.loja.whatsapp + '?text=' + encodeURIComponent(this.loja.mensagemFlutuante);
     }
 
   }

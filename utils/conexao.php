@@ -31,6 +31,13 @@ class Conexao {
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_EMULATE_PREPARES => false
             ];
+            // rowCount() do UPDATE conta as linhas encontradas, mesmo sem mudança de valor (Query::executeUpdate).
+            // No PHP 8.4+ a constante fica em Pdo\Mysql; a antiga, do PDO, foi descontinuada no 8.5.
+            if (class_exists("Pdo\\Mysql")) {
+                $opcoes[constant("Pdo\\Mysql::ATTR_FOUND_ROWS")] = true;
+            } else {
+                $opcoes[constant("PDO::MYSQL_ATTR_FOUND_ROWS")] = true;
+            }
             self::$conexao = new PDO($dsn, DB_USER, DB_PASSWORD, $opcoes);
             // NOW() e CURRENT_TIMESTAMP do banco no mesmo fuso do PHP (TIMEZONE), para comparar datas dos dois lados.
             $stmt = self::$conexao->prepare("SET time_zone = :fuso");

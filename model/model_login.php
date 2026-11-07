@@ -71,11 +71,15 @@ class ModelLogin {
     }
 
     /**
-     * Bloqueia após 5 falhas do mesmo e-mail no mesmo IP, ou 20 falhas do IP em qualquer e-mail.
+     * Bloqueia após 5 falhas do mesmo e-mail no mesmo IP, ou 20 falhas do IP em qualquer e-mail. As contagens já incluem
+     * a tentativa atual (gravada antes de conferir a senha); null (erro no banco) bloqueia.
      * O limite por par (e não só por e-mail) evita que terceiros travem a conta do administrador.
      */
     public static function isBloqueado($falhasEmailIp, $falhasIp) {
-        return $falhasEmailIp >= self::LIMITE_POR_EMAIL_IP || $falhasIp >= self::LIMITE_POR_IP;
+        if ($falhasEmailIp === null || $falhasIp === null) {
+            return true;
+        }
+        return $falhasEmailIp > self::LIMITE_POR_EMAIL_IP || $falhasIp > self::LIMITE_POR_IP;
     }
 
 }

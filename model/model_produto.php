@@ -7,7 +7,7 @@ use ReturnTypeWillChange;
 
 /**
  * Produto da vitrine: dados básicos e preços. Imagens, variações e grade de tamanhos ficam em tabelas próprias e são
- * carregadas em modelo/variacoes/imagens/tamanhos por PersistenciaProduto::carregarRelacionamentos.
+ * carregadas em modelagem/variacoes/imagens/tamanhos por PersistenciaProduto::carregarRelacionamentos.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
@@ -21,7 +21,7 @@ class ModelProduto implements JsonSerializable {
     private $id;
     private $nome;
     private $sku;
-    private $idModelo;
+    private $idModelagem;
     private $preco;
     private $precoPromocional;
     private $status = self::STATUS_PUBLICADO;
@@ -30,7 +30,7 @@ class ModelProduto implements JsonSerializable {
     private $atualizadoEm;
 
     // Relacionamentos: não são colunas, a persistência não grava.
-    private $modelo = null;
+    private $modelagem = null;
     private $variacoes = [];
     private $imagens = [];
     // Grade: os tamanhos (ModelTamanho) que o produto tem, na ordem de exibição.
@@ -63,12 +63,12 @@ class ModelProduto implements JsonSerializable {
         return $this;
     }
 
-    public function getIdModelo() {
-        return $this->idModelo;
+    public function getIdModelagem() {
+        return $this->idModelagem;
     }
 
-    public function setIdModelo($idModelo) {
-        $this->idModelo = $idModelo;
+    public function setIdModelagem($idModelagem) {
+        $this->idModelagem = $idModelagem;
         return $this;
     }
 
@@ -126,12 +126,12 @@ class ModelProduto implements JsonSerializable {
         return $this;
     }
 
-    public function getModelo() {
-        return $this->modelo;
+    public function getModelagem() {
+        return $this->modelagem;
     }
 
-    public function setModelo($modelo) {
-        $this->modelo = $modelo;
+    public function setModelagem($modelagem) {
+        $this->modelagem = $modelagem;
         return $this;
     }
 
@@ -258,9 +258,9 @@ class ModelProduto implements JsonSerializable {
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
-        $nomeModelo = null;
-        if ($this->modelo !== null) {
-            $nomeModelo = $this->modelo->getNome();
+        $nomeModelagem = null;
+        if ($this->modelagem !== null) {
+            $nomeModelagem = $this->modelagem->getNome();
         }
 
         $precoPromocional = null;
@@ -277,7 +277,7 @@ class ModelProduto implements JsonSerializable {
             "id" => (int) $this->id,
             "nome" => $this->nome,
             "sku" => $this->sku,
-            "modelo" => $nomeModelo,
+            "modelagem" => $nomeModelagem,
             "resumoCores" => implode(", ", $this->getNomesCores()),
             "preco" => (float) $this->preco,
             "precoPromocional" => $precoPromocional,

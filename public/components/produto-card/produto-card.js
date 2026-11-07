@@ -54,10 +54,10 @@
       this.promo = this.catalogoService.ehPromocao(produto);
       this.classeOferta = 'badge-offer-' + this.opcoes.posicaoOferta;
       this.textoSelo = this.opcoes.textoOferta;
-      if (this.promo && this.opcoes.desconto && produto.preco > 0) {
-        const desconto = Math.round((1 - produto.precoPromocional / produto.preco) * 100);
-        if (desconto > 0) {
-          this.textoSelo = this.opcoes.textoOferta + ' −' + desconto + '%';
+      if (this.promo && this.opcoes.oferta && produto.preco > 0) {
+        const percentual = Math.round((1 - produto.precoPromocional / produto.preco) * 100);
+        if (percentual > 0) {
+          this.textoSelo = this.opcoes.textoOferta + ' −' + percentual + '%';
         }
       }
       this.segundaImagem = null;

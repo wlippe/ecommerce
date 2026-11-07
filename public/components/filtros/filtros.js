@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // <app-filtros exibir="{tamanho, modelo, cor}" tamanhos modelos cores="[{nome, hex}]" filtros on-tamanho on-modelo on-cor>:
+  // <app-filtros exibir="{tamanho, modelagem, cor}" tamanhos modelagens cores="[{nome, hex}]" filtros on-tamanho on-modelagem on-cor>:
   // barra de filtros do catálogo, na ordem tamanho, modelagem e cor; "exibir" diz quais aparecem (configurado no painel).
   angular
     .module('luci.filtros', [])
@@ -11,11 +11,11 @@
         exibir: '<',
         cores: '<',
         tamanhos: '<',
-        modelos: '<',
+        modelagens: '<',
         filtros: '<',
         onCor: '&',
         onTamanho: '&',
-        onModelo: '&',
+        onModelagem: '&',
         onLimpar: '&'
       },
       controller: 'FiltrosController'
@@ -26,15 +26,15 @@
     constructor() {
       // '' = todos (um nome vazio nunca colide com um tamanho ou modelagem cadastrados).
       this.opcoesTamanho = [''];
-      this.opcoesModelo = [''];
+      this.opcoesModelagem = [''];
     }
 
     $onChanges(mudancas) {
       if (mudancas.tamanhos) {
         this.opcoesTamanho = ['', ...(this.tamanhos || [])];
       }
-      if (mudancas.modelos) {
-        this.opcoesModelo = ['', ...(this.modelos || [])];
+      if (mudancas.modelagens) {
+        this.opcoesModelagem = ['', ...(this.modelagens || [])];
       }
     }
 
@@ -46,8 +46,8 @@
       return !!this.filtros && (this.filtros.tamanho || '') === tamanho;
     }
 
-    modeloAtivo(modelo) {
-      return !!this.filtros && (this.filtros.modelo || '') === modelo;
+    modelagemAtiva(modelagem) {
+      return !!this.filtros && (this.filtros.modelagem || '') === modelagem;
     }
 
   }

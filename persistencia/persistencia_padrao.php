@@ -3,6 +3,7 @@
 namespace Persistencia;
 
 use Utils\Coluna;
+use Utils\Log;
 use Utils\Query;
 use Exception;
 
@@ -14,9 +15,17 @@ use Exception;
 abstract class PersistenciaPadrao implements Persistencia {
 
     private $colunas = [];
+    private $erro = false;
 
     public function __construct() {
         $this->setRelacionamento();
+    }
+
+    /**
+     * Indica se a última consulta (getById, getBy..., getModelsBySql) deu erro no banco, e não "não encontrado".
+     */
+    public function isErro() {
+        return $this->erro;
     }
 
     /**
@@ -173,9 +182,46 @@ abstract class PersistenciaPadrao implements Persistencia {
 
     /**
      * Insere o modelo no banco e devolve o próprio modelo com a chave autoIncrement preenchida.
-     * Retorna null se o banco recusar a inserção.
+     * Retorna null se o banco recusar a inserção ou se faltar valor obrigatório (detalhe no Log).
      */
     public function insere($model) {
+        try {
+            return $this->executarInsere($model);
+        } catch (Exception $ex) {
+            Log::erro("Erro ao inserir em " . $this->getTable(), $ex);
+            return null;
+        }
+    }
+
+    /**
+     * Altera o registro do modelo, identificado pela chave primária. Retorna true só se o registro existe e foi gravado;
+     * false se não existe, se o banco recusar ou se faltar valor obrigatório (detalhe no Log).
+     */
+    public function altera($model) {
+        try {
+            return $this->executarAltera($model);
+        } catch (Exception $ex) {
+            Log::erro("Erro ao alterar " . $this->getTable(), $ex);
+            return false;
+        }
+    }
+
+    /**
+     * Remove o registro do modelo, identificado pela chave primária. Retorna true se executou.
+     */
+    public function delete($model) {
+        try {
+            $parametros = $this->getParametrosPrimaryKeys($model);
+        } catch (Exception $ex) {
+            Log::erro("Erro ao remover de " . $this->getTable(), $ex);
+            return false;
+        }
+        $sql = "DELETE FROM " . $this->getTable() . " WHERE " . $this->getCondicaoPrimaryKeys();
+        $query = new Query();
+        return $query->executeSql($sql, $parametros);
+    }
+
+    private function executarInsere($model) {
         $nomes = [];
         $placeholders = [];
         $parametros = [];
@@ -215,10 +261,7 @@ abstract class PersistenciaPadrao implements Persistencia {
         return $model;
     }
 
-    /**
-     * Altera o registro do modelo, identificado pela chave primária. Retorna true se executou.
-     */
-    public function altera($model) {
+    private function executarAltera($model) {
         $expressoes = [];
         $parametros = [];
 
@@ -252,17 +295,8 @@ abstract class PersistenciaPadrao implements Persistencia {
         $parametros = $parametros + $this->getParametrosPrimaryKeys($model);
         $sql = "UPDATE " . $this->getTable() . " SET " . implode(", ", $expressoes) . " WHERE " . $this->getCondicaoPrimaryKeys();
         $query = new Query();
-        return $query->executeSql($sql, $parametros);
-    }
-
-    /**
-     * Remove o registro do modelo, identificado pela chave primária. Retorna true se executou.
-     */
-    public function delete($model) {
-        $parametros = $this->getParametrosPrimaryKeys($model);
-        $sql = "DELETE FROM " . $this->getTable() . " WHERE " . $this->getCondicaoPrimaryKeys();
-        $query = new Query();
-        return $query->executeSql($sql, $parametros);
+        $linhas = $query->executeUpdate($sql, $parametros);
+        return $linhas !== null && $linhas > 0;
     }
 
     /**
@@ -284,6 +318,7 @@ abstract class PersistenciaPadrao implements Persistencia {
     protected function getModelBySql($sql, $parametros = []) {
         $query = new Query();
         $linha = $query->fetch($sql, $parametros);
+        $this->erro = $query->isErro();
         if ($linha !== null) {
             return $this->montarModel($linha);
         }
@@ -333,6 +368,7 @@ abstract class PersistenciaPadrao implements Persistencia {
     protected function getModelsBySql($sql, $parametros = []) {
         $query = new Query();
         $linhas = $query->fetchAll($sql, $parametros);
+        $this->erro = $query->isErro();
         if ($linhas === null) {
             return null;
         }

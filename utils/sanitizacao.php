@@ -59,7 +59,8 @@ class Sanitizacao {
     }
 
     /**
-     * Retorna o valor como float, aceitando "10.5", "10,5" e "1.234,56".
+     * Retorna o valor como float. Com vírgula, é o formato brasileiro ("10,5", "1.234,56"); sem vírgula, o ponto é a casa
+     * decimal ("10.5", "1.234" = 1,234, como o front envia os números), exceto com dois ou mais grupos de milhar ("1.234.567").
      */
     public static function decimal($valor) {
         if (is_int($valor) || is_float($valor)) {
@@ -73,6 +74,8 @@ class Sanitizacao {
         if (strpos($texto, ",") !== false) {
             $texto = str_replace(".", "", $texto);
             $texto = str_replace(",", ".", $texto);
+        } else if (preg_match("/^-?[0-9]{1,3}(\.[0-9]{3}){2,}$/", $texto) === 1) {
+            $texto = str_replace(".", "", $texto);
         }
 
         $decimal = filter_var($texto, FILTER_VALIDATE_FLOAT);

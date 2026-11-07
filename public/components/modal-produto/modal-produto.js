@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // <app-modal-produto aberto="..." produto="..." modelos="..." tamanhos="..." on-fechar on-salvar="fn(produto)" on-aviso="fn(tipo, texto)">:
+  // <app-modal-produto aberto="..." produto="..." modelagens="..." tamanhos="..." on-fechar on-salvar="fn(produto)" on-aviso="fn(tipo, texto)">:
   // cadastro e edição do produto, com a grade de tamanhos (quais o produto tem) e a galeria de imagens (a primeira é a capa).
   angular
     .module('luci.modal-produto', ['luci.modal', 'luci.status', 'luci.galeria-upload'])
@@ -10,7 +10,7 @@
       bindings: {
         aberto: '<',
         produto: '<',
-        modelos: '<',
+        modelagens: '<',
         tamanhos: '<',
         onFechar: '&',
         onSalvar: '&',
@@ -48,7 +48,7 @@
         id: null,
         nome: '',
         sku: '',
-        modelo: null,
+        modelagem: null,
         preco: null,
         precoPromocional: null,
         status: 'ativo',
@@ -92,7 +92,7 @@
         id: produto.id,
         nome: produto.nome,
         sku: produto.sku || '',
-        modelo: produto.modelo,
+        modelagem: produto.modelagem,
         preco: produto.preco,
         precoPromocional: produto.precoPromocional,
         status: produto.status,

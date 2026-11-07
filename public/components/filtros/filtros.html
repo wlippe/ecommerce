@@ -11,14 +11,14 @@
       </div>
     </div>
 
-    <div class="col-lg" ng-if="$ctrl.exibir.modelo">
+    <div class="col-lg" ng-if="$ctrl.exibir.modelagem">
       <div class="filter-label">Modelagem</div>
       <div class="chips" role="group" aria-label="Filtrar por modelagem">
         <button type="button" class="chip"
-                ng-repeat="modelo in $ctrl.opcoesModelo track by modelo"
-                ng-class="{active: $ctrl.modeloAtivo(modelo)}"
-                aria-pressed="{{ $ctrl.modeloAtivo(modelo) }}"
-                ng-click="$ctrl.onModelo({modelo: modelo})">{{ modelo || 'Todas' }}</button>
+                ng-repeat="modelagem in $ctrl.opcoesModelagem track by modelagem"
+                ng-class="{active: $ctrl.modelagemAtiva(modelagem)}"
+                aria-pressed="{{ $ctrl.modelagemAtiva(modelagem) }}"
+                ng-click="$ctrl.onModelagem({modelagem: modelagem})">{{ modelagem || 'Todas' }}</button>
       </div>
     </div>
 

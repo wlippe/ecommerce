@@ -62,13 +62,13 @@ class PersistenciaLogin extends PersistenciaPadrao {
     }
 
     /**
-     * Executa um SELECT COUNT(*) AS total e devolve o número (0 se falhar).
+     * Executa um SELECT COUNT(*) AS total e devolve o número, ou null se deu erro no banco.
      */
     private function contar($sql, $parametros) {
         $query = new Query();
         $linha = $query->fetch($sql, $parametros);
         if ($linha === null) {
-            return 0;
+            return null;
         }
         return (int) $linha["total"];
     }

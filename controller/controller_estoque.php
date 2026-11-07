@@ -91,12 +91,6 @@ class ControllerEstoque extends ControllerPadrao {
         if ($tamanho === null) {
             $validate->addError("tamanho", "Selecione um tamanho cadastrado.");
         }
-        if ($produto !== null && $tamanho !== null) {
-            $persistenciaGrade = new PersistenciaGrade();
-            if (!$persistenciaGrade->isNaGrade($produto->getId(), $tamanho->getId())) {
-                $validate->addError("tamanho", "O tamanho " . $tamanho->getNome() . " não faz parte da grade deste produto.");
-            }
-        }
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
             return;
@@ -175,7 +169,8 @@ class ControllerEstoque extends ControllerPadrao {
     }
 
     /**
-     * Numa transação: trava a variação (FOR UPDATE), calcula o saldo, atualiza e grava o histórico.
+     * Numa transação: trava a variação (FOR UPDATE) e a linha da grade do tamanho, calcula o saldo, atualiza e grava o
+     * histórico. A ordem das travas (variação, depois grade) é a mesma da alteração do produto.
      * Retorna a variação atualizada, ou null (regra violada vai para o Validate; erro técnico vai para o Log).
      */
     private function aplicarMovimentacao($movimentacao, $idVariacao, $produto, $cor, $tamanho, $validate) {
@@ -196,12 +191,23 @@ class ControllerEstoque extends ControllerPadrao {
                 if ($criada) {
                     $variacao = $persistenciaVariacao->getByProdutoCorTamanho($produto->getId(), $cor->getId(), $tamanho->getId(), true);
                 }
-                if ($variacao === null && $movimentacao->isSaida()) {
+                if ($criada && $variacao === null && !$persistenciaVariacao->isErro() && $movimentacao->isSaida()) {
                     $validate->addError("quantidade", "Este produto não tem estoque nesta cor e tamanho.");
                 }
             }
 
             if ($variacao !== null) {
+                $persistenciaGrade = new PersistenciaGrade();
+                if (!$persistenciaGrade->isNaGrade($produto->getId(), $tamanho->getId(), true)) {
+                    if ($persistenciaGrade->isErro()) {
+                        $variacao = null;
+                    } else {
+                        $validate->addError("tamanho", "O tamanho " . $tamanho->getNome() . " não faz parte da grade deste produto.");
+                    }
+                }
+            }
+
+            if ($variacao !== null && $validate->check()) {
                 $atual = (int) $variacao->getQuantidade();
                 $saldo = $movimentacao->calcularSaldo($atual);
                 if ($saldo < 0) {
@@ -231,16 +237,22 @@ class ControllerEstoque extends ControllerPadrao {
 
     /**
      * Edição pelo lápis: trava a variação pelo id e troca produto, cor e tamanho pelos informados.
-     * Retorna null se ela não existir mais ou se outra variação já tiver a nova combinação (erro no Validate).
+     * Retorna null se ela não existir mais ou se outra variação já tiver a nova combinação (erro no Validate), ou se deu
+     * erro no banco (sem erro no Validate).
      */
     private function corrigirVariacao($idVariacao, $produto, $cor, $tamanho, $persistenciaVariacao, $validate) {
         $variacao = $persistenciaVariacao->getById($idVariacao, true);
         if ($variacao === null) {
-            $validate->addError("id_variacao", "Esta variação não existe mais. Atualize a página.");
+            if (!$persistenciaVariacao->isErro()) {
+                $validate->addError("id_variacao", "Esta variação não existe mais. Atualize a página.");
+            }
             return null;
         }
 
         $existente = $persistenciaVariacao->getByProdutoCorTamanho($produto->getId(), $cor->getId(), $tamanho->getId(), true);
+        if ($existente === null && $persistenciaVariacao->isErro()) {
+            return null;
+        }
         if ($existente !== null && (int) $existente->getId() !== (int) $variacao->getId()) {
             $validate->addError("cor", "Já existe estoque deste produto na cor " . $cor->getNome() . " e tamanho " . $tamanho->getNome() . ". Ajuste aquela linha.");
             return null;

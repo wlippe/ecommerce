@@ -9,12 +9,12 @@
     visual: 'Personalizar site'
   };
 
-  const OPCOES = ['tamanhos', 'cores', 'modelos'];
+  const OPCOES = ['tamanhos', 'cores', 'modelagens'];
 
   const MENSAGENS_OPCAO = {
     tamanhos: 'Tamanhos salvos.',
     cores: 'Cores salvas.',
-    modelos: 'Modelagens salvas.'
+    modelagens: 'Modelagens salvas.'
   };
 
   angular
@@ -50,7 +50,7 @@
 
       this.tamanhos = [];
       this.cores = [];
-      this.modelos = [];
+      this.modelagens = [];
       this.banner = null;
       this.loja = null;
 
@@ -60,7 +60,7 @@
       this.secao = 'dashboard';
       this.titulo = SECOES.dashboard;
       this.menuAberto = false;
-      this.modais = { produto: false, estoque: false, tamanhos: false, modelos: false, cores: false, conta: false, confirmar: false };
+      this.modais = { produto: false, estoque: false, tamanhos: false, modelagens: false, cores: false, conta: false, confirmar: false };
       // Pedido de confirmação aberto no <app-modal-confirm>: {titulo, mensagem, detalhe, executar()}.
       this.confirmacao = null;
       this.produtoEmEdicao = null;

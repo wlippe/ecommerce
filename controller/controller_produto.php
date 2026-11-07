@@ -7,7 +7,7 @@ use Model\ModelImagem;
 use Model\ModelProduto;
 use Persistencia\PersistenciaGrade;
 use Persistencia\PersistenciaImagem;
-use Persistencia\PersistenciaModelo;
+use Persistencia\PersistenciaModelagem;
 use Persistencia\PersistenciaProduto;
 use Persistencia\PersistenciaTamanho;
 use Persistencia\PersistenciaVariacao;
@@ -56,7 +56,7 @@ class ControllerProduto extends ControllerPadrao {
         $validate = new Validate();
         $produto = $this->lerProduto($validate);
         $produto->setTamanhos($this->lerGrade($validate));
-        $this->aplicarModelo($produto, $validate);
+        $this->aplicarModelagem($produto, $validate);
         $this->validarRegras($produto, $validate);
         $imagens = $this->getRequest()->getArquivos("imagens");
         $this->validarImagens($imagens, $validate);
@@ -69,7 +69,12 @@ class ControllerProduto extends ControllerPadrao {
             $this->responderErro(self::MENSAGEM_ERRO_SALVAR, HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }
-        $this->responderCriado($this->carregarProduto($produto->getId()));
+        $cadastrado = $this->carregarProduto($produto->getId());
+        if ($cadastrado === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderCriado($cadastrado);
     }
 
     /**
@@ -96,12 +101,8 @@ class ControllerProduto extends ControllerPadrao {
             return;
         }
 
-        $this->aplicarModelo($produto, $validate);
+        $this->aplicarModelagem($produto, $validate);
         $this->validarRegras($produto, $validate);
-        if (!$this->validarGradeComEstoque($produto, $validate)) {
-            $this->responderErroInterno();
-            return;
-        }
 
         $editarImagens = $this->getBooleano("imagens_editadas") === true;
         $ordem = $this->getListaTexto("ordem_imagens");
@@ -121,11 +122,20 @@ class ControllerProduto extends ControllerPadrao {
             return;
         }
 
-        if (!$this->gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais)) {
+        if (!$this->gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais, $validate)) {
+            if (!$validate->check()) {
+                $this->responderErroValidacao($validate);
+                return;
+            }
             $this->responderErro(self::MENSAGEM_ERRO_SALVAR, HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }
-        $this->responderSucesso($this->carregarProduto($id));
+        $produto = $this->carregarProduto($id);
+        if ($produto === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($produto);
     }
 
     /**
@@ -219,10 +229,11 @@ class ControllerProduto extends ControllerPadrao {
 
     /**
      * Tamanho que ainda tem estoque não pode sair da grade (zere o estoque antes). Devolve false se deu erro no banco.
+     * Roda dentro da transação e trava as variações, para uma movimentação simultânea não escapar da regra.
      */
     private function validarGradeComEstoque($produto, $validate) {
         $persistenciaVariacao = new PersistenciaVariacao();
-        $variacoes = $persistenciaVariacao->getByProduto($produto->getId());
+        $variacoes = $persistenciaVariacao->getByProduto($produto->getId(), true);
         if ($variacoes === null) {
             return false;
         }
@@ -304,15 +315,15 @@ class ControllerProduto extends ControllerPadrao {
     /**
      * Troca o nome da modelagem vindo da tela pelo id; nome vazio deixa sem modelagem.
      */
-    private function aplicarModelo($produto, $validate) {
-        $nomeModelo = $this->getTexto("modelo");
-        if ($nomeModelo !== null) {
-            $persistencia = new PersistenciaModelo();
-            $modelo = $persistencia->getByNome($nomeModelo);
-            if ($modelo === null) {
-                $validate->addError("modelo", "Selecione uma modelagem cadastrada.");
+    private function aplicarModelagem($produto, $validate) {
+        $nomeModelagem = $this->getTexto("modelagem");
+        if ($nomeModelagem !== null) {
+            $persistencia = new PersistenciaModelagem();
+            $modelagem = $persistencia->getByNome($nomeModelagem);
+            if ($modelagem === null) {
+                $validate->addError("modelagem", "Selecione uma modelagem cadastrada.");
             } else {
-                $produto->setIdModelo($modelo->getId());
+                $produto->setIdModelagem($modelagem->getId());
             }
         }
     }
@@ -425,8 +436,9 @@ class ControllerProduto extends ControllerPadrao {
     /**
      * Grava os dados e a grade do produto e, se a galeria foi editada, aplica a nova ordem: atuais mudam de posição, novas são
      * gravadas e as que saíram são apagadas do banco. Os arquivos das que saíram só são apagados depois do commit.
+     * Retorna false se falhar; regra violada (tamanho com estoque fora da grade) vai para o Validate.
      */
-    private function gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais) {
+    private function gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais, $validate) {
         if (!Conexao::iniciarTransacao()) {
             return false;
         }
@@ -436,7 +448,8 @@ class ControllerProduto extends ControllerPadrao {
         try {
             $persistenciaProduto = new PersistenciaProduto();
             $persistenciaImagem = new PersistenciaImagem();
-            $sucesso = $persistenciaProduto->altera($produto) && $this->sincronizarGrade($produto);
+            $sucesso = $this->validarGradeComEstoque($produto, $validate) && $validate->check();
+            $sucesso = $sucesso && $persistenciaProduto->altera($produto) && $this->sincronizarGrade($produto);
 
             if ($editarImagens) {
                 $mantidas = [];
@@ -510,13 +523,13 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Busca o produto pelo id já com modelagem, variações e imagens.
+     * Busca o produto pelo id já com modelagem, variações e imagens; null se não existe ou se deu erro no banco.
      */
     private function carregarProduto($id) {
         $persistencia = new PersistenciaProduto();
         $produto = $persistencia->getById($id);
-        if ($produto !== null) {
-            $persistencia->carregarRelacionamentos([$produto]);
+        if ($produto === null || $persistencia->carregarRelacionamentos([$produto]) === null) {
+            return null;
         }
         return $produto;
     }

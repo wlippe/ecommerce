@@ -6,6 +6,7 @@ use Model\ModelToken;
 use Persistencia\PersistenciaLoja;
 use Persistencia\PersistenciaToken;
 use Persistencia\PersistenciaUsuario;
+use Utils\Ambiente;
 use Utils\Criptografia;
 use Utils\Mail;
 use Utils\Validate;
@@ -27,16 +28,17 @@ class ControllerSenha extends ControllerPadrao {
 
     /**
      * POST (campo email): envia o link de redefinição se o e-mail existir.
-     * A resposta é sempre a mesma, para não revelar quais e-mails estão cadastrados.
+     * A resposta é sempre a mesma e, no PHP-FPM, sai antes do envio, para nem o tempo revelar quais e-mails estão cadastrados.
      */
     public function recuperar() {
         $email = $this->getEmail("email");
         $validate = new Validate();
         $validate->required("email", $email)->email("email", $email);
+        $this->redirecionar(self::ROTA_RECUPERAR_ENVIADO);
         if ($validate->check()) {
+            Ambiente::encerrarResposta();
             $this->enviarLink($email);
         }
-        $this->redirecionar(self::ROTA_RECUPERAR_ENVIADO);
     }
 
     /**

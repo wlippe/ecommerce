@@ -12,6 +12,15 @@ use PDOException;
  */
 class Query {
 
+    private $erro = false;
+
+    /**
+     * Indica se o último SQL desta instância deu erro: separa "não encontrado" (null sem erro) de falha no banco.
+     */
+    public function isErro() {
+        return $this->erro;
+    }
+
     /**
      * Executa o sql retornando true se executou corretamente ou false se ocorreu algum erro.
      */
@@ -20,13 +29,26 @@ class Query {
             $this->execute($sql, $parametros);
             return true;
         } catch (PDOException $ex) {
-            Log::erro("Erro ao executar SQL", $ex);
+            $this->registrarErro("Erro ao executar SQL", $ex);
             return false;
         }
     }
 
     /**
-     * Executa a consulta e retorna o primeiro registro, ou null se não encontrou ou deu erro.
+     * Executa um UPDATE/DELETE e retorna quantas linhas o WHERE encontrou, ou null se ocorreu algum erro.
+     */
+    public function executeUpdate($sql, $parametros = []) {
+        try {
+            $stmt = $this->execute($sql, $parametros);
+            return $stmt->rowCount();
+        } catch (PDOException $ex) {
+            $this->registrarErro("Erro ao alterar registros", $ex);
+            return null;
+        }
+    }
+
+    /**
+     * Executa a consulta e retorna o primeiro registro, ou null se não encontrou ou deu erro (ver isErro).
      */
     public function fetch($sql, $parametros = []) {
         try {
@@ -36,7 +58,7 @@ class Query {
                 return $linha;
             }
         } catch (PDOException $ex) {
-            Log::erro("Erro ao consultar registro", $ex);
+            $this->registrarErro("Erro ao consultar registro", $ex);
         }
         return null;
     }
@@ -49,7 +71,7 @@ class Query {
             $stmt = $this->execute($sql, $parametros);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $ex) {
-            Log::erro("Erro ao consultar registros", $ex);
+            $this->registrarErro("Erro ao consultar registros", $ex);
             return null;
         }
     }
@@ -63,15 +85,21 @@ class Query {
             $conexao = Conexao::get();
             return $conexao->lastInsertId();
         } catch (PDOException $ex) {
-            Log::erro("Erro ao inserir registro", $ex);
+            $this->registrarErro("Erro ao inserir registro", $ex);
             return null;
         }
+    }
+
+    private function registrarErro($mensagem, $ex) {
+        $this->erro = true;
+        Log::erro($mensagem, $ex);
     }
 
     /**
      * Prepara e executa o SQL na conexão da requisição, devolvendo o statement.
      */
     private function execute($sql, $parametros = []) {
+        $this->erro = false;
         $conexao = Conexao::get();
         $stmt = $conexao->prepare($sql);
         if (is_array($parametros)) {

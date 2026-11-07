@@ -2,7 +2,7 @@
 
 namespace Persistencia;
 
-use Model\ModelModelo;
+use Model\ModelModelagem;
 use Utils\Query;
 
 /**
@@ -10,14 +10,14 @@ use Utils\Query;
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class PersistenciaModelo extends PersistenciaPadrao {
+class PersistenciaModelagem extends PersistenciaPadrao {
 
     public function getModelClass() {
-        return ModelModelo::class;
+        return ModelModelagem::class;
     }
 
     public function getTable() {
-        return "modelo";
+        return "modelagem";
     }
 
     public function setRelacionamento() {
@@ -29,7 +29,7 @@ class PersistenciaModelo extends PersistenciaPadrao {
      * Retorna todas as modelagens em ordem alfabética.
      */
     public function getAllModels() {
-        return $this->getModelsBySql("SELECT * FROM modelo ORDER BY nome");
+        return $this->getModelsBySql("SELECT * FROM modelagem ORDER BY nome");
     }
 
     /**
@@ -44,7 +44,7 @@ class PersistenciaModelo extends PersistenciaPadrao {
      */
     public function isEmUso($id) {
         $query = new Query();
-        $linha = $query->fetch("SELECT 1 FROM produto WHERE id_modelo = :id LIMIT 1", [":id" => (int) $id]);
+        $linha = $query->fetch("SELECT 1 FROM produto WHERE id_modelagem = :id LIMIT 1", [":id" => (int) $id]);
         return $linha !== null;
     }
 

@@ -7,7 +7,7 @@ use ReturnTypeWillChange;
 use Utils\CorUtils;
 
 /**
- * Dados da loja (registro único): nome, localização, logo, cor principal, filtros exibidos no catálogo, WhatsApp
+ * Dados da loja (registro único): nome, texto do rodapé, logo, cor principal, filtros exibidos no catálogo, WhatsApp
  * e o que o modal do produto mostra (informações e frases fixas).
  * Usados no topo, rodapé, títulos, e-mails e na vitrine.
  * @author Walter Felipe Bachmann
@@ -19,17 +19,17 @@ class ModelLoja implements JsonSerializable {
     const COR_PADRAO = "#e8620f";
     // Fundos: a página segue a cor principal (3,5% dela com branco); cards e menus são brancos.
     const PERCENTUAL_PAGINA_PADRAO = 3.5;
-    const PERCENTUAL_SUPERFICIE_PADRAO = 3;
+    const PERCENTUAL_CARDS_PADRAO = 3;
     const PERCENTUAL_MINIMO = 0;
     const PERCENTUAL_MAXIMO = 100;
     const PASTA_LOGO = "/public/uploads/logo";
     // Camiseta sem fundo do ícone da aba, pintada com a cor principal ({cor}); public/favicon.svg é a mesma na cor padrão.
     const FAVICON_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M22 8 11 13 2 23l8 9 6-4v28h32V28l6 4 8-9-9-10-11-5c-2 5-6 8-10 8s-8-3-10-8z\" fill=\"{cor}\"/></svg>";
-    const MENSAGEM_WHATSAPP_PADRAO = "Olá! Tenho uma dúvida sobre as camisetas.";
+    const MENSAGEM_FLUTUANTE_PADRAO = "Olá! Tenho uma dúvida sobre as camisetas.";
     const MENSAGEM_PRODUTO_PADRAO = "Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.";
     const MODAL_ETIQUETA_PADRAO = "Detalhes do produto";
     const MODAL_OFERTA_PADRAO = "Oferta";
-    const MODAL_AVISO_PADRAO = "Opções desabilitadas estão sem estoque no momento.";
+    const MODAL_INFORMATIVO_PADRAO = "Opções desabilitadas estão sem estoque no momento.";
     const MODAL_BOTAO_PADRAO = "Consultar pelo WhatsApp";
     const CARD_OFERTA_PADRAO = "Oferta";
 
@@ -40,13 +40,13 @@ class ModelLoja implements JsonSerializable {
     // Informações do card do catálogo que podem ser ligadas (campo do JSON sem o prefixo "card" => propriedade).
     const CAMPOS_CARD = [
         "preco" => "cardPreco",
-        "oferta" => "cardOferta",
+        "desconto" => "cardDesconto",
         "cores" => "cardCores",
         "tamanhos" => "cardTamanhos",
-        "modelo" => "cardModelo",
+        "modelagem" => "cardModelagem",
         "sku" => "cardSku",
         "descricao" => "cardDescricao",
-        "desconto" => "cardDesconto",
+        "oferta" => "cardOferta",
         "segundaImagem" => "cardSegundaImagem",
         "ultimas" => "cardUltimas"
     ];
@@ -85,61 +85,61 @@ class ModelLoja implements JsonSerializable {
 
     const TAMANHO_NOME = 40;
     const TAMANHO_SIGLA = 4;
-    const TAMANHO_LOCALIZACAO = 60;
+    const TAMANHO_TEXTO_RODAPE = 60;
     const TAMANHO_MENSAGEM = 200;
     const TAMANHO_INSTAGRAM = 30;
     const TAMANHO_MODAL_ETIQUETA = 40;
     const TAMANHO_MODAL_OFERTA = 20;
-    const TAMANHO_MODAL_AVISO = 120;
+    const TAMANHO_MODAL_INFORMATIVO = 120;
     const TAMANHO_MODAL_BOTAO = 40;
     const TAMANHO_CARD_OFERTA = 20;
 
     private $id;
     private $nome = self::NOME_PADRAO;
     private $siglaPersonalizada;
-    private $localizacao;
+    private $textoRodape;
     private $logo;
     private $corPrincipal = self::COR_PADRAO;
     private $corPagina = CorUtils::BRANCO;
     private $seguirPagina = 1;
     private $percentualPagina = self::PERCENTUAL_PAGINA_PADRAO;
-    private $corSuperficie = CorUtils::BRANCO;
-    private $seguirSuperficie = 0;
-    private $percentualSuperficie = self::PERCENTUAL_SUPERFICIE_PADRAO;
+    private $corCards = CorUtils::BRANCO;
+    private $seguirCards = 0;
+    private $percentualCards = self::PERCENTUAL_CARDS_PADRAO;
     private $fonte = self::FONTE_PADRAO;
     private $tamanhoFonte = self::TAMANHO_FONTE_PADRAO;
     private $filtroBusca = 1;
     private $filtroTamanho = 1;
-    private $filtroModelo = 0;
+    private $filtroModelagem = 0;
     private $filtroCor = 0;
     private $whatsapp;
     private $instagram;
-    private $mensagemWhatsapp = self::MENSAGEM_WHATSAPP_PADRAO;
+    private $mensagemFlutuante = self::MENSAGEM_FLUTUANTE_PADRAO;
     private $mensagemProduto = self::MENSAGEM_PRODUTO_PADRAO;
     private $modalImagens = 1;
     private $modalPreco = 1;
     private $modalOferta = 1;
     private $modalSku = 0;
-    private $modalModelo = 0;
+    private $modalModelagem = 0;
     private $modalDescricao = 0;
     private $modalCores = 1;
     private $modalTamanhos = 1;
     private $modalEtiqueta = 1;
-    private $modalAviso = 1;
+    private $modalInformativo = 1;
     private $modalBotao = 1;
     private $modalTextoEtiqueta = self::MODAL_ETIQUETA_PADRAO;
     private $modalTextoOferta = self::MODAL_OFERTA_PADRAO;
-    private $modalTextoAviso = self::MODAL_AVISO_PADRAO;
+    private $modalTextoInformativo = self::MODAL_INFORMATIVO_PADRAO;
     private $modalTextoBotao = self::MODAL_BOTAO_PADRAO;
-    // Card do catálogo: ligado por padrão só o que o card já mostrava (preço, oferta, cores e tamanhos).
+    // Card do catálogo: ligado por padrão só o que o card já mostrava (preço, desconto, cores e tamanhos).
     private $cardPreco = 1;
-    private $cardOferta = 1;
+    private $cardDesconto = 1;
     private $cardCores = 1;
     private $cardTamanhos = 1;
-    private $cardModelo = 0;
+    private $cardModelagem = 0;
     private $cardSku = 0;
     private $cardDescricao = 0;
-    private $cardDesconto = 0;
+    private $cardOferta = 0;
     private $cardSegundaImagem = 0;
     private $cardUltimas = 0;
     private $cardTextoOferta = self::CARD_OFERTA_PADRAO;
@@ -173,12 +173,12 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getLocalizacao() {
-        return $this->localizacao;
+    public function getTextoRodape() {
+        return $this->textoRodape;
     }
 
-    public function setLocalizacao($localizacao) {
-        $this->localizacao = $localizacao;
+    public function setTextoRodape($textoRodape) {
+        $this->textoRodape = $textoRodape;
         return $this;
     }
 
@@ -227,30 +227,30 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getCorSuperficie() {
-        return $this->corSuperficie;
+    public function getCorCards() {
+        return $this->corCards;
     }
 
-    public function setCorSuperficie($corSuperficie) {
-        $this->corSuperficie = $corSuperficie;
+    public function setCorCards($corCards) {
+        $this->corCards = $corCards;
         return $this;
     }
 
-    public function getSeguirSuperficie() {
-        return $this->seguirSuperficie;
+    public function getSeguirCards() {
+        return $this->seguirCards;
     }
 
-    public function setSeguirSuperficie($seguirSuperficie) {
-        $this->seguirSuperficie = $seguirSuperficie;
+    public function setSeguirCards($seguirCards) {
+        $this->seguirCards = $seguirCards;
         return $this;
     }
 
-    public function getPercentualSuperficie() {
-        return $this->percentualSuperficie;
+    public function getPercentualCards() {
+        return $this->percentualCards;
     }
 
-    public function setPercentualSuperficie($percentualSuperficie) {
-        $this->percentualSuperficie = $percentualSuperficie;
+    public function setPercentualCards($percentualCards) {
+        $this->percentualCards = $percentualCards;
         return $this;
     }
 
@@ -294,8 +294,8 @@ class ModelLoja implements JsonSerializable {
     /**
      * Fundo de cards, menus, barra lateral e topo/rodapé dos modais.
      */
-    public function getCorSuperficieFinal() {
-        return $this->getCorFundo($this->corSuperficie, $this->seguirSuperficie, $this->percentualSuperficie, self::PERCENTUAL_SUPERFICIE_PADRAO);
+    public function getCorCardsFinal() {
+        return $this->getCorFundo($this->corCards, $this->seguirCards, $this->percentualCards, self::PERCENTUAL_CARDS_PADRAO);
     }
 
     public function getFonte() {
@@ -334,12 +334,12 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getFiltroModelo() {
-        return $this->filtroModelo;
+    public function getFiltroModelagem() {
+        return $this->filtroModelagem;
     }
 
-    public function setFiltroModelo($filtroModelo) {
-        $this->filtroModelo = $filtroModelo;
+    public function setFiltroModelagem($filtroModelagem) {
+        $this->filtroModelagem = $filtroModelagem;
         return $this;
     }
 
@@ -391,12 +391,12 @@ class ModelLoja implements JsonSerializable {
         return is_string($instagram) && preg_match("/^[a-z0-9._]{1," . self::TAMANHO_INSTAGRAM . "}$/", $instagram) === 1;
     }
 
-    public function getMensagemWhatsapp() {
-        return $this->mensagemWhatsapp;
+    public function getMensagemFlutuante() {
+        return $this->mensagemFlutuante;
     }
 
-    public function setMensagemWhatsapp($mensagemWhatsapp) {
-        $this->mensagemWhatsapp = $mensagemWhatsapp;
+    public function setMensagemFlutuante($mensagemFlutuante) {
+        $this->mensagemFlutuante = $mensagemFlutuante;
         return $this;
     }
 
@@ -445,12 +445,12 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getModalModelo() {
-        return $this->modalModelo;
+    public function getModalModelagem() {
+        return $this->modalModelagem;
     }
 
-    public function setModalModelo($modalModelo) {
-        $this->modalModelo = $modalModelo;
+    public function setModalModelagem($modalModelagem) {
+        $this->modalModelagem = $modalModelagem;
         return $this;
     }
 
@@ -490,12 +490,12 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getModalAviso() {
-        return $this->modalAviso;
+    public function getModalInformativo() {
+        return $this->modalInformativo;
     }
 
-    public function setModalAviso($modalAviso) {
-        $this->modalAviso = $modalAviso;
+    public function setModalInformativo($modalInformativo) {
+        $this->modalInformativo = $modalInformativo;
         return $this;
     }
 
@@ -526,12 +526,12 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getModalTextoAviso() {
-        return $this->modalTextoAviso;
+    public function getModalTextoInformativo() {
+        return $this->modalTextoInformativo;
     }
 
-    public function setModalTextoAviso($modalTextoAviso) {
-        $this->modalTextoAviso = $modalTextoAviso;
+    public function setModalTextoInformativo($modalTextoInformativo) {
+        $this->modalTextoInformativo = $modalTextoInformativo;
         return $this;
     }
 
@@ -553,12 +553,12 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getCardOferta() {
-        return $this->cardOferta;
+    public function getCardDesconto() {
+        return $this->cardDesconto;
     }
 
-    public function setCardOferta($cardOferta) {
-        $this->cardOferta = $cardOferta;
+    public function setCardDesconto($cardDesconto) {
+        $this->cardDesconto = $cardDesconto;
         return $this;
     }
 
@@ -580,12 +580,12 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getCardModelo() {
-        return $this->cardModelo;
+    public function getCardModelagem() {
+        return $this->cardModelagem;
     }
 
-    public function setCardModelo($cardModelo) {
-        $this->cardModelo = $cardModelo;
+    public function setCardModelagem($cardModelagem) {
+        $this->cardModelagem = $cardModelagem;
         return $this;
     }
 
@@ -607,12 +607,12 @@ class ModelLoja implements JsonSerializable {
         return $this;
     }
 
-    public function getCardDesconto() {
-        return $this->cardDesconto;
+    public function getCardOferta() {
+        return $this->cardOferta;
     }
 
-    public function setCardDesconto($cardDesconto) {
-        $this->cardDesconto = $cardDesconto;
+    public function setCardOferta($cardOferta) {
+        $this->cardOferta = $cardOferta;
         return $this;
     }
 
@@ -782,7 +782,7 @@ class ModelLoja implements JsonSerializable {
         $rgb = hexdec(substr($cor, 1, 2)) . ", " . hexdec(substr($cor, 3, 2)) . ", " . hexdec(substr($cor, 5, 2));
         $fonte = $this->getFonteSegura();
         return ":root { --orange-d: " . $cor . "; --orange-rgb: " . $rgb . "; --bg: " . $this->getCorPaginaFinal()
-            . "; --surface: " . $this->getCorSuperficieFinal() . "; --fonte: \"" . $fonte . "\", " . self::FONTES[$fonte] . "; }"
+            . "; --surface: " . $this->getCorCardsFinal() . "; --fonte: \"" . $fonte . "\", " . self::FONTES[$fonte] . "; }"
             . " html { font-size: " . $this->getTamanhoFonteSeguro() . "px; }";
     }
 
@@ -804,8 +804,8 @@ class ModelLoja implements JsonSerializable {
         if ($this->isLigado($this->filtroTamanho)) {
             $filtros[] = "tamanho";
         }
-        if ($this->isLigado($this->filtroModelo)) {
-            $filtros[] = "modelo";
+        if ($this->isLigado($this->filtroModelagem)) {
+            $filtros[] = "modelagem";
         }
         if ($this->isLigado($this->filtroCor)) {
             $filtros[] = "cor";
@@ -814,8 +814,8 @@ class ModelLoja implements JsonSerializable {
     }
 
     /**
-     * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), localizacao, logo (endereço ou null), corPrincipal, cor/seguir/percentual da Pagina e da Superficie (fundos), fonte, tamanhoFonte (px), filtroBusca, filtroTamanho,
-     * filtroModelo, filtroCor, whatsapp (só dígitos ou null), instagram (usuário sem "@" ou null), mensagemWhatsapp, mensagemProduto, modal* (sim/não de cada
+     * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), textoRodape, logo (endereço ou null), corPrincipal, cor/seguir/percentual da Pagina e da Cards (fundos), fonte, tamanhoFonte (px), filtroBusca, filtroTamanho,
+     * filtroModelagem, filtroCor, whatsapp (só dígitos ou null), instagram (usuário sem "@" ou null), mensagemFlutuante, mensagemProduto, modal* (sim/não de cada
      * informação do modal do produto), modalTexto* (frases fixas do modal), card* (sim/não de cada informação do card do
      * catálogo), cardTextoOferta e cardPosicaoOferta (canto do selo de oferta)}.
      */
@@ -826,48 +826,48 @@ class ModelLoja implements JsonSerializable {
             "nome" => $this->nome,
             "sigla" => $this->getSigla(),
             "siglaPersonalizada" => $this->siglaPersonalizada,
-            "localizacao" => $this->localizacao,
+            "textoRodape" => $this->textoRodape,
             "logo" => $this->getUrlLogo(),
             "corPrincipal" => $this->getCorSegura(),
             "corPagina" => $this->getFixaSegura($this->corPagina),
             "seguirPagina" => $this->isLigado($this->seguirPagina),
             "percentualPagina" => $this->getPercentualSeguro($this->percentualPagina, self::PERCENTUAL_PAGINA_PADRAO),
-            "corSuperficie" => $this->getFixaSegura($this->corSuperficie),
-            "seguirSuperficie" => $this->isLigado($this->seguirSuperficie),
-            "percentualSuperficie" => $this->getPercentualSeguro($this->percentualSuperficie, self::PERCENTUAL_SUPERFICIE_PADRAO),
+            "corCards" => $this->getFixaSegura($this->corCards),
+            "seguirCards" => $this->isLigado($this->seguirCards),
+            "percentualCards" => $this->getPercentualSeguro($this->percentualCards, self::PERCENTUAL_CARDS_PADRAO),
             "fonte" => $this->getFonteSegura(),
             "tamanhoFonte" => $this->getTamanhoFonteSeguro(),
             "filtroBusca" => $this->isLigado($this->filtroBusca),
             "filtroTamanho" => $this->isLigado($this->filtroTamanho),
-            "filtroModelo" => $this->isLigado($this->filtroModelo),
+            "filtroModelagem" => $this->isLigado($this->filtroModelagem),
             "filtroCor" => $this->isLigado($this->filtroCor),
             "whatsapp" => $this->whatsapp,
             "instagram" => $this->instagram,
-            "mensagemWhatsapp" => $this->mensagemWhatsapp,
+            "mensagemFlutuante" => $this->mensagemFlutuante,
             "mensagemProduto" => $this->mensagemProduto,
             "modalImagens" => $this->isLigado($this->modalImagens),
             "modalPreco" => $this->isLigado($this->modalPreco),
             "modalOferta" => $this->isLigado($this->modalOferta),
             "modalSku" => $this->isLigado($this->modalSku),
-            "modalModelo" => $this->isLigado($this->modalModelo),
+            "modalModelagem" => $this->isLigado($this->modalModelagem),
             "modalDescricao" => $this->isLigado($this->modalDescricao),
             "modalCores" => $this->isLigado($this->modalCores),
             "modalTamanhos" => $this->isLigado($this->modalTamanhos),
             "modalEtiqueta" => $this->isLigado($this->modalEtiqueta),
-            "modalAviso" => $this->isLigado($this->modalAviso),
+            "modalInformativo" => $this->isLigado($this->modalInformativo),
             "modalBotao" => $this->isLigado($this->modalBotao),
             "modalTextoEtiqueta" => $this->modalTextoEtiqueta,
             "modalTextoOferta" => $this->modalTextoOferta,
-            "modalTextoAviso" => $this->modalTextoAviso,
+            "modalTextoInformativo" => $this->modalTextoInformativo,
             "modalTextoBotao" => $this->modalTextoBotao,
             "cardPreco" => $this->isLigado($this->cardPreco),
-            "cardOferta" => $this->isLigado($this->cardOferta),
+            "cardDesconto" => $this->isLigado($this->cardDesconto),
             "cardCores" => $this->isLigado($this->cardCores),
             "cardTamanhos" => $this->isLigado($this->cardTamanhos),
-            "cardModelo" => $this->isLigado($this->cardModelo),
+            "cardModelagem" => $this->isLigado($this->cardModelagem),
             "cardSku" => $this->isLigado($this->cardSku),
             "cardDescricao" => $this->isLigado($this->cardDescricao),
-            "cardDesconto" => $this->isLigado($this->cardDesconto),
+            "cardOferta" => $this->isLigado($this->cardOferta),
             "cardSegundaImagem" => $this->isLigado($this->cardSegundaImagem),
             "cardUltimas" => $this->isLigado($this->cardUltimas),
             "cardTextoOferta" => $this->cardTextoOferta,

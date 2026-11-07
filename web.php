@@ -49,9 +49,9 @@ $rotas->get("/api/cores", "Controller\ControllerCor", "listar");
 $rotas->post("/api/cores/salvar", "Controller\ControllerCor", "salvar")->admin();
 $rotas->post("/api/cores/remover", "Controller\ControllerCor", "remover")->admin();
 
-$rotas->get("/api/modelos", "Controller\ControllerModelo", "listar");
-$rotas->post("/api/modelos/salvar", "Controller\ControllerModelo", "salvar")->admin();
-$rotas->post("/api/modelos/remover", "Controller\ControllerModelo", "remover")->admin();
+$rotas->get("/api/modelagens", "Controller\ControllerModelagem", "listar");
+$rotas->post("/api/modelagens/salvar", "Controller\ControllerModelagem", "salvar")->admin();
+$rotas->post("/api/modelagens/remover", "Controller\ControllerModelagem", "remover")->admin();
 
 // Painel: produtos, estoque e visão geral
 $rotas->get("/api/produtos", "Controller\ControllerProduto", "listar")->admin();

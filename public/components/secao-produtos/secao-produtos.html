@@ -23,7 +23,7 @@
         <tbody>
           <tr ng-repeat="p in $ctrl.linhas track by p.id">
             <td><app-produto-celula nome="{{ p.nome }}" detalhe="{{ p.sku }}" imagem="{{ p.capa }}"></app-produto-celula></td>
-            <td>{{ p.modelo || '—' }}</td>
+            <td>{{ p.modelagem || '—' }}</td>
             <td>{{ p.preco | brl }}</td>
             <td>{{ p.estoqueTotal }} un.</td>
             <td><app-status tipo="{{ p.situacao.tipo }}">{{ p.situacao.texto }}</app-status></td>

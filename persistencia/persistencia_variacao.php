@@ -82,10 +82,13 @@ class PersistenciaVariacao extends PersistenciaPadrao {
     }
 
     /**
-     * Retorna as variações do produto.
+     * Retorna as variações do produto. Com $bloquear, trava as linhas (e a inclusão de novas) até o fim da transação.
      */
-    public function getByProduto($idProduto) {
+    public function getByProduto($idProduto, $bloquear = false) {
         $sql = "SELECT * FROM variacao WHERE id_produto = :id_produto ORDER BY id_cor, id_tamanho";
+        if ($bloquear) {
+            $sql .= " FOR UPDATE";
+        }
         return $this->getModelsBySql($sql, [":id_produto" => (int) $idProduto]);
     }
 

@@ -10,7 +10,7 @@ use ReturnTypeWillChange;
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
-class ModelModelo implements JsonSerializable {
+class ModelModelagem implements JsonSerializable {
 
     private $id;
     private $nome;

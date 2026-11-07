@@ -20,6 +20,7 @@ class ControllerUsuario extends ControllerPadrao {
 
     const TAMANHO_NOME = 100;
     const TAMANHO_EMAIL = 150;
+    const MENSAGEM_BLOQUEIO = "Muitas tentativas sem sucesso. Aguarde 15 minutos e tente novamente.";
 
     /**
      * GET: dados do usuário logado.
@@ -104,9 +105,22 @@ class ControllerUsuario extends ControllerPadrao {
         $confirmacao = $this->getRequest()->getParametro("confirmacao");
         $usuario = self::getUsuarioLogado();
 
+        // A senha atual segue o mesmo limite de falhas do login (e conta para ele): sessão roubada não testa senhas à vontade.
+        $tentativa = $this->registrarTentativa($usuario->getEmail());
+        if ($tentativa === null) {
+            $this->responderErroInterno();
+            return;
+        }
         $validate = new Validate();
+        if ($this->isTentativaBloqueada($tentativa)) {
+            $validate->addError("senha_atual", self::MENSAGEM_BLOQUEIO);
+            $this->responderErroValidacao($validate);
+            return;
+        }
         if (!is_string($senhaAtual) || !Criptografia::verificarSenha($senhaAtual, $usuario->getSenha())) {
             $validate->addError("senha_atual", "A senha atual não confere.");
+        } else {
+            $this->confirmarTentativa($tentativa);
         }
         $validate->required("senha", $senha)->password("senha", $senha);
         if (!is_string($senha) || $senha !== $confirmacao) {

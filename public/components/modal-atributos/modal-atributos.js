@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // <app-modal-atributos tipo="tamanhos|modelos|cores" aberto itens on-fechar on-salvar="fn(tipo, item)" on-remover="fn(tipo, item)" on-concluir="fn(tipo)" on-aviso>:
+  // <app-modal-atributos tipo="tamanhos|modelagens|cores" aberto itens on-fechar on-salvar="fn(tipo, item)" on-remover="fn(tipo, item)" on-concluir="fn(tipo)" on-aviso>:
   // cadastro de um tipo de opção de produto. As mudanças ficam num rascunho e só vão à API no "Salvar" do rodapé.
 
   const TIPOS = {
@@ -13,7 +13,7 @@
       vazio: 'Nenhum tamanho cadastrado.',
       maximo: 6
     },
-    modelos: {
+    modelagens: {
       titulo: 'Gerenciar modelagens',
       descricao: 'Tipo de corte da camisa, como Oversize, T-shirt, Slim ou Regular.',
       placeholder: 'Nova modelagem (ex.: Oversize)',
