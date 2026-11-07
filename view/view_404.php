@@ -24,7 +24,7 @@
       mensagem="O endereço que você acessou não existe ou foi movido.">
   </app-erro-pagina>
 
-  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js" integrity="sha384-quGekMf1ic6tIOn1GgLl0Pzra4ZkFyTcaDW3hZRjORqPQe3HnTKGl+lNPpuh7Lwv" crossorigin="anonymous"></script>
+  <script src="/public/lib/angular.min.js"></script>
   <script src="/public/core/core.module.js"></script>
   <script src="/public/components/erro-pagina/erro-pagina.js"></script>
   <script src="/public/app/erro.app.js"></script>
