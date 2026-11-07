@@ -12,15 +12,17 @@ Options -Indexes
     php_value post_max_size 55M
 </IfModule>
 
+# Cabeçalhos de segurança: as respostas do PHP já os recebem do Utils\Ambiente (mesmos valores). Aqui valem só para os
+# arquivos estáticos de public/, servidos direto; o FilesMatch não pega o index.php, então nada sai duplicado.
 <IfModule mod_headers.c>
-    Header always set X-Content-Type-Options "nosniff"
-    Header always set X-Frame-Options "DENY"
-    Header always set Referrer-Policy "strict-origin-when-cross-origin"
-    # Scripts só do próprio site (bibliotecas em public/lib, sem inline e sem eval); estilos inline ficam por causa do Angular/Bootstrap.
-    # Externo só o Google Fonts (fontes da web da loja); font-src data: é a fonte do Bootstrap Icons, embutida no CSS
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-    # HTTPS por 1 ano (só quando a própria conexão é HTTPS; atrás de proxy, configure o HSTS no proxy)
-    Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+    <FilesMatch "(?i)\.(css|js|html|svg|png|jpe?g|webp|gif|ico|woff2?)$">
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set X-Frame-Options "DENY"
+        Header always set Referrer-Policy "strict-origin-when-cross-origin"
+        Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        # Só quando a própria conexão é HTTPS; atrás de proxy, configure o HSTS dos estáticos no proxy
+        Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+    </FilesMatch>
 </IfModule>
 
 RewriteEngine On

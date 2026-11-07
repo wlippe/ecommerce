@@ -21,6 +21,10 @@ const DB_PASSWORD = "";
 // Endereço público do site, sem barra no final. Usado nos links dos e-mails (nunca use o Host da requisição).
 const URL_SITE = "https://www.seudominio.com.br";
 
+// true em produção: redireciona HTTP para HTTPS (301) usando o URL_SITE, que precisa começar com https://.
+// false só em desenvolvimento sem HTTPS (php -S).
+const FORCAR_HTTPS = true;
+
 // Remetente dos e-mails enviados pela aplicação (função mail() do PHP).
 const EMAIL_REMETENTE = "nao-responda@seudominio.com.br";
 const NOME_REMETENTE = "Veste";

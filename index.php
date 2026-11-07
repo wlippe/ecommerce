@@ -6,7 +6,7 @@
  * @since 27/10/2026
  */
 
-// Classe que configura o ambiente (buffer de saída, fuso horário e servidor local).
+// Classe que configura o ambiente (buffer de saída, fuso horário, cabeçalhos de segurança, HTTPS e servidor local).
 use Utils\Ambiente;
 // Classe que controla a sessão do usuário.
 use Utils\Sessao;
@@ -27,10 +27,17 @@ if (Ambiente::isArquivoPublico()) {
     return false;
 }
 
-// Liga o buffer de saída e define o fuso horário.
+// Liga o buffer de saída, define o fuso horário e envia os cabeçalhos de segurança.
 Ambiente::configurar();
 // Registra os tratadores globais de erro.
 TratamentoErro::registrar();
+
+// Com FORCAR_HTTPS no config.php, manda a requisição HTTP para a mesma URL em HTTPS.
+if (Ambiente::redirecionarHttps()) {
+    // Encerra o script: o navegador repete a requisição em HTTPS.
+    return;
+}
+
 // Retoma a sessão se o navegador mandou o cookie.
 Sessao::retomar();
 

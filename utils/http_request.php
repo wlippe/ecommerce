@@ -138,6 +138,29 @@ class HttpRequest {
     }
 
     /**
+     * Retorna o caminho e a query string como vieram na URL, sem decodificar ("/admin/login?x=1"), para montar
+     * redirecionamentos; nunca inclui protocolo nem host, mesmo que a requisição tenha vindo com a URL completa.
+     */
+    public function getCaminhoComQuery() {
+        if (!isset($this->server["REQUEST_URI"])) {
+            return "/";
+        }
+
+        $uri = (string) $this->server["REQUEST_URI"];
+        $caminho = parse_url($uri, PHP_URL_PATH);
+        if (!is_string($caminho) || !str_starts_with($caminho, "/")) {
+            $caminho = "/";
+        }
+        $caminho = "/" . ltrim($caminho, "/");
+
+        $query = parse_url($uri, PHP_URL_QUERY);
+        if (is_string($query) && $query !== "") {
+            return $caminho . "?" . $query;
+        }
+        return $caminho;
+    }
+
+    /**
      * Indica se a requisição é para a API (caminho começando em /api).
      */
     public function isApi() {

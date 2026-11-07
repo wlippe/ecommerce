@@ -80,7 +80,6 @@ class HttpResponse {
         if (!headers_sent()) {
             http_response_code($status);
             header("Content-Type: " . self::CONTENT_TYPE_JSON);
-            header("X-Content-Type-Options: nosniff");
             header("Cache-Control: no-store");
         }
         echo $corpo;

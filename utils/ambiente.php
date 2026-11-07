@@ -3,10 +3,13 @@
 namespace Utils;
 
 use const DIR_ROOT;
+use const FORCAR_HTTPS;
 use const TIMEZONE;
+use const URL_SITE;
 
 /**
- * Configuração do ambiente da requisição (buffer de saída e fuso horário) e regra do servidor embutido do PHP.
+ * Configuração do ambiente da requisição (buffer de saída, fuso horário, cabeçalhos de segurança e HTTPS obrigatório)
+ * e regra do servidor embutido do PHP.
  * @author Walter Felipe Bachmann
  * @since 03/11/2026
  */
@@ -16,12 +19,64 @@ class Ambiente {
     // Mesma lista do .htaccess: só estes tipos de public/ são servidos direto.
     const EXTENSOES_PUBLICAS = ["css", "js", "html", "svg", "png", "jpg", "jpeg", "webp", "gif", "ico", "woff", "woff2"];
 
+    // Mesmos valores do .htaccess (que só os aplica aos arquivos estáticos de public/).
+    // Scripts só do próprio site, sem inline e sem eval; estilos inline ficam por causa do Angular/Bootstrap.
+    // Externo só o Google Fonts; font-src data: é a fonte do Bootstrap Icons, embutida no CSS.
+    const CABECALHOS_SEGURANCA = [
+        "X-Content-Type-Options" => "nosniff",
+        "X-Frame-Options" => "DENY",
+        "Referrer-Policy" => "strict-origin-when-cross-origin",
+        "Content-Security-Policy" => "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    ];
+    // HTTPS por 1 ano; só é enviado em conexão HTTPS.
+    const HSTS = "max-age=31536000";
+    const PREFIXO_HTTPS = "https://";
+
     /**
-     * Liga o buffer de saída (o TratamentoErro descarta a saída parcial em caso de erro) e define o fuso do config.php.
+     * Liga o buffer de saída (o TratamentoErro descarta a saída parcial em caso de erro), define o fuso do config.php
+     * e envia os cabeçalhos de segurança, que valem para toda resposta do PHP (telas, JSON, erros e redirecionamentos).
      */
     public static function configurar() {
         ob_start();
         date_default_timezone_set(TIMEZONE);
+        self::enviarCabecalhos();
+    }
+
+    /**
+     * Envia os cabeçalhos de segurança (header() substitui o de mesmo nome, então não duplica) e o HSTS em HTTPS.
+     */
+    private static function enviarCabecalhos() {
+        if (headers_sent()) {
+            return;
+        }
+        foreach (self::CABECALHOS_SEGURANCA as $nome => $valor) {
+            header($nome . ": " . $valor);
+        }
+        $request = new HttpRequest();
+        if ($request->isHttps()) {
+            header("Strict-Transport-Security: " . self::HSTS);
+        }
+    }
+
+    /**
+     * Com FORCAR_HTTPS no config.php, responde 301 para a mesma URL em HTTPS e devolve true (o index.php encerra).
+     * O endereço vem do URL_SITE, nunca do Host da requisição; sem a constante (config antigo), nada muda.
+     */
+    public static function redirecionarHttps() {
+        if (!defined("FORCAR_HTTPS") || FORCAR_HTTPS !== true) {
+            return false;
+        }
+        $request = new HttpRequest();
+        if ($request->isHttps()) {
+            return false;
+        }
+        if (!str_starts_with(URL_SITE, self::PREFIXO_HTTPS)) {
+            Log::erro("FORCAR_HTTPS ligado, mas o URL_SITE do config.php não começa com https://: nada foi redirecionado.");
+            return false;
+        }
+
+        header("Location: " . rtrim(URL_SITE, "/") . $request->getCaminhoComQuery(), true, 301);
+        return true;
     }
 
     /**
