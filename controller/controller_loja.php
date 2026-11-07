@@ -211,7 +211,7 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST (preco, oferta, cores, tamanhos, modelagem, sku, descricao, desconto, segunda_imagem, ultimas: sim/não;
+     * POST (preco, oferta, cores, tamanhos, modelagem, sku, descricao, desconto, selo, segunda_imagem, ultimas: sim/não;
      * texto_oferta; posicao_oferta, um dos 4 cantos da imagem): o que o card do produto mostra no catálogo; cria o registro
      * se não existe.
      */
@@ -219,6 +219,7 @@ class ControllerLoja extends ControllerPadrao {
         $validate = new Validate();
         $cardPreco = $this->getLigado("preco", $validate);
         $cardDesconto = $this->getLigado("desconto", $validate);
+        $cardSelo = $this->getLigado("selo", $validate);
         $cardCores = $this->getLigado("cores", $validate);
         $cardTamanhos = $this->getLigado("tamanhos", $validate);
         $cardModelagem = $this->getLigado("modelagem", $validate);
@@ -246,6 +247,7 @@ class ControllerLoja extends ControllerPadrao {
         }
         $loja->setCardPreco($cardPreco);
         $loja->setCardDesconto($cardDesconto);
+        $loja->setCardSelo($cardSelo);
         $loja->setCardCores($cardCores);
         $loja->setCardTamanhos($cardTamanhos);
         $loja->setCardModelagem($cardModelagem);
