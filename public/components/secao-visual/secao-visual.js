@@ -770,10 +770,12 @@
       if (this.salvandoBanner || !this.isBannerAlterado()) {
         return;
       }
+      // Quebra de linha colada vira espaço: no catálogo o texto é corrido.
+      const limpar = (texto) => (texto || '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
       const banner = Object.assign({}, this.rascunho, {
-        etiqueta: (this.rascunho.etiqueta || '').trim(),
-        titulo: (this.rascunho.titulo || '').trim(),
-        texto: (this.rascunho.texto || '').trim()
+        etiqueta: limpar(this.rascunho.etiqueta),
+        titulo: limpar(this.rascunho.titulo),
+        texto: limpar(this.rascunho.texto)
       });
       if (!banner.etiqueta || !banner.titulo || !banner.texto) {
         this.onAviso({ tipo: 'erro', texto: 'Preencha a etiqueta, o título e o texto do banner.' });
