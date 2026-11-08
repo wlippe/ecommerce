@@ -1,0 +1,51 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Pedidos" titulo="E-mails"
+                        subtitulo="E-mails enviados aos clientes sobre os pedidos. Os que falharam podem ser reenviados."></app-cabecalho-pagina>
+
+  <app-card-painel titulo="E-mails dos pedidos" subtitulo="Por padrão, só os que ainda não foram enviados" quebrar="true">
+    <card-acao>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select class="form-select form-select-sm notificacoes-situacao" aria-label="Filtrar e-mails por situação"
+                ng-model="$ctrl.situacao" ng-change="$ctrl.mudarSituacao()"
+                ng-options="f.valor as f.rotulo for f in $ctrl.filtros"></select>
+        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar e-mail"
+                           on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="n in $ctrl.linhas track by n.id">
+            <td>{{ n.data }}</td>
+            <td>nº {{ n.idPedido }}</td>
+            <td>{{ n.eventoTexto }}</td>
+            <td>{{ n.email }}</td>
+            <td><app-status tipo="{{ n.situacaoInfo.tipo }}">{{ n.situacaoInfo.texto }}</app-status></td>
+            <td>{{ n.tentativas }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" ng-if="n.reenviavel" ng-disabled="$ctrl.reenviando !== null"
+                        aria-label="Reenviar e-mail do pedido {{ n.idPedido }}" title="Reenviar" ng-click="$ctrl.reenviar(n)"><i class="bi bi-arrow-repeat"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length">
+            <td colspan="7" class="text-center text-secondary py-4">Nenhum e-mail encontrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação dos e-mails" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+</section>

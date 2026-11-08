@@ -1,0 +1,53 @@
+(() => {
+  'use strict';
+
+  // Situações das notificações (as mesmas de ModelNotificacao no servidor) e a cor do <app-status> de cada uma.
+  const SITUACOES = {
+    0: { tipo: 'low', texto: 'Pendente' },
+    1: { tipo: 'ok', texto: 'Enviado' },
+    2: { tipo: 'out', texto: 'Falha' }
+  };
+  const SITUACAO_ENVIADO = 1;
+
+  // E-mails dos pedidos no painel: lista por situação ('abertas', 'enviadas' ou 'todas') e reenvio.
+  class NotificacaoService {
+
+    static get $inject() {
+      return ['ApiService'];
+    }
+
+    constructor(ApiService) {
+      this.api = ApiService;
+    }
+
+    listar(situacao) {
+      return this.api.get('/api/notificacoes?situacao=' + encodeURIComponent(situacao || 'abertas')).then((lista) => lista || []);
+    }
+
+    reenviar(notificacao) {
+      return this.api.post('/api/notificacoes/reenviar', { id: notificacao.id });
+    }
+
+    situacao(notificacao) {
+      return SITUACOES[notificacao.situacao] || SITUACOES[0];
+    }
+
+    isReenviavel(notificacao) {
+      return notificacao.situacao !== SITUACAO_ENVIADO;
+    }
+
+    // "2026-11-08 15:30:00" vira "08/11/2026 15:30"; a data vem no fuso da loja.
+    formatarData(texto) {
+      const partes = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(texto || ''));
+      if (!partes) {
+        return '';
+      }
+      return partes[3] + '/' + partes[2] + '/' + partes[1] + ' ' + partes[4] + ':' + partes[5];
+    }
+
+  }
+
+  angular
+    .module('luci.core')
+    .service('NotificacaoService', NotificacaoService);
+})();

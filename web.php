@@ -74,6 +74,10 @@ $rotas->get("/api/contas", "Controller\ControllerConta", "listar")->admin();
 $rotas->post("/api/contas/salvar", "Controller\ControllerConta", "salvar")->admin();
 $rotas->post("/api/contas/remover", "Controller\ControllerConta", "remover")->admin();
 
+// E-mails dos pedidos: lista (padrão: pendentes e com falha) e reenvio, só no painel
+$rotas->get("/api/notificacoes", "Controller\ControllerNotificacao", "listar")->admin();
+$rotas->post("/api/notificacoes/reenviar", "Controller\ControllerNotificacao", "reenviar")->admin();
+
 // Banner da vitrine: leitura pública, edição só do administrador
 $rotas->get("/api/banner", "Controller\ControllerBanner", "obter");
 $rotas->post("/api/banner/salvar", "Controller\ControllerBanner", "salvar")->admin();

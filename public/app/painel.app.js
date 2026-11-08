@@ -24,6 +24,7 @@
     'luci.secao-atributos',
     'luci.secao-transportadoras',
     'luci.secao-pagamentos',
+    'luci.secao-notificacoes',
     'luci.filtros',
     'luci.produto-card',
     'luci.produto-modal',

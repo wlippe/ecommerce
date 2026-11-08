@@ -70,4 +70,11 @@ class Dinheiro {
         return $sinal . intdiv($centavos, 100) . "." . str_pad((string) ($centavos % 100), 2, "0", STR_PAD_LEFT);
     }
 
+    /**
+     * Centavos no formato da loja para texto de e-mail (12345 vira "R$ 123,45", 123456 vira "R$ 1.234,56").
+     */
+    public static function paraReais($centavos) {
+        return "R$ " . number_format((int) $centavos / 100, 2, ",", ".");
+    }
+
 }

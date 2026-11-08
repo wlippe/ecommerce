@@ -32,6 +32,7 @@
         { id: 'atributos', rotulo: 'Opções de produto', icone: 'bi-palette2' },
         { id: 'transportadoras', rotulo: 'Transportadoras', icone: 'bi-truck' },
         { id: 'pagamentos', rotulo: 'Pagamentos', icone: 'bi-cash-coin' },
+        { id: 'emails', rotulo: 'E-mails', icone: 'bi-envelope' },
         { id: 'visual', rotulo: 'Personalizar site', icone: 'bi-brush' }
       ];
     }

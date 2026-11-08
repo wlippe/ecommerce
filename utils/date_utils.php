@@ -12,6 +12,7 @@ class DateUtils {
     const FORMATO_DATA = "Y-m-d";
     const FORMATO_HORA = "H:i:s";
     const FORMATO_DATA_HORA = "Y-m-d H:i:s";
+    const FORMATO_EXIBICAO = "d/m/Y H:i";
 
     /**
      * Retorna a data atual no formato do banco: "2026-11-02".
@@ -39,6 +40,17 @@ class DateUtils {
      */
     public static function currentDateTimeMaisMinutos($minutos) {
         return date(self::FORMATO_DATA_HORA, time() + (int) $minutos * 60);
+    }
+
+    /**
+     * Data e hora do banco para exibir ("2026-11-02 14:30:00" vira "02/11/2026 14:30"); texto vazio ou inválido volta vazio.
+     */
+    public static function paraExibicao($dataHora) {
+        $tempo = strtotime((string) $dataHora);
+        if ($tempo === false) {
+            return "";
+        }
+        return date(self::FORMATO_EXIBICAO, $tempo);
     }
 
 }

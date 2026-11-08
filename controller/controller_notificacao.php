@@ -1,0 +1,300 @@
+<?php
+
+namespace Controller;
+
+use Model\ModelConta;
+use Model\ModelNotificacao;
+use Persistencia\PersistenciaLoja;
+use Persistencia\PersistenciaNotificacao;
+use Throwable;
+use Utils\DateUtils;
+use Utils\Dinheiro;
+use Utils\HttpStatus;
+use Utils\Log;
+use Utils\Mail;
+use Utils\StringBuilder;
+
+use const URL_SITE;
+
+/**
+ * E-mails dos pedidos. Quem muda o pedido chama registrar() dentro da transação do evento (a mensagem fica gravada e não
+ * se perde) e enviar() só depois do commit; falha de envio vai para o Log e nunca desfaz o pedido. Os textos dos quatro
+ * eventos ficam aqui (a E13 chama registrar para pago, enviado e cancelado). O painel lista as pendentes e com falha e
+ * reenvia (só pendente ou com falha). Nenhuma mensagem leva CPF nem a chave interna do pedido.
+ * @author Walter Felipe Bachmann
+ * @since 08/11/2026
+ */
+class ControllerNotificacao extends ControllerPadrao {
+
+    const ROTA_PEDIDO = "/conta/pedido?id=";
+    const FILTRO_ABERTAS = "abertas";
+    const FILTRO_ENVIADAS = "enviadas";
+    const FILTRO_TODAS = "todas";
+    const MENSAGEM_NAO_ENCONTRADA = "E-mail não encontrado.";
+    const MENSAGEM_JA_ENVIADO = "Este e-mail já foi enviado.";
+    const MENSAGEM_EM_ENVIO = "Este e-mail está sendo enviado agora. Atualize a lista.";
+    const MENSAGEM_FALHA_ENVIO = "Não foi possível enviar o e-mail agora. Ele continua na lista para novo reenvio.";
+    const QUEBRA = "\n";
+
+    /**
+     * GET ?situacao=: "abertas" (padrão: pendentes e com falha), "enviadas" ou "todas"; da mais nova para a mais antiga.
+     */
+    public function listar() {
+        $filtro = $this->getQueryTexto("situacao");
+        if ($filtro === null) {
+            $filtro = self::FILTRO_ABERTAS;
+        }
+        $situacoes = $this->getSituacoes($filtro);
+        if ($situacoes === null) {
+            $this->responderErro("Filtro de situação inválido.", HttpStatus::UNPROCESSABLE_ENTITY);
+            return;
+        }
+        $persistencia = new PersistenciaNotificacao();
+        $notificacoes = $persistencia->getBySituacoes($situacoes);
+        if ($notificacoes === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($notificacoes);
+    }
+
+    /**
+     * POST: id. Reenvia a notificação pendente ou com falha e responde com ela atualizada; já enviada responde 422.
+     * Se o envio falhar de novo, responde 503 (a tentativa fica contada na lista).
+     */
+    public function reenviar() {
+        $id = $this->getInteiro("id");
+        if ($id === null || $id < 1) {
+            $this->responderNaoEncontrado(self::MENSAGEM_NAO_ENCONTRADA);
+            return;
+        }
+        $persistencia = new PersistenciaNotificacao();
+        $notificacao = $persistencia->getById($id);
+        if ($notificacao === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
+        if ($notificacao === null) {
+            $this->responderNaoEncontrado(self::MENSAGEM_NAO_ENCONTRADA);
+            return;
+        }
+        if (!$notificacao->isReenviavel()) {
+            $this->responderErro(self::MENSAGEM_JA_ENVIADO, HttpStatus::UNPROCESSABLE_ENTITY);
+            return;
+        }
+
+        $enviado = $this->enviar($notificacao);
+        if ($enviado === null) {
+            $this->responderErro(self::MENSAGEM_EM_ENVIO, HttpStatus::CONFLICT);
+            return;
+        }
+        if (!$enviado) {
+            $this->responderErro(self::MENSAGEM_FALHA_ENVIO, HttpStatus::SERVICE_UNAVAILABLE);
+            return;
+        }
+        $atual = $persistencia->getById($id);
+        if ($atual === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($atual);
+    }
+
+    /**
+     * Grava a notificação do evento do pedido (com os itens carregados), já com a mensagem montada. Chamar dentro da
+     * transação do evento, que desfaz tudo se isto falhar. rastreio é só do evento enviado (opcional). Retorna a
+     * notificação gravada (para enviar() depois do commit) ou null.
+     */
+    public function registrar($pedido, $evento, $rastreio = null) {
+        if (!ModelNotificacao::isEventoValido($evento)) {
+            Log::erro("Evento de notificação inválido.");
+            return null;
+        }
+        $persistenciaLoja = new PersistenciaLoja();
+        $loja = $persistenciaLoja->getAtualOuPadrao();
+        $nomeLoja = $loja->getNome();
+        $numero = (int) $pedido->getId();
+
+        $notificacao = new ModelNotificacao();
+        $notificacao->setIdPedido($numero);
+        $notificacao->setEvento($evento);
+        $notificacao->setEmail($pedido->getEmail());
+        $notificacao->setAssunto(mb_substr($this->montarAssunto($evento, $numero, $nomeLoja), 0, ModelNotificacao::TAMANHO_ASSUNTO));
+        $notificacao->setMensagem($this->montarMensagem($pedido, $evento, $nomeLoja, $rastreio));
+
+        $persistencia = new PersistenciaNotificacao();
+        if ($persistencia->insere($notificacao) === null) {
+            return null;
+        }
+        return $notificacao;
+    }
+
+    /**
+     * Envia a notificação (depois do commit ou no reenvio) e grava o resultado. Só uma requisição por vez passa a
+     * tentativa: retorna null se outra já tomou a vez (ou a linha já foi enviada), true se enviou, false se falhou (o
+     * motivo vai para o Log, sem dados pessoais). Nunca lança exceção.
+     */
+    public function enviar($notificacao) {
+        $persistencia = new PersistenciaNotificacao();
+        $id = (int) $notificacao->getId();
+        if (!$persistencia->iniciarTentativa($id, (int) $notificacao->getTentativas())) {
+            return null;
+        }
+
+        $enviado = false;
+        try {
+            $mail = new Mail();
+            $mail->setPara($notificacao->getEmail());
+            $mail->setAssunto($notificacao->getAssunto());
+            $mail->setMensagem($notificacao->getMensagem());
+            $enviado = $mail->enviar();
+        } catch (Throwable $ex) {
+            Log::erro("Erro ao enviar a notificação " . $id, $ex);
+        }
+
+        if (!$enviado) {
+            Log::erro("Notificação " . $id . " não enviada (evento " . (int) $notificacao->getEvento() . ").");
+        }
+        if (!$persistencia->concluir($id, $enviado)) {
+            Log::erro("Resultado do envio da notificação " . $id . " não gravado.");
+        }
+        return $enviado;
+    }
+
+    /**
+     * Situações do filtro do painel, ou null se o filtro não existe.
+     */
+    private function getSituacoes($filtro) {
+        if ($filtro === self::FILTRO_ABERTAS) {
+            return [ModelNotificacao::SITUACAO_PENDENTE, ModelNotificacao::SITUACAO_FALHA];
+        }
+        if ($filtro === self::FILTRO_ENVIADAS) {
+            return [ModelNotificacao::SITUACAO_ENVIADO];
+        }
+        if ($filtro === self::FILTRO_TODAS) {
+            return [ModelNotificacao::SITUACAO_PENDENTE, ModelNotificacao::SITUACAO_ENVIADO, ModelNotificacao::SITUACAO_FALHA];
+        }
+        return null;
+    }
+
+    private function montarAssunto($evento, $numero, $nomeLoja) {
+        $assunto = "Pedido nº " . $numero . " recebido";
+        if ($evento === ModelNotificacao::EVENTO_PAGO) {
+            $assunto = "Pagamento do pedido nº " . $numero . " confirmado";
+        }
+        if ($evento === ModelNotificacao::EVENTO_ENVIADO) {
+            $assunto = "Pedido nº " . $numero . " enviado";
+        }
+        if ($evento === ModelNotificacao::EVENTO_CANCELADO) {
+            $assunto = "Pedido nº " . $numero . " cancelado";
+        }
+        return $assunto . " - " . $nomeLoja;
+    }
+
+    private function montarMensagem($pedido, $evento, $nomeLoja, $rastreio) {
+        $texto = StringBuilder::newInstance();
+        $texto->append("Olá, " . $pedido->getNome() . "." . self::QUEBRA . self::QUEBRA);
+
+        if ($evento === ModelNotificacao::EVENTO_RECEBIDO) {
+            $this->montarRecebido($texto, $pedido, $nomeLoja);
+        }
+        if ($evento === ModelNotificacao::EVENTO_PAGO) {
+            $texto->append("Recebemos o pagamento do seu pedido nº " . (int) $pedido->getId() . " na " . $nomeLoja
+                . ". Já estamos separando os seus itens." . self::QUEBRA . self::QUEBRA);
+            $this->montarResumo($texto, $pedido);
+        }
+        if ($evento === ModelNotificacao::EVENTO_ENVIADO) {
+            $this->montarEnviado($texto, $pedido, $nomeLoja, $rastreio);
+        }
+        if ($evento === ModelNotificacao::EVENTO_CANCELADO) {
+            $texto->append("O seu pedido nº " . (int) $pedido->getId() . " na " . $nomeLoja . " foi cancelado." . self::QUEBRA
+                . "Se você já fez o pagamento, fale com a loja para tratar do reembolso." . self::QUEBRA . self::QUEBRA);
+        }
+
+        $texto->append("Acompanhe o pedido em:" . self::QUEBRA . URL_SITE . self::ROTA_PEDIDO . (int) $pedido->getId() . self::QUEBRA);
+        return $texto->toString();
+    }
+
+    private function montarRecebido($texto, $pedido, $nomeLoja) {
+        $texto->append("Recebemos o seu pedido nº " . (int) $pedido->getId() . " na " . $nomeLoja . ". Obrigado pela compra!"
+            . self::QUEBRA . self::QUEBRA);
+        $this->montarResumo($texto, $pedido);
+
+        $texto->append("Pagamento: " . $pedido->getRecebimento() . self::QUEBRA);
+        if ($pedido->getInstrucoes() !== null) {
+            $texto->append($pedido->getInstrucoes() . self::QUEBRA);
+        }
+        if ($pedido->getPixChave() !== null) {
+            $tipoChave = "";
+            if (isset(ModelConta::TIPOS_CHAVE[(int) $pedido->getPixTipo()])) {
+                $tipoChave = " (" . ModelConta::TIPOS_CHAVE[(int) $pedido->getPixTipo()] . ")";
+            }
+            $texto->append("Chave PIX" . $tipoChave . ": " . $pedido->getPixChave() . self::QUEBRA);
+            $texto->append("Titular: " . $pedido->getPixTitular() . self::QUEBRA);
+            if ($pedido->getPixBanco() !== null) {
+                $texto->append("Banco: " . $pedido->getPixBanco() . self::QUEBRA);
+            }
+            $texto->append("Valor: " . Dinheiro::paraReais(Dinheiro::paraCentavos($pedido->getTotal())) . self::QUEBRA);
+        }
+        $texto->append("Pague até: " . DateUtils::paraExibicao($pedido->getExpiraEm())
+            . ". Depois desse prazo o pedido expira e os itens voltam para a venda." . self::QUEBRA . self::QUEBRA);
+    }
+
+    private function montarEnviado($texto, $pedido, $nomeLoja, $rastreio) {
+        if ($pedido->isRetirada()) {
+            $texto->append("O seu pedido nº " . (int) $pedido->getId() . " na " . $nomeLoja . " está pronto para retirada."
+                . self::QUEBRA);
+            if ($pedido->getLocalRetirada() !== null) {
+                $texto->append("Local: " . $pedido->getLocalRetirada() . self::QUEBRA);
+            }
+            $texto->append(self::QUEBRA);
+            return;
+        }
+        $texto->append("O seu pedido nº " . (int) $pedido->getId() . " na " . $nomeLoja . " foi enviado por "
+            . $pedido->getTransportadora() . " (" . $pedido->getServico() . ")." . self::QUEBRA);
+        if ($rastreio !== null && $rastreio !== "") {
+            $texto->append("Código de rastreio: " . $rastreio . self::QUEBRA);
+        }
+        $texto->append(self::QUEBRA);
+    }
+
+    /**
+     * Itens (nome, cor, tamanho, quantidade e preço), totais com desconto e frete, e a entrega ou retirada.
+     */
+    private function montarResumo($texto, $pedido) {
+        $texto->append("Itens:" . self::QUEBRA);
+        foreach ($pedido->getItens() as $item) {
+            $texto->append("- " . $item->getProduto() . " (" . $item->getCor() . ", " . $item->getTamanho() . "): "
+                . (int) $item->getQuantidade() . " x " . Dinheiro::paraReais(Dinheiro::paraCentavos($item->getPreco()))
+                . " = " . Dinheiro::paraReais(Dinheiro::paraCentavos($item->getSubtotal())) . self::QUEBRA);
+        }
+        $texto->append(self::QUEBRA);
+
+        $texto->append("Subtotal: " . Dinheiro::paraReais(Dinheiro::paraCentavos($pedido->getSubtotalBruto())) . self::QUEBRA);
+        if (Dinheiro::paraCentavos($pedido->getDesconto()) > 0) {
+            $texto->append("Desconto: -" . Dinheiro::paraReais(Dinheiro::paraCentavos($pedido->getDesconto())) . self::QUEBRA);
+        }
+        $texto->append("Frete: " . Dinheiro::paraReais(Dinheiro::paraCentavos($pedido->getFrete())) . self::QUEBRA);
+        $texto->append("Total: " . Dinheiro::paraReais(Dinheiro::paraCentavos($pedido->getTotal())) . self::QUEBRA . self::QUEBRA);
+
+        if ($pedido->isRetirada()) {
+            $texto->append("Retirada na loja");
+            if ($pedido->getLocalRetirada() !== null) {
+                $texto->append(": " . $pedido->getLocalRetirada());
+            }
+            $texto->append(self::QUEBRA . self::QUEBRA);
+            return;
+        }
+        $texto->append("Entrega: " . $pedido->getTransportadora() . " (" . $pedido->getServico() . "), prazo de "
+            . (int) $pedido->getPrazo() . " dia(s) útil(eis) após a postagem." . self::QUEBRA);
+        $endereco = $pedido->getLogradouro() . ", " . $pedido->getNumero();
+        if ($pedido->getComplemento() !== null) {
+            $endereco .= " - " . $pedido->getComplemento();
+        }
+        $texto->append($endereco . self::QUEBRA);
+        $texto->append($pedido->getBairro() . ", " . $pedido->getCidade() . "/" . $pedido->getUf() . self::QUEBRA);
+        $texto->append("CEP " . substr((string) $pedido->getCep(), 0, 5) . "-" . substr((string) $pedido->getCep(), 5)
+            . self::QUEBRA . self::QUEBRA);
+    }
+
+}

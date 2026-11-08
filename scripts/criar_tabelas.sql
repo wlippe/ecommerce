@@ -303,6 +303,28 @@ CREATE TABLE estoque (
     CONSTRAINT ck_estoque_tipo CHECK (tipo IN (1, 2, 3))
 ) ENGINE=InnoDB;
 
+-- Notificações por e-mail dos pedidos (evento: 1 recebido, 2 pago, 3 enviado, 4 cancelado; situacao: 0 pendente, 1 enviado,
+-- 2 falha). A linha é gravada na mesma transação do evento, com a mensagem já montada em texto puro (sem CPF nem chave
+-- interna), e enviada só depois do commit; tentativas conta cada envio, inclusive os reenvios do painel. id_pedido NULL
+-- fica para usos futuros sem pedido (RESTRICT: o pedido não se apaga e o histórico dos e-mails sobrevive).
+
+CREATE TABLE notificacao (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_pedido INT NULL,
+    evento TINYINT NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    assunto VARCHAR(150) NOT NULL,
+    mensagem TEXT NOT NULL,
+    situacao TINYINT NOT NULL DEFAULT 0,
+    tentativas SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    enviado_em DATETIME NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_notificacao_pedido FOREIGN KEY (id_pedido) REFERENCES pedido(id),
+    CONSTRAINT ck_notificacao_evento CHECK (evento IN (1, 2, 3, 4)),
+    CONSTRAINT ck_notificacao_situacao CHECK (situacao IN (0, 1, 2)),
+    INDEX ix_notificacao_situacao (situacao, criado_em)
+) ENGINE=InnoDB;
+
 -- Histórico de tentativas (tipo: 1 senha, 2 cadastro, 3 recuperação de senha), usado nos limites por e-mail e IP.
 -- Guarda 180 dias (ModelLogin::DIAS_RETENCAO)
 

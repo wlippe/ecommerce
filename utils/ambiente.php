@@ -84,7 +84,9 @@ class Ambiente {
      * e o restante roda antes da resposta sair.
      */
     public static function encerrarResposta() {
-        if (!function_exists("fastcgi_finish_request")) {
+        // PHP-FPM usa fastcgi_finish_request; LiteSpeed (Hostinger) usa litespeed_finish_request
+        $fpm = function_exists("fastcgi_finish_request");
+        if (!$fpm && !function_exists("litespeed_finish_request")) {
             return;
         }
         if (session_status() === PHP_SESSION_ACTIVE) {
@@ -93,7 +95,11 @@ class Ambiente {
         while (ob_get_level() > 0) {
             ob_end_flush();
         }
-        fastcgi_finish_request();
+        if ($fpm) {
+            fastcgi_finish_request();
+        } else {
+            litespeed_finish_request();
+        }
     }
 
     /**

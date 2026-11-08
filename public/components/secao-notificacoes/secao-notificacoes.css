@@ -1,0 +1,7 @@
+app-secao-notificacoes {
+  display: block;
+}
+
+app-secao-notificacoes .notificacoes-situacao {
+  width: auto;
+}

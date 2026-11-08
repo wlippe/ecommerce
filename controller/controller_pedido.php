@@ -4,6 +4,7 @@ namespace Controller;
 
 use Model\ModelCotacao;
 use Model\ModelItem;
+use Model\ModelNotificacao;
 use Model\ModelPedido;
 use Model\ModelReserva;
 use Model\ModelTransportadora;
@@ -15,6 +16,7 @@ use Persistencia\PersistenciaRecebimento;
 use Persistencia\PersistenciaReserva;
 use Persistencia\PersistenciaVariacao;
 use Throwable;
+use Utils\Ambiente;
 use Utils\Conexao;
 use Utils\DateUtils;
 use Utils\Dinheiro;
@@ -45,6 +47,9 @@ class ControllerPedido extends ControllerFrete {
 
     // A última gravação bateu na chave única (id_usuario, chave): outra requisição com a mesma chave criou o pedido.
     private $duplicado = false;
+
+    // E-mail "pedido recebido" gravado na transação do pedido; só é enviado depois do commit.
+    private $notificacao = null;
 
     /**
      * GET: pedidos do cliente logado, do mais novo para o mais antigo, com os itens.
@@ -165,6 +170,7 @@ class ControllerPedido extends ControllerFrete {
 
         if ($gravado !== null) {
             $this->responderCriado($this->recarregar($gravado));
+            $this->enviarNotificacao();
             return;
         }
         if (!$validate->check()) {
@@ -366,6 +372,7 @@ class ControllerPedido extends ControllerFrete {
      */
     private function gravar($pedido, $itens, $chaveCarrinho, $validate) {
         $this->duplicado = false;
+        $this->notificacao = null;
         if (!Conexao::iniciarTransacao()) {
             return null;
         }
@@ -455,8 +462,28 @@ class ControllerPedido extends ControllerFrete {
             $idsVariacao[] = (int) $itemPedido->getIdVariacao();
         }
 
+        // O e-mail do pedido é gravado na mesma transação (não se perde); o envio é depois do commit.
+        $controllerNotificacao = new ControllerNotificacao();
+        $this->notificacao = $controllerNotificacao->registrar($pedido, ModelNotificacao::EVENTO_RECEBIDO);
+        if ($this->notificacao === null) {
+            return false;
+        }
+
         $persistenciaCarrinho = new PersistenciaCarrinho();
         return $persistenciaCarrinho->removerItens($chaveCarrinho, $idsVariacao);
+    }
+
+    /**
+     * Depois do commit e da resposta ao cliente (onde o servidor deixa terminar a resposta antes), envia o e-mail do pedido.
+     * Falha de envio fica na lista do painel para reenvio e nunca afeta o pedido.
+     */
+    private function enviarNotificacao() {
+        if ($this->notificacao === null) {
+            return;
+        }
+        Ambiente::encerrarResposta();
+        $controllerNotificacao = new ControllerNotificacao();
+        $controllerNotificacao->enviar($this->notificacao);
     }
 
     /**

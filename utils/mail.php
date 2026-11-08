@@ -44,7 +44,7 @@ class Mail {
     }
 
     /**
-     * Envia o e-mail; retorna false (e registra no Log) se o destinatário for inválido ou o envio falhar.
+     * Envia o e-mail; retorna false (e registra no Log, sem o endereço do destinatário) se ele for inválido ou o envio falhar.
      * Destinatário validado e assunto sem quebra de linha impedem injeção de cabeçalhos.
      */
     public function enviar() {
@@ -60,8 +60,15 @@ class Mail {
             "Content-Type" => "text/plain; charset=UTF-8",
             "Content-Transfer-Encoding" => "8bit"
         ];
-        if (!mail($this->para, $assunto, (string) $this->mensagem, $cabecalhos, "-f" . EMAIL_REMETENTE)) {
-            Log::erro("Falha ao enviar e-mail para " . $this->para . ": confira a configuração de envio do PHP.");
+        // O @ impede o aviso do mail() de ser exibido junto da resposta (EXIBIR_ERROS); o motivo vai para o Log.
+        error_clear_last();
+        if (!@mail($this->para, $assunto, (string) $this->mensagem, $cabecalhos, "-f" . EMAIL_REMETENTE)) {
+            $erro = error_get_last();
+            $motivo = "confira a configuração de envio do PHP";
+            if ($erro !== null) {
+                $motivo = $erro["message"];
+            }
+            Log::erro("Falha ao enviar e-mail: " . $motivo);
             return false;
         }
         return true;
