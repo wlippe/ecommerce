@@ -36,6 +36,8 @@
 
   <script src="/public/core/core.module.js"></script>
   <script src="/public/core/csrf.service.js"></script>
+  <script src="/public/core/api.service.js"></script>
+  <script src="/public/services/cliente.service.js"></script>
 
   <script src="/public/components/navbar/navbar.js"></script>
   <script src="/public/components/footer/footer.js"></script>

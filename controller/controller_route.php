@@ -21,6 +21,9 @@ class ControllerRoute {
 
     const ROTA_LOGIN = "/admin/login";
     const ROTA_LOGIN_SESSAO_EXPIRADA = "/admin/login?erro=sessao";
+    const PREFIXO_CONTA = "/conta";
+    const ROTA_CONTA_ENTRAR = "/conta/entrar";
+    const ROTA_CONTA_SESSAO_EXPIRADA = "/conta/entrar?erro=sessao";
     const HEADER_TOKEN_CSRF = "X-Token-Csrf";
     const HEADER_TOKEN_CSRF_INVALIDO = "X-Token-Csrf-Invalido";
     const CAMPO_TOKEN_CSRF = "token_csrf";
@@ -92,7 +95,7 @@ class ControllerRoute {
             return;
         }
 
-        if ($route->isAdmin()) {
+        if ($route->isAdmin() || $route->isCliente()) {
             $usuario = ControllerPadrao::getUsuarioLogado();
             if ($usuario === null && ControllerPadrao::isErroUsuarioLogado()) {
                 $this->responderErro(HttpResponse::MENSAGEM_ERRO_INTERNO, HttpStatus::INTERNAL_SERVER_ERROR);
@@ -102,7 +105,7 @@ class ControllerRoute {
                 $this->processNaoAutorizado($route);
                 return;
             }
-            if (!$usuario->isAdmin()) {
+            if (($route->isAdmin() && !$usuario->isAdmin()) || ($route->isCliente() && !$usuario->isCliente())) {
                 $this->processAcessoNegado($route);
                 return;
             }
@@ -176,11 +179,15 @@ class ControllerRoute {
     }
 
     /**
-     * Token CSRF ausente ou inválido. Formulário nativo volta para o login com aviso de sessão expirada;
-     * chamada que espera JSON recebe 403 com o cabeçalho X-Token-Csrf-Invalido, para o front renovar o token.
+     * Token CSRF ausente ou inválido. Formulário nativo volta para o login da área (painel ou conta da loja) com aviso de
+     * sessão expirada; chamada que espera JSON recebe 403 com o cabeçalho X-Token-Csrf-Invalido, para o front renovar o token.
      */
     private function processTokenCsrfInvalido() {
         if (!$this->request->isEsperaJson()) {
+            if ($this->isAreaConta()) {
+                header("Location: " . self::ROTA_CONTA_SESSAO_EXPIRADA, true, 302);
+                return;
+            }
             header("Location: " . self::ROTA_LOGIN_SESSAO_EXPIRADA, true, 302);
             return;
         }
@@ -237,9 +244,21 @@ class ControllerRoute {
     }
 
     /**
-     * Sem login: tela redireciona para o login, API responde 401.
+     * Indica se o caminho pedido é da conta do cliente na loja (/conta/...).
+     */
+    private function isAreaConta() {
+        $caminho = $this->request->getCaminho();
+        return $caminho === self::PREFIXO_CONTA || str_starts_with($caminho, self::PREFIXO_CONTA . "/");
+    }
+
+    /**
+     * Sem login: tela redireciona para o login da área (a do cliente volta para a página pedida), API responde 401.
      */
     private function processNaoAutorizado($route) {
+        if ($route->getType() === Route::TYPE_VIEW && $route->isCliente()) {
+            header("Location: " . self::ROTA_CONTA_ENTRAR . "?voltar=" . rawurlencode($this->request->getCaminhoComQuery()), true, 302);
+            return;
+        }
         if ($route->getType() === Route::TYPE_VIEW) {
             header("Location: " . self::ROTA_LOGIN, true, 302);
             return;
@@ -248,11 +267,15 @@ class ControllerRoute {
     }
 
     /**
-     * Logado, mas sem ser administrador: tela volta para a vitrine, API responde 403.
+     * Logado com o tipo errado (cliente no painel ou administrador na conta da loja): tela volta para a vitrine, API responde 403.
      */
     private function processAcessoNegado($route) {
         if ($route->getType() === Route::TYPE_VIEW) {
             header("Location: /", true, 302);
+            return;
+        }
+        if ($route->isCliente()) {
+            $this->responderErro("Acesso restrito a clientes.", HttpStatus::FORBIDDEN);
             return;
         }
         $this->responderErro("Acesso restrito ao administrador.", HttpStatus::FORBIDDEN);

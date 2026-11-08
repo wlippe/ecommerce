@@ -22,7 +22,13 @@ class TratamentoErro {
         "/admin/login" => "/admin/login?erro=interno",
         "/admin/sair" => "/admin/login?erro=interno",
         "/admin/recuperar-senha" => "/admin/recuperar-senha?erro=interno",
-        "/admin/redefinir-senha" => "/admin/recuperar-senha?erro=interno"
+        "/admin/redefinir-senha" => "/admin/recuperar-senha?erro=interno",
+        "/conta/entrar" => "/conta/entrar?erro=interno",
+        "/conta/sair" => "/conta/entrar?erro=interno",
+        "/conta/cadastro" => "/conta/cadastro?erro=interno",
+        "/conta/verificar" => "/conta/verificar?erro=interno",
+        "/conta/recuperar-senha" => "/conta/recuperar-senha?erro=interno",
+        "/conta/redefinir-senha" => "/conta/recuperar-senha?erro=interno"
     ];
 
     /**

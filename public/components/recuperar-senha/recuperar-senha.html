@@ -3,7 +3,7 @@
   <h2 id="recuperarTitulo" class="form-title">Esqueceu a senha?</h2>
   <p class="form-subtitle">Informe o e-mail cadastrado e enviaremos um link para você criar uma nova senha.</p>
 
-  <form class="login-form" action="/admin/recuperar-senha" method="post">
+  <form class="login-form" action="{{ $ctrl.acao }}" method="post">
     <app-campo-csrf></app-campo-csrf>
     <div class="mb-4">
       <label class="form-label" for="email">E-mail</label>
@@ -16,7 +16,7 @@
       Enviar link <i class="bi bi-send ms-1"></i>
     </button>
     <p class="text-center mt-4 mb-0">
-      <a class="forgot-link" href="/admin/login"><i class="bi bi-arrow-left me-1"></i>Voltar para o login</a>
+      <a class="forgot-link" ng-href="{{ $ctrl.linkVoltar }}"><i class="bi bi-arrow-left me-1"></i>Voltar para o login</a>
     </p>
   </form>
 </section>

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/public/styles/base.css">
   <style><?php echo $loja->getCss(); ?></style>
   <link rel="stylesheet" href="/public/components/navbar/navbar.css">
+  <link rel="stylesheet" href="/public/components/campo-csrf/campo-csrf.css">
   <link rel="stylesheet" href="/public/components/hero/hero.css">
   <link rel="stylesheet" href="/public/components/filtros/filtros.css">
   <link rel="stylesheet" href="/public/components/produto-card/produto-card.css">
@@ -41,9 +42,11 @@
   <script src="/public/core/api.service.js"></script>
   <script src="/public/services/catalogo.service.js"></script>
   <script src="/public/services/carrinho.service.js"></script>
+  <script src="/public/services/cliente.service.js"></script>
   <script src="/public/services/banner.service.js"></script>
   <script src="/public/services/loja.service.js"></script>
 
+  <script src="/public/components/campo-csrf/campo-csrf.js"></script>
   <script src="/public/components/navbar/navbar.js"></script>
   <script src="/public/components/hero/hero.js"></script>
   <script src="/public/components/filtros/filtros.js"></script>

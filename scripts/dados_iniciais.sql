@@ -22,7 +22,7 @@ INSERT INTO transportadora (nome, tipo, ativo, prazo_extra, cep, servicos, descr
     ('Melhor Envio', 1, 0, 1, NULL, NULL, NULL),
     ('Retirada na loja', 3, 0, 1, NULL, NULL, NULL);
 
--- Administrador inicial (tipo 0). Antes de rodar, troque o e-mail e gere o hash da senha com:
+-- Administrador inicial (tipo 0, e-mail já confirmado). Antes de rodar, troque o e-mail e gere o hash da senha com:
 -- php -r "echo password_hash('SuaSenhaForte1', PASSWORD_DEFAULT);"
-INSERT INTO usuario (nome, email, senha, tipo) VALUES
-    ('Administrador', 'admin@exemplo.com.br', 'COLE_AQUI_O_HASH_GERADO', 0);
+INSERT INTO usuario (nome, email, senha, tipo, verificado_em) VALUES
+    ('Administrador', 'admin@exemplo.com.br', 'COLE_AQUI_O_HASH_GERADO', 0, NOW());

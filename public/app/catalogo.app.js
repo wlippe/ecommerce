@@ -3,6 +3,7 @@
 
   angular.module('luci.app.catalogo', [
     'luci.core',
+    'luci.campo-csrf',
     'luci.navbar',
     'luci.hero',
     'luci.filtros',

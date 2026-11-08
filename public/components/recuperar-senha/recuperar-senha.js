@@ -1,10 +1,35 @@
 (() => {
   'use strict';
 
-  // <app-recuperar-senha>: pede o e-mail para enviar o link de redefinição (POST nativo).
+  // <app-recuperar-senha area="conta?">: pede o e-mail para enviar o link de redefinição (POST nativo).
+  // Sem area, é o formulário do painel (/admin/...); com area="conta", o da loja (/conta/...).
   angular
     .module('luci.recuperar-senha', ['luci.campo-csrf'])
     .component('appRecuperarSenha', {
-      templateUrl: '/public/components/recuperar-senha/recuperar-senha.html'
+      templateUrl: '/public/components/recuperar-senha/recuperar-senha.html',
+      bindings: {
+        area: '@?'
+      },
+      controller: 'RecuperarSenhaController'
     });
+
+  class RecuperarSenhaController {
+
+    constructor() {
+      this.acao = '/admin/recuperar-senha';
+      this.linkVoltar = '/admin/login';
+    }
+
+    $onChanges(mudancas) {
+      if (mudancas.area && this.area === 'conta') {
+        this.acao = '/conta/recuperar-senha';
+        this.linkVoltar = '/conta/entrar';
+      }
+    }
+
+  }
+
+  angular
+    .module('luci.recuperar-senha')
+    .controller('RecuperarSenhaController', RecuperarSenhaController);
 })();

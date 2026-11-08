@@ -266,7 +266,7 @@ abstract class ControllerPadrao {
     }
 
     /**
-     * Sem sessão, mas com o cookie "Manter conectado" válido de um administrador: abre a sessão de novo e troca o token.
+     * Sem sessão, mas com o cookie "Manter conectado" válido de um administrador ou cliente: abre a sessão de novo e troca o token.
      * O antigo vale só mais um minuto, para as requisições que o painel faz em paralelo não perderem o login.
      */
     private static function restaurarUsuarioConectado() {
@@ -288,7 +288,7 @@ abstract class ControllerPadrao {
             self::$erroUsuarioLogado = true;
             return null;
         }
-        if ($usuario === null || !$usuario->isAdmin()) {
+        if ($usuario === null || (!$usuario->isAdmin() && !$usuario->isCliente())) {
             Cookie::remover(self::COOKIE_CONECTADO);
             return null;
         }

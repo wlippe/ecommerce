@@ -3,6 +3,7 @@
 namespace Persistencia;
 
 use Model\ModelUsuario;
+use Utils\Query;
 
 /**
  * Persistência dos usuários.
@@ -25,6 +26,8 @@ class PersistenciaUsuario extends PersistenciaPadrao {
         $this->addColuna("email")->notNull();
         $this->addColuna("senha")->notNull();
         $this->addColuna("tipo")->notNull();
+        // Só o marcarVerificado grava: o altera (nome, senha) nunca desfaz a confirmação feita em outra requisição.
+        $this->addColuna("verificado_em", "verificadoEm")->somenteLeitura();
         $this->addColuna("criado_em", "criadoEm")->somenteLeitura();
     }
 
@@ -33,6 +36,16 @@ class PersistenciaUsuario extends PersistenciaPadrao {
      */
     public function getByEmail($email) {
         return $this->getModelByColumnValue("email", $email);
+    }
+
+    /**
+     * Grava a confirmação do e-mail (agora, pelo relógio do banco); a primeira confirmação é mantida.
+     */
+    public function marcarVerificado($idUsuario) {
+        $query = new Query();
+        return $query->executeSql("UPDATE usuario SET verificado_em = COALESCE(verificado_em, NOW()) WHERE id = :id", [
+            ":id" => (int) $idUsuario
+        ]);
     }
 
 }

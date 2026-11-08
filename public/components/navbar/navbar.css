@@ -54,11 +54,116 @@ app-navbar {
   text-align: center;
 }
 
-/* No celular a busca desce para a linha de baixo e o carrinho fica ao lado da marca. */
+.navbar-acoes {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-shrink: 0;
+}
+
+.conta-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  height: 2.75rem;
+  padding: 0 .95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: .15s ease;
+}
+
+.conta-link > .bi {
+  font-size: 1.1rem;
+}
+
+.conta-link:hover,
+.conta-link[aria-expanded="true"] {
+  background: var(--orange);
+  color: var(--orange-ink);
+  border-color: transparent;
+}
+
+.conta-rotulo {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conta-pendente {
+  position: absolute;
+  top: .1rem;
+  right: .1rem;
+  width: .7rem;
+  height: .7rem;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--orange-d);
+}
+
+.conta-dropdown {
+  min-width: 16rem;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.conta-dropdown-topo {
+  padding: .35rem .6rem .5rem;
+}
+
+.conta-dropdown-nome {
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.conta-dropdown-email {
+  font-size: .78rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.conta-verificacao {
+  margin: .25rem 0;
+  padding: .6rem .7rem;
+  border-radius: 10px;
+  background: var(--orange-soft);
+}
+
+.conta-verificacao p {
+  margin: 0 0 .5rem;
+  font-size: .78rem;
+  color: var(--ink);
+}
+
+.conta-dropdown .dropdown-item {
+  border-radius: 8px;
+  font-size: .86rem;
+}
+
+/* No celular a busca desce para a linha de baixo, a conta e o carrinho ficam ao lado da marca e a conta mostra só o ícone. */
 @media (max-width: 575.98px) {
-  app-navbar .carrinho-link {
+  app-navbar .navbar-acoes {
     order: 2;
     margin-left: auto;
+  }
+
+  app-navbar .conta-link {
+    width: 2.75rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  app-navbar .conta-rotulo {
+    display: none;
   }
 
   app-navbar .campo-busca {

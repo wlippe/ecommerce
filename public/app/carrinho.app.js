@@ -3,6 +3,7 @@
 
   angular.module('luci.app.carrinho', [
     'luci.core',
+    'luci.campo-csrf',
     'luci.navbar',
     'luci.footer',
     'luci.modal',

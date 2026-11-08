@@ -3,7 +3,7 @@
   <h2 id="redefinirTitulo" class="form-title">Criar nova senha</h2>
   <p class="form-subtitle">Use no mínimo 8 caracteres, com letra maiúscula, minúscula e número.</p>
 
-  <form class="login-form" action="/admin/redefinir-senha" method="post" ng-if="$ctrl.token">
+  <form class="login-form" action="{{ $ctrl.acao }}" method="post" ng-if="$ctrl.token">
     <app-campo-csrf></app-campo-csrf>
     <input type="hidden" name="token" value="{{ $ctrl.token }}">
     <div class="mb-3">
@@ -36,7 +36,7 @@
   </form>
 
   <p class="text-center mt-4 mb-0">
-    <a class="forgot-link" href="/admin/recuperar-senha" ng-if="!$ctrl.token">Pedir novo link</a>
-    <a class="forgot-link" href="/admin/login" ng-if="$ctrl.token"><i class="bi bi-arrow-left me-1"></i>Voltar para o login</a>
+    <a class="forgot-link" ng-href="{{ $ctrl.linkRecuperar }}" ng-if="!$ctrl.token">Pedir novo link</a>
+    <a class="forgot-link" ng-href="{{ $ctrl.linkVoltar }}" ng-if="$ctrl.token"><i class="bi bi-arrow-left me-1"></i>Voltar para o login</a>
   </p>
 </section>

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/public/styles/base.css">
   <style><?php echo $loja->getCss(); ?></style>
   <link rel="stylesheet" href="/public/components/navbar/navbar.css">
+  <link rel="stylesheet" href="/public/components/campo-csrf/campo-csrf.css">
   <link rel="stylesheet" href="/public/components/footer/footer.css">
   <link rel="stylesheet" href="/public/components/toast/toast.css">
   <link rel="stylesheet" href="/public/components/modal/modal.css">
@@ -35,8 +36,10 @@
   <script src="/public/core/csrf.service.js"></script>
   <script src="/public/core/api.service.js"></script>
   <script src="/public/services/carrinho.service.js"></script>
+  <script src="/public/services/cliente.service.js"></script>
   <script src="/public/services/frete.service.js"></script>
 
+  <script src="/public/components/campo-csrf/campo-csrf.js"></script>
   <script src="/public/components/navbar/navbar.js"></script>
   <script src="/public/components/footer/footer.js"></script>
   <script src="/public/components/toast/toast.js"></script>

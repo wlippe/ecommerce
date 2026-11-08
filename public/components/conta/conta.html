@@ -1,0 +1,16 @@
+<app-navbar carrinho="$ctrl.quantidadeCarrinho" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+
+<main class="conta-pagina">
+  <div class="conta-cartao">
+    <app-conta-entrar ng-if="$ctrl.pagina === 'entrar'" voltar="{{ $ctrl.voltar }}"></app-conta-entrar>
+    <app-conta-cadastro ng-if="$ctrl.pagina === 'cadastro'" voltar="{{ $ctrl.voltar }}"></app-conta-cadastro>
+    <app-conta-verificar ng-if="$ctrl.pagina === 'verificar'" token="{{ $ctrl.token }}" situacao="{{ $ctrl.situacao }}"
+                         cliente="$ctrl.cliente" reenviando="$ctrl.reenviando" on-reenviar="$ctrl.reenviar()"></app-conta-verificar>
+    <app-recuperar-senha ng-if="$ctrl.pagina === 'recuperar'" area="conta"></app-recuperar-senha>
+    <app-redefinir-senha ng-if="$ctrl.pagina === 'redefinir'" token="{{ $ctrl.token }}" area="conta"></app-redefinir-senha>
+  </div>
+</main>
+
+<app-footer></app-footer>
+
+<app-toast notificacao="$ctrl.notificacao"></app-toast>

@@ -26,7 +26,7 @@ CREATE TABLE cor (
     CONSTRAINT uq_cor_nome UNIQUE (nome)
 ) ENGINE=InnoDB;
 
--- Usuários (tipo: 0 admin, 1 cliente)
+-- Usuários (tipo: 0 admin, 1 cliente). verificado_em: quando o e-mail foi confirmado (NULL = não confirmado)
 
 CREATE TABLE usuario (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -34,6 +34,7 @@ CREATE TABLE usuario (
     email VARCHAR(150) NOT NULL,
     senha VARCHAR(255) NOT NULL,
     tipo TINYINT NOT NULL DEFAULT 1,
+    verificado_em DATETIME NULL,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_usuario_email UNIQUE (email)
 ) ENGINE=InnoDB;
@@ -170,7 +171,7 @@ CREATE TABLE login (
     CONSTRAINT ck_login_sucesso CHECK (sucesso IN (0, 1))
 ) ENGINE=InnoDB;
 
--- Tokens de acesso (tipo: 1 manter conectado, 2 redefinição de senha). Guarda só o hash do validador
+-- Tokens de acesso (tipo: 1 manter conectado, 2 redefinição de senha, 3 confirmação do e-mail). Guarda só o hash do validador
 
 CREATE TABLE token (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -182,7 +183,7 @@ CREATE TABLE token (
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_token_seletor UNIQUE (seletor),
     CONSTRAINT fk_token_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    CONSTRAINT ck_token_tipo CHECK (tipo IN (1, 2)),
+    CONSTRAINT ck_token_tipo CHECK (tipo IN (1, 2, 3)),
     INDEX ix_token_usuario_tipo (id_usuario, tipo, criado_em),
     INDEX ix_token_expira_em (expira_em)
 ) ENGINE=InnoDB;

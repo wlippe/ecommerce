@@ -1,4 +1,4 @@
-<app-navbar termo="$ctrl.filtros.termo" on-buscar="$ctrl.buscar(termo)" carrinho="$ctrl.quantidadeCarrinho"></app-navbar>
+<app-navbar termo="$ctrl.filtros.termo" on-buscar="$ctrl.buscar(termo)" carrinho="$ctrl.quantidadeCarrinho" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
 
 <main class="container">
   <app-hero ng-if="$ctrl.banner && $ctrl.banner.exibir" banner="$ctrl.banner"></app-hero>

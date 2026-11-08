@@ -12,11 +12,42 @@
              ng-model="$ctrl.valor" ng-change="$ctrl.alterou()" ng-model-options="{ debounce: 250 }">
     </form>
 
-    <a class="carrinho-link" ng-class="{ 'ms-auto': !$ctrl.mostrarBusca() }" href="/carrinho" ng-if="!$ctrl.admin" title="Carrinho"
-       aria-label="Carrinho: {{ $ctrl.carrinho || 0 }} {{ $ctrl.carrinho === 1 ? 'item' : 'itens' }}">
-      <i class="bi bi-bag" aria-hidden="true"></i>
-      <span class="carrinho-contagem" ng-if="$ctrl.carrinho > 0" aria-hidden="true">{{ $ctrl.carrinho > 99 ? '99+' : $ctrl.carrinho }}</span>
-    </a>
+    <div class="navbar-acoes" ng-class="{ 'ms-auto': !$ctrl.mostrarBusca() }" ng-if="!$ctrl.admin">
+      <a class="conta-link" ng-href="{{ $ctrl.linkEntrar }}" ng-if="$ctrl.clienteCarregado && !$ctrl.cliente" title="Entrar" aria-label="Entrar na sua conta">
+        <i class="bi bi-person" aria-hidden="true"></i><span class="conta-rotulo">Entrar</span>
+      </a>
+
+      <div class="dropdown" ng-if="$ctrl.cliente">
+        <button type="button" class="conta-link" data-bs-toggle="dropdown" aria-expanded="false" title="Minha conta"
+                aria-label="Minha conta: {{ $ctrl.primeiroNome }}{{ $ctrl.cliente.verificado ? '' : ', e-mail não confirmado' }}">
+          <i class="bi bi-person-check" aria-hidden="true"></i><span class="conta-rotulo">{{ $ctrl.primeiroNome }}</span>
+          <span class="conta-pendente" ng-if="!$ctrl.cliente.verificado" aria-hidden="true"></span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end conta-dropdown">
+          <div class="conta-dropdown-topo">
+            <div class="conta-dropdown-nome">{{ $ctrl.cliente.nome }}</div>
+            <div class="conta-dropdown-email">{{ $ctrl.cliente.email }}</div>
+          </div>
+          <div class="conta-verificacao" ng-if="!$ctrl.cliente.verificado">
+            <p>Confirme seu e-mail pelo link que enviamos para poder finalizar compras.</p>
+            <button type="button" class="btn btn-outline-soft btn-sm w-100" ng-click="$ctrl.reenviar()" ng-disabled="$ctrl.reenviando">
+              <i class="bi bi-envelope me-2" aria-hidden="true"></i>{{ $ctrl.reenviando ? 'Enviando…' : 'Reenviar e-mail' }}
+            </button>
+          </div>
+          <div class="dropdown-divider"></div>
+          <form action="/conta/sair" method="post">
+            <app-campo-csrf></app-campo-csrf>
+            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Sair</button>
+          </form>
+        </div>
+      </div>
+
+      <a class="carrinho-link" href="/carrinho" title="Carrinho"
+         aria-label="Carrinho: {{ $ctrl.carrinho || 0 }} {{ $ctrl.carrinho === 1 ? 'item' : 'itens' }}">
+        <i class="bi bi-bag" aria-hidden="true"></i>
+        <span class="carrinho-contagem" ng-if="$ctrl.carrinho > 0" aria-hidden="true">{{ $ctrl.carrinho > 99 ? '99+' : $ctrl.carrinho }}</span>
+      </a>
+    </div>
 
     <a class="back-link" ng-href="{{ $ctrl.voltarHref || '/' }}" ng-if="$ctrl.admin">
       <i class="bi bi-arrow-left"></i>

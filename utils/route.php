@@ -19,6 +19,7 @@ class Route {
     private $controller;
     private $method;
     private $admin = false;
+    private $cliente = false;
 
     public function getRoute() {
         return $this->route;
@@ -75,6 +76,18 @@ class Route {
 
     public function isAdmin() {
         return $this->admin;
+    }
+
+    /**
+     * Marca a rota como restrita ao cliente logado (conta da loja); administrador não passa.
+     */
+    public function cliente() {
+        $this->cliente = true;
+        return $this;
+    }
+
+    public function isCliente() {
+        return $this->cliente;
     }
 
     /**

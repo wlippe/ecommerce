@@ -20,6 +20,7 @@ class ModelUsuario implements JsonSerializable {
     private $email;
     private $senha;
     private $tipo = self::TIPO_CLIENTE;
+    private $verificadoEm;
     private $criadoEm;
 
     public function getId() {
@@ -67,6 +68,15 @@ class ModelUsuario implements JsonSerializable {
         return $this;
     }
 
+    public function getVerificadoEm() {
+        return $this->verificadoEm;
+    }
+
+    public function setVerificadoEm($verificadoEm) {
+        $this->verificadoEm = $verificadoEm;
+        return $this;
+    }
+
     public function getCriadoEm() {
         return $this->criadoEm;
     }
@@ -90,8 +100,18 @@ class ModelUsuario implements JsonSerializable {
         return hash("sha256", (string) $this->senha);
     }
 
+    /**
+     * Como no isAdmin, só um tipo numérico igual a TIPO_CLIENTE conta.
+     */
     public function isCliente() {
-        return (int) $this->tipo === self::TIPO_CLIENTE;
+        return is_numeric($this->tipo) && (int) $this->tipo === self::TIPO_CLIENTE;
+    }
+
+    /**
+     * E-mail confirmado pelo link enviado no cadastro; o pedido da loja exige.
+     */
+    public function isVerificado() {
+        return $this->verificadoEm !== null && $this->verificadoEm !== "";
     }
 
     public function getTipoDescricao() {
@@ -114,7 +134,8 @@ class ModelUsuario implements JsonSerializable {
             "nome" => $this->nome,
             "email" => $this->email,
             "tipo" => (int) $this->tipo,
-            "tipoDescricao" => $this->getTipoDescricao()
+            "tipoDescricao" => $this->getTipoDescricao(),
+            "verificado" => $this->isVerificado()
         ];
     }
 

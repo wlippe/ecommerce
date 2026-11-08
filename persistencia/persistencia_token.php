@@ -7,7 +7,7 @@ use Utils\DateUtils;
 use Utils\Query;
 
 /**
- * Persistência dos tokens de acesso ("Manter conectado" e redefinição de senha).
+ * Persistência dos tokens de acesso ("Manter conectado", redefinição de senha e confirmação do e-mail).
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */

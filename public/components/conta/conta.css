@@ -1,0 +1,32 @@
+app-conta {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.conta-pagina {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 40px 16px 0;
+}
+
+.conta-cartao {
+  width: min(460px, 100%);
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(80, 60, 110, .12);
+}
+
+.conta-cartao > * {
+  flex: 1;
+}
+
+@media (max-width: 575.98px) {
+  .conta-pagina {
+    padding-top: 24px;
+  }
+}

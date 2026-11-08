@@ -1,0 +1,60 @@
+<section class="form-panel" aria-labelledby="cadastroTitulo">
+  <div class="eyebrow mb-2">Nova conta</div>
+  <h1 id="cadastroTitulo" class="form-title">Criar conta</h1>
+  <p class="form-subtitle">Depois do cadastro, enviamos um link para confirmar o seu e-mail.</p>
+
+  <form class="login-form" action="/conta/cadastro" method="post">
+    <app-campo-csrf></app-campo-csrf>
+    <input type="hidden" name="voltar" value="{{ $ctrl.voltar }}" ng-if="$ctrl.voltar">
+    <div class="mb-3">
+      <label class="form-label" for="nome">Nome</label>
+      <div class="field-wrap">
+        <i class="bi bi-person" aria-hidden="true"></i>
+        <input class="form-control" type="text" id="nome" name="nome" autocomplete="name" maxlength="100" placeholder="Seu nome" required>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="email">E-mail</label>
+      <div class="field-wrap">
+        <i class="bi bi-envelope" aria-hidden="true"></i>
+        <input class="form-control" type="email" id="email" name="email" autocomplete="email" maxlength="150" placeholder="seu@email.com" required>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="senha">Senha</label>
+      <div class="field-wrap">
+        <i class="bi bi-key" aria-hidden="true"></i>
+        <input class="form-control" type="password" ng-attr-type="{{ $ctrl.mostrarSenha ? 'text' : 'password' }}"
+               id="senha" name="senha" autocomplete="new-password" minlength="8" maxlength="72" required
+               pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,72}" title="De 8 a 72 caracteres, com letra maiúscula, minúscula e número."
+               ng-model="$ctrl.senha" ng-model-options="{ allowInvalid: true }" aria-describedby="senhaAjuda">
+        <button class="password-toggle" type="button" ng-click="$ctrl.alternarSenha()"
+                aria-label="{{ $ctrl.mostrarSenha ? 'Ocultar senha' : 'Mostrar senha' }}"
+                aria-pressed="{{ $ctrl.mostrarSenha }}">
+          <i class="bi" ng-class="$ctrl.mostrarSenha ? 'bi-eye-slash' : 'bi-eye'"></i>
+        </button>
+      </div>
+      <div class="help-text mt-2" id="senhaAjuda">No mínimo 8 caracteres, com letra maiúscula, minúscula e número.</div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="confirmacao">Repita a senha</label>
+      <div class="field-wrap">
+        <i class="bi bi-key" aria-hidden="true"></i>
+        <input class="form-control" type="password" ng-attr-type="{{ $ctrl.mostrarSenha ? 'text' : 'password' }}"
+               id="confirmacao" name="confirmacao" autocomplete="new-password" maxlength="72" required
+               ng-model="$ctrl.confirmacao" ng-model-options="{ allowInvalid: true }">
+      </div>
+      <div class="help-text mt-2" ng-class="{ invisible: !$ctrl.confirmacao || $ctrl.isIguais() }">As senhas não conferem.</div>
+    </div>
+
+    <button class="btn login-btn w-100" type="submit" ng-disabled="!$ctrl.isIguais()">
+      Criar conta <i class="bi bi-arrow-right ms-1"></i>
+    </button>
+    <p class="help-text text-center mt-4 mb-0">
+      Já tem conta? <a class="forgot-link" ng-href="{{ $ctrl.linkEntrar }}">Entrar</a>
+    </p>
+  </form>
+</section>

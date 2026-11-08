@@ -1,0 +1,12 @@
+app-conta-cadastro {
+  display: flex;
+  min-width: 0;
+}
+
+/* Desabilitado (senhas ainda diferentes) mantém a cor do botão, só mais claro. */
+app-conta-cadastro .login-btn:disabled {
+  background: var(--orange-d);
+  color: #fff;
+  opacity: .5;
+  box-shadow: none;
+}

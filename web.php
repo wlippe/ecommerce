@@ -2,7 +2,7 @@
 
 /**
  * Mapeamento das rotas da aplicação: telas (view) e API (get/post).
- * Rotas marcadas com ->admin() exigem administrador logado; todo POST exige token CSRF.
+ * Rotas marcadas com ->admin() exigem administrador logado, e com ->cliente(), cliente logado; todo POST exige token CSRF.
  * @author Walter Felipe Bachmann
  * @since 18/07/2023
  */
@@ -25,6 +25,21 @@ $rotas->view("/admin/recuperar-senha", "view/view_login.php");
 $rotas->post("/admin/recuperar-senha", "Controller\ControllerSenha", "recuperar");
 $rotas->view("/admin/redefinir-senha", "view/view_login.php");
 $rotas->post("/admin/redefinir-senha", "Controller\ControllerSenha", "redefinir");
+
+// Conta do cliente na loja (formulários nativos; o <app-conta> escolhe o formulário pelo caminho)
+$rotas->view("/conta/entrar", "view/view_conta.php");
+$rotas->post("/conta/entrar", "Controller\ControllerCliente", "autenticar");
+$rotas->post("/conta/sair", "Controller\ControllerCliente", "sair");
+$rotas->view("/conta/cadastro", "view/view_conta.php");
+$rotas->post("/conta/cadastro", "Controller\ControllerCliente", "cadastrar");
+$rotas->view("/conta/verificar", "view/view_conta.php");
+$rotas->post("/conta/verificar", "Controller\ControllerCliente", "verificar");
+$rotas->view("/conta/recuperar-senha", "view/view_conta.php");
+$rotas->post("/conta/recuperar-senha", "Controller\ControllerSenha", "recuperarConta");
+$rotas->view("/conta/redefinir-senha", "view/view_conta.php");
+$rotas->post("/conta/redefinir-senha", "Controller\ControllerSenha", "redefinirConta");
+$rotas->get("/api/clientes/atual", "Controller\ControllerCliente", "atual")->cliente();
+$rotas->post("/api/clientes/reenviar-verificacao", "Controller\ControllerCliente", "reenviarVerificacao")->cliente();
 
 // Vitrine pública
 $rotas->get("/api/catalogo/produtos", "Controller\ControllerHome", "produtos");

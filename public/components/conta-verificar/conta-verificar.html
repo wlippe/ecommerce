@@ -1,0 +1,36 @@
+<section class="form-panel" aria-labelledby="verificarTitulo">
+  <div class="eyebrow mb-2">Confirmação de e-mail</div>
+
+  <div ng-if="$ctrl.situacao === 'confirmar'">
+    <h1 id="verificarTitulo" class="form-title">Confirme seu e-mail</h1>
+    <p class="form-subtitle">Falta só um passo: confirme que este e-mail é seu para poder finalizar compras.</p>
+    <form class="login-form" action="/conta/verificar" method="post">
+      <app-campo-csrf></app-campo-csrf>
+      <input type="hidden" name="token" value="{{ $ctrl.token }}">
+      <button class="btn login-btn w-100" type="submit">
+        Confirmar e-mail <i class="bi bi-check2 ms-1"></i>
+      </button>
+    </form>
+  </div>
+
+  <div ng-if="$ctrl.situacao === 'verificado'">
+    <h1 id="verificarTitulo" class="form-title">E-mail confirmado</h1>
+    <p class="form-subtitle">Tudo certo! Agora você já pode finalizar suas compras.</p>
+    <a class="btn login-btn w-100" href="/">Continuar comprando <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+
+  <div ng-if="$ctrl.situacao === 'erro' || $ctrl.situacao === 'sem-token'">
+    <h1 id="verificarTitulo" class="form-title">Link inválido</h1>
+    <p class="form-subtitle">O link de confirmação vale por 24 horas, e só o último enviado funciona.</p>
+    <button class="btn login-btn w-100" type="button" ng-if="$ctrl.cliente && !$ctrl.cliente.verificado"
+            ng-click="$ctrl.onReenviar()" ng-disabled="$ctrl.reenviando">
+      <i class="bi bi-envelope me-2" aria-hidden="true"></i>{{ $ctrl.reenviando ? 'Enviando…' : 'Reenviar e-mail' }}
+    </button>
+    <a class="btn login-btn w-100" href="/" ng-if="$ctrl.cliente && $ctrl.cliente.verificado">
+      Seu e-mail já está confirmado · Continuar comprando
+    </a>
+    <a class="btn login-btn w-100" href="/conta/entrar" ng-if="!$ctrl.cliente">
+      Entrar para pedir um novo link <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+</section>
