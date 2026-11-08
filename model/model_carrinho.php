@@ -119,14 +119,15 @@ class ModelCarrinho implements JsonSerializable {
     }
 
     /**
-     * Unidades que podem ser compradas agora: o estoque da variação, ou 0 se o produto não está publicado.
+     * Unidades que podem ser compradas agora: o disponível da variação (físico menos as reservas ativas), ou 0 se o produto
+     * não está publicado.
      */
     public function getEstoqueDisponivel() {
         $produto = $this->getProduto();
         if ($produto === null || !$produto->isPublicado()) {
             return 0;
         }
-        return (int) $this->variacao->getQuantidade();
+        return $this->variacao->getDisponivel();
     }
 
     /**

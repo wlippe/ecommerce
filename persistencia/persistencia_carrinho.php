@@ -87,6 +87,20 @@ class PersistenciaCarrinho extends PersistenciaPadrao {
     }
 
     /**
+     * Retira do carrinho as variações informadas (as que viraram pedido); o resto do carrinho fica. false só se deu erro.
+     */
+    public function removerItens($chave, $idsVariacao) {
+        if (empty($idsVariacao)) {
+            return true;
+        }
+        $parametros = $this->getParametrosIds($idsVariacao);
+        $sql = "DELETE FROM carrinho WHERE chave = :chave AND id_variacao IN (" . implode(", ", array_keys($parametros)) . ")";
+        $parametros[":chave"] = (string) $chave;
+        $query = new Query();
+        return $query->executeSql($sql, $parametros);
+    }
+
+    /**
      * Preenche a variação de cada item, com produto (imagens e preço), cor e tamanho. Devolve null se a lista veio null
      * ou se deu erro no banco.
      */

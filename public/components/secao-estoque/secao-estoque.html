@@ -25,7 +25,7 @@
             <td><app-produto-celula nome="{{ v.nomeProduto }}" detalhe="{{ v.sku }}"></app-produto-celula></td>
             <td>{{ v.cor }}</td>
             <td>{{ v.tamanho }}</td>
-            <td class="quantity">{{ v.quantidade }}</td>
+            <td class="quantity">{{ v.quantidade }}<small class="d-block text-secondary fw-normal" ng-if="v.reservado > 0">{{ v.reservado }} reservada{{ v.reservado > 1 ? 's' : '' }}</small></td>
             <td><app-status tipo="{{ v.situacao.tipo }}">{{ v.situacao.texto }}</app-status></td>
             <td>
               <div class="d-flex gap-2">

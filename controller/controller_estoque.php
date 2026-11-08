@@ -61,7 +61,7 @@ class ControllerEstoque extends ControllerPadrao {
     /**
      * POST: id_variacao?, id_produto, cor e tamanho (nomes), tipo (1/2/3 ou o texto da tela), quantidade, referencia, observacoes.
      * Com id_variacao (edição), corrige produto, cor e tamanho da própria variação; sem ele, entrada e ajuste criam a
-     * variação se ela não existir. Saída nunca deixa o estoque negativo.
+     * variação se ela não existir. Saída nunca deixa o estoque negativo, e saída e ajuste nunca o deixam abaixo do reservado.
      */
     public function movimentar() {
         $validate = new Validate();
@@ -226,6 +226,15 @@ class ControllerEstoque extends ControllerPadrao {
                 }
             }
 
+            // Reservas ativas de pedidos aguardando pagamento: saída e ajuste não deixam o físico abaixo delas.
+            if ($variacao !== null && $validate->check()) {
+                if (!$persistenciaVariacao->carregarReservado([$variacao])) {
+                    $variacao = null;
+                } else if (!$movimentacao->isEntrada() && $saldo < (int) $variacao->getReservado()) {
+                    $validate->addError("quantidade", $this->getMensagemReservado($atual, (int) $variacao->getReservado()));
+                }
+            }
+
             if ($variacao !== null && $validate->check()) {
                 $variacao->setQuantidade($saldo);
                 $movimentacao->setIdVariacao($variacao->getId());
@@ -245,6 +254,22 @@ class ControllerEstoque extends ControllerPadrao {
 
         Conexao::desfazerTransacao();
         return null;
+    }
+
+    /**
+     * Explica por que a saída ou o ajuste foi recusado: o físico não pode ficar abaixo das reservas ativas.
+     */
+    private function getMensagemReservado($atual, $reservado) {
+        $livre = $atual - $reservado;
+        if ($livre < 0) {
+            $livre = 0;
+        }
+        $unidades = "unidades reservadas";
+        if ($reservado === 1) {
+            $unidades = "unidade reservada";
+        }
+        return "Há " . $reservado . " " . $unidades . " em pedidos aguardando pagamento: o estoque não pode ficar abaixo de "
+            . $reservado . ". Livre para saída agora: " . $livre . ".";
     }
 
     /**

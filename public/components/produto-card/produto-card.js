@@ -64,7 +64,9 @@
       if (this.opcoes.segundaImagem && produto.imagens && produto.imagens.length > 1) {
         this.segundaImagem = produto.imagens[1];
       }
-      this.ultimas = !!this.opcoes.ultimas && produto.estoqueTotal > 0 && produto.estoqueTotal <= LIMITE_ULTIMAS;
+      // Últimas unidades pelo disponível (as cores já vêm sem o reservado), não pelo físico.
+      const disponivel = this.catalogoService.estoqueTotal(produto);
+      this.ultimas = !!this.opcoes.ultimas && disponivel > 0 && disponivel <= LIMITE_ULTIMAS;
 
       this.pontos = produto.cores.slice(0, 5).map((cor) => ({
         nome: cor.nome,

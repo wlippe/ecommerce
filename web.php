@@ -56,6 +56,10 @@ $rotas->get("/api/transportadoras", "Controller\ControllerTransportadora", "list
 $rotas->post("/api/transportadoras/salvar", "Controller\ControllerTransportadora", "salvar")->admin();
 $rotas->post("/api/transportadoras/remover", "Controller\ControllerTransportadora", "remover")->admin();
 
+// Pedidos do cliente logado (criar exige e-mail confirmado; preços, frete e estoque conferidos no servidor)
+$rotas->get("/api/pedidos", "Controller\ControllerPedido", "listar")->cliente();
+$rotas->post("/api/pedidos/criar", "Controller\ControllerPedido", "criar")->cliente();
+
 // Banner da vitrine: leitura pública, edição só do administrador
 $rotas->get("/api/banner", "Controller\ControllerBanner", "obter");
 $rotas->post("/api/banner/salvar", "Controller\ControllerBanner", "salvar")->admin();

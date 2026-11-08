@@ -6,8 +6,9 @@ use JsonSerializable;
 use ReturnTypeWillChange;
 
 /**
- * Variação do produto (cor x tamanho) com a quantidade em estoque.
- * produto, cor e tamanho são relacionamentos carregados pela persistência (não são colunas).
+ * Variação do produto (cor x tamanho) com a quantidade em estoque (físico).
+ * produto, cor e tamanho são relacionamentos carregados pela persistência (não são colunas); reservado é a soma das
+ * reservas ativas dos pedidos aguardando pagamento (PersistenciaVariacao::carregarReservado), também sem coluna.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
@@ -26,6 +27,7 @@ class ModelVariacao implements JsonSerializable {
     private $produto = null;
     private $cor = null;
     private $tamanho = null;
+    private $reservado = 0;
 
     public function getId() {
         return $this->id;
@@ -99,6 +101,26 @@ class ModelVariacao implements JsonSerializable {
         return $this;
     }
 
+    public function getReservado() {
+        return $this->reservado;
+    }
+
+    public function setReservado($reservado) {
+        $this->reservado = $reservado;
+        return $this;
+    }
+
+    /**
+     * Unidades que podem ser vendidas agora: o físico menos o reservado ativo (nunca negativo).
+     */
+    public function getDisponivel() {
+        $disponivel = (int) $this->quantidade - (int) $this->reservado;
+        if ($disponivel < 0) {
+            return 0;
+        }
+        return $disponivel;
+    }
+
     public function isSemEstoque() {
         return (int) $this->quantidade <= 0;
     }
@@ -111,7 +133,8 @@ class ModelVariacao implements JsonSerializable {
     }
 
     /**
-     * Formato da API (tabela "Estoque por variação" e alertas): {id, idProduto, nomeProduto, sku, cor, tamanho, quantidade}.
+     * Formato da API (tabela "Estoque por variação" e alertas): {id, idProduto, nomeProduto, sku, cor, tamanho, quantidade,
+     * reservado, disponivel}; quantidade é o físico.
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -139,7 +162,9 @@ class ModelVariacao implements JsonSerializable {
             "sku" => $sku,
             "cor" => $cor,
             "tamanho" => $tamanho,
-            "quantidade" => (int) $this->quantidade
+            "quantidade" => (int) $this->quantidade,
+            "reservado" => (int) $this->reservado,
+            "disponivel" => $this->getDisponivel()
         ];
     }
 

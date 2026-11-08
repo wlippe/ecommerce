@@ -308,6 +308,16 @@ class ModelProduto implements JsonSerializable {
     }
 
     /**
+     * Nome do arquivo da capa (primeira imagem), ou null: é o que o item do pedido guarda na fotografia.
+     */
+    public function getArquivoCapa() {
+        if (empty($this->imagens)) {
+            return null;
+        }
+        return $this->imagens[0]->getArquivo();
+    }
+
+    /**
      * Endereço da capa (primeira imagem), ou null se o produto não tem imagens.
      */
     public function getUrlCapa() {
@@ -319,7 +329,8 @@ class ModelProduto implements JsonSerializable {
 
     /**
      * Formato único da API, usado pelo painel e pelo catálogo.
-     * cores traz, por tamanho de cada cor, o estoque e o id da variação (usado pelo carrinho):
+     * estoqueTotal é o físico (painel); cores traz, por tamanho de cada cor, o disponível para venda (físico menos as
+     * reservas ativas) e o id da variação (usado pelo carrinho):
      * [{nome, hex, estoque: {"P": 3}, variacoes: {"P": 12}}]; tamanhos é a grade (["P", "M"]); peso em kg e medidas em cm.
      */
     #[ReturnTypeWillChange]
@@ -362,7 +373,7 @@ class ModelProduto implements JsonSerializable {
     }
 
     /**
-     * Agrupa as variações por cor para o JSON: cada cor com os mapas tamanho => quantidade e tamanho => id da variação.
+     * Agrupa as variações por cor para o JSON: cada cor com os mapas tamanho => disponível e tamanho => id da variação.
      */
     private function getCoresComEstoque() {
         $cores = [];
@@ -381,7 +392,7 @@ class ModelProduto implements JsonSerializable {
                     "variacoes" => []
                 ];
             }
-            $cores[$chave]["estoque"][$tamanho->getNome()] = (int) $variacao->getQuantidade();
+            $cores[$chave]["estoque"][$tamanho->getNome()] = $variacao->getDisponivel();
             $cores[$chave]["variacoes"][$tamanho->getNome()] = (int) $variacao->getId();
         }
 

@@ -154,6 +154,98 @@ CREATE TABLE transportadora (
     CONSTRAINT ck_transportadora_cep CHECK (cep IS NULL OR cep REGEXP '^[0-9]{8}$')
 ) ENGINE=InnoDB;
 
+-- Pedidos (situacao: 1 aguardando pagamento, 2 pago, 3 cancelado, 4 expirado; a E13 amplia o CHECK. pagamento: 1 PIX
+-- manual). Fotografia da compra: comprador, endereço, frete e valores são copiados aqui e nunca relidos do cadastro.
+-- chave é a idempotência (UUID gerado pela tela a cada tentativa), única por cliente. Na retirada o endereço fica NULL.
+-- subtotal_bruto soma os preços normais; desconto é a economia das promoções; total = subtotal_bruto - desconto + frete
+
+CREATE TABLE pedido (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    situacao TINYINT NOT NULL DEFAULT 1,
+    pagamento TINYINT NOT NULL DEFAULT 1,
+    chave CHAR(36) NOT NULL,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    telefone VARCHAR(11) NOT NULL,
+    cpf CHAR(11) NOT NULL,
+    cep CHAR(8) NULL,
+    logradouro VARCHAR(150) NULL,
+    numero VARCHAR(20) NULL,
+    complemento VARCHAR(100) NULL,
+    bairro VARCHAR(100) NULL,
+    cidade VARCHAR(100) NULL,
+    uf CHAR(2) NULL,
+    id_transportadora INT NULL,
+    transportadora VARCHAR(60) NOT NULL,
+    servico VARCHAR(60) NOT NULL,
+    prazo SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    retirada TINYINT NOT NULL DEFAULT 0,
+    subtotal_bruto DECIMAL(10,2) NOT NULL,
+    desconto DECIMAL(10,2) NOT NULL DEFAULT 0,
+    frete DECIMAL(10,2) NOT NULL DEFAULT 0,
+    total DECIMAL(10,2) NOT NULL,
+    expira_em DATETIME NOT NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_pedido_chave UNIQUE (id_usuario, chave),
+    CONSTRAINT fk_pedido_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
+    CONSTRAINT fk_pedido_transportadora FOREIGN KEY (id_transportadora) REFERENCES transportadora(id) ON DELETE SET NULL,
+    CONSTRAINT ck_pedido_situacao CHECK (situacao IN (1, 2, 3, 4)),
+    CONSTRAINT ck_pedido_pagamento CHECK (pagamento IN (1)),
+    CONSTRAINT ck_pedido_retirada CHECK (retirada IN (0, 1)),
+    CONSTRAINT ck_pedido_cpf CHECK (cpf REGEXP '^[0-9]{11}$'),
+    CONSTRAINT ck_pedido_telefone CHECK (telefone REGEXP '^[0-9]{10,11}$'),
+    CONSTRAINT ck_pedido_cep CHECK (cep IS NULL OR cep REGEXP '^[0-9]{8}$'),
+    CONSTRAINT ck_pedido_endereco CHECK (retirada = 1 OR (cep IS NOT NULL AND logradouro IS NOT NULL AND numero IS NOT NULL
+        AND bairro IS NOT NULL AND cidade IS NOT NULL AND uf IS NOT NULL)),
+    CONSTRAINT ck_pedido_valores CHECK (subtotal_bruto >= 0 AND desconto >= 0 AND frete >= 0 AND total >= 0),
+    INDEX ix_pedido_situacao (situacao, criado_em),
+    INDEX ix_pedido_usuario (id_usuario, criado_em)
+) ENGINE=InnoDB;
+
+-- Itens do pedido: fotografia do produto, da cor, do tamanho e dos preços na hora da compra (capa é o nome do arquivo).
+-- Excluir a variação ou o produto não apaga o item: os ids viram NULL e a fotografia continua
+
+CREATE TABLE item (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_pedido INT NOT NULL,
+    id_variacao INT NULL,
+    id_produto INT NULL,
+    produto VARCHAR(100) NOT NULL,
+    sku VARCHAR(30) NULL,
+    cor VARCHAR(30) NOT NULL,
+    hex CHAR(7) NOT NULL,
+    tamanho VARCHAR(6) NOT NULL,
+    capa VARCHAR(100) NULL,
+    preco DECIMAL(10,2) NOT NULL,
+    preco_normal DECIMAL(10,2) NOT NULL,
+    quantidade INT UNSIGNED NOT NULL,
+    subtotal DECIMAL(10,2) NOT NULL,
+    CONSTRAINT fk_item_pedido FOREIGN KEY (id_pedido) REFERENCES pedido(id) ON DELETE CASCADE,
+    CONSTRAINT fk_item_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE SET NULL,
+    CONSTRAINT fk_item_produto FOREIGN KEY (id_produto) REFERENCES produto(id) ON DELETE SET NULL,
+    CONSTRAINT ck_item_quantidade CHECK (quantidade >= 1),
+    CONSTRAINT ck_item_valores CHECK (preco >= 0 AND preco_normal >= 0 AND subtotal >= 0)
+) ENGINE=InnoDB;
+
+-- Reservas de estoque dos pedidos aguardando pagamento (2 h). Disponível = variacao.quantidade menos as reservas com
+-- expira_em > NOW() de pedidos ainda em situacao 1; vencida ou de pedido que saiu do aguardando, deixa de contar sozinha
+
+CREATE TABLE reserva (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_pedido INT NOT NULL,
+    id_variacao INT NOT NULL,
+    quantidade INT UNSIGNED NOT NULL,
+    expira_em DATETIME NOT NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_reserva UNIQUE (id_pedido, id_variacao),
+    CONSTRAINT fk_reserva_pedido FOREIGN KEY (id_pedido) REFERENCES pedido(id) ON DELETE CASCADE,
+    CONSTRAINT fk_reserva_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE CASCADE,
+    CONSTRAINT ck_reserva_quantidade CHECK (quantidade >= 1),
+    INDEX ix_reserva_variacao (id_variacao, expira_em)
+) ENGINE=InnoDB;
+
 -- Histórico de tentativas (tipo: 1 senha, 2 cadastro, 3 recuperação de senha), usado nos limites por e-mail e IP.
 -- Guarda 180 dias (ModelLogin::DIAS_RETENCAO)
 

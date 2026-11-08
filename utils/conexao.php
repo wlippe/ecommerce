@@ -19,6 +19,7 @@ use const DB_USER;
 class Conexao {
 
     private static $conexao = null;
+    private static $deadlock = false;
 
     /**
      * Retorna a conexão aberta, criando-a na primeira chamada. Lança PDOException se falhar.
@@ -50,6 +51,7 @@ class Conexao {
      * Inicia uma transação na conexão da requisição. Retorna false se não conseguiu iniciar.
      */
     public static function iniciarTransacao() {
+        self::$deadlock = false;
         try {
             $conexao = self::get();
             if ($conexao->inTransaction()) {
@@ -90,6 +92,20 @@ class Conexao {
             Log::erro("Erro ao desfazer transação", $ex);
             return false;
         }
+    }
+
+    /**
+     * Marca que um SQL da transação atual caiu em deadlock (chamado pelo Query).
+     */
+    public static function registrarDeadlock() {
+        self::$deadlock = true;
+    }
+
+    /**
+     * Indica se a transação atual (desde o último iniciarTransacao) caiu em deadlock: o banco já a desfez e ela pode ser repetida.
+     */
+    public static function isDeadlock() {
+        return self::$deadlock;
     }
 
     /**

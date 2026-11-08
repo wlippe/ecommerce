@@ -134,6 +134,20 @@ class Validate {
     }
 
     /**
+     * Valida o CPF só com dígitos (11) e os dois dígitos verificadores; sequências repetidas (111...) são recusadas.
+     * Valor vazio é ignorado (use required). O CPF nunca entra na mensagem.
+     */
+    public function cpf($name, $value) {
+        if ($this->isVazio($value)) {
+            return $this;
+        }
+        if (!$this->isCpfValido((string) $value)) {
+            $this->addError($name, "Informe um CPF válido.");
+        }
+        return $this;
+    }
+
+    /**
      * Valida se a senha tem de 8 caracteres a 72 bytes e ao menos uma letra maiúscula, uma minúscula e um número.
      */
     public function password($name, $value) {
@@ -151,6 +165,26 @@ class Validate {
             $this->addError($name, "O campo \"$name\" deve ter no mínimo " . self::SENHA_TAMANHO_MINIMO . " caracteres (até " . self::SENHA_BYTES_MAXIMO . "), com pelo menos uma letra maiúscula, uma letra minúscula e um número.");
         }
         return $this;
+    }
+
+    /**
+     * Confere os dois dígitos verificadores do CPF (módulo 11).
+     */
+    private function isCpfValido($cpf) {
+        if (preg_match("/^\d{11}$/", $cpf) !== 1 || preg_match("/^(\d)\\1{10}$/", $cpf) === 1) {
+            return false;
+        }
+        for ($posicao = 9; $posicao <= 10; $posicao++) {
+            $soma = 0;
+            for ($indice = 0; $indice < $posicao; $indice++) {
+                $soma += (int) $cpf[$indice] * ($posicao + 1 - $indice);
+            }
+            $digito = ($soma * 10) % 11 % 10;
+            if ($digito !== (int) $cpf[$posicao]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

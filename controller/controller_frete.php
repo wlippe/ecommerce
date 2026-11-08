@@ -23,6 +23,10 @@ class ControllerFrete extends ControllerPadrao {
 
     const MENSAGEM_INDISPONIVEL = "Cálculo de frete indisponível no momento.";
 
+    // Resultado da última cotarEntregas: o Melhor Envio falhou / havia transportadora do Melhor Envio para cotar.
+    private $falhaCotacao = false;
+    private $cotouEntrega = false;
+
     /**
      * POST: cep (8 dígitos; aceita o hífen). Responde ModelCotacao[] (entregas do mais barato ao mais caro e a retirada no
      * fim); se o Melhor Envio falhar, vem só a retirada com o aviso em meta; 503 quando não sobra nenhuma opção (API fora ou nada ativo).
@@ -50,25 +54,49 @@ class ControllerFrete extends ControllerPadrao {
             return;
         }
 
-        $persistencia = new PersistenciaTransportadora();
-        $transportadoras = $persistencia->getAtivas();
-        if ($transportadoras === null) {
+        $entregas = $this->cotarEntregas($cep, $itens);
+        if ($entregas === null) {
             $this->responderErroInterno();
             return;
         }
+        // Sem nenhuma forma de entrega ativa, ou com a API fora e sem a retirada: não há o que mostrar.
+        if (($this->falhaCotacao || !$this->cotouEntrega) && count($entregas) === 0) {
+            $this->responderErro(self::MENSAGEM_INDISPONIVEL, HttpStatus::SERVICE_UNAVAILABLE);
+            return;
+        }
 
-        // A chamada externa acontece fora de qualquer transação; a transportadora manual ainda não cota.
+        $aviso = null;
+        if ($this->falhaCotacao) {
+            $aviso = self::MENSAGEM_INDISPONIVEL;
+        }
+        $this->responderSucesso($entregas, HttpStatus::OK, $aviso);
+    }
+
+    /**
+     * Opções de entrega dos itens até o CEP: os serviços de cada transportadora ativa do Melhor Envio (do mais barato ao
+     * mais caro) e a retirada ativa no fim; a manual ainda não cota. Sem CEP (pedido com retirada), só a retirada, sem
+     * chamar a API. Faz chamada externa: nunca dentro de transação.
+     * Devolve ModelCotacao[] ou null se deu erro no banco; depois, falhaCotacao e cotouEntrega dizem o que houve.
+     * Usado pelo cotar e pelo pedido, que cota de novo no servidor.
+     */
+    protected function cotarEntregas($cep, $itens) {
+        $this->falhaCotacao = false;
+        $this->cotouEntrega = false;
+        $persistencia = new PersistenciaTransportadora();
+        $transportadoras = $persistencia->getAtivas();
+        if ($transportadoras === null) {
+            return null;
+        }
+
         $entregas = [];
         $retirada = null;
-        $cotou = false;
-        $falhou = false;
         $melhorEnvio = new MelhorEnvio();
         foreach ($transportadoras as $transportadora) {
-            if ($transportadora->isMelhorEnvio() && $transportadora->getCep() !== null) {
-                $cotou = true;
+            if ($transportadora->isMelhorEnvio() && $transportadora->getCep() !== null && $cep !== null) {
+                $this->cotouEntrega = true;
                 $cotacoes = $melhorEnvio->cotar($transportadora, $cep, $itens);
                 if ($cotacoes === null) {
-                    $falhou = true;
+                    $this->falhaCotacao = true;
                 } else {
                     $entregas = array_merge($entregas, $cotacoes);
                 }
@@ -83,17 +111,29 @@ class ControllerFrete extends ControllerPadrao {
         if ($retirada !== null) {
             $entregas[] = $retirada;
         }
-        // Sem nenhuma forma de entrega ativa, ou com a API fora e sem a retirada: não há o que mostrar.
-        if (($falhou || !$cotou) && count($entregas) === 0) {
-            $this->responderErro(self::MENSAGEM_INDISPONIVEL, HttpStatus::SERVICE_UNAVAILABLE);
-            return;
-        }
+        return $entregas;
+    }
 
-        $aviso = null;
-        if ($falhou) {
-            $aviso = self::MENSAGEM_INDISPONIVEL;
+    /**
+     * Chave do carrinho (hash do token do cookie), ou null sem cookie válido (carrinho vazio).
+     */
+    protected function getChaveCarrinho() {
+        $token = Cookie::get(ControllerCarrinho::COOKIE_CARRINHO);
+        if (!ModelCarrinho::isTokenValido($token)) {
+            return null;
         }
-        $this->responderSucesso($entregas, HttpStatus::OK, $aviso);
+        return ModelCarrinho::getChavePorToken($token);
+    }
+
+    /**
+     * Todos os itens do carrinho da chave, com variação (e reservado), produto, cor e tamanho; [] sem chave, null se deu erro.
+     */
+    protected function carregarCarrinho($chave) {
+        if ($chave === null) {
+            return [];
+        }
+        $persistencia = new PersistenciaCarrinho();
+        return $persistencia->carregarRelacionamentos($persistencia->getByChave($chave));
     }
 
     /**
@@ -101,12 +141,7 @@ class ControllerFrete extends ControllerPadrao {
      * Sem cookie válido, lista vazia; null se deu erro no banco.
      */
     private function carregarItensDisponiveis() {
-        $token = Cookie::get(ControllerCarrinho::COOKIE_CARRINHO);
-        if (!ModelCarrinho::isTokenValido($token)) {
-            return [];
-        }
-        $persistencia = new PersistenciaCarrinho();
-        $itens = $persistencia->carregarRelacionamentos($persistencia->getByChave(ModelCarrinho::getChavePorToken($token)));
+        $itens = $this->carregarCarrinho($this->getChaveCarrinho());
         if ($itens === null) {
             return null;
         }
@@ -124,7 +159,7 @@ class ControllerFrete extends ControllerPadrao {
      */
     private function montarRetirada($transportadora) {
         $cotacao = new ModelCotacao();
-        $cotacao->setCodigo("retirada-" . (int) $transportadora->getId());
+        $cotacao->setCodigo(ModelCotacao::PREFIXO_RETIRADA . "-" . (int) $transportadora->getId());
         $cotacao->setIdTransportadora((int) $transportadora->getId());
         $cotacao->setTransportadora($transportadora->getNome());
         $cotacao->setServico("Retirada na loja");

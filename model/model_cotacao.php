@@ -14,6 +14,8 @@ use Utils\Dinheiro;
  */
 class ModelCotacao implements JsonSerializable {
 
+    const PREFIXO_RETIRADA = "retirada";
+
     private $codigo;
     private $idTransportadora;
     private $transportadora;
@@ -93,6 +95,13 @@ class ModelCotacao implements JsonSerializable {
     public function setDescricao($descricao) {
         $this->descricao = $descricao;
         return $this;
+    }
+
+    /**
+     * O código escolhido na tela é o da retirada na loja ("retirada-<id>"): o pedido não exige endereço.
+     */
+    public static function isCodigoRetirada($codigo) {
+        return is_string($codigo) && str_starts_with($codigo, self::PREFIXO_RETIRADA . "-");
     }
 
     /**

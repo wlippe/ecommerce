@@ -100,8 +100,8 @@ class ControllerCarrinho extends ControllerPadrao {
             $this->responderNaoEncontrado(self::MENSAGEM_FORA_DO_CARRINHO);
             return;
         }
-        if ($quantidade > (int) $variacao->getQuantidade()) {
-            $validate->addError("quantidade", $this->getMensagemEstoque((int) $variacao->getQuantidade()));
+        if ($quantidade > $variacao->getDisponivel()) {
+            $validate->addError("quantidade", $this->getMensagemEstoque($variacao->getDisponivel()));
             $this->responderErroValidacao($validate);
             return;
         }
@@ -179,8 +179,8 @@ class ControllerCarrinho extends ControllerPadrao {
     }
 
     /**
-     * Variação com o produto carregado, só se existir e o produto estiver publicado. Retorna null com erro no Validate
-     * (indisponível) ou sem erro (falha no banco).
+     * Variação com o produto e o reservado carregados, só se existir e o produto estiver publicado. Retorna null com erro
+     * no Validate (indisponível) ou sem erro (falha no banco).
      */
     private function carregarVariacao($idVariacao, $validate) {
         $persistenciaVariacao = new PersistenciaVariacao();
@@ -189,6 +189,9 @@ class ControllerCarrinho extends ControllerPadrao {
             if (!$persistenciaVariacao->isErro()) {
                 $validate->addError("id_variacao", self::MENSAGEM_INDISPONIVEL);
             }
+            return null;
+        }
+        if (!$persistenciaVariacao->carregarReservado([$variacao])) {
             return null;
         }
 
@@ -206,11 +209,12 @@ class ControllerCarrinho extends ControllerPadrao {
     }
 
     /**
-     * Inclui a variação ou soma ao item existente, sem passar do estoque nem do limite de itens diferentes.
+     * Inclui a variação ou soma ao item existente, sem passar do disponível (físico menos reservas ativas) nem do limite de
+     * itens diferentes.
      * Retorna false com erro no Validate (regra violada) ou sem erro (falha no banco).
      */
     private function incluir($chave, $variacao, $quantidade, $validate) {
-        $estoque = (int) $variacao->getQuantidade();
+        $estoque = $variacao->getDisponivel();
         $persistencia = new PersistenciaCarrinho();
         $item = $persistencia->getByChaveVariacao($chave, $variacao->getId());
         if ($item === null && $persistencia->isErro()) {

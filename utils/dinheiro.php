@@ -57,4 +57,17 @@ class Dinheiro {
         return (int) $centavos / 100;
     }
 
+    /**
+     * Centavos no texto decimal do banco (12345 vira "123.45"), sem passar por float: valores gravados no pedido.
+     */
+    public static function paraTexto($centavos) {
+        $centavos = (int) $centavos;
+        $sinal = "";
+        if ($centavos < 0) {
+            $sinal = "-";
+            $centavos = -$centavos;
+        }
+        return $sinal . intdiv($centavos, 100) . "." . str_pad((string) ($centavos % 100), 2, "0", STR_PAD_LEFT);
+    }
+
 }

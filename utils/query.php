@@ -13,6 +13,8 @@ use PDOException;
 class Query {
 
     const CODIGO_DUPLICIDADE = 1062;
+    const CODIGO_DEADLOCK = 1213;
+    const SQLSTATE_DEADLOCK = "40001";
 
     private $erro = false;
     private $duplicidade = false;
@@ -103,6 +105,10 @@ class Query {
     private function registrarErro($mensagem, $ex) {
         $this->erro = true;
         $this->duplicidade = is_array($ex->errorInfo) && isset($ex->errorInfo[1]) && (int) $ex->errorInfo[1] === self::CODIGO_DUPLICIDADE;
+        // Deadlock: o MySQL já desfez a transação inteira; quem a abriu decide se repete (Conexao::isDeadlock).
+        if ($ex->getCode() === self::SQLSTATE_DEADLOCK || (is_array($ex->errorInfo) && isset($ex->errorInfo[1]) && (int) $ex->errorInfo[1] === self::CODIGO_DEADLOCK)) {
+            Conexao::registrarDeadlock();
+        }
         Log::erro($mensagem, $ex);
     }
 

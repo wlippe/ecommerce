@@ -29,7 +29,7 @@ class PersistenciaVariacao extends PersistenciaPadrao {
     }
 
     /**
-     * Variações dos produtos informados agrupadas por produto (id do produto => lista), já com cor e tamanho
+     * Variações dos produtos informados agrupadas por produto (id do produto => lista), já com cor, tamanho e reservado
      * carregados; null se deu erro.
      */
     public function getAgrupadasPorProduto($idsProduto) {
@@ -47,7 +47,7 @@ class PersistenciaVariacao extends PersistenciaPadrao {
         $sql = "SELECT * FROM variacao WHERE id_produto IN (" . implode(", ", array_keys($parametros)) . ")"
             . " ORDER BY id_produto, id_cor, id_tamanho";
         $variacoes = $this->getModelsBySql($sql, $parametros);
-        if ($cores === null || $tamanhos === null || $variacoes === null) {
+        if ($cores === null || $tamanhos === null || $variacoes === null || !$this->carregarReservado($variacoes)) {
             return null;
         }
         foreach ($variacoes as $variacao) {
@@ -55,6 +55,43 @@ class PersistenciaVariacao extends PersistenciaPadrao {
             $mapa[(int) $variacao->getIdProduto()][] = $variacao;
         }
         return $mapa;
+    }
+
+    /**
+     * Preenche o reservado ativo de cada variação com uma consulta agregada (sem N+1). Retorna false se deu erro.
+     */
+    public function carregarReservado($variacoes) {
+        $ids = [];
+        foreach ($variacoes as $variacao) {
+            $ids[] = (int) $variacao->getId();
+        }
+        $persistenciaReserva = new PersistenciaReserva();
+        $reservado = $persistenciaReserva->getReservadoPorVariacao($ids);
+        if ($reservado === null) {
+            return false;
+        }
+        foreach ($variacoes as $variacao) {
+            $variacao->setReservado(0);
+            if (isset($reservado[(int) $variacao->getId()])) {
+                $variacao->setReservado($reservado[(int) $variacao->getId()]);
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Trava as variações informadas até o fim da transação (FOR UPDATE), sempre em ordem crescente de id, para duas compras
+     * com os mesmos itens não se travarem em ordens diferentes. Devolve as variações encontradas, ou null se deu erro.
+     */
+    public function bloquear($ids) {
+        if (empty($ids)) {
+            return [];
+        }
+        $lista = array_values(array_unique(array_map("intval", $ids)));
+        sort($lista);
+        $parametros = $this->getParametrosIds($lista);
+        $sql = "SELECT * FROM variacao WHERE id IN (" . implode(", ", array_keys($parametros)) . ") ORDER BY id FOR UPDATE";
+        return $this->getModelsBySql($sql, $parametros);
     }
 
     /**
