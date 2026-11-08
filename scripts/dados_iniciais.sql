@@ -16,6 +16,12 @@ INSERT INTO banner (etiqueta, titulo, texto, exibir) VALUES
 
 INSERT INTO loja (nome, texto_rodape, cor_principal) VALUES ('Incantum', 'Indaial — SC', '#e8620f');
 
+-- Transportadoras desligadas: Melhor Envio (precisa do CEP de origem no painel e do token no config.php) e a retirada na
+-- loja (precisa do endereço e do horário).
+INSERT INTO transportadora (nome, tipo, ativo, prazo_extra, cep, servicos, descricao) VALUES
+    ('Melhor Envio', 1, 0, 1, NULL, NULL, NULL),
+    ('Retirada na loja', 3, 0, 1, NULL, NULL, NULL);
+
 -- Administrador inicial (tipo 0). Antes de rodar, troque o e-mail e gere o hash da senha com:
 -- php -r "echo password_hash('SuaSenhaForte1', PASSWORD_DEFAULT);"
 INSERT INTO usuario (nome, email, senha, tipo) VALUES

@@ -2,7 +2,11 @@
   'use strict';
 
   // <app-modal-produto aberto="..." produto="..." modelagens="..." tamanhos="..." on-fechar on-salvar="fn(produto)" on-aviso="fn(tipo, texto)">:
-  // cadastro e edição do produto, com a grade de tamanhos (quais o produto tem) e a galeria de imagens (a primeira é a capa).
+  // cadastro e edição do produto, com peso e medidas para o frete, a grade de tamanhos (quais o produto tem) e a galeria de
+  // imagens (a primeira é a capa). O peso é digitado em gramas; o ProdutoService envia em kg.
+  const MEDIDAS_PADRAO = { pesoGramas: 300, altura: 2, largura: 20, comprimento: 30 };
+  const PESO_MAXIMO_GRAMAS = 30000;
+  const MEDIDA_MAXIMA = 100;
   angular
     .module('luci.modal-produto', ['luci.modal', 'luci.status', 'luci.galeria-upload'])
     .component('appModalProduto', {
@@ -53,6 +57,10 @@
         precoPromocional: null,
         status: 'ativo',
         descricao: '',
+        pesoGramas: MEDIDAS_PADRAO.pesoGramas,
+        altura: MEDIDAS_PADRAO.altura,
+        largura: MEDIDAS_PADRAO.largura,
+        comprimento: MEDIDAS_PADRAO.comprimento,
         tamanhos: this.todosTamanhos()
       };
       this.gradeAlterada = false;
@@ -97,6 +105,10 @@
         precoPromocional: produto.precoPromocional,
         status: produto.status,
         descricao: produto.descricao || '',
+        pesoGramas: produto.peso ? Math.round(produto.peso * 1000) : MEDIDAS_PADRAO.pesoGramas,
+        altura: produto.altura || MEDIDAS_PADRAO.altura,
+        largura: produto.largura || MEDIDAS_PADRAO.largura,
+        comprimento: produto.comprimento || MEDIDAS_PADRAO.comprimento,
         tamanhos: (produto.tamanhos || []).slice()
       };
       this.imagens = (produto.imagens || []).map((url, indice) => ({
@@ -105,6 +117,19 @@
         arquivo: url.split('/').pop(),
         nome: 'Imagem ' + (indice + 1)
       }));
+    }
+
+    // Peso de 1 g a 30 kg e medidas de 1 a 100 cm (o servidor confere de novo).
+    validarMedidas() {
+      const form = this.form;
+      if (!Number.isInteger(form.pesoGramas) || form.pesoGramas < 1 || form.pesoGramas > PESO_MAXIMO_GRAMAS) {
+        return 'Informe o peso de 1 a ' + PESO_MAXIMO_GRAMAS + ' g.';
+      }
+      const medidas = [form.altura, form.largura, form.comprimento];
+      if (medidas.some((medida) => !Number.isInteger(medida) || medida < 1 || medida > MEDIDA_MAXIMA)) {
+        return 'Informe altura, largura e comprimento de 1 a ' + MEDIDA_MAXIMA + ' cm.';
+      }
+      return null;
     }
 
     aoFechar() {
@@ -123,6 +148,11 @@
       }
       if (!this.form.tamanhos.length) {
         this.onAviso({ tipo: 'erro', texto: 'Selecione pelo menos um tamanho para o produto.' });
+        return;
+      }
+      const erroMedidas = this.validarMedidas();
+      if (erroMedidas) {
+        this.onAviso({ tipo: 'erro', texto: erroMedidas });
         return;
       }
       this.salvando = true;

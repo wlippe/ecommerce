@@ -18,6 +18,13 @@ class ModelProduto implements JsonSerializable {
     const STATUS_PUBLICADO = 1;
     const STATUS_TEXTO_RASCUNHO = "rascunho";
     const STATUS_TEXTO_PUBLICADO = "ativo";
+    // Peso (kg) e medidas (cm) do produto embalado, para a cotação do frete; o padrão é uma camiseta dobrada.
+    const PESO_PADRAO = "0.300";
+    const ALTURA_PADRAO = 2;
+    const LARGURA_PADRAO = 20;
+    const COMPRIMENTO_PADRAO = 30;
+    const PESO_MAXIMO = 30;
+    const MEDIDA_MAXIMA = 100;
 
     private $id;
     private $nome;
@@ -27,6 +34,10 @@ class ModelProduto implements JsonSerializable {
     private $precoPromocional;
     private $status = self::STATUS_PUBLICADO;
     private $descricao;
+    private $peso = self::PESO_PADRAO;
+    private $altura = self::ALTURA_PADRAO;
+    private $largura = self::LARGURA_PADRAO;
+    private $comprimento = self::COMPRIMENTO_PADRAO;
     private $criadoEm;
     private $atualizadoEm;
 
@@ -106,6 +117,42 @@ class ModelProduto implements JsonSerializable {
 
     public function setDescricao($descricao) {
         $this->descricao = $descricao;
+        return $this;
+    }
+
+    public function getPeso() {
+        return $this->peso;
+    }
+
+    public function setPeso($peso) {
+        $this->peso = $peso;
+        return $this;
+    }
+
+    public function getAltura() {
+        return $this->altura;
+    }
+
+    public function setAltura($altura) {
+        $this->altura = $altura;
+        return $this;
+    }
+
+    public function getLargura() {
+        return $this->largura;
+    }
+
+    public function setLargura($largura) {
+        $this->largura = $largura;
+        return $this;
+    }
+
+    public function getComprimento() {
+        return $this->comprimento;
+    }
+
+    public function setComprimento($comprimento) {
+        $this->comprimento = $comprimento;
         return $this;
     }
 
@@ -229,6 +276,13 @@ class ModelProduto implements JsonSerializable {
     }
 
     /**
+     * Preço normal em centavos inteiros (o riscado do carrinho quando há promoção).
+     */
+    public function getPrecoCentavos() {
+        return Dinheiro::paraCentavos($this->preco);
+    }
+
+    /**
      * Soma das quantidades de todas as variações.
      */
     public function getEstoqueTotal() {
@@ -266,7 +320,7 @@ class ModelProduto implements JsonSerializable {
     /**
      * Formato único da API, usado pelo painel e pelo catálogo.
      * cores traz, por tamanho de cada cor, o estoque e o id da variação (usado pelo carrinho):
-     * [{nome, hex, estoque: {"P": 3}, variacoes: {"P": 12}}]; tamanhos é a grade (["P", "M"]).
+     * [{nome, hex, estoque: {"P": 3}, variacoes: {"P": 12}}]; tamanhos é a grade (["P", "M"]); peso em kg e medidas em cm.
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -297,6 +351,10 @@ class ModelProduto implements JsonSerializable {
             "estoqueTotal" => $this->getEstoqueTotal(),
             "capa" => $this->getUrlCapa(),
             "descricao" => $this->descricao,
+            "peso" => (float) $this->peso,
+            "altura" => (int) $this->altura,
+            "largura" => (int) $this->largura,
+            "comprimento" => (int) $this->comprimento,
             "cores" => $this->getCoresComEstoque(),
             "tamanhos" => $this->getNomesTamanhos(),
             "imagens" => $imagens

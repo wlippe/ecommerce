@@ -38,7 +38,8 @@ CREATE TABLE usuario (
     CONSTRAINT uq_usuario_email UNIQUE (email)
 ) ENGINE=InnoDB;
 
--- Produto (status: 0 rascunho, 1 publicado)
+-- Produto (status: 0 rascunho, 1 publicado). Peso em kg e medidas em cm do produto embalado, usados na cotação do frete;
+-- o padrão é o de uma camiseta dobrada (0,300 kg, 2 x 20 x 30 cm)
 
 CREATE TABLE produto (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -49,12 +50,18 @@ CREATE TABLE produto (
     preco_promocional DECIMAL(10,2) NULL,
     status TINYINT NOT NULL DEFAULT 1,
     descricao TEXT NULL,
+    peso DECIMAL(6,3) NOT NULL DEFAULT 0.300,
+    altura SMALLINT UNSIGNED NOT NULL DEFAULT 2,
+    largura SMALLINT UNSIGNED NOT NULL DEFAULT 20,
+    comprimento SMALLINT UNSIGNED NOT NULL DEFAULT 30,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_produto_sku UNIQUE (sku),
     CONSTRAINT fk_produto_modelagem FOREIGN KEY (id_modelagem) REFERENCES modelagem(id),
     CONSTRAINT ck_produto_preco CHECK (preco >= 0),
-    CONSTRAINT ck_produto_preco_promocional CHECK (preco_promocional IS NULL OR preco_promocional >= 0)
+    CONSTRAINT ck_produto_preco_promocional CHECK (preco_promocional IS NULL OR preco_promocional >= 0),
+    CONSTRAINT ck_produto_peso CHECK (peso > 0 AND peso <= 30),
+    CONSTRAINT ck_produto_medidas CHECK (altura BETWEEN 1 AND 100 AND largura BETWEEN 1 AND 100 AND comprimento BETWEEN 1 AND 100)
 ) ENGINE=InnoDB;
 
 -- Imagens do produto (ordem 0 = capa; arquivo é o nome gerado no upload)
@@ -123,6 +130,27 @@ CREATE TABLE carrinho (
     CONSTRAINT uq_carrinho UNIQUE (chave, id_variacao),
     CONSTRAINT fk_carrinho_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE CASCADE,
     CONSTRAINT ck_carrinho_quantidade CHECK (quantidade >= 1)
+) ENGINE=InnoDB;
+
+-- Transportadoras (tipo: 1 Melhor Envio, cotação pela API; 2 manual, reservado para tabela própria; 3 retirada na loja).
+-- prazo_extra são os dias de separação somados ao prazo da transportadora; cep é a origem da cotação (8 dígitos, NULL na
+-- retirada); servicos são os ids dos serviços do Melhor Envio aceitos ("1,2" = PAC e SEDEX; NULL = todos); descricao é o
+-- endereço e o horário da retirada. O índice único da expressão deixa uma só retirada (os outros tipos ficam NULL)
+
+CREATE TABLE transportadora (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(60) NOT NULL,
+    tipo TINYINT NOT NULL,
+    ativo TINYINT NOT NULL DEFAULT 0,
+    prazo_extra TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    cep CHAR(8) NULL,
+    servicos VARCHAR(100) NULL,
+    descricao VARCHAR(300) NULL,
+    CONSTRAINT uq_transportadora_retirada UNIQUE ((CASE WHEN tipo = 3 THEN 3 END)),
+    CONSTRAINT ck_transportadora_tipo CHECK (tipo IN (1, 2, 3)),
+    CONSTRAINT ck_transportadora_ativo CHECK (ativo IN (0, 1)),
+    CONSTRAINT ck_transportadora_prazo_extra CHECK (prazo_extra <= 30),
+    CONSTRAINT ck_transportadora_cep CHECK (cep IS NULL OR cep REGEXP '^[0-9]{8}$')
 ) ENGINE=InnoDB;
 
 -- Histórico de logins no painel (sucessos e falhas). Falhas repetidas bloqueiam por 15 minutos

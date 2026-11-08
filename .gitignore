@@ -11,3 +11,6 @@ config.php
 
 # Administrador real com o hash da senha
 scripts/admin.sql
+
+# Massa de dados só para testes locais
+dados_teste.sql

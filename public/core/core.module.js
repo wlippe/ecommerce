@@ -64,6 +64,7 @@
     .directive('mascaraInteiro', mascaraInteiro)
     .directive('mascaraCodigo', mascaraCodigo)
     .directive('mascaraTelefone', mascaraTelefone)
+    .directive('mascaraCep', mascaraCep)
     .directive('bannerAjustado', ['$window', bannerAjustado]);
 
   const ESCALA_MINIMA_BANNER = 0.3;
@@ -153,6 +154,7 @@
   const MAXIMO_DIGITOS_MOEDA = 11;
   const MAXIMO_DIGITOS_INTEIRO = 6;
   const MAXIMO_DIGITOS_TELEFONE = 13;
+  const DIGITOS_CEP = 8;
 
   function brl(valor) {
     return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -259,6 +261,23 @@
       }
     }
     return texto;
+  }
+
+  // "01001000" vira "01001-000" (também enquanto digita); zeros à esquerda fazem parte do CEP.
+  function formatarCep(numeros) {
+    if (numeros.length <= 5) {
+      return numeros;
+    }
+    return numeros.slice(0, 5) + '-' + numeros.slice(5);
+  }
+
+  // <input mascara-cep ng-model="...">: CEP no formato 00000-000; o model recebe só os dígitos (texto) ou null.
+  function mascaraCep() {
+    return criarMascara(
+      (texto) => formatarCep(texto.replace(/\D/g, '').slice(0, DIGITOS_CEP)),
+      (texto) => texto.replace(/\D/g, '') || null,
+      (valor) => formatarCep(String(valor).replace(/\D/g, '').slice(0, DIGITOS_CEP))
+    );
   }
 
   // <input mascara-telefone ng-model="...">: celular com DDI e DDD; o model recebe só os dígitos ou null.

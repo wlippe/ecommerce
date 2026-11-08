@@ -53,6 +53,13 @@
       this.anexar(formulario, 'preco_promocional', produto.precoPromocional);
       this.anexar(formulario, 'status', produto.status);
       this.anexar(formulario, 'descricao', produto.descricao);
+      // Peso digitado em gramas, enviado em kg com 3 casas ("0.300").
+      if (Number.isInteger(produto.pesoGramas)) {
+        this.anexar(formulario, 'peso', (produto.pesoGramas / 1000).toFixed(3));
+      }
+      this.anexar(formulario, 'altura', produto.altura);
+      this.anexar(formulario, 'largura', produto.largura);
+      this.anexar(formulario, 'comprimento', produto.comprimento);
       (produto.tamanhos || []).forEach((tamanho) => formulario.append('tamanhos[]', tamanho));
       return formulario;
     }

@@ -35,11 +35,12 @@
       return itens.reduce((soma, item) => soma + item.quantidade, 0);
     }
 
-    // Soma em centavos inteiros para não acumular erro de casas decimais.
-    total(itens) {
+    // Soma um valor em reais dos itens disponíveis ('subtotal', 'subtotalNormal' ou 'economia'), em centavos inteiros
+    // para não acumular erro de casas decimais.
+    somar(itens, campo) {
       const centavos = itens
         .filter((item) => item.disponivel)
-        .reduce((soma, item) => soma + Math.round(item.subtotal * 100), 0);
+        .reduce((soma, item) => soma + Math.round((item[campo] || 0) * 100), 0);
       return centavos / 100;
     }
 

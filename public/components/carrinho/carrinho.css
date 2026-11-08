@@ -113,6 +113,23 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   font-size: .8rem;
 }
 
+.carrinho-preco .carrinho-preco-antigo {
+  color: var(--muted);
+  font-size: .8rem;
+  margin-right: .25rem;
+}
+
+.carrinho-economia,
+.carrinho-desconto {
+  color: var(--mint-d);
+  font-weight: 700;
+}
+
+.carrinho-economia {
+  font-size: .8rem;
+  margin-top: .15rem;
+}
+
 .carrinho-aviso {
   color: var(--rose-d);
   font-size: .8rem;
@@ -191,6 +208,111 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+}
+
+.carrinho-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem;
+  margin-bottom: .5rem;
+}
+
+.carrinho-entrega {
+  padding: .75rem 0;
+  margin-bottom: .75rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.carrinho-entrega .form-label {
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+.carrinho-pendente {
+  color: var(--muted);
+}
+
+.carrinho-cep {
+  display: flex;
+  gap: .5rem;
+}
+
+.carrinho-cep .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.carrinho-pagina .carrinho-cep .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.carrinho-cep-ajuda {
+  display: inline-block;
+  margin-top: .4rem;
+  font-size: .8rem;
+}
+
+.carrinho-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+
+.carrinho-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.carrinho-opcao.selecionada {
+  border-color: var(--orange-d);
+  background: var(--orange-soft);
+}
+
+.carrinho-opcao .form-check-input {
+  flex: 0 0 auto;
+  margin-top: .2rem;
+}
+
+.carrinho-opcao-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.carrinho-opcao-nome {
+  font-weight: 700;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+
+.carrinho-opcao-prazo {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.carrinho-opcao-valor {
+  flex: 0 0 auto;
+  font-weight: 800;
+  font-size: .9rem;
+}
+
+/* Endereço e horário da retirada mantêm as quebras de linha digitadas no painel. */
+.carrinho-retirada {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: .8rem;
+  margin-top: .2rem;
 }
 
 .carrinho-total {

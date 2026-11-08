@@ -22,6 +22,11 @@
                          tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelagens" cores="$ctrl.cores"
                          on-gerenciar="$ctrl.abrirModal(tipo)"></app-secao-atributos>
 
+    <app-secao-transportadoras ng-show="$ctrl.secao === 'transportadoras'" transportadoras="$ctrl.transportadoras"
+                               on-salvar="$ctrl.salvarTransportadora(transportadora)"
+                               on-excluir="$ctrl.excluirTransportadora(transportadora)"
+                               on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-transportadoras>
+
     <app-secao-visual ng-show="$ctrl.secao === 'visual'" banner="$ctrl.banner" loja="$ctrl.loja"
                       tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelagens" cores="$ctrl.cores"
                       on-salvar-banner="$ctrl.salvarBanner(banner)" on-salvar-loja="$ctrl.salvarLoja(dados)"

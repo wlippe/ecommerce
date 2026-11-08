@@ -152,8 +152,35 @@ class ModelCarrinho implements JsonSerializable {
     }
 
     /**
+     * Preço normal unitário em centavos (sem a promoção); 0 sem produto carregado.
+     */
+    public function getPrecoNormalCentavos() {
+        $produto = $this->getProduto();
+        if ($produto === null) {
+            return 0;
+        }
+        return (int) $produto->getPrecoCentavos();
+    }
+
+    public function getSubtotalNormalCentavos() {
+        return Dinheiro::multiplicar($this->getPrecoNormalCentavos(), $this->quantidade);
+    }
+
+    /**
+     * Quanto a promoção desconta na linha (preço normal menos o cobrado, vezes a quantidade); 0 sem promoção.
+     */
+    public function getEconomiaCentavos() {
+        $economia = $this->getSubtotalNormalCentavos() - $this->getSubtotalCentavos();
+        if ($economia < 0) {
+            return 0;
+        }
+        return $economia;
+    }
+
+    /**
      * Formato da API (tela do carrinho): {idVariacao, idProduto, nome, capa, cor: {id, nome, hex}, tamanho, quantidade, preco,
-     * subtotal, estoque, disponivel}. Preço e subtotal em reais, calculados aqui; estoque é o máximo que pode ser comprado.
+     * subtotal, precoNormal, subtotalNormal, economia, estoque, disponivel}. Valores em reais, calculados aqui em centavos
+     * (preco é o cobrado; precoNormal, o sem promoção; economia, a diferença da linha); estoque é o máximo que pode ser comprado.
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -186,6 +213,9 @@ class ModelCarrinho implements JsonSerializable {
             "quantidade" => (int) $this->quantidade,
             "preco" => Dinheiro::paraDecimal($this->getPrecoCentavos()),
             "subtotal" => Dinheiro::paraDecimal($this->getSubtotalCentavos()),
+            "precoNormal" => Dinheiro::paraDecimal($this->getPrecoNormalCentavos()),
+            "subtotalNormal" => Dinheiro::paraDecimal($this->getSubtotalNormalCentavos()),
+            "economia" => Dinheiro::paraDecimal($this->getEconomiaCentavos()),
             "estoque" => $this->getEstoqueDisponivel(),
             "disponivel" => $this->isDisponivel()
         ];

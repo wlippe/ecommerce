@@ -26,6 +26,13 @@
       return this.responder(this.$http.post(url, dados));
     }
 
+    // Como post, mas devolve o corpo inteiro {data, meta} (meta traz avisos, ex.: cotação de frete parcial).
+    postCompleto(url, dados) {
+      return this.$http.post(url, dados)
+        .then((resposta) => resposta.data || {})
+        .catch((resposta) => this.tratarFalha(resposta));
+    }
+
     // FormData vai como está: o navegador monta o multipart com o boundary.
     postArquivos(url, formulario) {
       return this.responder(this.$http.post(url, formulario, {

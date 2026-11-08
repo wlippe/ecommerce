@@ -1,7 +1,10 @@
 (() => {
   'use strict';
 
-  // <app-carrinho>: tela /carrinho. Guarda os itens (sempre os devolvidos pelo servidor), o toast e a confirmação de exclusão.
+  // <app-carrinho>: tela /carrinho. Guarda os itens (sempre os devolvidos pelo servidor), a cotação do frete por CEP e a opção
+  // escolhida (só na tela; o pedido cota de novo no servidor), o toast e a confirmação de exclusão.
+  const CHAVE_CEP = 'luci.carrinho.cep';
+  const MENSAGEM_SEM_OPCAO = 'Nenhuma opção de entrega para este CEP.';
   angular
     .module('luci.carrinho', ['luci.core', 'luci.toast', 'luci.modal-confirm'])
     .component('appCarrinho', {
@@ -12,16 +15,29 @@
   class CarrinhoController {
 
     static get $inject() {
-      return ['ApiService', 'CarrinhoService'];
+      return ['$window', 'ApiService', 'CarrinhoService', 'FreteService'];
     }
 
-    constructor(ApiService, CarrinhoService) {
+    constructor($window, ApiService, CarrinhoService, FreteService) {
+      this.$window = $window;
       this.api = ApiService;
       this.carrinhoService = CarrinhoService;
+      this.freteService = FreteService;
 
       this.itens = [];
       this.quantidade = 0;
+      // Totais em reais, somados em centavos: subtotal cobrado, sem desconto e a diferença (descontos).
+      this.subtotal = 0;
+      this.subtotalNormal = 0;
+      this.descontos = 0;
       this.total = 0;
+      // Cotação: opcoes (ModelCotacao[]), escolhida (codigo) e frete (a opção escolhida ou null).
+      this.cep = this.lerCep();
+      this.cotando = false;
+      this.opcoes = [];
+      this.escolhida = null;
+      this.frete = null;
+      this.recalcular = false;
       this.temIndisponivel = false;
       this.carregando = true;
       this.salvando = false;
@@ -40,11 +56,94 @@
         });
     }
 
+    // O CEP fica lembrado só neste navegador; sem acesso ao localStorage, começa vazio.
+    lerCep() {
+      try {
+        const cep = this.$window.localStorage.getItem(CHAVE_CEP);
+        return /^\d{8}$/.test(cep || '') ? cep : null;
+      } catch (erro) {
+        return null;
+      }
+    }
+
+    guardarCep(cep) {
+      try {
+        this.$window.localStorage.setItem(CHAVE_CEP, cep);
+      } catch (erro) {
+        // Sem localStorage (navegação privada): o CEP só não é lembrado.
+      }
+    }
+
+    // O servidor lê os itens do carrinho pelo cookie; a tela só manda o CEP.
+    calcular() {
+      if (this.cotando) {
+        return;
+      }
+      if (!this.cep || this.cep.length !== 8) {
+        this.avisar('Informe um CEP válido, com 8 números.', 'erro');
+        return;
+      }
+      this.cotando = true;
+      this.freteService.cotar(this.cep)
+        .then((resultado) => {
+          this.definirOpcoes(resultado.opcoes);
+          this.guardarCep(this.cep);
+          if (resultado.aviso) {
+            this.avisar(resultado.aviso + (this.opcoes.length ? ' A retirada na loja continua disponível.' : ''), 'erro');
+          } else if (!this.opcoes.length) {
+            this.avisar(MENSAGEM_SEM_OPCAO, 'erro');
+          }
+        })
+        .catch((resposta) => {
+          this.definirOpcoes([]);
+          this.avisar(this.api.mensagemErro(resposta), 'erro');
+        })
+        .finally(() => {
+          this.cotando = false;
+        });
+    }
+
+    definirOpcoes(opcoes) {
+      this.opcoes = opcoes;
+      this.escolhida = null;
+      this.recalcular = false;
+      this.calcularTotal();
+    }
+
+    // Mudou o carrinho: a cotação antiga não vale mais (peso e valor mudaram).
+    limparCotacao() {
+      if (this.opcoes.length) {
+        this.recalcular = true;
+      }
+      this.opcoes = [];
+      this.escolhida = null;
+      this.calcularTotal();
+    }
+
+    calcularTotal() {
+      this.frete = this.opcoes.find((opcao) => opcao.codigo === this.escolhida) || null;
+      const valorFrete = this.frete ? this.frete.valor : 0;
+      this.total = this.freteService.somar([this.subtotal, valorFrete]);
+    }
+
+    rotuloPrazo(prazo) {
+      return this.freteService.rotuloPrazo(prazo);
+    }
+
     definirItens(itens) {
       this.itens = itens;
       this.quantidade = this.carrinhoService.contar(itens);
-      this.total = this.carrinhoService.total(itens);
+      this.subtotal = this.carrinhoService.somar(itens, 'subtotal');
+      this.subtotalNormal = this.carrinhoService.somar(itens, 'subtotalNormal');
+      this.descontos = this.carrinhoService.somar(itens, 'economia');
       this.temIndisponivel = itens.some((item) => !item.disponivel);
+      this.calcularTotal();
+    }
+
+    // Depois de alterar ou excluir: atualiza os itens e pede uma nova cotação.
+    atualizarItens(itens) {
+      this.definirItens(itens);
+      this.limparCotacao();
     }
 
     // tipo: 'sucesso' ou 'erro' (cor do toast).
@@ -81,7 +180,7 @@
       }
       this.salvando = true;
       this.carrinhoService.alterar(item, quantidade)
-        .then((itens) => this.definirItens(itens))
+        .then((itens) => this.atualizarItens(itens))
         .catch((resposta) => this.avisar(this.api.mensagemErro(resposta), 'erro'))
         .finally(() => {
           this.salvando = false;
@@ -94,7 +193,7 @@
         mensagem: 'Excluir "' + item.nome + '" do carrinho?',
         detalhe: 'Cor ' + item.cor.nome + ', tamanho ' + item.tamanho + ', ' + item.quantidade + ' un.',
         executar: () => this.carrinhoService.remover(item).then((itens) => {
-          this.definirItens(itens);
+          this.atualizarItens(itens);
           this.avisar('Item excluído do carrinho.', 'sucesso');
         })
       };

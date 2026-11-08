@@ -1,0 +1,14 @@
+app-secao-transportadoras {
+  display: block;
+}
+
+/* Altura fixa: trocar o tipo (campos diferentes) não muda o tamanho do modal; o excesso rola por dentro. */
+app-secao-transportadoras .modal-body {
+  height: 25rem;
+}
+
+@media (max-width: 575.98px) {
+  app-secao-transportadoras .modal-body {
+    height: 28rem;
+  }
+}

@@ -35,6 +35,12 @@ $rotas->post("/api/carrinho/adicionar", "Controller\ControllerCarrinho", "adicio
 $rotas->post("/api/carrinho/alterar", "Controller\ControllerCarrinho", "alterar");
 $rotas->post("/api/carrinho/remover", "Controller\ControllerCarrinho", "remover");
 
+// Frete: cotação pública do carrinho (itens lidos do cookie no servidor); transportadoras só no painel
+$rotas->post("/api/frete/cotar", "Controller\ControllerFrete", "cotar");
+$rotas->get("/api/transportadoras", "Controller\ControllerTransportadora", "listar")->admin();
+$rotas->post("/api/transportadoras/salvar", "Controller\ControllerTransportadora", "salvar")->admin();
+$rotas->post("/api/transportadoras/remover", "Controller\ControllerTransportadora", "remover")->admin();
+
 // Banner da vitrine: leitura pública, edição só do administrador
 $rotas->get("/api/banner", "Controller\ControllerBanner", "obter");
 $rotas->post("/api/banner/salvar", "Controller\ControllerBanner", "salvar")->admin();

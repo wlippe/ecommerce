@@ -28,6 +28,10 @@ class PersistenciaProduto extends PersistenciaPadrao {
         $this->addColuna("preco_promocional", "precoPromocional");
         $this->addColuna("status")->notNull();
         $this->addColuna("descricao");
+        $this->addColuna("peso")->notNull();
+        $this->addColuna("altura")->notNull();
+        $this->addColuna("largura")->notNull();
+        $this->addColuna("comprimento")->notNull();
         $this->addColuna("criado_em", "criadoEm")->somenteLeitura();
         $this->addColuna("atualizado_em", "atualizadoEm")->somenteLeitura();
     }

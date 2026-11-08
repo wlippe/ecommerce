@@ -54,6 +54,31 @@
     </div>
 
     <div class="form-section">
+      <div class="mb-3">
+        <h3 class="form-section-title">Peso e medidas para o frete *</h3>
+        <div class="form-section-help">Do produto já embalado. O padrão é o de uma camiseta dobrada.</div>
+      </div>
+      <div class="row g-3">
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="produtoPeso">Peso (g) *</label>
+          <input id="produtoPeso" class="form-control" inputmode="numeric" placeholder="300" mascara-inteiro ng-model="$ctrl.form.pesoGramas">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="produtoAltura">Altura (cm) *</label>
+          <input id="produtoAltura" class="form-control" inputmode="numeric" placeholder="2" mascara-inteiro ng-model="$ctrl.form.altura">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="produtoLargura">Largura (cm) *</label>
+          <input id="produtoLargura" class="form-control" inputmode="numeric" placeholder="20" mascara-inteiro ng-model="$ctrl.form.largura">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="produtoComprimento">Comprimento (cm) *</label>
+          <input id="produtoComprimento" class="form-control" inputmode="numeric" placeholder="30" mascara-inteiro ng-model="$ctrl.form.comprimento">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
       <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
         <div>
           <h3 class="form-section-title">Tamanhos do produto *</h3>

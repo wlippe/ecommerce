@@ -1,0 +1,85 @@
+(() => {
+  'use strict';
+
+  // Tipos de transportadora (os mesmos de ModelTransportadora no servidor).
+  const TIPOS = {
+    1: 'Melhor Envio',
+    2: 'Manual (em breve)',
+    3: 'Retirada na loja'
+  };
+
+  // Frete: cotação do carrinho por CEP (o servidor lê os itens do cookie) e o cadastro de transportadoras do painel.
+  // Os valores da cotação são só para exibição; o pedido cota de novo no servidor.
+  class FreteService {
+
+    static get $inject() {
+      return ['ApiService'];
+    }
+
+    constructor(ApiService) {
+      this.api = ApiService;
+      this.tipos = TIPOS;
+    }
+
+    // Devolve {opcoes: ModelCotacao[], aviso}; aviso vem quando o Melhor Envio falhou e só sobrou a retirada.
+    cotar(cep) {
+      return this.api.postCompleto('/api/frete/cotar', { cep: cep }).then((resposta) => ({
+        opcoes: resposta.data || [],
+        aviso: typeof resposta.meta === 'string' ? resposta.meta : null
+      }));
+    }
+
+    listarTransportadoras() {
+      return this.api.get('/api/transportadoras').then((lista) => lista || []);
+    }
+
+    salvarTransportadora(transportadora) {
+      const dados = {
+        nome: transportadora.nome,
+        tipo: transportadora.tipo,
+        ativo: transportadora.ativo ? 1 : 0,
+        prazo_extra: transportadora.prazoExtra,
+        cep: transportadora.cep || null,
+        servicos: transportadora.servicos || null,
+        descricao: transportadora.descricao || null
+      };
+      if (transportadora.id) {
+        dados.id = transportadora.id;
+      }
+      return this.api.post('/api/transportadoras/salvar', dados);
+    }
+
+    removerTransportadora(transportadora) {
+      return this.api.post('/api/transportadoras/remover', { id: transportadora.id });
+    }
+
+    rotuloTipo(tipo) {
+      return TIPOS[tipo] || '—';
+    }
+
+    // "até 1 dia útil" / "até 5 dias úteis"
+    rotuloPrazo(prazo) {
+      if (prazo <= 0) {
+        return 'no mesmo dia útil';
+      }
+      return 'até ' + prazo + (prazo === 1 ? ' dia útil' : ' dias úteis');
+    }
+
+    // "01001000" vira "01001-000".
+    formatarCep(cep) {
+      const numeros = String(cep || '');
+      return numeros.length === 8 ? numeros.slice(0, 5) + '-' + numeros.slice(5) : numeros;
+    }
+
+    // Soma valores em reais em centavos inteiros (sem erro de casas decimais).
+    somar(valores) {
+      const centavos = valores.reduce((soma, valor) => soma + Math.round((valor || 0) * 100), 0);
+      return centavos / 100;
+    }
+
+  }
+
+  angular
+    .module('luci.core')
+    .service('FreteService', FreteService);
+})();

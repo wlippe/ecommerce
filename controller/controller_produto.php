@@ -226,7 +226,36 @@ class ControllerProduto extends ControllerPadrao {
         $produto->setPrecoPromocional($precoPromocional);
         $produto->setDescricao($descricao);
         $produto->setStatus($status);
+        $this->lerMedidas($produto, $validate);
         return $produto;
+    }
+
+    /**
+     * Peso (kg, até 3 casas) e altura, largura e comprimento (cm, inteiros) do produto embalado, usados na cotação do frete.
+     * Obrigatórios, pois a linha inteira é regravada; o peso vai para o model no formato do banco ("0.300").
+     */
+    private function lerMedidas($produto, $validate) {
+        $peso = $this->getDecimal("peso");
+        if ($peso === null || $peso < 0.001 || $peso > ModelProduto::PESO_MAXIMO) {
+            $validate->addError("peso", "Informe um peso maior que zero e de até " . ModelProduto::PESO_MAXIMO . " kg.");
+        } else {
+            $produto->setPeso(number_format($peso, 3, ".", ""));
+        }
+
+        $altura = $this->lerMedida("altura", "a altura", $validate);
+        $largura = $this->lerMedida("largura", "a largura", $validate);
+        $comprimento = $this->lerMedida("comprimento", "o comprimento", $validate);
+        $produto->setAltura($altura);
+        $produto->setLargura($largura);
+        $produto->setComprimento($comprimento);
+    }
+
+    private function lerMedida($campo, $rotulo, $validate) {
+        $valor = $this->getInteiro($campo);
+        if ($valor === null || $valor < 1 || $valor > ModelProduto::MEDIDA_MAXIMA) {
+            $validate->addError($campo, "Informe " . $rotulo . " de 1 a " . ModelProduto::MEDIDA_MAXIMA . " cm.");
+        }
+        return $valor;
     }
 
     /**

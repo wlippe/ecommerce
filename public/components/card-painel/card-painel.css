@@ -31,6 +31,12 @@ app-card-painel {
   gap: 12px;
 }
 
+/* Quebrando linha no celular, a ação (ex.: busca de 380px) não passa da largura do card. */
+.panel-acao {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .panel-body {
   padding: 6px 22px 16px;
 }

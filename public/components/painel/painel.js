@@ -6,6 +6,7 @@
     produtos: 'Cadastro de produtos',
     estoque: 'Controle de estoque',
     atributos: 'Opções de produto',
+    transportadoras: 'Transportadoras',
     visual: 'Personalizar site'
   };
 
@@ -27,10 +28,10 @@
   class PainelController {
 
     static get $inject() {
-      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService'];
+      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService', 'FreteService'];
     }
 
-    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService) {
+    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService, FreteService) {
       this.$location = $location;
       this.$window = $window;
       this.$q = $q;
@@ -41,6 +42,7 @@
       this.atributoService = AtributoService;
       this.bannerService = BannerService;
       this.lojaService = LojaService;
+      this.freteService = FreteService;
 
       this.produtos = [];
       this.produtosRecentes = [];
@@ -53,6 +55,7 @@
       this.modelagens = [];
       this.banner = null;
       this.loja = null;
+      this.transportadoras = [];
 
       this.usuario = null;
       this.iniciais = 'AD';
@@ -74,6 +77,7 @@
       this.lerSecao();
       this.carregarDados();
       OPCOES.forEach((tipo) => this.carregarOpcao(tipo));
+      this.carregarTransportadoras();
       this.bannerService.obter().then((banner) => {
         this.banner = banner;
       }).catch((resposta) => this.avisarErro(resposta));
@@ -106,6 +110,12 @@
     carregarOpcao(tipo) {
       return this.atributoService.listar(tipo).then((lista) => {
         this[tipo] = lista;
+      }).catch((resposta) => this.avisarErro(resposta));
+    }
+
+    carregarTransportadoras() {
+      return this.freteService.listarTransportadoras().then((lista) => {
+        this.transportadoras = lista;
       }).catch((resposta) => this.avisarErro(resposta));
     }
 
@@ -176,6 +186,16 @@
         detalhe: 'A quantidade atual (' + variacao.quantidade + ' un.) e o histórico de movimentações desta linha também serão excluídos. '
           + 'Esta ação não pode ser desfeita.',
         executar: () => this.executar(this.estoqueService.remover(variacao), 'Estoque excluído.')
+      });
+    }
+
+    excluirTransportadora(transportadora) {
+      this.pedirConfirmacao({
+        titulo: 'Excluir transportadora',
+        mensagem: 'Excluir a transportadora "' + transportadora.nome + '"?',
+        detalhe: 'Ela deixa de aparecer no cálculo do frete. Esta ação não pode ser desfeita.',
+        executar: () => this.executar(this.freteService.removerTransportadora(transportadora), 'Transportadora excluída.')
+          .then(() => this.carregarTransportadoras())
       });
     }
 
@@ -267,6 +287,12 @@
     atualizarOpcao(tipo) {
       this.carregarOpcao(tipo);
       this.carregarDados();
+    }
+
+    // Com id altera o próprio registro; sem id é Adicionar. Em erro o toast avisa e o modal continua aberto.
+    salvarTransportadora(transportadora) {
+      const mensagem = transportadora.id ? 'Transportadora atualizada.' : 'Transportadora adicionada.';
+      return this.executar(this.freteService.salvarTransportadora(transportadora), mensagem).then(() => this.carregarTransportadoras());
     }
 
     salvarBanner(banner) {

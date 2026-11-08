@@ -25,7 +25,11 @@
             <div class="carrinho-variacao">
               <span class="dot" ng-style="{ background: item.cor.hex }"></span>{{ item.cor.nome }} · Tamanho {{ item.tamanho }}
             </div>
-            <div class="carrinho-preco">{{ item.preco | brl }} <span>cada</span></div>
+            <div class="carrinho-preco">
+              <s class="carrinho-preco-antigo" ng-if="item.economia > 0">{{ item.precoNormal | brl }}</s>
+              {{ item.preco | brl }} <span>cada</span>
+            </div>
+            <div class="carrinho-economia" ng-if="item.economia > 0">Você economiza {{ item.economia | brl }}</div>
             <div class="carrinho-aviso" ng-if="!item.disponivel"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $ctrl.avisoItem(item) }}</div>
           </div>
 
@@ -47,10 +51,59 @@
 
     <div class="col-lg-4">
       <aside class="carrinho-resumo" aria-label="Resumo do carrinho">
+        <div class="carrinho-linha" ng-if="$ctrl.descontos > 0">
+          <span>Subtotal sem desconto</span>
+          <span>{{ $ctrl.subtotalNormal | brl }}</span>
+        </div>
+        <div class="carrinho-linha carrinho-desconto" ng-if="$ctrl.descontos > 0">
+          <span>Descontos</span>
+          <span>− {{ $ctrl.descontos | brl }}</span>
+        </div>
+        <div class="carrinho-linha">
+          <span>Subtotal</span>
+          <span>{{ $ctrl.subtotal | brl }}</span>
+        </div>
+        <div class="carrinho-linha">
+          <span>Frete</span>
+          <span ng-if="$ctrl.frete && $ctrl.frete.valor > 0">{{ $ctrl.frete.valor | brl }}</span>
+          <span class="fw-bold" ng-if="$ctrl.frete && $ctrl.frete.valor <= 0">Grátis</span>
+          <span class="carrinho-pendente" ng-if="!$ctrl.frete">A calcular</span>
+        </div>
+
+        <div class="carrinho-entrega">
+          <label class="form-label" for="carrinhoCep">Calcular frete</label>
+          <form class="carrinho-cep" ng-submit="$ctrl.calcular()" novalidate>
+            <input id="carrinhoCep" class="form-control" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"
+                   mascara-cep ng-model="$ctrl.cep">
+            <button type="submit" class="btn btn-outline-soft" ng-disabled="$ctrl.cotando">
+              <i class="bi bi-truck me-2" aria-hidden="true"></i>{{ $ctrl.cotando ? 'Calculando…' : 'Calcular' }}
+            </button>
+          </form>
+          <a class="carrinho-cep-ajuda" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>
+          <p class="carrinho-nota mt-2 mb-0" ng-if="$ctrl.recalcular">O carrinho mudou. Calcule o frete de novo.</p>
+
+          <div class="carrinho-opcoes" role="radiogroup" aria-label="Opções de entrega" ng-if="$ctrl.opcoes.length">
+            <label class="carrinho-opcao" ng-repeat="o in $ctrl.opcoes track by o.codigo" ng-class="{ selecionada: $ctrl.escolhida === o.codigo }">
+              <input type="radio" class="form-check-input" name="carrinhoFrete" ng-value="o.codigo" ng-model="$ctrl.escolhida"
+                     ng-change="$ctrl.calcularTotal()">
+              <span class="carrinho-opcao-info">
+                <span class="carrinho-opcao-nome">{{ o.retirada ? 'Retirar na loja' : o.transportadora + ' · ' + o.servico }}</span>
+                <span class="carrinho-opcao-prazo">{{ o.retirada ? 'Pronto para retirar' : 'Entrega' }} {{ $ctrl.rotuloPrazo(o.prazo) }}</span>
+                <span class="carrinho-retirada" ng-if="o.retirada && o.descricao">{{ o.descricao }}</span>
+              </span>
+              <span class="carrinho-opcao-valor">
+                <span ng-if="o.valor > 0">{{ o.valor | brl }}</span>
+                <span ng-if="o.valor <= 0">Grátis</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
         <div class="carrinho-total">
           <span>Total</span>
           <strong>{{ $ctrl.total | brl }}</strong>
         </div>
+        <p class="carrinho-nota" ng-if="$ctrl.opcoes.length && !$ctrl.frete">Escolha a entrega para somar o frete.</p>
         <p class="carrinho-nota" ng-if="$ctrl.temIndisponivel">Itens indisponíveis não entram no total.</p>
         <p class="carrinho-nota">Os preços são conferidos de novo ao finalizar a compra.</p>
         <button type="button" class="btn btn-accent carrinho-finalizar w-100" disabled aria-describedby="carrinhoEmBreve">

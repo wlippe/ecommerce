@@ -31,3 +31,11 @@ const NOME_REMETENTE = "Veste";
 
 // IPs de proxies/balanceadores na frente do servidor. Só deles o X-Forwarded-For/Proto é aceito.
 const PROXIES_CONFIAVEIS = [];
+
+// Cotação de frete pelo Melhor Envio: token de acesso gerado no painel do Melhor Envio (Integrações > Permissões de acesso),
+// com a permissão de cálculo de frete. Vazio = só a retirada na loja aparece no carrinho. Nunca grave o token no banco.
+const MELHOR_ENVIO_TOKEN = "";
+// true usa o ambiente de testes (sandbox.melhorenvio.com.br, token do sandbox); false, o de produção.
+const MELHOR_ENVIO_SANDBOX = true;
+// E-mail de contato técnico enviado no User-Agent, exigido pela API.
+const MELHOR_ENVIO_EMAIL = "contato@seudominio.com.br";
