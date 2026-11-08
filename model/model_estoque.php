@@ -4,7 +4,8 @@ namespace Model;
 
 /**
  * Movimentação de estoque de uma variação: entrada, saída ou ajuste de inventário.
- * O saldo resultante guarda a quantidade da variação logo após a movimentação.
+ * O saldo resultante guarda a quantidade da variação logo após a movimentação. Sem usuário (idUsuario null) é uma
+ * movimentação automática do sistema; idPedido liga a baixa ao pedido.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
@@ -17,6 +18,7 @@ class ModelEstoque {
     private $id;
     private $idVariacao;
     private $idUsuario;
+    private $idPedido;
     private $tipo;
     private $quantidade;
     private $saldoResultante;
@@ -49,6 +51,19 @@ class ModelEstoque {
     public function setIdUsuario($idUsuario) {
         $this->idUsuario = $idUsuario;
         return $this;
+    }
+
+    public function getIdPedido() {
+        return $this->idPedido;
+    }
+
+    public function setIdPedido($idPedido) {
+        $this->idPedido = $idPedido;
+        return $this;
+    }
+
+    public function isSistema() {
+        return $this->idUsuario === null;
     }
 
     public function getTipo() {

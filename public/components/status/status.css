@@ -28,6 +28,11 @@ app-status {
   color: var(--rose-d);
 }
 
+.status-arquivado {
+  background: var(--line);
+  color: var(--muted);
+}
+
 .status-orange {
   background: var(--orange);
   color: var(--orange-ink);

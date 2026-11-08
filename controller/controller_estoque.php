@@ -7,7 +7,9 @@ use Model\ModelVariacao;
 use Persistencia\PersistenciaCor;
 use Persistencia\PersistenciaEstoque;
 use Persistencia\PersistenciaGrade;
+use Persistencia\PersistenciaItem;
 use Persistencia\PersistenciaProduto;
+use Persistencia\PersistenciaReserva;
 use Persistencia\PersistenciaTamanho;
 use Persistencia\PersistenciaVariacao;
 use Throwable;
@@ -26,6 +28,11 @@ class ControllerEstoque extends ControllerPadrao {
     const TAMANHO_REFERENCIA = 100;
     const TAMANHO_OBSERVACOES = 2000;
     const MENSAGEM_ERRO_MOVIMENTAR = "Não foi possível registrar a movimentação. Tente novamente.";
+    const MENSAGEM_VENDIDA_ALTERAR = "Esta variação já foi vendida. Cadastre uma nova cor/tamanho em vez de alterar.";
+    const MENSAGEM_VENDIDA_EXCLUIR = "Esta variação já foi vendida; zere o estoque por um ajuste.";
+    const REMOCAO_ERRO = 0;
+    const REMOCAO_FEITA = 1;
+    const REMOCAO_VENDIDA = 2;
 
     /**
      * GET: todas as variações, ordenadas por produto, cor e ordem do tamanho.
@@ -60,7 +67,8 @@ class ControllerEstoque extends ControllerPadrao {
 
     /**
      * POST: id_variacao?, id_produto, cor e tamanho (nomes), tipo (1/2/3 ou o texto da tela), quantidade, referencia, observacoes.
-     * Com id_variacao (edição), corrige produto, cor e tamanho da própria variação; sem ele, entrada e ajuste criam a
+     * Com id_variacao (edição), corrige produto, cor e tamanho da própria variação (variação vendida ou reservada não troca
+     * de identidade: 422); sem ele, entrada e ajuste criam a
      * variação se ela não existir. Saída nunca deixa o estoque negativo, e saída e ajuste nunca o deixam abaixo do reservado.
      */
     public function movimentar() {
@@ -118,6 +126,7 @@ class ControllerEstoque extends ControllerPadrao {
 
     /**
      * POST: id da variação; exclui a linha do estoque e, em cascata no banco, o histórico de movimentações dela.
+     * Variação com item de pedido ou reserva não sai (409).
      */
     public function remover() {
         $id = $this->getInteiro("id");
@@ -138,11 +147,61 @@ class ControllerEstoque extends ControllerPadrao {
             $this->responderNaoEncontrado("Variação não encontrada.");
             return;
         }
-        if (!$persistencia->delete($variacao)) {
+
+        $resultado = $this->apagarSemVenda($variacao);
+        if ($resultado === self::REMOCAO_VENDIDA) {
+            $this->responderErro(self::MENSAGEM_VENDIDA_EXCLUIR, HttpStatus::CONFLICT);
+            return;
+        }
+        if ($resultado !== self::REMOCAO_FEITA) {
             $this->responderErro("Não foi possível excluir. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }
         $this->responderSemConteudo();
+    }
+
+    /**
+     * Numa transação: trava a variação (como o pedido faz), confere se há item de pedido ou reserva e só então apaga.
+     * Devolve REMOCAO_FEITA, REMOCAO_VENDIDA ou REMOCAO_ERRO.
+     */
+    private function apagarSemVenda($variacao) {
+        if (!Conexao::iniciarTransacao()) {
+            return self::REMOCAO_ERRO;
+        }
+
+        try {
+            $persistencia = new PersistenciaVariacao();
+            $vendida = null;
+            if ($persistencia->bloquear([$variacao->getId()]) !== null) {
+                $vendida = $this->isVendida($variacao->getId());
+            }
+            if ($vendida === true) {
+                Conexao::desfazerTransacao();
+                return self::REMOCAO_VENDIDA;
+            }
+            if ($vendida === false && $persistencia->delete($variacao) && Conexao::confirmarTransacao()) {
+                return self::REMOCAO_FEITA;
+            }
+        } catch (Throwable $ex) {
+            Log::erro("Erro ao excluir variação", $ex);
+        }
+
+        Conexao::desfazerTransacao();
+        return self::REMOCAO_ERRO;
+    }
+
+    /**
+     * A variação tem item de pedido ou reserva (de qualquer situação)? null se deu erro no banco.
+     */
+    private function isVendida($idVariacao) {
+        $persistenciaItem = new PersistenciaItem();
+        $persistenciaReserva = new PersistenciaReserva();
+        $itens = $persistenciaItem->contarPorVariacao($idVariacao);
+        $reservas = $persistenciaReserva->contarPorVariacao($idVariacao);
+        if ($itens === null || $reservas === null) {
+            return null;
+        }
+        return $itens > 0 || $reservas > 0;
     }
 
     /**
@@ -274,8 +333,10 @@ class ControllerEstoque extends ControllerPadrao {
 
     /**
      * Edição pelo lápis: trava a variação pelo id e troca produto, cor e tamanho pelos informados.
-     * Retorna null se ela não existir mais ou se outra variação já tiver a nova combinação (erro no Validate), ou se deu
-     * erro no banco (sem erro no Validate).
+     * Exceção à regra do lápis (D9): variação vendida ou reservada não troca de produto, cor ou tamanho (o pedido aponta
+     * para ela); só a quantidade continua sendo movimentada.
+     * Retorna null se ela não existir mais, se já foi vendida e a identidade mudou ou se outra variação já tiver a nova
+     * combinação (erro no Validate), ou se deu erro no banco (sem erro no Validate).
      */
     private function corrigirVariacao($idVariacao, $produto, $cor, $tamanho, $persistenciaVariacao, $validate) {
         $variacao = $persistenciaVariacao->getById($idVariacao, true);
@@ -284,6 +345,19 @@ class ControllerEstoque extends ControllerPadrao {
                 $validate->addError("id_variacao", "Esta variação não existe mais. Atualize a página.");
             }
             return null;
+        }
+
+        $mudou = (int) $variacao->getIdProduto() !== (int) $produto->getId() || (int) $variacao->getIdCor() !== (int) $cor->getId()
+            || (int) $variacao->getIdTamanho() !== (int) $tamanho->getId();
+        if ($mudou) {
+            $vendida = $this->isVendida($variacao->getId());
+            if ($vendida === null) {
+                return null;
+            }
+            if ($vendida) {
+                $validate->addError("id_variacao", self::MENSAGEM_VENDIDA_ALTERAR);
+                return null;
+            }
         }
 
         $existente = $persistenciaVariacao->getByProdutoCorTamanho($produto->getId(), $cor->getId(), $tamanho->getId(), true);

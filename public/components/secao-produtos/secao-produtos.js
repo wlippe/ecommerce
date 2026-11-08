@@ -3,7 +3,7 @@
 
   // <app-secao-produtos produtos="..." on-novo on-editar="fn(produto)" on-excluir="fn(produto)">: tabela de produtos com busca,
   // colunas ordenáveis e paginação. Excluir só avisa o container, que pede a confirmação.
-  // A situação ordena pelo estoque total, que é de onde ela vem.
+  // A situação ordena pelo estoque total, que é de onde ela vem; produto arquivado ganha o selo "Arquivado" ao lado.
   const COLUNAS = [
     { campo: 'nome', rotulo: 'Produto', valor: (p) => p.nome },
     { campo: 'modelagem', rotulo: 'Modelagem', valor: (p) => p.modelagem },

@@ -16,8 +16,11 @@ class ModelProduto implements JsonSerializable {
 
     const STATUS_RASCUNHO = 0;
     const STATUS_PUBLICADO = 1;
+    // Arquivado: fora da loja (catálogo, carrinho e pedido), mas continua no painel com pedidos e histórico.
+    const STATUS_ARQUIVADO = 2;
     const STATUS_TEXTO_RASCUNHO = "rascunho";
     const STATUS_TEXTO_PUBLICADO = "ativo";
+    const STATUS_TEXTO_ARQUIVADO = "arquivado";
     // Peso (kg) e medidas (cm) do produto embalado, para a cotação do frete; o padrão é uma camiseta dobrada.
     const PESO_PADRAO = "0.300";
     const ALTURA_PADRAO = 2;
@@ -225,8 +228,12 @@ class ModelProduto implements JsonSerializable {
         return (int) $this->status === self::STATUS_PUBLICADO;
     }
 
+    public function isArquivado() {
+        return (int) $this->status === self::STATUS_ARQUIVADO;
+    }
+
     /**
-     * Converte o valor da tela ("ativo" / "rascunho") no status do banco; null se não reconhecer.
+     * Converte o valor da tela ("ativo" / "rascunho" / "arquivado") no status do banco; null se não reconhecer.
      */
     public static function getStatusPorTexto($texto) {
         if ($texto === self::STATUS_TEXTO_PUBLICADO) {
@@ -235,15 +242,21 @@ class ModelProduto implements JsonSerializable {
         if ($texto === self::STATUS_TEXTO_RASCUNHO) {
             return self::STATUS_RASCUNHO;
         }
+        if ($texto === self::STATUS_TEXTO_ARQUIVADO) {
+            return self::STATUS_ARQUIVADO;
+        }
         return null;
     }
 
     /**
-     * Status no formato usado pela tela: "ativo" ou "rascunho".
+     * Status no formato usado pela tela: "ativo", "rascunho" ou "arquivado".
      */
     public function getStatusTexto() {
         if ($this->isPublicado()) {
             return self::STATUS_TEXTO_PUBLICADO;
+        }
+        if ($this->isArquivado()) {
+            return self::STATUS_TEXTO_ARQUIVADO;
         }
         return self::STATUS_TEXTO_RASCUNHO;
     }

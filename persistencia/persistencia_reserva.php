@@ -58,4 +58,29 @@ class PersistenciaReserva extends PersistenciaPadrao {
         return $mapa;
     }
 
+    /**
+     * Quantas reservas (de qualquer situação, vencidas ou não) existem nas variações do produto; null se deu erro.
+     */
+    public function contarPorProduto($idProduto) {
+        $sql = "SELECT COUNT(*) AS total FROM reserva WHERE id_variacao IN (SELECT id FROM variacao WHERE id_produto = :id_produto)";
+        return $this->contar($sql, [":id_produto" => (int) $idProduto]);
+    }
+
+    /**
+     * Quantas reservas (de qualquer situação, vencidas ou não) existem na variação; null se deu erro.
+     */
+    public function contarPorVariacao($idVariacao) {
+        $sql = "SELECT COUNT(*) AS total FROM reserva WHERE id_variacao = :id_variacao";
+        return $this->contar($sql, [":id_variacao" => (int) $idVariacao]);
+    }
+
+    private function contar($sql, $parametros) {
+        $query = new Query();
+        $linha = $query->fetch($sql, $parametros);
+        if ($linha === null) {
+            return null;
+        }
+        return (int) $linha["total"];
+    }
+
 }

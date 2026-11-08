@@ -26,7 +26,12 @@
             <td>{{ p.modelagem || '—' }}</td>
             <td>{{ p.preco | brl }}</td>
             <td>{{ p.estoqueTotal }} un.</td>
-            <td><app-status tipo="{{ p.situacao.tipo }}">{{ p.situacao.texto }}</app-status></td>
+            <td>
+              <div class="d-flex flex-wrap gap-1">
+                <app-status tipo="{{ p.situacao.tipo }}">{{ p.situacao.texto }}</app-status>
+                <app-status tipo="arquivado" ng-if="p.status === 'arquivado'">Arquivado</app-status>
+              </div>
+            </td>
             <td>
               <div class="d-flex gap-2 justify-content-end">
                 <button type="button" class="icon-btn" aria-label="Editar produto {{ p.nome }}" title="Editar" ng-click="$ctrl.onEditar({produto: p})"><i class="bi bi-pencil"></i></button>

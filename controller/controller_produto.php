@@ -7,8 +7,10 @@ use Model\ModelImagem;
 use Model\ModelProduto;
 use Persistencia\PersistenciaGrade;
 use Persistencia\PersistenciaImagem;
+use Persistencia\PersistenciaItem;
 use Persistencia\PersistenciaModelagem;
 use Persistencia\PersistenciaProduto;
+use Persistencia\PersistenciaReserva;
 use Persistencia\PersistenciaTamanho;
 use Persistencia\PersistenciaVariacao;
 use Throwable;
@@ -36,6 +38,10 @@ class ControllerProduto extends ControllerPadrao {
     const NOVA_IMAGEM = "nova";
     const MENSAGEM_ERRO_SALVAR = "Não foi possível salvar o produto. Tente novamente.";
     const MENSAGEM_SKU_DUPLICADO = "Já existe um produto com este SKU.";
+    const MENSAGEM_VENDIDO = "Este produto já foi vendido. Arquive-o para tirá-lo da loja.";
+    const REMOCAO_ERRO = 0;
+    const REMOCAO_FEITA = 1;
+    const REMOCAO_VENDIDO = 2;
 
     /**
      * GET: todos os produtos com modelagem, variações e imagens.
@@ -160,6 +166,7 @@ class ControllerProduto extends ControllerPadrao {
 
     /**
      * POST: remove o produto informado em id; o banco apaga variações, imagens e histórico, e aqui saem os arquivos.
+     * Produto com item de pedido ou reserva não sai (409): o painel arquiva em vez de excluir.
      */
     public function remover() {
         $id = $this->getInteiro("id");
@@ -187,7 +194,12 @@ class ControllerProduto extends ControllerPadrao {
             $this->responderErroInterno();
             return;
         }
-        if (!$persistencia->delete($produto)) {
+        $resultado = $this->apagarSemVenda($produto);
+        if ($resultado === self::REMOCAO_VENDIDO) {
+            $this->responderErro(self::MENSAGEM_VENDIDO, HttpStatus::CONFLICT);
+            return;
+        }
+        if ($resultado !== self::REMOCAO_FEITA) {
             $this->responderErro("Não foi possível remover o produto. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }
@@ -196,6 +208,51 @@ class ControllerProduto extends ControllerPadrao {
             Upload::remover($this->getDiretorioImagens(), $imagem->getArquivo());
         }
         $this->responderSemConteudo();
+    }
+
+    /**
+     * Numa transação: trava as variações do produto (id crescente, como o pedido), confere se há item de pedido ou reserva
+     * e só então apaga. Devolve REMOCAO_FEITA, REMOCAO_VENDIDO ou REMOCAO_ERRO.
+     */
+    private function apagarSemVenda($produto) {
+        if (!Conexao::iniciarTransacao()) {
+            return self::REMOCAO_ERRO;
+        }
+
+        try {
+            $persistenciaVariacao = new PersistenciaVariacao();
+            $variacoes = $persistenciaVariacao->getByProduto($produto->getId());
+            $ids = [];
+            if ($variacoes !== null) {
+                foreach ($variacoes as $variacao) {
+                    $ids[] = (int) $variacao->getId();
+                }
+            }
+            $vendas = null;
+            $reservas = null;
+            if ($variacoes !== null && $persistenciaVariacao->bloquear($ids) !== null) {
+                $persistenciaItem = new PersistenciaItem();
+                $persistenciaReserva = new PersistenciaReserva();
+                $vendas = $persistenciaItem->contarPorProduto($produto->getId());
+                $reservas = $persistenciaReserva->contarPorProduto($produto->getId());
+            }
+
+            if ($vendas !== null && $reservas !== null) {
+                if ($vendas > 0 || $reservas > 0) {
+                    Conexao::desfazerTransacao();
+                    return self::REMOCAO_VENDIDO;
+                }
+                $persistencia = new PersistenciaProduto();
+                if ($persistencia->delete($produto) && Conexao::confirmarTransacao()) {
+                    return self::REMOCAO_FEITA;
+                }
+            }
+        } catch (Throwable $ex) {
+            Log::erro("Erro ao remover produto", $ex);
+        }
+
+        Conexao::desfazerTransacao();
+        return self::REMOCAO_ERRO;
     }
 
     /**
@@ -216,7 +273,7 @@ class ControllerProduto extends ControllerPadrao {
         $validate->minValor("preco_promocional", $precoPromocional, 0)->maxValor("preco_promocional", $precoPromocional, self::PRECO_MAXIMO);
         $validate->max("descricao", $descricao, self::TAMANHO_DESCRICAO);
         if ($status === null) {
-            $validate->addError("status", "Selecione Publicado ou Rascunho.");
+            $validate->addError("status", "Selecione Publicado, Rascunho ou Arquivado.");
         }
 
         $produto = new ModelProduto();
@@ -285,13 +342,14 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Tamanho que ainda tem estoque não pode sair da grade (zere o estoque antes). Devolve false se deu erro no banco.
+     * Tamanho que ainda tem estoque ou reserva ativa de pedido não pode sair da grade (zere o estoque antes); variação
+     * vendida com estoque zero pode sair. Devolve false se deu erro no banco.
      * Roda dentro da transação e trava as variações, para uma movimentação simultânea não escapar da regra.
      */
     private function validarGradeComEstoque($produto, $validate) {
         $persistenciaVariacao = new PersistenciaVariacao();
         $variacoes = $persistenciaVariacao->getByProduto($produto->getId(), true);
-        if ($variacoes === null) {
+        if ($variacoes === null || !$persistenciaVariacao->carregarReservado($variacoes)) {
             return false;
         }
         $naGrade = [];
@@ -300,13 +358,19 @@ class ControllerProduto extends ControllerPadrao {
         }
         $persistenciaTamanho = new PersistenciaTamanho();
         foreach ($variacoes as $variacao) {
-            if ((int) $variacao->getQuantidade() > 0 && !isset($naGrade[(int) $variacao->getIdTamanho()])) {
+            $comEstoque = (int) $variacao->getQuantidade() > 0;
+            $reservado = (int) $variacao->getReservado() > 0;
+            if (($comEstoque || $reservado) && !isset($naGrade[(int) $variacao->getIdTamanho()])) {
                 $tamanho = $persistenciaTamanho->getById($variacao->getIdTamanho());
                 $nome = "";
                 if ($tamanho !== null) {
                     $nome = " " . $tamanho->getNome();
                 }
-                $validate->addError("tamanhos", "O tamanho" . $nome . " ainda tem estoque. Zere o estoque antes de tirá-lo da grade.");
+                if ($reservado) {
+                    $validate->addError("tamanhos", "O tamanho" . $nome . " está reservado em pedidos aguardando pagamento. Ele não pode sair da grade agora.");
+                } else {
+                    $validate->addError("tamanhos", "O tamanho" . $nome . " ainda tem estoque. Zere o estoque antes de tirá-lo da grade.");
+                }
                 return true;
             }
         }

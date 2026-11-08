@@ -187,7 +187,8 @@
       this.pedirConfirmacao({
         titulo: 'Excluir produto',
         mensagem: 'Excluir o produto "' + produto.nome + '"?',
-        detalhe: 'O estoque, o histórico de movimentações e as imagens dele também serão excluídos. Esta ação não pode ser desfeita.',
+        detalhe: 'O estoque, o histórico de movimentações e as imagens dele também serão excluídos. Esta ação não pode ser desfeita. '
+          + 'Produto já vendido não pode ser excluído: arquive-o.',
         executar: () => this.executar(this.produtoService.remover(produto), 'Produto excluído.')
       });
     }
@@ -197,7 +198,7 @@
         titulo: 'Excluir estoque',
         mensagem: 'Excluir o estoque de "' + variacao.nomeProduto + '" na cor ' + variacao.cor + ', tamanho ' + variacao.tamanho + '?',
         detalhe: 'A quantidade atual (' + variacao.quantidade + ' un.) e o histórico de movimentações desta linha também serão excluídos. '
-          + 'Esta ação não pode ser desfeita.',
+          + 'Esta ação não pode ser desfeita. Variação já vendida não pode ser excluída.',
         executar: () => this.executar(this.estoqueService.remover(variacao), 'Estoque excluído.')
       });
     }

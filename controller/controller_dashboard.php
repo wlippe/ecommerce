@@ -17,10 +17,11 @@ class ControllerDashboard extends ControllerPadrao {
 
     /**
      * GET: cards da Visão geral (por produto, pelo estoque total) e do Controle de estoque (por variação).
+     * Produtos arquivados ficam fora: saíram da loja e não precisam de reposição.
      */
     public function resumo() {
         $persistencia = new PersistenciaProduto();
-        $produtos = $persistencia->carregarRelacionamentos($persistencia->getAllModels());
+        $produtos = $persistencia->carregarRelacionamentos($persistencia->getNaoArquivados());
         if ($produtos === null) {
             $this->responderErroInterno();
             return;
@@ -61,11 +62,11 @@ class ControllerDashboard extends ControllerPadrao {
 
     /**
      * GET: todas as variações sem estoque ou com estoque baixo, da menor quantidade para a maior.
-     * O front mostra as primeiras e usa o tamanho da lista como total.
+     * O front mostra as primeiras e usa o tamanho da lista como total. Produtos arquivados não geram alerta.
      */
     public function alertas() {
         $persistencia = new PersistenciaProduto();
-        $produtos = $persistencia->carregarRelacionamentos($persistencia->getAllModels());
+        $produtos = $persistencia->carregarRelacionamentos($persistencia->getNaoArquivados());
         if ($produtos === null) {
             $this->responderErroInterno();
             return;

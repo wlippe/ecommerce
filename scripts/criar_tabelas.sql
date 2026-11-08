@@ -39,8 +39,8 @@ CREATE TABLE usuario (
     CONSTRAINT uq_usuario_email UNIQUE (email)
 ) ENGINE=InnoDB;
 
--- Produto (status: 0 rascunho, 1 publicado). Peso em kg e medidas em cm do produto embalado, usados na cotação do frete;
--- o padrão é o de uma camiseta dobrada (0,300 kg, 2 x 20 x 30 cm)
+-- Produto (status: 0 rascunho, 1 publicado, 2 arquivado: fora da loja, mas mantém pedidos e histórico). Peso em kg e
+-- medidas em cm do produto embalado, usados na cotação do frete; o padrão é o de uma camiseta dobrada (0,300 kg, 2 x 20 x 30 cm)
 
 CREATE TABLE produto (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -62,7 +62,8 @@ CREATE TABLE produto (
     CONSTRAINT ck_produto_preco CHECK (preco >= 0),
     CONSTRAINT ck_produto_preco_promocional CHECK (preco_promocional IS NULL OR preco_promocional >= 0),
     CONSTRAINT ck_produto_peso CHECK (peso > 0 AND peso <= 30),
-    CONSTRAINT ck_produto_medidas CHECK (altura BETWEEN 1 AND 100 AND largura BETWEEN 1 AND 100 AND comprimento BETWEEN 1 AND 100)
+    CONSTRAINT ck_produto_medidas CHECK (altura BETWEEN 1 AND 100 AND largura BETWEEN 1 AND 100 AND comprimento BETWEEN 1 AND 100),
+    CONSTRAINT ck_produto_status CHECK (status IN (0, 1, 2))
 ) ENGINE=InnoDB;
 
 -- Imagens do produto (ordem 0 = capa; arquivo é o nome gerado no upload)
@@ -99,23 +100,6 @@ CREATE TABLE grade (
     CONSTRAINT uq_grade UNIQUE (id_produto, id_tamanho),
     CONSTRAINT fk_grade_produto FOREIGN KEY (id_produto) REFERENCES produto(id) ON DELETE CASCADE,
     CONSTRAINT fk_grade_tamanho FOREIGN KEY (id_tamanho) REFERENCES tamanho(id)
-) ENGINE=InnoDB;
-
--- Estoque: movimentações das variações (tipo: 1 entrada, 2 saída, 3 ajuste de inventário)
-
-CREATE TABLE estoque (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_variacao INT NOT NULL,
-    id_usuario INT NOT NULL,
-    tipo TINYINT NOT NULL,
-    quantidade INT NOT NULL,
-    saldo_resultante INT NOT NULL,
-    referencia VARCHAR(100) NULL,
-    observacoes TEXT NULL,
-    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_estoque_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE CASCADE,
-    CONSTRAINT fk_estoque_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
-    CONSTRAINT ck_estoque_tipo CHECK (tipo IN (1, 2, 3))
 ) ENGINE=InnoDB;
 
 -- Carrinho do visitante: uma linha por item. chave é o hash SHA-256 do token do cookie LUCICARRINHO (o token só fica
@@ -255,7 +239,7 @@ CREATE TABLE pedido (
 ) ENGINE=InnoDB;
 
 -- Itens do pedido: fotografia do produto, da cor, do tamanho e dos preços na hora da compra (capa é o nome do arquivo).
--- Excluir a variação ou o produto não apaga o item: os ids viram NULL e a fotografia continua
+-- O painel não exclui produto nem variação vendidos (409); se um dia sair, o item fica com os ids NULL e a fotografia continua
 
 CREATE TABLE item (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -280,7 +264,8 @@ CREATE TABLE item (
 ) ENGINE=InnoDB;
 
 -- Reservas de estoque dos pedidos aguardando pagamento (2 h). Disponível = variacao.quantidade menos as reservas com
--- expira_em > NOW() de pedidos ainda em situacao 1; vencida ou de pedido que saiu do aguardando, deixa de contar sozinha
+-- expira_em > NOW() de pedidos ainda em situacao 1; vencida ou de pedido que saiu do aguardando, deixa de contar sozinha.
+-- Variação com reserva (de qualquer situação) não pode ser apagada (RESTRICT): o pedido continua ligado a ela
 
 CREATE TABLE reserva (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -291,9 +276,31 @@ CREATE TABLE reserva (
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_reserva UNIQUE (id_pedido, id_variacao),
     CONSTRAINT fk_reserva_pedido FOREIGN KEY (id_pedido) REFERENCES pedido(id) ON DELETE CASCADE,
-    CONSTRAINT fk_reserva_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE CASCADE,
+    CONSTRAINT fk_reserva_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id),
     CONSTRAINT ck_reserva_quantidade CHECK (quantidade >= 1),
     INDEX ix_reserva_variacao (id_variacao, expira_em)
+) ENGINE=InnoDB;
+
+-- Estoque: movimentações das variações (tipo: 1 entrada, 2 saída, 3 ajuste de inventário). id_usuario NULL = movimentação
+-- automática do sistema; id_pedido liga a baixa ao pedido (RESTRICT: pedido não se apaga e o histórico sobrevive).
+-- Fica depois de pedido por causa da chave estrangeira
+
+CREATE TABLE estoque (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_variacao INT NOT NULL,
+    id_usuario INT NULL,
+    id_pedido INT NULL,
+    tipo TINYINT NOT NULL,
+    quantidade INT NOT NULL,
+    saldo_resultante INT NOT NULL,
+    referencia VARCHAR(100) NULL,
+    observacoes TEXT NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_estoque_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE CASCADE,
+    CONSTRAINT fk_estoque_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
+    INDEX ix_estoque_pedido (id_pedido),
+    CONSTRAINT fk_estoque_pedido FOREIGN KEY (id_pedido) REFERENCES pedido(id),
+    CONSTRAINT ck_estoque_tipo CHECK (tipo IN (1, 2, 3))
 ) ENGINE=InnoDB;
 
 -- Histórico de tentativas (tipo: 1 senha, 2 cadastro, 3 recuperação de senha), usado nos limites por e-mail e IP.

@@ -125,6 +125,14 @@ class PersistenciaProduto extends PersistenciaPadrao {
     }
 
     /**
+     * Produtos publicados e rascunhos (sem os arquivados), para o resumo e os alertas do painel.
+     */
+    public function getNaoArquivados() {
+        $sql = "SELECT * FROM produto WHERE status <> :status ORDER BY id";
+        return $this->getModelsBySql($sql, [":status" => ModelProduto::STATUS_ARQUIVADO]);
+    }
+
+    /**
      * Retorna só os produtos publicados, para o catálogo público.
      */
     public function getPublicados() {

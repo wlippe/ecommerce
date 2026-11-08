@@ -22,7 +22,8 @@ class PersistenciaEstoque extends PersistenciaPadrao {
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_variacao", "idVariacao")->notNull()->foreignKey();
-        $this->addColuna("id_usuario", "idUsuario")->notNull()->foreignKey();
+        $this->addColuna("id_usuario", "idUsuario")->foreignKey();
+        $this->addColuna("id_pedido", "idPedido")->foreignKey();
         $this->addColuna("tipo")->notNull();
         $this->addColuna("quantidade")->notNull();
         $this->addColuna("saldo_resultante", "saldoResultante")->notNull();

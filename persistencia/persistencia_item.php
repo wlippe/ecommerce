@@ -3,6 +3,7 @@
 namespace Persistencia;
 
 use Model\ModelItem;
+use Utils\Query;
 
 /**
  * Persistência dos itens do pedido (fotografia gravada uma vez, na criação do pedido).
@@ -54,6 +55,32 @@ class PersistenciaItem extends PersistenciaPadrao {
             $mapa[(int) $item->getIdPedido()][] = $item;
         }
         return $mapa;
+    }
+
+    /**
+     * Quantos itens de pedido são do produto (pela coluna ou por uma variação dele); null se deu erro.
+     */
+    public function contarPorProduto($idProduto) {
+        $sql = "SELECT COUNT(*) AS total FROM item WHERE id_produto = :id_produto"
+            . " OR id_variacao IN (SELECT id FROM variacao WHERE id_produto = :id_produto_variacao)";
+        return $this->contar($sql, [":id_produto" => (int) $idProduto, ":id_produto_variacao" => (int) $idProduto]);
+    }
+
+    /**
+     * Quantos itens de pedido são da variação; null se deu erro.
+     */
+    public function contarPorVariacao($idVariacao) {
+        $sql = "SELECT COUNT(*) AS total FROM item WHERE id_variacao = :id_variacao";
+        return $this->contar($sql, [":id_variacao" => (int) $idVariacao]);
+    }
+
+    private function contar($sql, $parametros) {
+        $query = new Query();
+        $linha = $query->fetch($sql, $parametros);
+        if ($linha === null) {
+            return null;
+        }
+        return (int) $linha["total"];
     }
 
 }
