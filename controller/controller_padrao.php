@@ -7,6 +7,7 @@ use Model\ModelToken;
 use Persistencia\PersistenciaLogin;
 use Persistencia\PersistenciaToken;
 use Persistencia\PersistenciaUsuario;
+use Utils\Conexao;
 use Utils\Cookie;
 use Utils\Criptografia;
 use Utils\HttpRequest;
@@ -162,20 +163,26 @@ abstract class ControllerPadrao {
     }
 
     /**
-     * Grava a tentativa de senha (login ou senha atual) como falha antes de conferir, para requisições em paralelo não
-     * passarem do limite. Retorna o ModelLogin gravado, ou null se deu erro no banco.
+     * Grava a tentativa (senha por padrão, ou cadastro/recuperação) como falha antes de conferir, para requisições em
+     * paralelo não passarem do limite. Retorna o ModelLogin gravado, ou null se deu erro no banco.
      */
-    protected function registrarTentativa($email) {
+    protected function registrarTentativa($email, $tipo = ModelLogin::TIPO_LOGIN) {
         $login = new ModelLogin();
         $login->setEmail(mb_substr((string) $email, 0, ModelLogin::TAMANHO_EMAIL));
         $login->setIp($this->request->getIp());
+        $login->setTipo($tipo);
         $login->setSucesso(false);
         $persistencia = new PersistenciaLogin();
-        return $persistencia->insere($login);
+        $tentativa = $persistencia->insere($login);
+        // Retenção sem tarefa agendada: 1 em 100 tentativas apaga o que passou de 180 dias; falha só vai para o Log.
+        if ($tentativa !== null && !Conexao::isTransacaoAtiva() && ModelLogin::isHoraDeLimpar()) {
+            $persistencia->removerAntigos();
+        }
+        return $tentativa;
     }
 
     /**
-     * Indica se a tentativa passou do limite de falhas recentes (contando ela mesma); erro no banco bloqueia.
+     * Indica se a tentativa de senha passou do limite de falhas recentes (contando ela mesma); erro no banco bloqueia.
      */
     protected function isTentativaBloqueada($tentativa) {
         $persistencia = new PersistenciaLogin();
@@ -185,7 +192,23 @@ abstract class ControllerPadrao {
     }
 
     /**
-     * Senha conferida: marca a tentativa como sucesso, o que zera a contagem de falhas do e-mail e do IP.
+     * Indica se o IP da tentativa de cadastro (registrada com TIPO_CADASTRO) passou do limite da última hora.
+     */
+    protected function isCadastroBloqueado($tentativa) {
+        $persistencia = new PersistenciaLogin();
+        return ModelLogin::isCadastroBloqueado($persistencia->contarRecentesPorIpTipo($tentativa->getIp(), ModelLogin::TIPO_CADASTRO));
+    }
+
+    /**
+     * Indica se o IP do pedido de recuperação (registrado com TIPO_RECUPERACAO) passou do limite da última hora.
+     */
+    protected function isRecuperacaoBloqueada($tentativa) {
+        $persistencia = new PersistenciaLogin();
+        return ModelLogin::isRecuperacaoBloqueada($persistencia->contarRecentesPorIpTipo($tentativa->getIp(), ModelLogin::TIPO_RECUPERACAO));
+    }
+
+    /**
+     * Senha conferida: marca a tentativa como sucesso, o que zera só a contagem do e-mail naquele IP (a do IP continua).
      */
     protected function confirmarTentativa($tentativa) {
         $tentativa->setSucesso(true);

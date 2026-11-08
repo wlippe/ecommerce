@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use Model\ModelLogin;
 use Model\ModelToken;
 use Persistencia\PersistenciaLoja;
 use Persistencia\PersistenciaToken;
@@ -27,7 +28,7 @@ class ControllerSenha extends ControllerPadrao {
     const ASSUNTO_EMAIL = "Redefinição de senha";
 
     /**
-     * POST (campo email): envia o link de redefinição se o e-mail existir.
+     * POST (campo email): envia o link de redefinição se o e-mail existir e o IP estiver dentro do limite (10 por hora).
      * A resposta é sempre a mesma e, no PHP-FPM, sai antes do envio, para nem o tempo revelar quais e-mails estão cadastrados.
      */
     public function recuperar() {
@@ -35,10 +36,16 @@ class ControllerSenha extends ControllerPadrao {
         $validate = new Validate();
         $validate->required("email", $email)->email("email", $email);
         $this->redirecionar(self::ROTA_RECUPERAR_ENVIADO);
-        if ($validate->check()) {
-            Ambiente::encerrarResposta();
-            $this->enviarLink($email);
+        if (!$validate->check()) {
+            return;
         }
+        Ambiente::encerrarResposta();
+        // O pedido fica no histórico (e-mail e IP) antes de contar; bloqueado ou com erro no banco, só não envia.
+        $tentativa = $this->registrarTentativa($email, ModelLogin::TIPO_RECUPERACAO);
+        if ($tentativa === null || $this->isRecuperacaoBloqueada($tentativa)) {
+            return;
+        }
+        $this->enviarLink($email);
     }
 
     /**

@@ -153,16 +153,21 @@ CREATE TABLE transportadora (
     CONSTRAINT ck_transportadora_cep CHECK (cep IS NULL OR cep REGEXP '^[0-9]{8}$')
 ) ENGINE=InnoDB;
 
--- Histórico de logins no painel (sucessos e falhas). Falhas repetidas bloqueiam por 15 minutos
+-- Histórico de tentativas (tipo: 1 senha, 2 cadastro, 3 recuperação de senha), usado nos limites por e-mail e IP.
+-- Guarda 180 dias (ModelLogin::DIAS_RETENCAO)
 
 CREATE TABLE login (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(150) NOT NULL,
     ip VARCHAR(45) NOT NULL,
+    tipo TINYINT NOT NULL DEFAULT 1,
     sucesso TINYINT NOT NULL DEFAULT 0,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX ix_login_email_ip (email, ip, sucesso, criado_em),
-    INDEX ix_login_ip (ip, sucesso, criado_em)
+    INDEX ix_login_email_ip (email, ip, tipo, sucesso, criado_em),
+    INDEX ix_login_ip (ip, tipo, criado_em, sucesso),
+    INDEX ix_login_criado_em (criado_em),
+    CONSTRAINT ck_login_tipo CHECK (tipo IN (1, 2, 3)),
+    CONSTRAINT ck_login_sucesso CHECK (sucesso IN (0, 1))
 ) ENGINE=InnoDB;
 
 -- Tokens de acesso (tipo: 1 manter conectado, 2 redefinição de senha). Guarda só o hash do validador
