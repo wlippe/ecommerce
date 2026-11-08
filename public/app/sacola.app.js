@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  angular.module('luci.app.carrinho', [
+  angular.module('luci.app.sacola', [
     'luci.core',
     'luci.campo-csrf',
     'luci.navbar',
@@ -9,6 +9,6 @@
     'luci.modal',
     'luci.modal-confirm',
     'luci.toast',
-    'luci.carrinho'
+    'luci.sacola'
   ]);
 })();

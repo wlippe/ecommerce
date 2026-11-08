@@ -38,7 +38,7 @@ class PersistenciaTransportadora extends PersistenciaPadrao {
     }
 
     /**
-     * Só as ativas, na mesma ordem (cotação do carrinho); null se deu erro.
+     * Só as ativas, na mesma ordem (cotação da sacola); null se deu erro.
      */
     public function getAtivas() {
         return $this->getModelsBySql("SELECT * FROM transportadora WHERE ativo = 1 ORDER BY tipo, nome, id");

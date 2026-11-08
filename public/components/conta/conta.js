@@ -58,17 +58,17 @@
   class ContaController {
 
     static get $inject() {
-      return ['$window', 'ApiService', 'CarrinhoService', 'ClienteService', 'LOJA'];
+      return ['$window', 'ApiService', 'SacolaService', 'ClienteService', 'LOJA'];
     }
 
-    constructor($window, ApiService, CarrinhoService, ClienteService, LOJA) {
+    constructor($window, ApiService, SacolaService, ClienteService, LOJA) {
       this.$window = $window;
       this.api = ApiService;
-      this.carrinhoService = CarrinhoService;
+      this.sacolaService = SacolaService;
       this.clienteService = ClienteService;
       this.loja = LOJA;
       this.notificacao = null;
-      this.quantidadeCarrinho = 0;
+      this.quantidadeSacola = 0;
       this.cliente = null;
       this.reenviando = false;
     }
@@ -88,8 +88,8 @@
       }
       this.$window.document.title = pagina.titulo + ' · ' + this.loja.nome;
 
-      this.carrinhoService.listar().then((itens) => {
-        this.quantidadeCarrinho = this.carrinhoService.contar(itens);
+      this.sacolaService.listar().then((itens) => {
+        this.quantidadeSacola = this.sacolaService.contar(itens);
       }).catch(angular.noop);
 
       // Na confirmação, saber se há cliente logado decide entre "Reenviar e-mail" e "Entrar".

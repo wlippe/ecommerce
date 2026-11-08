@@ -2,10 +2,10 @@
 
 namespace Controller;
 
-use Model\ModelCarrinho;
+use Model\ModelSacola;
 use Model\ModelCotacao;
 use Model\ModelTransportadora;
-use Persistencia\PersistenciaCarrinho;
+use Persistencia\PersistenciaSacola;
 use Persistencia\PersistenciaTransportadora;
 use Utils\Cookie;
 use Utils\HttpStatus;
@@ -14,7 +14,7 @@ use Utils\Validate;
 use Utils\ViaCep;
 
 /**
- * Cotação do frete do carrinho (público, sem login): lê os itens do cookie no servidor (nunca da tela), cota em cada
+ * Cotação do frete da sacola (público, sem login): lê os itens do cookie no servidor (nunca da tela), cota em cada
  * transportadora ativa do Melhor Envio e acrescenta a retirada na loja, se ativa. Os valores são só para exibição; o pedido
  * cota de novo no servidor. Também consulta o endereço pelo CEP (ViaCEP) para o checkout.
  * @author Walter Felipe Bachmann
@@ -52,7 +52,7 @@ class ControllerFrete extends ControllerPadrao {
             return;
         }
         if (count($itens) === 0) {
-            $validate->addError("carrinho", "Seu carrinho não tem itens disponíveis para calcular o frete.");
+            $validate->addError("sacola", "Sua sacola não tem itens disponíveis para calcular o frete.");
             $this->responderErroValidacao($validate);
             return;
         }
@@ -147,33 +147,33 @@ class ControllerFrete extends ControllerPadrao {
     }
 
     /**
-     * Chave do carrinho (hash do token do cookie), ou null sem cookie válido (carrinho vazio).
+     * Chave da sacola (hash do token do cookie), ou null sem cookie válido (sacola vazia).
      */
-    protected function getChaveCarrinho() {
-        $token = Cookie::get(ControllerCarrinho::COOKIE_CARRINHO);
-        if (!ModelCarrinho::isTokenValido($token)) {
+    protected function getChaveSacola() {
+        $token = Cookie::get(ControllerSacola::COOKIE_SACOLA);
+        if (!ModelSacola::isTokenValido($token)) {
             return null;
         }
-        return ModelCarrinho::getChavePorToken($token);
+        return ModelSacola::getChavePorToken($token);
     }
 
     /**
-     * Todos os itens do carrinho da chave, com variação (e reservado), produto, cor e tamanho; [] sem chave, null se deu erro.
+     * Todos os itens da sacola da chave, com variação (e reservado), produto, cor e tamanho; [] sem chave, null se deu erro.
      */
-    protected function carregarCarrinho($chave) {
+    protected function carregarSacola($chave) {
         if ($chave === null) {
             return [];
         }
-        $persistencia = new PersistenciaCarrinho();
+        $persistencia = new PersistenciaSacola();
         return $persistencia->carregarRelacionamentos($persistencia->getByChave($chave));
     }
 
     /**
-     * Itens do carrinho do cookie que podem ser comprados agora, com variação e produto (peso e medidas) carregados.
+     * Itens da sacola do cookie que podem ser comprados agora, com variação e produto (peso e medidas) carregados.
      * Sem cookie válido, lista vazia; null se deu erro no banco.
      */
     private function carregarItensDisponiveis() {
-        $itens = $this->carregarCarrinho($this->getChaveCarrinho());
+        $itens = $this->carregarSacola($this->getChaveSacola());
         if ($itens === null) {
             return null;
         }

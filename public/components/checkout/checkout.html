@@ -1,9 +1,9 @@
-<app-navbar carrinho="$ctrl.quantidade" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+<app-navbar sacola="$ctrl.quantidade" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
 
 <main class="container checkout-pagina">
   <div class="checkout-topo">
     <h1 class="checkout-titulo">Finalizar compra</h1>
-    <a class="btn btn-outline-soft" href="/carrinho"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Voltar ao carrinho</a>
+    <a class="btn btn-outline-soft" href="/sacola"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Voltar à sacola</a>
   </div>
 
   <p class="checkout-carregando" ng-if="$ctrl.carregando" aria-live="polite">Carregando…</p>

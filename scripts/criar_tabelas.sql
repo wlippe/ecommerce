@@ -102,19 +102,19 @@ CREATE TABLE grade (
     CONSTRAINT fk_grade_tamanho FOREIGN KEY (id_tamanho) REFERENCES tamanho(id)
 ) ENGINE=InnoDB;
 
--- Carrinho do visitante: uma linha por item. chave é o hash SHA-256 do token do cookie LUCICARRINHO (o token só fica
+-- Sacola do visitante: uma linha por item. chave é o hash SHA-256 do token do cookie LUCISACOLA (o token só fica
 -- no navegador); a chave única (chave, id_variacao) também serve de índice da chave
 
-CREATE TABLE carrinho (
+CREATE TABLE sacola (
     id INT AUTO_INCREMENT PRIMARY KEY,
     chave CHAR(64) NOT NULL,
     id_variacao INT NOT NULL,
     quantidade INT UNSIGNED NOT NULL,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT uq_carrinho UNIQUE (chave, id_variacao),
-    CONSTRAINT fk_carrinho_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE CASCADE,
-    CONSTRAINT ck_carrinho_quantidade CHECK (quantidade >= 1)
+    CONSTRAINT uq_sacola UNIQUE (chave, id_variacao),
+    CONSTRAINT fk_sacola_variacao FOREIGN KEY (id_variacao) REFERENCES variacao(id) ON DELETE CASCADE,
+    CONSTRAINT ck_sacola_quantidade CHECK (quantidade >= 1)
 ) ENGINE=InnoDB;
 
 -- Transportadoras (tipo: 1 Melhor Envio, cotação pela API; 2 manual, reservado para tabela própria; 3 retirada na loja).

@@ -74,7 +74,7 @@ Ao criar a conta e comprar, coletamos:
 - o endereço IP e a data de cada tentativa de entrar na conta.
 
 ## 3. Cookies
-Usamos só cookies necessários ao funcionamento da loja: o de sessão (mantém você logado e protege contra fraudes), o do carrinho (guarda os itens escolhidos) e, se você marcar "Manter conectado", um cookie que mantém o acesso por até 30 dias. Não usamos cookies de publicidade.
+Usamos só cookies necessários ao funcionamento da loja: o de sessão (mantém você logado e protege contra fraudes), o da sacola (guarda os itens escolhidos) e, se você marcar "Manter conectado", um cookie que mantém o acesso por até 30 dias. Não usamos cookies de publicidade.
 
 ## 4. Para que usamos os dados
 Para criar e proteger a sua conta, processar e entregar pedidos, confirmar pagamentos, enviar e-mails sobre o pedido, atender você e cumprir obrigações legais, fiscais e contábeis.
@@ -115,7 +115,7 @@ O reembolso é feito pelo mesmo meio de pagamento, depois que a loja receber e c
 Você escolhe, antes de finalizar o pedido, entre receber no seu endereço ou retirar o pedido na loja.
 
 ## 2. Frete e prazo
-O valor e o prazo do frete são calculados pelo CEP de entrega no carrinho e mostrados antes de finalizar. O prazo conta em dias úteis, a partir da postagem do pedido, que acontece depois da confirmação do pagamento e da separação dos itens.
+O valor e o prazo do frete são calculados pelo CEP de entrega na sacola e mostrados antes de finalizar. O prazo conta em dias úteis, a partir da postagem do pedido, que acontece depois da confirmação do pagamento e da separação dos itens.
 
 ## 3. Retirada na loja
 Na retirada não há frete. Avisamos por e-mail quando o pedido estiver pronto. Leve um documento com foto. O endereço e o horário aparecem na escolha da entrega e no pedido.

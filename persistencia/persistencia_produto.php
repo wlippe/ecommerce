@@ -112,7 +112,7 @@ class PersistenciaProduto extends PersistenciaPadrao {
     }
 
     /**
-     * Produtos das variações informadas (itens do carrinho), sem repetir; [] sem ids, null se deu erro.
+     * Produtos das variações informadas (itens da sacola), sem repetir; [] sem ids, null se deu erro.
      */
     public function getByVariacoes($idsVariacao) {
         if (empty($idsVariacao)) {

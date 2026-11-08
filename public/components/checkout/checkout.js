@@ -2,7 +2,7 @@
   'use strict';
 
   // <app-checkout>: tela /checkout (cliente logado). Guarda o estado das etapas (dados, entrega, pagamento e revisão), o
-  // carrinho (sempre o do servidor), a cotação do frete, a chave de idempotência da tentativa e o toast. Os filhos só exibem
+  // sacola (sempre o do servidor), a cotação do frete, a chave de idempotência da tentativa e o toast. Os filhos só exibem
   // e emitem as mudanças; o servidor confere tudo de novo ao criar o pedido.
   const ETAPAS = [
     { id: 1, rotulo: 'Dados', titulo: 'Seus dados' },
@@ -17,9 +17,9 @@
     recebimento: 3,
     aceite: 4
   };
-  const CHAVE_CEP = 'luci.carrinho.cep';
+  const CHAVE_CEP = 'luci.sacola.cep';
   const DDI = '55';
-  const ROTA_CARRINHO = '/carrinho';
+  const ROTA_SACOLA = '/sacola';
   const ROTA_ENTRAR = '/conta/entrar?voltar=' + encodeURIComponent('/checkout');
   const MENSAGEM_SEM_PAGAMENTO = 'Pagamento indisponível no momento.';
   const MENSAGEM_ACEITE = 'Aceite os termos de uso e a política de privacidade para finalizar a compra.';
@@ -36,14 +36,14 @@
   class CheckoutController {
 
     static get $inject() {
-      return ['$q', '$window', 'ApiService', 'CarrinhoService', 'ClienteService', 'FreteService', 'PagamentoService', 'PedidoService'];
+      return ['$q', '$window', 'ApiService', 'SacolaService', 'ClienteService', 'FreteService', 'PagamentoService', 'PedidoService'];
     }
 
-    constructor($q, $window, ApiService, CarrinhoService, ClienteService, FreteService, PagamentoService, PedidoService) {
+    constructor($q, $window, ApiService, SacolaService, ClienteService, FreteService, PagamentoService, PedidoService) {
       this.$q = $q;
       this.$window = $window;
       this.api = ApiService;
-      this.carrinhoService = CarrinhoService;
+      this.sacolaService = SacolaService;
       this.clienteService = ClienteService;
       this.freteService = FreteService;
       this.pagamentoService = PagamentoService;
@@ -73,7 +73,7 @@
       this.recebimentos = [];
       this.recebimentoId = null;
       this.recebimento = null;
-      // Chave de idempotência da tentativa e a assinatura (carrinho + dados) para a qual ela foi gerada.
+      // Chave de idempotência da tentativa e a assinatura (sacola + dados) para a qual ela foi gerada.
       this.chave = null;
       this.assinaturaChave = null;
       this.enviando = false;
@@ -85,7 +85,7 @@
     $onInit() {
       this.$q.all([
         this.clienteService.atual(),
-        this.carrinhoService.listar(),
+        this.sacolaService.listar(),
         this.pagamentoService.disponiveis().catch((resposta) => {
           this.avisar(this.api.mensagemErro(resposta), 'erro');
           return [];
@@ -94,11 +94,11 @@
         const cliente = respostas[0];
         const itens = respostas[1];
         if (!itens.length) {
-          this.$window.location.replace(ROTA_CARRINHO);
+          this.$window.location.replace(ROTA_SACOLA);
           return;
         }
         if (itens.some((item) => !item.disponivel)) {
-          this.$window.location.replace(ROTA_CARRINHO + '?aviso=indisponivel');
+          this.$window.location.replace(ROTA_SACOLA + '?aviso=indisponivel');
           return;
         }
         this.cliente = cliente;
@@ -106,7 +106,7 @@
         this.definirItens(itens);
         this.definirRecebimentos(respostas[2]);
         this.carregando = false;
-        this.usarCepDoCarrinho();
+        this.usarCepDaSacola();
       }).catch((resposta) => {
         if (resposta && resposta.status === 401) {
           this.$window.location.replace(ROTA_ENTRAR);
@@ -119,10 +119,10 @@
 
     definirItens(itens) {
       this.itens = itens;
-      this.quantidade = this.carrinhoService.contar(itens);
-      this.subtotal = this.carrinhoService.somar(itens, 'subtotal');
-      this.subtotalNormal = this.carrinhoService.somar(itens, 'subtotalNormal');
-      this.descontos = this.carrinhoService.somar(itens, 'economia');
+      this.quantidade = this.sacolaService.contar(itens);
+      this.subtotal = this.sacolaService.somar(itens, 'subtotal');
+      this.subtotalNormal = this.sacolaService.somar(itens, 'subtotalNormal');
+      this.descontos = this.sacolaService.somar(itens, 'economia');
       this.calcularTotal();
     }
 
@@ -140,8 +140,8 @@
       this.total = this.freteService.somar([this.subtotal, this.frete ? this.frete.valor : 0]);
     }
 
-    // O CEP calculado no carrinho (localStorage) já preenche o endereço e a cotação.
-    usarCepDoCarrinho() {
+    // O CEP calculado na sacola (localStorage) já preenche o endereço e a cotação.
+    usarCepDaSacola() {
       let cep = null;
       try {
         cep = this.$window.localStorage.getItem(CHAVE_CEP);
@@ -348,7 +348,7 @@
       return dados;
     }
 
-    // A mesma tentativa (mesmo carrinho e mesmos dados) reaproveita a chave: repetir o envio devolve o mesmo pedido.
+    // A mesma tentativa (mesma sacola e mesmos dados) reaproveita a chave: repetir o envio devolve o mesmo pedido.
     chaveDaTentativa(dados) {
       const assinatura = JSON.stringify([dados, this.itens.map((item) => [item.idVariacao, item.quantidade, item.preco])]);
       if (!this.chave || assinatura !== this.assinaturaChave) {
@@ -392,7 +392,7 @@
         });
     }
 
-    // 422 leva à etapa do primeiro campo com erro; item sem estoque ou carrinho vazio voltam ao carrinho.
+    // 422 leva à etapa do primeiro campo com erro; item sem estoque ou sacola vazia voltam à sacola.
     tratarErro(resposta) {
       const status = resposta ? resposta.status : 0;
       if (status === 401) {
@@ -405,8 +405,8 @@
       }
       const erro = resposta.data && resposta.data.error;
       const campos = erro && erro.details ? Object.keys(erro.details) : [];
-      if (campos.some((campo) => campo === 'carrinho' || campo.indexOf('item-') === 0)) {
-        this.$window.location.href = ROTA_CARRINHO + '?aviso=indisponivel';
+      if (campos.some((campo) => campo === 'sacola' || campo.indexOf('item-') === 0)) {
+        this.$window.location.href = ROTA_SACOLA + '?aviso=indisponivel';
         return;
       }
       if (campos.indexOf('chave') > -1) {

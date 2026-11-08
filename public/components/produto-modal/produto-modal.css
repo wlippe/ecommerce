@@ -150,7 +150,7 @@ app-produto-modal .modal-header {
 }
 
 /* Mesmo formato do botão do WhatsApp, na cor principal da loja. */
-.btn-carrinho {
+.btn-sacola {
   border-radius: 16px;
   padding: .95rem;
   font-weight: 700;

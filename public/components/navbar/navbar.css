@@ -15,7 +15,7 @@ app-navbar {
   min-height: 72px;
 }
 
-.carrinho-link {
+.sacola-link {
   position: relative;
   flex-shrink: 0;
   display: inline-flex;
@@ -32,13 +32,13 @@ app-navbar {
   transition: .15s ease;
 }
 
-.carrinho-link:hover {
+.sacola-link:hover {
   background: var(--orange);
   color: var(--orange-ink);
   border-color: transparent;
 }
 
-.carrinho-contagem {
+.sacola-contagem {
   position: absolute;
   top: -.3rem;
   right: -.3rem;
@@ -149,7 +149,7 @@ app-navbar {
   font-size: .86rem;
 }
 
-/* No celular a busca desce para a linha de baixo, a conta e o carrinho ficam ao lado da marca e a conta mostra só o ícone. */
+/* No celular a busca desce para a linha de baixo, a conta e a sacola ficam ao lado da marca e a conta mostra só o ícone. */
 @media (max-width: 575.98px) {
   app-navbar .navbar-acoes {
     order: 2;

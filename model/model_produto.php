@@ -16,7 +16,7 @@ class ModelProduto implements JsonSerializable {
 
     const STATUS_RASCUNHO = 0;
     const STATUS_PUBLICADO = 1;
-    // Arquivado: fora da loja (catálogo, carrinho e pedido), mas continua no painel com pedidos e histórico.
+    // Arquivado: fora da loja (catálogo, sacola e pedido), mas continua no painel com pedidos e histórico.
     const STATUS_ARQUIVADO = 2;
     const STATUS_TEXTO_RASCUNHO = "rascunho";
     const STATUS_TEXTO_PUBLICADO = "ativo";
@@ -279,7 +279,7 @@ class ModelProduto implements JsonSerializable {
     }
 
     /**
-     * Preço cobrado em centavos inteiros, lido do decimal do banco sem passar por float (contas do carrinho).
+     * Preço cobrado em centavos inteiros, lido do decimal do banco sem passar por float (contas da sacola).
      */
     public function getPrecoEfetivoCentavos() {
         if ($this->isPromocao()) {
@@ -289,7 +289,7 @@ class ModelProduto implements JsonSerializable {
     }
 
     /**
-     * Preço normal em centavos inteiros (o riscado do carrinho quando há promoção).
+     * Preço normal em centavos inteiros (o riscado da sacola quando há promoção).
      */
     public function getPrecoCentavos() {
         return Dinheiro::paraCentavos($this->preco);
@@ -343,7 +343,7 @@ class ModelProduto implements JsonSerializable {
     /**
      * Formato único da API, usado pelo painel e pelo catálogo.
      * estoqueTotal é o físico (painel); cores traz, por tamanho de cada cor, o disponível para venda (físico menos as
-     * reservas ativas) e o id da variação (usado pelo carrinho):
+     * reservas ativas) e o id da variação (usado pela sacola):
      * [{nome, hex, estoque: {"P": 3}, variacoes: {"P": 12}}]; tamanhos é a grade (["P", "M"]); peso em kg e medidas em cm.
      */
     #[ReturnTypeWillChange]

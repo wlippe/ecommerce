@@ -72,8 +72,8 @@
 
               <div class="info-box mb-4" ng-if="$ctrl.opcoes.informativo"><i class="bi bi-info-circle"></i><div>{{ $ctrl.opcoes.textoInformativo }}</div></div>
 
-              <button type="button" class="btn btn-accent btn-carrinho w-100 mb-2" ng-click="$ctrl.adicionarAoCarrinho()" ng-disabled="$ctrl.adicionando">
-                <i class="bi bi-bag-plus me-2"></i>{{ $ctrl.adicionando ? 'Adicionando…' : 'Adicionar ao carrinho' }}
+              <button type="button" class="btn btn-accent btn-sacola w-100 mb-2" ng-click="$ctrl.adicionarASacola()" ng-disabled="$ctrl.adicionando">
+                <i class="bi bi-bag-plus me-2"></i>{{ $ctrl.adicionando ? 'Adicionando…' : 'Adicionar à sacola' }}
               </button>
 
               <a class="btn btn-whats w-100" ng-if="$ctrl.opcoes.botao" ng-href="{{ $ctrl.link }}" target="_blank" rel="noopener noreferrer"

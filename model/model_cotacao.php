@@ -7,7 +7,7 @@ use ReturnTypeWillChange;
 use Utils\Dinheiro;
 
 /**
- * Uma opção de entrega para o carrinho (não é tabela): um serviço cotado no Melhor Envio ou a retirada na loja.
+ * Uma opção de entrega para a sacola (não é tabela): um serviço cotado no Melhor Envio ou a retirada na loja.
  * O valor fica em centavos e o prazo, em dias úteis, já inclui os dias de separação da transportadora.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026

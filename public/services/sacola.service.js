@@ -1,9 +1,9 @@
 (() => {
   'use strict';
 
-  // Carrinho do visitante: o servidor guarda os itens (cookie LUCICARRINHO) e recalcula preço e estoque a cada resposta.
+  // Sacola do visitante: o servidor guarda os itens (cookie LUCISACOLA) e recalcula preço e estoque a cada resposta.
   // Toda chamada devolve a lista atualizada de itens; o total aqui é só para exibição.
-  class CarrinhoService {
+  class SacolaService {
 
     static get $inject() {
       return ['ApiService'];
@@ -15,22 +15,22 @@
 
     // Sem cookie, o servidor responde lista vazia sem criar cookie nem sessão.
     listar() {
-      return this.api.get('/api/carrinho').then((itens) => itens || []);
+      return this.api.get('/api/sacola').then((itens) => itens || []);
     }
 
     adicionar(idVariacao, quantidade) {
-      return this.api.post('/api/carrinho/adicionar', { id_variacao: idVariacao, quantidade: quantidade }).then((itens) => itens || []);
+      return this.api.post('/api/sacola/adicionar', { id_variacao: idVariacao, quantidade: quantidade }).then((itens) => itens || []);
     }
 
     alterar(item, quantidade) {
-      return this.api.post('/api/carrinho/alterar', { id_variacao: item.idVariacao, quantidade: quantidade }).then((itens) => itens || []);
+      return this.api.post('/api/sacola/alterar', { id_variacao: item.idVariacao, quantidade: quantidade }).then((itens) => itens || []);
     }
 
     remover(item) {
-      return this.api.post('/api/carrinho/remover', { id_variacao: item.idVariacao }).then((itens) => itens || []);
+      return this.api.post('/api/sacola/remover', { id_variacao: item.idVariacao }).then((itens) => itens || []);
     }
 
-    // Unidades no carrinho (contagem do ícone da navbar).
+    // Unidades na sacola (contagem do ícone da navbar).
     contar(itens) {
       return itens.reduce((soma, item) => soma + item.quantidade, 0);
     }
@@ -48,5 +48,5 @@
 
   angular
     .module('luci.core')
-    .service('CarrinhoService', CarrinhoService);
+    .service('SacolaService', SacolaService);
 })();

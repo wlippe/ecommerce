@@ -43,10 +43,10 @@
         </div>
       </div>
 
-      <a class="carrinho-link" href="/carrinho" title="Carrinho"
-         aria-label="Carrinho: {{ $ctrl.carrinho || 0 }} {{ $ctrl.carrinho === 1 ? 'item' : 'itens' }}">
+      <a class="sacola-link" href="/sacola" title="Sacola"
+         aria-label="Sacola: {{ $ctrl.sacola || 0 }} {{ $ctrl.sacola === 1 ? 'item' : 'itens' }}">
         <i class="bi bi-bag" aria-hidden="true"></i>
-        <span class="carrinho-contagem" ng-if="$ctrl.carrinho > 0" aria-hidden="true">{{ $ctrl.carrinho > 99 ? '99+' : $ctrl.carrinho }}</span>
+        <span class="sacola-contagem" ng-if="$ctrl.sacola > 0" aria-hidden="true">{{ $ctrl.sacola > 99 ? '99+' : $ctrl.sacola }}</span>
       </a>
     </div>
 

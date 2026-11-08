@@ -11,7 +11,7 @@ use Model\ModelPagina;
 use Model\ModelPedido;
 use Model\ModelReserva;
 use Model\ModelTransportadora;
-use Persistencia\PersistenciaCarrinho;
+use Persistencia\PersistenciaSacola;
 use Persistencia\PersistenciaConta;
 use Persistencia\PersistenciaEstoque;
 use Persistencia\PersistenciaHistorico;
@@ -33,12 +33,12 @@ use Utils\Sanitizacao;
 use Utils\Validate;
 
 /**
- * Pedido do cliente logado com e-mail confirmado: lê o carrinho do cookie, recalcula preços e frete no servidor e, numa
+ * Pedido do cliente logado com e-mail confirmado: lê a sacola do cookie, recalcula preços e frete no servidor e, numa
  * transação com as variações travadas, grava a fotografia do pedido (com o meio de pagamento e a conta PIX) e dos itens e
  * reserva o estoque por 2 h e abre a linha do tempo (historico). O cliente só vê os próprios pedidos; o painel (administrador)
  * lista, detalha e muda a situação (ações da máquina de estados, sempre pedido travado → variações, por transição
  * condicional) e expira os vencidos sem tarefa agendada.
- * Estende o ControllerFrete para cotar de novo com a mesma lógica da tela do carrinho.
+ * Estende o ControllerFrete para cotar de novo com a mesma lógica da tela da sacola.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
  */
@@ -46,7 +46,7 @@ class ControllerPedido extends ControllerFrete {
 
     const MENSAGEM_NAO_VERIFICADO = "Confirme seu e-mail para finalizar a compra.";
     const MENSAGEM_FRETE = "Calcule o frete novamente.";
-    const MENSAGEM_CARRINHO_VAZIO = "Seu carrinho está vazio.";
+    const MENSAGEM_SACOLA_VAZIA = "Sua sacola está vazia.";
     const MENSAGEM_ERRO_PEDIDO = "Não foi possível finalizar o pedido. Tente novamente.";
     const MENSAGEM_ACEITE = "Aceite os termos de uso e a política de privacidade para finalizar a compra.";
     const MENSAGEM_RECEBIMENTO = "Esta forma de pagamento não está mais disponível. Escolha outra.";
@@ -269,7 +269,7 @@ class ControllerPedido extends ControllerFrete {
             return;
         }
 
-        // Conferência antes do carrinho e da cotação; a fotografia definitiva é relida dentro da transação.
+        // Conferência antes da sacola e da cotação; a fotografia definitiva é relida dentro da transação.
         $recebimento = $this->aplicarRecebimento($pedido, $validate);
         if ($recebimento === null) {
             $this->responderErroInterno();
@@ -280,14 +280,14 @@ class ControllerPedido extends ControllerFrete {
             return;
         }
 
-        $chaveCarrinho = $this->getChaveCarrinho();
-        $itens = $this->carregarCarrinho($chaveCarrinho);
+        $chaveSacola = $this->getChaveSacola();
+        $itens = $this->carregarSacola($chaveSacola);
         if ($itens === null) {
             $this->responderErroInterno();
             return;
         }
         if (count($itens) === 0) {
-            $validate->addError("carrinho", self::MENSAGEM_CARRINHO_VAZIO);
+            $validate->addError("sacola", self::MENSAGEM_SACOLA_VAZIA);
             $this->responderErroValidacao($validate);
             return;
         }
@@ -313,7 +313,7 @@ class ControllerPedido extends ControllerFrete {
         $gravado = null;
         for ($tentativa = 1; $tentativa <= self::TENTATIVAS && $gravado === null; $tentativa++) {
             $validate = new Validate();
-            $gravado = $this->gravar($pedido, $itens, $chaveCarrinho, $validate);
+            $gravado = $this->gravar($pedido, $itens, $chaveSacola, $validate);
             if ($gravado === null && !Conexao::isDeadlock()) {
                 break;
             }
@@ -468,7 +468,7 @@ class ControllerPedido extends ControllerFrete {
         $variacao = $item->getVariacao();
         $produto = $item->getProduto();
         if ($variacao === null || $produto === null || $variacao->getCor() === null || $variacao->getTamanho() === null) {
-            return "Um item do carrinho não está mais disponível. Remova-o para continuar.";
+            return "Um item da sacola não está mais disponível. Remova-o para continuar.";
         }
         $descricao = $produto->getNome() . " (" . $variacao->getCor()->getNome() . ", " . $variacao->getTamanho()->getNome() . ")";
         $disponivel = $item->getEstoqueDisponivel();
@@ -479,7 +479,7 @@ class ControllerPedido extends ControllerFrete {
         if ($disponivel === 1) {
             $unidades = " unidade disponível";
         }
-        return $descricao . ": só há " . $disponivel . $unidades . " (no carrinho: " . (int) $item->getQuantidade() . ").";
+        return $descricao . ": só há " . $disponivel . $unidades . " (na sacola: " . (int) $item->getQuantidade() . ").";
     }
 
     /**
@@ -521,10 +521,10 @@ class ControllerPedido extends ControllerFrete {
 
     /**
      * Numa transação: trava as variações (FOR UPDATE, id crescente), relê o meio de pagamento, produto, preço e reservado,
-     * confere o disponível de cada item e grava pedido (com a fotografia do pagamento), itens e reservas, tirando os itens do carrinho. Retorna o pedido gravado, ou null
+     * confere o disponível de cada item e grava pedido (com a fotografia do pagamento), itens e reservas, tirando os itens da sacola. Retorna o pedido gravado, ou null
      * (regra violada vai para o Validate; chave repetida marca duplicado; deadlock fica em Conexao::isDeadlock).
      */
-    private function gravar($pedido, $itens, $chaveCarrinho, $validate) {
+    private function gravar($pedido, $itens, $chaveSacola, $validate) {
         $this->duplicado = false;
         $this->notificacao = null;
         if (!Conexao::iniciarTransacao()) {
@@ -537,7 +537,7 @@ class ControllerPedido extends ControllerFrete {
                 $ids[] = (int) $item->getIdVariacao();
             }
             $persistenciaVariacao = new PersistenciaVariacao();
-            $persistenciaCarrinho = new PersistenciaCarrinho();
+            $persistenciaSacola = new PersistenciaSacola();
             // A trava vem antes de qualquer leitura: assim o reservado lido depois já inclui o que outra compra gravou.
             $travadas = $persistenciaVariacao->bloquear($ids);
             // Duplo envio com a mesma chave: o primeiro já gravou enquanto este esperava a trava.
@@ -548,9 +548,9 @@ class ControllerPedido extends ControllerFrete {
             if ($travadas !== null && $this->aplicarRecebimento($pedido, $validate) !== true) {
                 $travadas = null;
             }
-            if ($travadas !== null && $persistenciaCarrinho->carregarRelacionamentos($itens) !== null) {
+            if ($travadas !== null && $persistenciaSacola->carregarRelacionamentos($itens) !== null) {
                 $this->conferirItens($itens, $validate);
-                if ($validate->check() && $this->gravarDados($pedido, $itens, $chaveCarrinho) && Conexao::confirmarTransacao()) {
+                if ($validate->check() && $this->gravarDados($pedido, $itens, $chaveSacola) && Conexao::confirmarTransacao()) {
                     return $pedido;
                 }
             }
@@ -578,9 +578,9 @@ class ControllerPedido extends ControllerFrete {
 
     /**
      * Insere o pedido (com os totais recalculados em centavos), os itens com a fotografia e as reservas, e tira os itens do
-     * carrinho. Retorna false se algo falhou (a transação é desfeita por quem chamou).
+     * sacola. Retorna false se algo falhou (a transação é desfeita por quem chamou).
      */
-    private function gravarDados($pedido, $itens, $chaveCarrinho) {
+    private function gravarDados($pedido, $itens, $chaveSacola) {
         $expiraEm = DateUtils::currentDateTimeMaisMinutos(ModelPedido::MINUTOS_RESERVA);
         $itensPedido = [];
         foreach ($itens as $item) {
@@ -632,8 +632,8 @@ class ControllerPedido extends ControllerFrete {
             return false;
         }
 
-        $persistenciaCarrinho = new PersistenciaCarrinho();
-        return $persistenciaCarrinho->removerItens($chaveCarrinho, $idsVariacao);
+        $persistenciaSacola = new PersistenciaSacola();
+        return $persistenciaSacola->removerItens($chaveSacola, $idsVariacao);
     }
 
     /**
@@ -1169,7 +1169,7 @@ class ControllerPedido extends ControllerFrete {
     }
 
     /**
-     * Fotografia do item do carrinho: produto, SKU, cor, tamanho, capa e preços (cobrado e normal) lidos agora do cadastro.
+     * Fotografia do item da sacola: produto, SKU, cor, tamanho, capa e preços (cobrado e normal) lidos agora do cadastro.
      */
     private function montarItem($item) {
         $variacao = $item->getVariacao();

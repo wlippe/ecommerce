@@ -33,7 +33,7 @@
   <script src="/public/core/core.module.js"></script>
   <script src="/public/core/csrf.service.js"></script>
   <script src="/public/core/api.service.js"></script>
-  <script src="/public/services/carrinho.service.js"></script>
+  <script src="/public/services/sacola.service.js"></script>
   <script src="/public/services/cliente.service.js"></script>
   <script src="/public/services/pagina.service.js"></script>
   <script src="/public/services/pedido.service.js"></script>

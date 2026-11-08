@@ -2,7 +2,7 @@
   'use strict';
 
   // <app-produto-modal produto tamanhos filtros exibir adicionando on-fechar="fn()" on-aviso="fn(texto, tipo)"
-  // on-adicionar="fn(idVariacao, quantidade)">: detalhe do produto; adicionando deixa o botão do carrinho em "Adicionando…".
+  // on-adicionar="fn(idVariacao, quantidade)">: detalhe do produto; adicionando deixa o botão da sacola em "Adicionando…".
   // exibir: o que o modal mostra e as frases fixas (LojaService.modal); sem ele, o padrão.
   angular
     .module('luci.produto-modal', ['luci.core'])
@@ -130,7 +130,7 @@
     }
 
     // Só envia a variação escolhida na tela; se a personalização esconde cor ou tamanho, não há o que escolher e nada é enviado.
-    adicionarAoCarrinho() {
+    adicionarASacola() {
       if (this.adicionando) {
         return;
       }
@@ -140,7 +140,7 @@
       }
       const idVariacao = this.idVariacaoSelecionada();
       if (!idVariacao) {
-        this.onAviso({ tipo: 'erro', texto: 'Escolha a cor e o tamanho para adicionar ao carrinho.' });
+        this.onAviso({ tipo: 'erro', texto: 'Escolha a cor e o tamanho para adicionar à sacola.' });
         return;
       }
       this.onAdicionar({ idVariacao: idVariacao, quantidade: 1 });

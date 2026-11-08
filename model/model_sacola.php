@@ -8,12 +8,12 @@ use Utils\Criptografia;
 use Utils\Dinheiro;
 
 /**
- * Item do carrinho do visitante. chave é o hash SHA-256 do token guardado no cookie do navegador (o token não vai ao banco).
- * variacao é relacionamento (com produto, cor e tamanho) carregado por PersistenciaCarrinho::carregarRelacionamentos.
+ * Item da sacola do visitante. chave é o hash SHA-256 do token guardado no cookie do navegador (o token não vai ao banco).
+ * variacao é relacionamento (com produto, cor e tamanho) carregado por PersistenciaSacola::carregarRelacionamentos.
  * @author Walter Felipe Bachmann
  * @since 07/11/2026
  */
-class ModelCarrinho implements JsonSerializable {
+class ModelSacola implements JsonSerializable {
 
     const MINUTOS_COOKIE = 43200;
     const BYTES_TOKEN = 32;
@@ -93,7 +93,7 @@ class ModelCarrinho implements JsonSerializable {
     }
 
     /**
-     * Token do cookie no formato esperado (só hexadecimal, tamanho exato); o resto vira carrinho vazio.
+     * Token do cookie no formato esperado (só hexadecimal, tamanho exato); o resto vira sacola vazia.
      */
     public static function isTokenValido($token) {
         $tamanho = self::BYTES_TOKEN * 2;
@@ -179,7 +179,7 @@ class ModelCarrinho implements JsonSerializable {
     }
 
     /**
-     * Formato da API (tela do carrinho): {idVariacao, idProduto, nome, capa, cor: {id, nome, hex}, tamanho, quantidade, preco,
+     * Formato da API (tela da sacola): {idVariacao, idProduto, nome, capa, cor: {id, nome, hex}, tamanho, quantidade, preco,
      * subtotal, precoNormal, subtotalNormal, economia, estoque, disponivel}. Valores em reais, calculados aqui em centavos
      * (preco é o cobrado; precoNormal, o sem promoção; economia, a diferença da linha); estoque é o máximo que pode ser comprado.
      */

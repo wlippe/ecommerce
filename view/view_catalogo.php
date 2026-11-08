@@ -41,7 +41,7 @@
   <script src="/public/core/csrf.service.js"></script>
   <script src="/public/core/api.service.js"></script>
   <script src="/public/services/catalogo.service.js"></script>
-  <script src="/public/services/carrinho.service.js"></script>
+  <script src="/public/services/sacola.service.js"></script>
   <script src="/public/services/cliente.service.js"></script>
   <script src="/public/services/banner.service.js"></script>
   <script src="/public/services/loja.service.js"></script>

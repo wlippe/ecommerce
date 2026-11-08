@@ -13,20 +13,20 @@
   class PedidosController {
 
     static get $inject() {
-      return ['$window', 'ApiService', 'CarrinhoService', 'PedidoService', 'LOJA'];
+      return ['$window', 'ApiService', 'SacolaService', 'PedidoService', 'LOJA'];
     }
 
-    constructor($window, ApiService, CarrinhoService, PedidoService, LOJA) {
+    constructor($window, ApiService, SacolaService, PedidoService, LOJA) {
       this.$window = $window;
       this.api = ApiService;
-      this.carrinhoService = CarrinhoService;
+      this.sacolaService = SacolaService;
       this.pedidoService = PedidoService;
       this.loja = LOJA;
       this.carregando = true;
       this.pagina = 'lista';
       this.pedidos = [];
       this.pedido = null;
-      this.quantidadeCarrinho = 0;
+      this.quantidadeSacola = 0;
       this.notificacao = null;
     }
 
@@ -35,8 +35,8 @@
       const parametros = new URLSearchParams(local.search);
       this.pagina = local.pathname === '/conta/pedido' ? 'detalhe' : 'lista';
 
-      this.carrinhoService.listar().then((itens) => {
-        this.quantidadeCarrinho = this.carrinhoService.contar(itens);
+      this.sacolaService.listar().then((itens) => {
+        this.quantidadeSacola = this.sacolaService.contar(itens);
       }).catch(angular.noop);
 
       if (this.pagina === 'lista') {

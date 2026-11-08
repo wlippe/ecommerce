@@ -1,14 +1,14 @@
-app-carrinho {
+app-sacola {
   display: block;
 }
 
-.carrinho-pagina {
+.sacola-pagina {
   padding-top: 2rem;
   padding-bottom: 3rem;
   min-height: 60vh;
 }
 
-.carrinho-topo {
+.sacola-topo {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -17,31 +17,31 @@ app-carrinho {
   margin-bottom: 1.5rem;
 }
 
-.carrinho-titulo {
+.sacola-titulo {
   font-size: 1.6rem;
   font-weight: 800;
   letter-spacing: -.03em;
   margin: 0;
 }
 
-.carrinho-pagina .btn {
+.sacola-pagina .btn {
   border-radius: 14px;
   font-weight: 700;
 }
 
 /* Cancelar da confirmação no mesmo tamanho do Excluir (no painel quem ajusta é o painel.css). */
-app-carrinho app-modal-confirm .btn-outline-soft {
+app-sacola app-modal-confirm .btn-outline-soft {
   border-radius: 12px;
   padding: .5625rem .875rem;
   font-size: .7813rem;
   font-weight: 600;
 }
 
-.carrinho-carregando {
+.sacola-carregando {
   color: var(--muted);
 }
 
-.carrinho-vazio {
+.sacola-vazio {
   text-align: center;
   padding: 3rem 1rem;
   background: var(--surface);
@@ -50,19 +50,19 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   color: var(--muted);
 }
 
-.carrinho-vazio .bi-bag {
+.sacola-vazio .bi-bag {
   display: block;
   font-size: 2.4rem;
   margin-bottom: .5rem;
 }
 
-.carrinho-lista {
+.sacola-lista {
   display: flex;
   flex-direction: column;
   gap: .75rem;
 }
 
-.carrinho-item {
+.sacola-item {
   display: grid;
   grid-template-columns: 5.5rem 1fr auto;
   gap: 1rem;
@@ -73,23 +73,23 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   border-radius: var(--radius);
 }
 
-.carrinho-capa {
+.sacola-capa {
   width: 5.5rem;
   height: 6.5rem;
   object-fit: cover;
   border-radius: 14px;
 }
 
-.carrinho-info {
+.sacola-info {
   min-width: 0;
 }
 
-.carrinho-nome {
+.sacola-nome {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.carrinho-variacao {
+.sacola-variacao {
   display: flex;
   align-items: center;
   gap: .4rem;
@@ -98,56 +98,56 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   margin-top: .2rem;
 }
 
-.carrinho-variacao .dot {
+.sacola-variacao .dot {
   width: .9rem;
   height: .9rem;
 }
 
-.carrinho-preco {
+.sacola-preco {
   font-size: .9rem;
   margin-top: .35rem;
 }
 
-.carrinho-preco span {
+.sacola-preco span {
   color: var(--muted);
   font-size: .8rem;
 }
 
-.carrinho-preco .carrinho-preco-antigo {
+.sacola-preco .sacola-preco-antigo {
   color: var(--muted);
   font-size: .8rem;
   margin-right: .25rem;
 }
 
-.carrinho-economia,
-.carrinho-desconto {
+.sacola-economia,
+.sacola-desconto {
   color: var(--mint-d);
   font-weight: 700;
 }
 
-.carrinho-economia {
+.sacola-economia {
   font-size: .8rem;
   margin-top: .15rem;
 }
 
-.carrinho-aviso {
+.sacola-aviso {
   color: var(--rose-d);
   font-size: .8rem;
   font-weight: 600;
   margin-top: .35rem;
 }
 
-.carrinho-item-indisponivel .carrinho-capa {
+.sacola-item-indisponivel .sacola-capa {
   opacity: .5;
 }
 
-.carrinho-acoes {
+.sacola-acoes {
   display: flex;
   align-items: center;
   gap: .75rem;
 }
 
-.carrinho-quantidade {
+.sacola-quantidade {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line);
@@ -155,7 +155,7 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   background: var(--surface);
 }
 
-.carrinho-quantidade button {
+.sacola-quantidade button {
   width: 2.2rem;
   height: 2.2rem;
   border: 0;
@@ -164,29 +164,29 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   color: var(--ink);
 }
 
-.carrinho-quantidade button:hover:not(:disabled) {
+.sacola-quantidade button:hover:not(:disabled) {
   background: var(--orange);
   color: var(--orange-ink);
 }
 
-.carrinho-quantidade button:disabled {
+.sacola-quantidade button:disabled {
   color: var(--muted);
   opacity: .5;
 }
 
-.carrinho-numero {
+.sacola-numero {
   min-width: 1.8rem;
   text-align: center;
   font-weight: 700;
 }
 
-.carrinho-subtotal {
+.sacola-subtotal {
   min-width: 6rem;
   text-align: right;
   font-weight: 800;
 }
 
-.carrinho-pagina .carrinho-excluir {
+.sacola-pagina .sacola-excluir {
   width: 2.4rem;
   height: 2.4rem;
   padding: 0;
@@ -196,12 +196,12 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   border-radius: 12px;
 }
 
-.carrinho-pagina .carrinho-excluir:hover {
+.sacola-pagina .sacola-excluir:hover {
   background: var(--rose);
   color: var(--rose-d);
 }
 
-.carrinho-resumo {
+.sacola-resumo {
   position: sticky;
   top: 6rem;
   padding: 1.25rem;
@@ -210,7 +210,7 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   border-radius: var(--radius);
 }
 
-.carrinho-linha {
+.sacola-linha {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -218,51 +218,51 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   margin-bottom: .5rem;
 }
 
-.carrinho-entrega {
+.sacola-entrega {
   padding: .75rem 0;
   margin-bottom: .75rem;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
-.carrinho-entrega .form-label {
+.sacola-entrega .form-label {
   font-weight: 700;
   font-size: .9rem;
 }
 
-.carrinho-pendente {
+.sacola-pendente {
   color: var(--muted);
 }
 
-.carrinho-cep {
+.sacola-cep {
   display: flex;
   gap: .5rem;
 }
 
-.carrinho-cep .form-control {
+.sacola-cep .form-control {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.carrinho-pagina .carrinho-cep .btn {
+.sacola-pagina .sacola-cep .btn {
   flex: 0 0 auto;
   white-space: nowrap;
 }
 
-.carrinho-cep-ajuda {
+.sacola-cep-ajuda {
   display: inline-block;
   margin-top: .4rem;
   font-size: .8rem;
 }
 
-.carrinho-opcoes {
+.sacola-opcoes {
   display: flex;
   flex-direction: column;
   gap: .5rem;
   margin-top: .75rem;
 }
 
-.carrinho-opcao {
+.sacola-opcao {
   display: flex;
   align-items: flex-start;
   gap: .6rem;
@@ -272,42 +272,42 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   cursor: pointer;
 }
 
-.carrinho-opcao.selecionada {
+.sacola-opcao.selecionada {
   border-color: var(--orange-d);
   background: var(--orange-soft);
 }
 
-.carrinho-opcao .form-check-input {
+.sacola-opcao .form-check-input {
   flex: 0 0 auto;
   margin-top: .2rem;
 }
 
-.carrinho-opcao-info {
+.sacola-opcao-info {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.carrinho-opcao-nome {
+.sacola-opcao-nome {
   font-weight: 700;
   font-size: .9rem;
   overflow-wrap: anywhere;
 }
 
-.carrinho-opcao-prazo {
+.sacola-opcao-prazo {
   color: var(--muted);
   font-size: .8rem;
 }
 
-.carrinho-opcao-valor {
+.sacola-opcao-valor {
   flex: 0 0 auto;
   font-weight: 800;
   font-size: .9rem;
 }
 
 /* Endereço e horário da retirada mantêm as quebras de linha digitadas no painel. */
-.carrinho-retirada {
+.sacola-retirada {
   white-space: pre-line;
   overflow-wrap: anywhere;
   color: var(--ink);
@@ -315,7 +315,7 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   margin-top: .2rem;
 }
 
-.carrinho-total {
+.sacola-total {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -323,39 +323,39 @@ app-carrinho app-modal-confirm .btn-outline-soft {
   margin-bottom: .5rem;
 }
 
-.carrinho-total strong {
+.sacola-total strong {
   font-size: 1.4rem;
   font-weight: 800;
 }
 
-.carrinho-nota {
+.sacola-nota {
   color: var(--muted);
   font-size: .8rem;
   margin-bottom: .75rem;
 }
 
-.carrinho-finalizar {
+.sacola-finalizar {
   padding: .9rem;
 }
 
 /* No celular as ações descem para baixo da imagem e do nome. */
 @media (max-width: 575.98px) {
-  .carrinho-item {
+  .sacola-item {
     grid-template-columns: 4.5rem 1fr;
     gap: .75rem;
   }
 
-  .carrinho-capa {
+  .sacola-capa {
     width: 4.5rem;
     height: 5.5rem;
   }
 
-  .carrinho-acoes {
+  .sacola-acoes {
     grid-column: 1 / -1;
     justify-content: space-between;
   }
 
-  .carrinho-subtotal {
+  .sacola-subtotal {
     min-width: 0;
     margin-left: auto;
   }

@@ -6,7 +6,7 @@ use Model\ModelCotacao;
 
 /**
  * Cotação de frete na API do Melhor Envio (POST /api/v2/me/shipment/calculate), sem SDK, com o token de acesso do
- * config.php (MELHOR_ENVIO_TOKEN; MELHOR_ENVIO_SANDBOX escolhe o ambiente). Cada item do carrinho vai como um produto
+ * config.php (MELHOR_ENVIO_TOKEN; MELHOR_ENVIO_SANDBOX escolhe o ambiente). Cada item da sacola vai como um produto
  * (medidas, peso, valor segurado e quantidade) e o próprio Melhor Envio monta os pacotes.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
@@ -27,7 +27,7 @@ class MelhorEnvio {
     }
 
     /**
-     * Cota os itens (ModelCarrinho com variação e produto carregados) do CEP de origem da transportadora até o destino.
+     * Cota os itens (ModelSacola com variação e produto carregados) do CEP de origem da transportadora até o destino.
      * Devolve os serviços sem erro e aceitos pela transportadora (ModelCotacao, prazo já com o prazo extra), [] se nenhum
      * atende, ou null se a API falhou (o motivo vai para o Log, nunca o token).
      */

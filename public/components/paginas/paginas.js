@@ -16,13 +16,13 @@
   class PaginasController {
 
     static get $inject() {
-      return ['$window', 'ApiService', 'CarrinhoService', 'PaginaService', 'PedidoService', 'LOJA'];
+      return ['$window', 'ApiService', 'SacolaService', 'PaginaService', 'PedidoService', 'LOJA'];
     }
 
-    constructor($window, ApiService, CarrinhoService, PaginaService, PedidoService, LOJA) {
+    constructor($window, ApiService, SacolaService, PaginaService, PedidoService, LOJA) {
       this.$window = $window;
       this.api = ApiService;
-      this.carrinhoService = CarrinhoService;
+      this.sacolaService = SacolaService;
       this.paginaService = PaginaService;
       this.pedidoService = PedidoService;
       this.loja = LOJA;
@@ -34,7 +34,7 @@
       this.carregando = true;
       this.falhou = false;
       this.notificacao = null;
-      this.quantidadeCarrinho = 0;
+      this.quantidadeSacola = 0;
       this.whatsapp = '';
     }
 
@@ -47,8 +47,8 @@
         this.whatsapp = 'https://wa.me/' + this.loja.whatsapp;
       }
 
-      this.carrinhoService.listar().then((itens) => {
-        this.quantidadeCarrinho = this.carrinhoService.contar(itens);
+      this.sacolaService.listar().then((itens) => {
+        this.quantidadeSacola = this.sacolaService.contar(itens);
       }).catch(angular.noop);
 
       this.paginaService.obter(this.slug)

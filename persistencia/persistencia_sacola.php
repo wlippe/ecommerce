@@ -2,22 +2,22 @@
 
 namespace Persistencia;
 
-use Model\ModelCarrinho;
+use Model\ModelSacola;
 use Utils\Query;
 
 /**
- * Persistência dos itens do carrinho do visitante (uma linha por variação, identificadas pela chave do cookie).
+ * Persistência dos itens da sacola do visitante (uma linha por variação, identificadas pela chave do cookie).
  * @author Walter Felipe Bachmann
  * @since 07/11/2026
  */
-class PersistenciaCarrinho extends PersistenciaPadrao {
+class PersistenciaSacola extends PersistenciaPadrao {
 
     public function getModelClass() {
-        return ModelCarrinho::class;
+        return ModelSacola::class;
     }
 
     public function getTable() {
-        return "carrinho";
+        return "sacola";
     }
 
     public function setRelacionamento() {
@@ -30,26 +30,26 @@ class PersistenciaCarrinho extends PersistenciaPadrao {
     }
 
     /**
-     * Itens do carrinho, na ordem em que foram incluídos ([] se vazio), ou null se deu erro.
+     * Itens da sacola, na ordem em que foram incluídos ([] se vazio), ou null se deu erro.
      */
     public function getByChave($chave) {
-        return $this->getModelsBySql("SELECT * FROM carrinho WHERE chave = :chave ORDER BY id", [":chave" => (string) $chave]);
+        return $this->getModelsBySql("SELECT * FROM sacola WHERE chave = :chave ORDER BY id", [":chave" => (string) $chave]);
     }
 
     /**
-     * O item da variação no carrinho, ou null (confira isErro).
+     * O item da variação na sacola, ou null (confira isErro).
      */
     public function getByChaveVariacao($chave, $idVariacao) {
-        $sql = "SELECT * FROM carrinho WHERE chave = :chave AND id_variacao = :id_variacao";
+        $sql = "SELECT * FROM sacola WHERE chave = :chave AND id_variacao = :id_variacao";
         return $this->getModelBySql($sql, [":chave" => (string) $chave, ":id_variacao" => (int) $idVariacao]);
     }
 
     /**
-     * Quantos itens (variações diferentes) o carrinho tem, ou null se deu erro.
+     * Quantos itens (variações diferentes) a sacola tem, ou null se deu erro.
      */
     public function contarPorChave($chave) {
         $query = new Query();
-        $linha = $query->fetch("SELECT COUNT(*) AS total FROM carrinho WHERE chave = :chave", [":chave" => (string) $chave]);
+        $linha = $query->fetch("SELECT COUNT(*) AS total FROM sacola WHERE chave = :chave", [":chave" => (string) $chave]);
         if ($linha === null) {
             return null;
         }
@@ -61,7 +61,7 @@ class PersistenciaCarrinho extends PersistenciaPadrao {
      * furam o estoque). Retorna true se somou, false se passaria do máximo, ou null se deu erro.
      */
     public function somarQuantidade($item, $quantidade, $maximo) {
-        $sql = "UPDATE carrinho SET quantidade = quantidade + :quantidade WHERE id = :id AND quantidade + :quantidade_limite <= :maximo";
+        $sql = "UPDATE sacola SET quantidade = quantidade + :quantidade WHERE id = :id AND quantidade + :quantidade_limite <= :maximo";
         $query = new Query();
         $linhas = $query->executeUpdate($sql, [
             ":quantidade" => (int) $quantidade,
@@ -76,25 +76,25 @@ class PersistenciaCarrinho extends PersistenciaPadrao {
     }
 
     /**
-     * Retira a variação do carrinho; sem o item, não faz nada. Retorna false só se deu erro.
+     * Retira a variação da sacola; sem o item, não faz nada. Retorna false só se deu erro.
      */
     public function removerItem($chave, $idVariacao) {
         $query = new Query();
-        return $query->executeSql("DELETE FROM carrinho WHERE chave = :chave AND id_variacao = :id_variacao", [
+        return $query->executeSql("DELETE FROM sacola WHERE chave = :chave AND id_variacao = :id_variacao", [
             ":chave" => (string) $chave,
             ":id_variacao" => (int) $idVariacao
         ]);
     }
 
     /**
-     * Retira do carrinho as variações informadas (as que viraram pedido); o resto do carrinho fica. false só se deu erro.
+     * Retira da sacola as variações informadas (as que viraram pedido); o resto da sacola fica. false só se deu erro.
      */
     public function removerItens($chave, $idsVariacao) {
         if (empty($idsVariacao)) {
             return true;
         }
         $parametros = $this->getParametrosIds($idsVariacao);
-        $sql = "DELETE FROM carrinho WHERE chave = :chave AND id_variacao IN (" . implode(", ", array_keys($parametros)) . ")";
+        $sql = "DELETE FROM sacola WHERE chave = :chave AND id_variacao IN (" . implode(", ", array_keys($parametros)) . ")";
         $parametros[":chave"] = (string) $chave;
         $query = new Query();
         return $query->executeSql($sql, $parametros);

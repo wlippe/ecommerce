@@ -11,7 +11,7 @@ $rotas = new Controller\ControllerRoute();
 
 // Telas
 $rotas->view("/", "view/view_catalogo.php");
-$rotas->view("/carrinho", "view/view_carrinho.php");
+$rotas->view("/sacola", "view/view_sacola.php");
 $rotas->view("/checkout", "view/view_checkout.php")->cliente();
 $rotas->view("/termos", "view/view_paginas.php");
 $rotas->view("/privacidade", "view/view_paginas.php");
@@ -52,13 +52,13 @@ $rotas->post("/api/clientes/reenviar-verificacao", "Controller\ControllerCliente
 // Vitrine pública
 $rotas->get("/api/catalogo/produtos", "Controller\ControllerHome", "produtos");
 
-// Carrinho do visitante (cookie LUCICARRINHO, sem login); o cookie só nasce na primeira inclusão
-$rotas->get("/api/carrinho", "Controller\ControllerCarrinho", "listar");
-$rotas->post("/api/carrinho/adicionar", "Controller\ControllerCarrinho", "adicionar");
-$rotas->post("/api/carrinho/alterar", "Controller\ControllerCarrinho", "alterar");
-$rotas->post("/api/carrinho/remover", "Controller\ControllerCarrinho", "remover");
+// Sacola do visitante (cookie LUCISACOLA, sem login); o cookie só nasce na primeira inclusão
+$rotas->get("/api/sacola", "Controller\ControllerSacola", "listar");
+$rotas->post("/api/sacola/adicionar", "Controller\ControllerSacola", "adicionar");
+$rotas->post("/api/sacola/alterar", "Controller\ControllerSacola", "alterar");
+$rotas->post("/api/sacola/remover", "Controller\ControllerSacola", "remover");
 
-// Frete: cotação pública do carrinho (itens lidos do cookie no servidor); transportadoras só no painel
+// Frete: cotação pública da sacola (itens lidos do cookie no servidor); transportadoras só no painel
 $rotas->post("/api/frete/cotar", "Controller\ControllerFrete", "cotar");
 $rotas->get("/api/cep", "Controller\ControllerFrete", "cep");
 $rotas->get("/api/transportadoras", "Controller\ControllerTransportadora", "listar")->admin();

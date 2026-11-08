@@ -1,31 +1,31 @@
 (() => {
   'use strict';
 
-  // <app-carrinho>: tela /carrinho. Guarda os itens (sempre os devolvidos pelo servidor), a cotação do frete por CEP e a opção
+  // <app-sacola>: tela /sacola. Guarda os itens (sempre os devolvidos pelo servidor), a cotação do frete por CEP e a opção
   // escolhida (só na tela; o pedido cota de novo no servidor), o toast e a confirmação de exclusão.
-  const CHAVE_CEP = 'luci.carrinho.cep';
+  const CHAVE_CEP = 'luci.sacola.cep';
   const MENSAGEM_SEM_OPCAO = 'Nenhuma opção de entrega para este CEP.';
-  // Avisos que o checkout manda pela query string ao devolver o cliente ao carrinho.
+  // Avisos que o checkout manda pela query string ao devolver o cliente à sacola.
   const AVISOS = {
-    indisponivel: 'Algum item do carrinho mudou de preço ou de estoque. Confira antes de finalizar.'
+    indisponivel: 'Algum item da sacola mudou de preço ou de estoque. Confira antes de finalizar.'
   };
   angular
-    .module('luci.carrinho', ['luci.core', 'luci.toast', 'luci.modal-confirm'])
-    .component('appCarrinho', {
-      templateUrl: '/public/components/carrinho/carrinho.html',
-      controller: 'CarrinhoController'
+    .module('luci.sacola', ['luci.core', 'luci.toast', 'luci.modal-confirm'])
+    .component('appSacola', {
+      templateUrl: '/public/components/sacola/sacola.html',
+      controller: 'SacolaController'
     });
 
-  class CarrinhoController {
+  class SacolaController {
 
     static get $inject() {
-      return ['$window', 'ApiService', 'CarrinhoService', 'FreteService'];
+      return ['$window', 'ApiService', 'SacolaService', 'FreteService'];
     }
 
-    constructor($window, ApiService, CarrinhoService, FreteService) {
+    constructor($window, ApiService, SacolaService, FreteService) {
       this.$window = $window;
       this.api = ApiService;
-      this.carrinhoService = CarrinhoService;
+      this.sacolaService = SacolaService;
       this.freteService = FreteService;
 
       this.itens = [];
@@ -43,7 +43,7 @@
       this.frete = null;
       this.recalcular = false;
       this.temIndisponivel = false;
-      // O pedido leva o carrinho inteiro: só finaliza com itens e todos disponíveis.
+      // O pedido leva a sacola inteiro: só finaliza com itens e todos disponíveis.
       this.podeFinalizar = false;
       this.carregando = true;
       this.salvando = false;
@@ -58,7 +58,7 @@
       if (AVISOS[aviso]) {
         this.avisar(AVISOS[aviso], 'erro');
       }
-      this.carrinhoService.listar()
+      this.sacolaService.listar()
         .then((itens) => this.definirItens(itens))
         .catch((resposta) => this.avisar(this.api.mensagemErro(resposta), 'erro'))
         .finally(() => {
@@ -84,7 +84,7 @@
       }
     }
 
-    // O servidor lê os itens do carrinho pelo cookie; a tela só manda o CEP.
+    // O servidor lê os itens da sacola pelo cookie; a tela só manda o CEP.
     calcular() {
       if (this.cotando) {
         return;
@@ -120,7 +120,7 @@
       this.calcularTotal();
     }
 
-    // Mudou o carrinho: a cotação antiga não vale mais (peso e valor mudaram).
+    // Mudou a sacola: a cotação antiga não vale mais (peso e valor mudaram).
     limparCotacao() {
       if (this.opcoes.length) {
         this.recalcular = true;
@@ -142,10 +142,10 @@
 
     definirItens(itens) {
       this.itens = itens;
-      this.quantidade = this.carrinhoService.contar(itens);
-      this.subtotal = this.carrinhoService.somar(itens, 'subtotal');
-      this.subtotalNormal = this.carrinhoService.somar(itens, 'subtotalNormal');
-      this.descontos = this.carrinhoService.somar(itens, 'economia');
+      this.quantidade = this.sacolaService.contar(itens);
+      this.subtotal = this.sacolaService.somar(itens, 'subtotal');
+      this.subtotalNormal = this.sacolaService.somar(itens, 'subtotalNormal');
+      this.descontos = this.sacolaService.somar(itens, 'economia');
       this.temIndisponivel = itens.some((item) => !item.disponivel);
       this.podeFinalizar = itens.length > 0 && !this.temIndisponivel;
       this.calcularTotal();
@@ -190,7 +190,7 @@
         return;
       }
       this.salvando = true;
-      this.carrinhoService.alterar(item, quantidade)
+      this.sacolaService.alterar(item, quantidade)
         .then((itens) => this.atualizarItens(itens))
         .catch((resposta) => this.avisar(this.api.mensagemErro(resposta), 'erro'))
         .finally(() => {
@@ -201,11 +201,11 @@
     excluir(item) {
       this.confirmacao = {
         titulo: 'Excluir item',
-        mensagem: 'Excluir "' + item.nome + '" do carrinho?',
+        mensagem: 'Excluir "' + item.nome + '" da sacola?',
         detalhe: 'Cor ' + item.cor.nome + ', tamanho ' + item.tamanho + ', ' + item.quantidade + ' un.',
-        executar: () => this.carrinhoService.remover(item).then((itens) => {
+        executar: () => this.sacolaService.remover(item).then((itens) => {
           this.atualizarItens(itens);
-          this.avisar('Item excluído do carrinho.', 'sucesso');
+          this.avisar('Item excluído da sacola.', 'sucesso');
         })
       };
       this.confirmarAberto = true;
@@ -234,6 +234,6 @@
   }
 
   angular
-    .module('luci.carrinho')
-    .controller('CarrinhoController', CarrinhoController);
+    .module('luci.sacola')
+    .controller('SacolaController', SacolaController);
 })();

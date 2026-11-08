@@ -11,7 +11,7 @@
   const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
     'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 
-  // Frete: cotação do carrinho por CEP (o servidor lê os itens do cookie), busca do endereço pelo CEP e o cadastro de
+  // Frete: cotação da sacola por CEP (o servidor lê os itens do cookie), busca do endereço pelo CEP e o cadastro de
   // transportadoras do painel.
   // Os valores da cotação são só para exibição; o pedido cota de novo no servidor.
   class FreteService {

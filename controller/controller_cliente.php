@@ -70,7 +70,7 @@ class ControllerCliente extends ControllerLogin {
     }
 
     /**
-     * POST: encerra a sessão e o "Manter conectado" deste navegador; o carrinho (cookie próprio) continua.
+     * POST: encerra a sessão e o "Manter conectado" deste navegador; a sacola (cookie próprio) continua.
      */
     public function sair() {
         self::esquecerConectado();
@@ -252,7 +252,7 @@ class ControllerCliente extends ControllerLogin {
     }
 
     /**
-     * Campo voltar do formulário: só caminho interno da loja ("/carrinho"); externo, painel, API ou tela de acesso vira null.
+     * Campo voltar do formulário: só caminho interno da loja ("/sacola"); externo, painel, API ou tela de acesso vira null.
      */
     private function getVoltar() {
         $voltar = $this->getTexto("voltar");

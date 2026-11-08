@@ -1,12 +1,12 @@
 <?php $persistenciaLoja = new \Persistencia\PersistenciaLoja(); $loja = $persistenciaLoja->getAtualOuPadrao(); ?>
 <!doctype html>
-<html lang="pt-BR" ng-app="luci.app.carrinho" ng-csp="no-unsafe-eval">
+<html lang="pt-BR" ng-app="luci.app.sacola" ng-csp="no-unsafe-eval">
 <head ng-non-bindable>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="loja" data-nome="<?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?>" data-sigla="<?php echo htmlspecialchars($loja->getSigla(), ENT_QUOTES, "UTF-8"); ?>" data-logo="<?php echo htmlspecialchars((string) $loja->getUrlLogo(), ENT_QUOTES, "UTF-8"); ?>" data-texto-rodape="<?php echo htmlspecialchars((string) $loja->getTextoRodape(), ENT_QUOTES, "UTF-8"); ?>" data-filtros="<?php echo htmlspecialchars($loja->getFiltrosVisiveis(), ENT_QUOTES, "UTF-8"); ?>" data-whatsapp="<?php echo htmlspecialchars((string) $loja->getWhatsapp(), ENT_QUOTES, "UTF-8"); ?>" data-instagram="<?php echo htmlspecialchars((string) $loja->getInstagram(), ENT_QUOTES, "UTF-8"); ?>" data-razao-social="<?php echo htmlspecialchars((string) $loja->getRazaoSocial(), ENT_QUOTES, "UTF-8"); ?>" data-documento="<?php echo htmlspecialchars((string) $loja->getDocumentoFormatado(), ENT_QUOTES, "UTF-8"); ?>" data-endereco="<?php echo htmlspecialchars((string) $loja->getEnderecoLegal(), ENT_QUOTES, "UTF-8"); ?>" data-email-contato="<?php echo htmlspecialchars((string) $loja->getEmailContato(), ENT_QUOTES, "UTF-8"); ?>" data-telefone-contato="<?php echo htmlspecialchars((string) $loja->getTelefoneContatoFormatado(), ENT_QUOTES, "UTF-8"); ?>" data-card="<?php echo htmlspecialchars($loja->getCardVisivel(), ENT_QUOTES, "UTF-8"); ?>" data-card-texto-oferta="<?php echo htmlspecialchars((string) $loja->getCardTextoOferta(), ENT_QUOTES, "UTF-8"); ?>" data-card-posicao-oferta="<?php echo htmlspecialchars($loja->getPosicaoOfertaSegura(), ENT_QUOTES, "UTF-8"); ?>" data-mensagem-flutuante="<?php echo htmlspecialchars($loja->getMensagemFlutuante(), ENT_QUOTES, "UTF-8"); ?>">
-  <meta name="description" content="Carrinho de compras: itens escolhidos, quantidades e total.">
-  <title>Carrinho · <?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?></title>
+  <meta name="description" content="Sacola de compras: itens escolhidos, quantidades e total.">
+  <title>Sacola · <?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?></title>
   <link rel="icon" href="<?php echo htmlspecialchars($loja->getUrlFavicon(), ENT_QUOTES, "UTF-8"); ?>">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,11 +23,11 @@
   <link rel="stylesheet" href="/public/components/toast/toast.css">
   <link rel="stylesheet" href="/public/components/modal/modal.css">
   <link rel="stylesheet" href="/public/components/modal-confirm/modal-confirm.css">
-  <link rel="stylesheet" href="/public/components/carrinho/carrinho.css">
+  <link rel="stylesheet" href="/public/components/sacola/sacola.css">
 </head>
 <body>
 
-  <app-carrinho></app-carrinho>
+  <app-sacola></app-sacola>
 
   <script src="/public/lib/angular.min.js"></script>
   <script src="/public/lib/bootstrap.bundle.min.js"></script>
@@ -35,7 +35,7 @@
   <script src="/public/core/core.module.js"></script>
   <script src="/public/core/csrf.service.js"></script>
   <script src="/public/core/api.service.js"></script>
-  <script src="/public/services/carrinho.service.js"></script>
+  <script src="/public/services/sacola.service.js"></script>
   <script src="/public/services/cliente.service.js"></script>
   <script src="/public/services/frete.service.js"></script>
 
@@ -45,8 +45,8 @@
   <script src="/public/components/toast/toast.js"></script>
   <script src="/public/components/modal/modal.js"></script>
   <script src="/public/components/modal-confirm/modal-confirm.js"></script>
-  <script src="/public/components/carrinho/carrinho.js"></script>
+  <script src="/public/components/sacola/sacola.js"></script>
 
-  <script src="/public/app/carrinho.app.js"></script>
+  <script src="/public/app/sacola.app.js"></script>
 </body>
 </html>

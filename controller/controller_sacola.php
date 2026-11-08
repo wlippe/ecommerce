@@ -2,28 +2,28 @@
 
 namespace Controller;
 
-use Model\ModelCarrinho;
+use Model\ModelSacola;
 use Model\ModelVariacao;
-use Persistencia\PersistenciaCarrinho;
+use Persistencia\PersistenciaSacola;
 use Persistencia\PersistenciaProduto;
 use Persistencia\PersistenciaVariacao;
 use Utils\Cookie;
 use Utils\Validate;
 
 /**
- * API pública do carrinho do visitante, identificado pelo cookie LUCICARRINHO (token aleatório; o banco guarda o hash).
+ * API pública da sacola do visitante, identificado pelo cookie LUCISACOLA (token aleatório; o banco guarda o hash).
  * O cookie só é criado na primeira inclusão; preço e estoque vêm sempre do banco, nunca da tela.
  * @author Walter Felipe Bachmann
  * @since 07/11/2026
  */
-class ControllerCarrinho extends ControllerPadrao {
+class ControllerSacola extends ControllerPadrao {
 
-    const COOKIE_CARRINHO = "LUCICARRINHO";
+    const COOKIE_SACOLA = "LUCISACOLA";
     const MENSAGEM_INDISPONIVEL = "Este produto não está disponível para compra.";
-    const MENSAGEM_FORA_DO_CARRINHO = "Este item não está mais no carrinho. Atualize a página.";
+    const MENSAGEM_FORA_DO_SACOLA = "Este item não está mais na sacola. Atualize a página.";
 
     /**
-     * GET: itens do carrinho com preço, subtotal e estoque recalculados. Sem cookie válido, lista vazia (nada é criado).
+     * GET: itens da sacola com preço, subtotal e estoque recalculados. Sem cookie válido, lista vazia (nada é criado).
      */
     public function listar() {
         $token = $this->getToken();
@@ -31,11 +31,11 @@ class ControllerCarrinho extends ControllerPadrao {
             $this->responderSucesso([]);
             return;
         }
-        $this->responderItens(ModelCarrinho::getChavePorToken($token));
+        $this->responderItens(ModelSacola::getChavePorToken($token));
     }
 
     /**
-     * POST: id_variacao e quantidade (>= 1), somada à que já está no carrinho. Cria o cookie se ainda não existir.
+     * POST: id_variacao e quantidade (>= 1), somada à que já está na sacola. Cria o cookie se ainda não existir.
      */
     public function adicionar() {
         $validate = new Validate();
@@ -54,9 +54,9 @@ class ControllerCarrinho extends ControllerPadrao {
 
         $token = $this->getToken();
         if ($token === null) {
-            $token = ModelCarrinho::gerarToken();
+            $token = ModelSacola::gerarToken();
         }
-        $chave = ModelCarrinho::getChavePorToken($token);
+        $chave = ModelSacola::getChavePorToken($token);
         if (!$this->incluir($chave, $variacao, $quantidade, $validate)) {
             $this->responderFalha($validate);
             return;
@@ -67,7 +67,7 @@ class ControllerCarrinho extends ControllerPadrao {
     }
 
     /**
-     * POST: id_variacao e quantidade (>= 1): define a quantidade do item que já está no carrinho.
+     * POST: id_variacao e quantidade (>= 1): define a quantidade do item que já está na sacola.
      */
     public function alterar() {
         $validate = new Validate();
@@ -80,7 +80,7 @@ class ControllerCarrinho extends ControllerPadrao {
 
         $token = $this->getToken();
         if ($token === null) {
-            $this->responderNaoEncontrado(self::MENSAGEM_FORA_DO_CARRINHO);
+            $this->responderNaoEncontrado(self::MENSAGEM_FORA_DO_SACOLA);
             return;
         }
         $variacao = $this->carregarVariacao($idVariacao, $validate);
@@ -89,15 +89,15 @@ class ControllerCarrinho extends ControllerPadrao {
             return;
         }
 
-        $chave = ModelCarrinho::getChavePorToken($token);
-        $persistencia = new PersistenciaCarrinho();
+        $chave = ModelSacola::getChavePorToken($token);
+        $persistencia = new PersistenciaSacola();
         $item = $persistencia->getByChaveVariacao($chave, $idVariacao);
         if ($item === null && $persistencia->isErro()) {
             $this->responderErroInterno();
             return;
         }
         if ($item === null) {
-            $this->responderNaoEncontrado(self::MENSAGEM_FORA_DO_CARRINHO);
+            $this->responderNaoEncontrado(self::MENSAGEM_FORA_DO_SACOLA);
             return;
         }
         if ($quantidade > $variacao->getDisponivel()) {
@@ -116,7 +116,7 @@ class ControllerCarrinho extends ControllerPadrao {
     }
 
     /**
-     * POST: id_variacao; retira o item do carrinho (sem o item, só devolve a lista).
+     * POST: id_variacao; retira o item da sacola (sem o item, só devolve a lista).
      */
     public function remover() {
         $validate = new Validate();
@@ -131,8 +131,8 @@ class ControllerCarrinho extends ControllerPadrao {
             $this->responderSucesso([]);
             return;
         }
-        $chave = ModelCarrinho::getChavePorToken($token);
-        $persistencia = new PersistenciaCarrinho();
+        $chave = ModelSacola::getChavePorToken($token);
+        $persistencia = new PersistenciaSacola();
         if (!$persistencia->removerItem($chave, $idVariacao)) {
             $this->responderErroInterno();
             return;
@@ -142,11 +142,11 @@ class ControllerCarrinho extends ControllerPadrao {
     }
 
     /**
-     * Token do cookie, só se tiver o formato esperado; senão null (carrinho vazio).
+     * Token do cookie, só se tiver o formato esperado; senão null (sacola vazia).
      */
     private function getToken() {
-        $token = Cookie::get(self::COOKIE_CARRINHO);
-        if (!ModelCarrinho::isTokenValido($token)) {
+        $token = Cookie::get(self::COOKIE_SACOLA);
+        if (!ModelSacola::isTokenValido($token)) {
             return null;
         }
         return $token;
@@ -156,7 +156,7 @@ class ControllerCarrinho extends ControllerPadrao {
      * A cada escrita o cookie volta a valer 30 dias.
      */
     private function renovarCookie($token) {
-        Cookie::set(self::COOKIE_CARRINHO, $token, ModelCarrinho::MINUTOS_COOKIE * 60);
+        Cookie::set(self::COOKIE_SACOLA, $token, ModelSacola::MINUTOS_COOKIE * 60);
     }
 
     private function lerIdVariacao($validate) {
@@ -215,7 +215,7 @@ class ControllerCarrinho extends ControllerPadrao {
      */
     private function incluir($chave, $variacao, $quantidade, $validate) {
         $estoque = $variacao->getDisponivel();
-        $persistencia = new PersistenciaCarrinho();
+        $persistencia = new PersistenciaSacola();
         $item = $persistencia->getByChaveVariacao($chave, $variacao->getId());
         if ($item === null && $persistencia->isErro()) {
             return false;
@@ -226,8 +226,8 @@ class ControllerCarrinho extends ControllerPadrao {
             if ($total === null) {
                 return false;
             }
-            if ($total >= ModelCarrinho::LIMITE_ITENS) {
-                $validate->addError("id_variacao", "O carrinho aceita até " . ModelCarrinho::LIMITE_ITENS . " produtos diferentes.");
+            if ($total >= ModelSacola::LIMITE_ITENS) {
+                $validate->addError("id_variacao", "A sacola aceita até " . ModelSacola::LIMITE_ITENS . " produtos diferentes.");
                 return false;
             }
             if ($quantidade > $estoque) {
@@ -235,7 +235,7 @@ class ControllerCarrinho extends ControllerPadrao {
                 return false;
             }
 
-            $item = new ModelCarrinho();
+            $item = new ModelSacola();
             $item->setChave($chave);
             $item->setIdVariacao((int) $variacao->getId());
             $item->setQuantidade($quantidade);
@@ -259,7 +259,7 @@ class ControllerCarrinho extends ControllerPadrao {
         if (!$somou) {
             $mensagem = $this->getMensagemEstoque($estoque);
             if ($estoque > 0) {
-                $mensagem .= " Você já tem " . (int) $item->getQuantidade() . " no carrinho.";
+                $mensagem .= " Você já tem " . (int) $item->getQuantidade() . " na sacola.";
             }
             $validate->addError("quantidade", $mensagem);
         }
@@ -288,7 +288,7 @@ class ControllerCarrinho extends ControllerPadrao {
     }
 
     private function responderItens($chave) {
-        $persistencia = new PersistenciaCarrinho();
+        $persistencia = new PersistenciaSacola();
         $itens = $persistencia->carregarRelacionamentos($persistencia->getByChave($chave));
         if ($itens === null) {
             $this->responderErroInterno();
