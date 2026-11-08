@@ -1,8 +1,9 @@
 (() => {
   'use strict';
 
-  // <app-modal-confirm aberto="..." dados="{titulo, mensagem, detalhe?, botao?}" on-confirmar="fn()" on-fechar>: pergunta antes
-  // de uma ação que não tem volta (excluir). on-confirmar devolve a promessa da ação; quem abriu fecha o modal no sucesso.
+  // <app-modal-confirm aberto="..." dados="{titulo, mensagem, detalhe?, botao?, icone?, perigo?, processando?}" on-confirmar="fn()"
+  // on-fechar>: pergunta antes de uma ação que não tem volta (excluir, por padrão; perigo: false usa o botão principal, como nas
+  // ações do pedido). on-confirmar devolve a promessa da ação; quem abriu fecha o modal no sucesso.
   angular
     .module('luci.modal-confirm', ['luci.modal'])
     .component('appModalConfirm', {

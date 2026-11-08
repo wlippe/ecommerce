@@ -75,9 +75,67 @@
     <div class="col-lg-5">
       <section class="pedido-modal-cartao" aria-labelledby="pedidoModalSituacao">
         <h3 class="pedido-modal-secao" id="pedidoModalSituacao">Situação</h3>
-        <div class="mb-1"><app-status tipo="{{ $ctrl.classe }}">{{ $ctrl.pedido.situacaoDescricao }}</app-status></div>
+        <dl class="pedido-modal-situacoes">
+          <dt>Pedido</dt>
+          <dd><app-status tipo="{{ $ctrl.classe }}">{{ $ctrl.pedido.situacaoDescricao }}</app-status></dd>
+          <dt>Pagamento</dt>
+          <dd><app-status tipo="{{ $ctrl.classePagamento }}">{{ $ctrl.pedido.pagamentoSituacaoDescricao }}</app-status></dd>
+          <dt>Envio</dt>
+          <dd>
+            <app-status tipo="{{ $ctrl.classeEnvio }}" ng-if="$ctrl.pedido.envioSituacao">{{ $ctrl.pedido.envioSituacaoDescricao }}</app-status>
+            <span class="text-secondary" ng-if="!$ctrl.pedido.envioSituacao">—</span>
+          </dd>
+        </dl>
         <div class="text-secondary pedido-modal-pequeno">Feito em {{ $ctrl.criadoEm }}</div>
-        <div class="text-secondary pedido-modal-pequeno">Pagamento até {{ $ctrl.expiraEm }}</div>
+        <div class="text-secondary pedido-modal-pequeno" ng-if="!$ctrl.datas.pagoEm">Pagamento até {{ $ctrl.expiraEm }}</div>
+        <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.datas.pagoEm">Pagamento confirmado em {{ $ctrl.datas.pagoEm }}</div>
+        <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.datas.postadoEm">{{ $ctrl.pedido.retirada ? 'Pronto para retirada em' : 'Postado em' }} {{ $ctrl.datas.postadoEm }}</div>
+        <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.datas.entregueEm">{{ $ctrl.pedido.retirada ? 'Retirado em' : 'Entregue em' }} {{ $ctrl.datas.entregueEm }}</div>
+        <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.datas.canceladoEm">Cancelado em {{ $ctrl.datas.canceladoEm }}</div>
+        <div class="pedido-modal-pequeno mt-2" ng-if="$ctrl.pedido.rastreio">Rastreio: <strong class="pedido-modal-chave">{{ $ctrl.pedido.rastreio }}</strong></div>
+        <div class="pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.notaNumero">
+          Nota fiscal nº {{ $ctrl.pedido.notaNumero }}
+          <div class="text-secondary pedido-modal-chave">{{ $ctrl.chaveNota }}</div>
+        </div>
+      </section>
+
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalAcoes" ng-if="$ctrl.botoes.length">
+        <h3 class="pedido-modal-secao" id="pedidoModalAcoes">Ações</h3>
+
+        <form class="pedido-modal-form" ng-if="$ctrl.temAcao('postar') && !$ctrl.pedido.retirada" ng-submit="$ctrl.acionar('postar')" novalidate>
+          <label class="form-label pedido-modal-pequeno" for="pedidoModalRastreio">Código de rastreio</label>
+          <div class="d-flex gap-2">
+            <input type="text" id="pedidoModalRastreio" class="form-control form-control-sm" maxlength="40" autocomplete="off"
+                   placeholder="Ex.: QB123456789BR" ng-model="$ctrl.form.rastreio" mascara-codigo>
+            <button type="submit" class="btn btn-accent btn-sm text-nowrap"><i class="bi bi-truck me-2"></i>Registrar postagem</button>
+          </div>
+        </form>
+
+        <form class="pedido-modal-form" ng-if="$ctrl.temAcao('nota')" ng-submit="$ctrl.acionar('nota')" novalidate>
+          <div class="pedido-modal-pequeno fw-semibold mb-1">Nota fiscal{{ $ctrl.pedido.notaNumero ? ' (corrigir)' : '' }}</div>
+          <div class="row g-2">
+            <div class="col-4">
+              <label class="form-label pedido-modal-pequeno" for="pedidoModalNotaNumero">Número</label>
+              <input type="text" id="pedidoModalNotaNumero" class="form-control form-control-sm" inputmode="numeric" maxlength="9"
+                     autocomplete="off" ng-model="$ctrl.form.numero">
+            </div>
+            <div class="col-8">
+              <label class="form-label pedido-modal-pequeno" for="pedidoModalNotaChave">Chave de acesso (44 dígitos)</label>
+              <input type="text" id="pedidoModalNotaChave" class="form-control form-control-sm" inputmode="numeric" maxlength="60"
+                     autocomplete="off" ng-model="$ctrl.form.chave">
+            </div>
+          </div>
+          <div class="d-flex justify-content-end mt-2">
+            <button type="submit" class="btn btn-accent btn-sm"><i class="bi bi-check-lg me-2"></i>Salvar</button>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm" ng-repeat="b in $ctrl.botoes track by b.acao" ng-if="!b.formulario || (b.acao === 'postar' && $ctrl.pedido.retirada)"
+                  ng-class="b.perigo ? 'btn-outline-soft pedido-modal-perigo' : 'btn-accent'" ng-click="$ctrl.acionar(b.acao)">
+            <i class="bi me-2" ng-class="b.icone"></i>{{ b.rotulo }}
+          </button>
+        </div>
       </section>
 
       <section class="pedido-modal-cartao" aria-labelledby="pedidoModalComprador">

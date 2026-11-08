@@ -49,3 +49,12 @@ app-modal-confirm .btn-perigo {
   font-size: .7813rem;
   font-weight: 600;
 }
+
+/* Confirmação aberta por cima de outro modal (ações do pedido): fica acima dele e o fundo escuro também. */
+app-modal-confirm .modal {
+  z-index: 1060;
+}
+
+.modal-backdrop ~ .modal-backdrop {
+  z-index: 1058;
+}

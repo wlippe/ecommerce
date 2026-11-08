@@ -10,8 +10,8 @@
 
   <modal-rodape>
     <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.processando">Cancelar</button>
-    <button type="button" class="btn btn-perigo" ng-click="$ctrl.confirmar()" ng-disabled="$ctrl.processando">
-      <i class="bi bi-trash me-2"></i>{{ $ctrl.processando ? 'Excluindo…' : ($ctrl.dados.botao || 'Excluir') }}
+    <button type="button" class="btn" ng-class="$ctrl.dados.perigo === false ? 'btn-accent' : 'btn-perigo'" ng-click="$ctrl.confirmar()" ng-disabled="$ctrl.processando">
+      <i class="bi me-2" ng-class="$ctrl.dados.icone || 'bi-trash'"></i>{{ $ctrl.processando ? ($ctrl.dados.processando || 'Excluindo…') : ($ctrl.dados.botao || 'Excluir') }}
     </button>
   </modal-rodape>
 </app-modal>

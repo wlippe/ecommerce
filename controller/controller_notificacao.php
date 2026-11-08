@@ -4,6 +4,7 @@ namespace Controller;
 
 use Model\ModelConta;
 use Model\ModelNotificacao;
+use Model\ModelPedido;
 use Persistencia\PersistenciaLoja;
 use Persistencia\PersistenciaNotificacao;
 use Throwable;
@@ -19,7 +20,7 @@ use const URL_SITE;
 /**
  * E-mails dos pedidos. Quem muda o pedido chama registrar() dentro da transação do evento (a mensagem fica gravada e não
  * se perde) e enviar() só depois do commit; falha de envio vai para o Log e nunca desfaz o pedido. Os textos dos quatro
- * eventos ficam aqui (a E13 chama registrar para pago, enviado e cancelado). O painel lista as pendentes e com falha e
+ * eventos ficam aqui (as ações do painel registram pago, enviado e cancelado; a expiração, cancelado). O painel lista as pendentes e com falha e
  * reenvia (só pendente ou com falha). Nenhuma mensagem leva CPF nem a chave interna do pedido.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
@@ -212,8 +213,7 @@ class ControllerNotificacao extends ControllerPadrao {
             $this->montarEnviado($texto, $pedido, $nomeLoja, $rastreio);
         }
         if ($evento === ModelNotificacao::EVENTO_CANCELADO) {
-            $texto->append("O seu pedido nº " . (int) $pedido->getId() . " na " . $nomeLoja . " foi cancelado." . self::QUEBRA
-                . "Se você já fez o pagamento, fale com a loja para tratar do reembolso." . self::QUEBRA . self::QUEBRA);
+            $this->montarCancelado($texto, $pedido, $nomeLoja);
         }
 
         $texto->append("Acompanhe o pedido em:" . self::QUEBRA . URL_SITE . self::ROTA_PEDIDO . (int) $pedido->getId() . self::QUEBRA);
@@ -243,6 +243,23 @@ class ControllerNotificacao extends ControllerPadrao {
         }
         $texto->append("Pague até: " . DateUtils::paraExibicao($pedido->getExpiraEm())
             . ". Depois desse prazo o pedido expira e os itens voltam para a venda." . self::QUEBRA . self::QUEBRA);
+    }
+
+    /**
+     * Cancelamento pela loja ou por expiração do prazo; com o pagamento já aprovado, avisa que o valor será devolvido.
+     */
+    private function montarCancelado($texto, $pedido, $nomeLoja) {
+        if ((int) $pedido->getSituacao() === ModelPedido::SITUACAO_EXPIRADO) {
+            $texto->append("O prazo para pagar o seu pedido nº " . (int) $pedido->getId() . " na " . $nomeLoja
+                . " terminou e ele foi cancelado. Os itens voltaram para a venda." . self::QUEBRA);
+        } else {
+            $texto->append("O seu pedido nº " . (int) $pedido->getId() . " na " . $nomeLoja . " foi cancelado." . self::QUEBRA);
+        }
+        if ((int) $pedido->getPagamentoSituacao() === ModelPedido::PAGAMENTO_ESTORNO_PENDENTE) {
+            $texto->append("O valor pago será devolvido pela loja pelo mesmo meio de pagamento." . self::QUEBRA . self::QUEBRA);
+            return;
+        }
+        $texto->append("Se você já fez o pagamento, fale com a loja para tratar do reembolso." . self::QUEBRA . self::QUEBRA);
     }
 
     private function montarEnviado($texto, $pedido, $nomeLoja, $rastreio) {

@@ -69,6 +69,17 @@ $rotas->post("/api/pedidos/criar", "Controller\ControllerPedido", "criar")->clie
 $rotas->get("/api/pedidos/painel", "Controller\ControllerPedido", "listarPainel")->admin();
 $rotas->get("/api/pedidos/painel/detalhe", "Controller\ControllerPedido", "detalharPainel")->admin();
 
+// Ações do painel sobre o pedido: cada uma é uma transição condicional da máquina de estados (ModelPedido::getAcoes)
+$rotas->post("/api/pedidos/painel/confirmar", "Controller\ControllerPedido", "confirmar")->admin();
+$rotas->post("/api/pedidos/painel/liberar", "Controller\ControllerPedido", "liberar")->admin();
+$rotas->post("/api/pedidos/painel/separar", "Controller\ControllerPedido", "separar")->admin();
+$rotas->post("/api/pedidos/painel/postar", "Controller\ControllerPedido", "postar")->admin();
+$rotas->post("/api/pedidos/painel/entregar", "Controller\ControllerPedido", "entregar")->admin();
+$rotas->post("/api/pedidos/painel/nota", "Controller\ControllerPedido", "nota")->admin();
+$rotas->post("/api/pedidos/painel/cancelar", "Controller\ControllerPedido", "cancelar")->admin();
+$rotas->post("/api/pedidos/painel/devolucao", "Controller\ControllerPedido", "devolucao")->admin();
+$rotas->post("/api/pedidos/painel/estornar", "Controller\ControllerPedido", "estornar")->admin();
+
 // Pagamento: meios disponíveis no checkout (público, só id, tipo e nome); contas bancárias e meios só no painel
 $rotas->get("/api/recebimentos", "Controller\ControllerRecebimento", "disponiveis");
 $rotas->get("/api/recebimentos/todos", "Controller\ControllerRecebimento", "listar")->admin();

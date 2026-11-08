@@ -11,7 +11,8 @@ use Utils\Dinheiro;
  * Pedido do cliente: fotografia do comprador, do endereço, do frete, do meio de pagamento (com a conta PIX) e dos valores na
  * hora da compra (nada é relido do cadastro depois). Os valores ficam como o decimal do banco ("123.45"); as contas usam os
  * getters em centavos. pagamento é o tipo do meio escolhido (ModelRecebimento::TIPO_*).
- * As situações abaixo são as da E07; a E13 acrescenta as do preparo e do envio. itens é relacionamento (não é coluna).
+ * Três situações independentes (pedido, pagamento e envio) que só mudam por transição condicional (getAcoes diz o que vale
+ * em cada estado); envio null = ainda sem envio (antes do pagamento). itens é relacionamento (não é coluna).
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
  */
@@ -21,12 +22,55 @@ class ModelPedido implements JsonSerializable {
     const SITUACAO_PAGO = 2;
     const SITUACAO_CANCELADO = 3;
     const SITUACAO_EXPIRADO = 4;
+    const SITUACAO_REVISAO = 5;
+    const SITUACAO_CONCLUIDO = 6;
     const SITUACOES = [
         self::SITUACAO_AGUARDANDO => "Aguardando pagamento",
         self::SITUACAO_PAGO => "Pago",
         self::SITUACAO_CANCELADO => "Cancelado",
-        self::SITUACAO_EXPIRADO => "Expirado"
+        self::SITUACAO_EXPIRADO => "Expirado",
+        self::SITUACAO_REVISAO => "Em revisão",
+        self::SITUACAO_CONCLUIDO => "Concluído"
     ];
+    const PAGAMENTO_PENDENTE = 1;
+    const PAGAMENTO_APROVADO = 2;
+    const PAGAMENTO_ESTORNO_PENDENTE = 3;
+    const PAGAMENTO_ESTORNADO = 4;
+    const PAGAMENTOS = [
+        self::PAGAMENTO_PENDENTE => "Pagamento pendente",
+        self::PAGAMENTO_APROVADO => "Pagamento aprovado",
+        self::PAGAMENTO_ESTORNO_PENDENTE => "Estorno pendente",
+        self::PAGAMENTO_ESTORNADO => "Estornado"
+    ];
+    const ENVIO_AGUARDANDO = 1;
+    const ENVIO_SEPARANDO = 2;
+    const ENVIO_POSTADO = 3;
+    const ENVIO_ENTREGUE = 4;
+    const ENVIO_DEVOLUCAO = 5;
+    const ENVIOS = [
+        self::ENVIO_AGUARDANDO => "Aguardando envio",
+        self::ENVIO_SEPARANDO => "Separando",
+        self::ENVIO_POSTADO => "Postado",
+        self::ENVIO_ENTREGUE => "Entregue",
+        self::ENVIO_DEVOLUCAO => "Devolução"
+    ];
+    // Na retirada, postar é deixar pronto e entregar é o cliente retirar.
+    const ENVIOS_RETIRADA = [
+        self::ENVIO_POSTADO => "Pronto para retirada",
+        self::ENVIO_ENTREGUE => "Retirado"
+    ];
+    // Ações do painel (rotas POST /api/pedidos/painel/<acao>), na ordem dos botões.
+    const ACAO_CONFIRMAR = "confirmar";
+    const ACAO_LIBERAR = "liberar";
+    const ACAO_SEPARAR = "separar";
+    const ACAO_POSTAR = "postar";
+    const ACAO_ENTREGAR = "entregar";
+    const ACAO_NOTA = "nota";
+    const ACAO_CANCELAR = "cancelar";
+    const ACAO_DEVOLUCAO = "devolucao";
+    const ACAO_ESTORNAR = "estornar";
+    const TAMANHO_RASTREIO = 40;
+    const TAMANHO_CHAVE_NOTA = 44;
     const MINUTOS_RESERVA = 120;
     const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI",
         "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
@@ -42,6 +86,8 @@ class ModelPedido implements JsonSerializable {
     private $id;
     private $idUsuario;
     private $situacao = self::SITUACAO_AGUARDANDO;
+    private $pagamentoSituacao = self::PAGAMENTO_PENDENTE;
+    private $envioSituacao;
     private $pagamento = ModelRecebimento::TIPO_PIX_MANUAL;
     private $idRecebimento;
     private $recebimento;
@@ -73,14 +119,23 @@ class ModelPedido implements JsonSerializable {
     private $frete = "0.00";
     private $total = "0.00";
     private $expiraEm;
+    private $rastreio;
+    private $notaNumero;
+    private $notaChave;
+    private $pagoEm;
+    private $postadoEm;
+    private $entregueEm;
+    private $canceladoEm;
     private $criadoEm;
     private $atualizadoEm;
 
     // Relacionamentos: não são colunas, a persistência não grava. historico e notificacoes só vêm no detalhe do painel (null:
-    // não carregados, e então não saem no JSON). resumido é o formato enxuto da lista do painel.
+    // não carregados, e então não saem no JSON); comAcoes põe as ações permitidas no JSON (só painel). resumido é o formato
+    // enxuto da lista do painel.
     private $itens = [];
     private $historico = null;
     private $notificacoes = null;
+    private $comAcoes = false;
     private $resumido = false;
 
     public function getId() {
@@ -107,6 +162,24 @@ class ModelPedido implements JsonSerializable {
 
     public function setSituacao($situacao) {
         $this->situacao = $situacao;
+        return $this;
+    }
+
+    public function getPagamentoSituacao() {
+        return $this->pagamentoSituacao;
+    }
+
+    public function setPagamentoSituacao($pagamentoSituacao) {
+        $this->pagamentoSituacao = $pagamentoSituacao;
+        return $this;
+    }
+
+    public function getEnvioSituacao() {
+        return $this->envioSituacao;
+    }
+
+    public function setEnvioSituacao($envioSituacao) {
+        $this->envioSituacao = $envioSituacao;
         return $this;
     }
 
@@ -389,6 +462,69 @@ class ModelPedido implements JsonSerializable {
         return $this;
     }
 
+    public function getRastreio() {
+        return $this->rastreio;
+    }
+
+    public function setRastreio($rastreio) {
+        $this->rastreio = $rastreio;
+        return $this;
+    }
+
+    public function getNotaNumero() {
+        return $this->notaNumero;
+    }
+
+    public function setNotaNumero($notaNumero) {
+        $this->notaNumero = $notaNumero;
+        return $this;
+    }
+
+    public function getNotaChave() {
+        return $this->notaChave;
+    }
+
+    public function setNotaChave($notaChave) {
+        $this->notaChave = $notaChave;
+        return $this;
+    }
+
+    public function getPagoEm() {
+        return $this->pagoEm;
+    }
+
+    public function setPagoEm($pagoEm) {
+        $this->pagoEm = $pagoEm;
+        return $this;
+    }
+
+    public function getPostadoEm() {
+        return $this->postadoEm;
+    }
+
+    public function setPostadoEm($postadoEm) {
+        $this->postadoEm = $postadoEm;
+        return $this;
+    }
+
+    public function getEntregueEm() {
+        return $this->entregueEm;
+    }
+
+    public function setEntregueEm($entregueEm) {
+        $this->entregueEm = $entregueEm;
+        return $this;
+    }
+
+    public function getCanceladoEm() {
+        return $this->canceladoEm;
+    }
+
+    public function setCanceladoEm($canceladoEm) {
+        $this->canceladoEm = $canceladoEm;
+        return $this;
+    }
+
     public function getCriadoEm() {
         return $this->criadoEm;
     }
@@ -434,6 +570,15 @@ class ModelPedido implements JsonSerializable {
         return $this;
     }
 
+    public function isComAcoes() {
+        return $this->comAcoes;
+    }
+
+    public function setComAcoes($comAcoes) {
+        $this->comAcoes = $comAcoes;
+        return $this;
+    }
+
     public function isResumido() {
         return $this->resumido;
     }
@@ -466,6 +611,159 @@ class ModelPedido implements JsonSerializable {
             return self::SITUACAO_EXPIRADO;
         }
         return (int) $this->situacao;
+    }
+
+    /**
+     * O prazo do pagamento passou: expirado gravado ou aguardando com expira_em vencido (o pagamento chega atrasado).
+     */
+    public function isPrazoVencido() {
+        return (int) $this->situacao === self::SITUACAO_EXPIRADO || $this->isExpirado();
+    }
+
+    private function isEnvio($envios) {
+        return $this->envioSituacao !== null && in_array((int) $this->envioSituacao, $envios, true);
+    }
+
+    private function isPagamento($pagamento) {
+        return (int) $this->pagamentoSituacao === $pagamento;
+    }
+
+    private function isSituacao($situacoes) {
+        return in_array((int) $this->situacao, $situacoes, true);
+    }
+
+    /**
+     * Ações do painel permitidas no estado atual (a máquina de estados do pedido, documentada no CLAUDE.md). O servidor só
+     * executa a ação que estiver nesta lista, conferida com o pedido travado.
+     */
+    public function getAcoes() {
+        $acoes = [];
+        $pago = $this->isSituacao([self::SITUACAO_PAGO]);
+        if ($this->isSituacao([self::SITUACAO_AGUARDANDO, self::SITUACAO_EXPIRADO]) && $this->isPagamento(self::PAGAMENTO_PENDENTE)) {
+            $acoes[] = self::ACAO_CONFIRMAR;
+        }
+        if ($this->isSituacao([self::SITUACAO_REVISAO]) && $this->isPagamento(self::PAGAMENTO_APROVADO)) {
+            $acoes[] = self::ACAO_LIBERAR;
+        }
+        if ($pago && $this->isEnvio([self::ENVIO_AGUARDANDO])) {
+            $acoes[] = self::ACAO_SEPARAR;
+        }
+        if ($pago && $this->isEnvio([self::ENVIO_AGUARDANDO, self::ENVIO_SEPARANDO])) {
+            $acoes[] = self::ACAO_POSTAR;
+        }
+        if ($pago && $this->isEnvio([self::ENVIO_POSTADO])) {
+            $acoes[] = self::ACAO_ENTREGAR;
+        }
+        if ($this->isSituacao([self::SITUACAO_PAGO, self::SITUACAO_CONCLUIDO])) {
+            $acoes[] = self::ACAO_NOTA;
+        }
+        if ($this->isCancelavel()) {
+            $acoes[] = self::ACAO_CANCELAR;
+        }
+        if ($this->isSituacao([self::SITUACAO_PAGO, self::SITUACAO_CONCLUIDO]) && $this->isPagamento(self::PAGAMENTO_APROVADO)
+            && $this->isEnvio([self::ENVIO_POSTADO, self::ENVIO_ENTREGUE])) {
+            $acoes[] = self::ACAO_DEVOLUCAO;
+        }
+        if ($this->isPagamento(self::PAGAMENTO_ESTORNO_PENDENTE)) {
+            $acoes[] = self::ACAO_ESTORNAR;
+        }
+        return $acoes;
+    }
+
+    /**
+     * Cancelável: aguardando sem pagamento, pago ainda não postado, ou em revisão (pagamento aprovado sem baixa).
+     */
+    private function isCancelavel() {
+        if ($this->isSituacao([self::SITUACAO_AGUARDANDO])) {
+            return $this->isPagamento(self::PAGAMENTO_PENDENTE);
+        }
+        if ($this->isSituacao([self::SITUACAO_PAGO])) {
+            return $this->isEnvio([self::ENVIO_AGUARDANDO, self::ENVIO_SEPARANDO]);
+        }
+        return $this->isSituacao([self::SITUACAO_REVISAO]);
+    }
+
+    public function isAcaoPermitida($acao) {
+        return in_array($acao, $this->getAcoes(), true);
+    }
+
+    /**
+     * Motivo da recusa de uma ação fora da lista: cancelar depois de postar orienta a devolução.
+     */
+    public function getMensagemAcaoNegada($acao) {
+        if ($acao === self::ACAO_CANCELAR && $this->isEnvio([self::ENVIO_POSTADO, self::ENVIO_ENTREGUE])) {
+            return "O pedido já foi postado e não pode ser cancelado. Registre uma devolução.";
+        }
+        return "Esta ação não vale para a situação atual do pedido. Atualize a tela.";
+    }
+
+    /**
+     * Código de rastreio: letras maiúsculas, números e hífen, de 4 a 40 caracteres.
+     */
+    public static function isRastreioValido($rastreio) {
+        return is_string($rastreio) && preg_match("/^[A-Z0-9][A-Z0-9-]{3,39}$/", $rastreio) === 1;
+    }
+
+    public static function isNotaNumeroValido($numero) {
+        return is_string($numero) && preg_match("/^[0-9]{1,9}$/", $numero) === 1 && (int) $numero > 0;
+    }
+
+    /**
+     * Chave da NF-e: 44 dígitos com o dígito verificador (módulo 11, pesos 2 a 9 da direita para a esquerda).
+     */
+    public static function isNotaChaveValida($chave) {
+        if (!is_string($chave) || preg_match("/^[0-9]{44}$/", $chave) !== 1) {
+            return false;
+        }
+        $soma = 0;
+        $peso = 2;
+        for ($posicao = 42; $posicao >= 0; $posicao--) {
+            $soma += (int) $chave[$posicao] * $peso;
+            $peso++;
+            if ($peso > 9) {
+                $peso = 2;
+            }
+        }
+        $digito = 11 - ($soma % 11);
+        if ($digito >= 10) {
+            $digito = 0;
+        }
+        return $digito === (int) $chave[43];
+    }
+
+    /**
+     * O número da nota gravado na chave (posições 26 a 34) confere com o número informado.
+     */
+    public static function isNotaDaChave($numero, $chave) {
+        return (int) substr($chave, 25, 9) === (int) $numero;
+    }
+
+    public function getPagamentoSituacaoDescricao() {
+        if (isset(self::PAGAMENTOS[(int) $this->pagamentoSituacao])) {
+            return self::PAGAMENTOS[(int) $this->pagamentoSituacao];
+        }
+        return null;
+    }
+
+    public function getEnvioSituacaoDescricao() {
+        if ($this->envioSituacao === null) {
+            return null;
+        }
+        $envio = (int) $this->envioSituacao;
+        if ($this->isRetirada() && isset(self::ENVIOS_RETIRADA[$envio])) {
+            return self::ENVIOS_RETIRADA[$envio];
+        }
+        if (isset(self::ENVIOS[$envio])) {
+            return self::ENVIOS[$envio];
+        }
+        return null;
+    }
+
+    private function getEnvioSituacaoJson() {
+        if ($this->envioSituacao === null) {
+            return null;
+        }
+        return (int) $this->envioSituacao;
     }
 
     /**
@@ -584,6 +882,17 @@ class ModelPedido implements JsonSerializable {
             "id" => (int) $this->id,
             "situacao" => $this->getSituacaoAtual(),
             "situacaoDescricao" => $this->getSituacaoDescricao(),
+            "pagamentoSituacao" => (int) $this->pagamentoSituacao,
+            "pagamentoSituacaoDescricao" => $this->getPagamentoSituacaoDescricao(),
+            "envioSituacao" => $this->getEnvioSituacaoJson(),
+            "envioSituacaoDescricao" => $this->getEnvioSituacaoDescricao(),
+            "rastreio" => $this->rastreio,
+            "notaNumero" => $this->notaNumero,
+            "notaChave" => $this->notaChave,
+            "pagoEm" => $this->pagoEm,
+            "postadoEm" => $this->postadoEm,
+            "entregueEm" => $this->entregueEm,
+            "canceladoEm" => $this->canceladoEm,
             "pagamento" => $this->recebimento,
             "pagamentoTipo" => (int) $this->pagamento,
             "instrucoes" => $this->instrucoes,
@@ -623,6 +932,9 @@ class ModelPedido implements JsonSerializable {
         if ($this->notificacoes !== null) {
             $json["notificacoes"] = $this->notificacoes;
         }
+        if ($this->comAcoes) {
+            $json["acoes"] = $this->getAcoes();
+        }
         return $json;
     }
 
@@ -634,6 +946,10 @@ class ModelPedido implements JsonSerializable {
             "id" => (int) $this->id,
             "situacao" => $this->getSituacaoAtual(),
             "situacaoDescricao" => $this->getSituacaoDescricao(),
+            "pagamentoSituacao" => (int) $this->pagamentoSituacao,
+            "pagamentoSituacaoDescricao" => $this->getPagamentoSituacaoDescricao(),
+            "envioSituacao" => $this->getEnvioSituacaoJson(),
+            "envioSituacaoDescricao" => $this->getEnvioSituacaoDescricao(),
             "nome" => $this->nome,
             "email" => $this->email,
             "quantidadeItens" => $this->getQuantidadeItens(),

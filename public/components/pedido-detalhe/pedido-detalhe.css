@@ -224,3 +224,19 @@ app-pedido-detalhe {
     width: 100%;
   }
 }
+
+.pedido-detalhe-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .6rem;
+}
+
+.pedido-detalhe-andamento li {
+  padding: .2rem 0;
+  font-size: .875rem;
+}
+
+.pedido-detalhe-rastreio {
+  word-break: break-all;
+}

@@ -175,17 +175,22 @@ CREATE TABLE recebimento (
     CONSTRAINT ck_recebimento_pix CHECK (tipo <> 1 OR ativo = 0 OR id_conta IS NOT NULL)
 ) ENGINE=InnoDB;
 
--- Pedidos (situacao: 1 aguardando pagamento, 2 pago, 3 cancelado, 4 expirado; a E13 amplia o CHECK. pagamento: o tipo do
+-- Pedidos (situacao: 1 aguardando pagamento, 2 pago, 3 cancelado, 4 expirado, 5 revisão, 6 concluído; pagamento_situacao:
+-- 1 pendente, 2 aprovado, 3 estorno pendente, 4 estornado; envio_situacao: NULL antes do pagamento, 1 aguardando, 2 separando,
+-- 3 postado, 4 entregue, 5 devolução; as três só mudam por UPDATE condicional (E13). pagamento: o tipo do
 -- meio escolhido, o mesmo de recebimento.tipo). Fotografia da compra: comprador, endereço, frete, pagamento e valores são
 -- copiados aqui e nunca relidos do cadastro (recebimento, instrucoes e pix_* guardam o meio e a conta PIX daquele momento;
 -- local_retirada, o endereço e o horário da retirada). chave é a idempotência (UUID gerado pela tela a cada tentativa),
 -- única por cliente. Na retirada o endereço fica NULL.
--- subtotal_bruto soma os preços normais; desconto é a economia das promoções; total = subtotal_bruto - desconto + frete
+-- subtotal_bruto soma os preços normais; desconto é a economia das promoções; total = subtotal_bruto - desconto + frete.
+-- rastreio, nota_numero/nota_chave (NF-e de 44 dígitos) e as datas pago_em, postado_em, entregue_em e cancelado_em são do painel
 
 CREATE TABLE pedido (
     id INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT NOT NULL,
     situacao TINYINT NOT NULL DEFAULT 1,
+    pagamento_situacao TINYINT NOT NULL DEFAULT 1,
+    envio_situacao TINYINT NULL,
     pagamento TINYINT NOT NULL DEFAULT 1,
     id_recebimento INT NULL,
     recebimento VARCHAR(40) NOT NULL,
@@ -217,13 +222,25 @@ CREATE TABLE pedido (
     frete DECIMAL(10,2) NOT NULL DEFAULT 0,
     total DECIMAL(10,2) NOT NULL,
     expira_em DATETIME NOT NULL,
+    rastreio VARCHAR(40) NULL,
+    nota_numero VARCHAR(9) NULL,
+    nota_chave CHAR(44) NULL,
+    pago_em DATETIME NULL,
+    postado_em DATETIME NULL,
+    entregue_em DATETIME NULL,
+    cancelado_em DATETIME NULL,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_pedido_chave UNIQUE (id_usuario, chave),
     CONSTRAINT fk_pedido_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
     CONSTRAINT fk_pedido_transportadora FOREIGN KEY (id_transportadora) REFERENCES transportadora(id) ON DELETE SET NULL,
     CONSTRAINT fk_pedido_recebimento FOREIGN KEY (id_recebimento) REFERENCES recebimento(id) ON DELETE SET NULL,
-    CONSTRAINT ck_pedido_situacao CHECK (situacao IN (1, 2, 3, 4)),
+    CONSTRAINT ck_pedido_situacao CHECK (situacao IN (1, 2, 3, 4, 5, 6)),
+    CONSTRAINT ck_pedido_pagamento_situacao CHECK (pagamento_situacao IN (1, 2, 3, 4)),
+    CONSTRAINT ck_pedido_envio_situacao CHECK (envio_situacao IS NULL OR envio_situacao IN (1, 2, 3, 4, 5)),
+    CONSTRAINT ck_pedido_envio_pago CHECK (envio_situacao IS NULL OR pagamento_situacao <> 1),
+    CONSTRAINT ck_pedido_nota_numero CHECK (nota_numero IS NULL OR nota_numero REGEXP '^[0-9]{1,9}$'),
+    CONSTRAINT ck_pedido_nota_chave CHECK (nota_chave IS NULL OR nota_chave REGEXP '^[0-9]{44}$'),
     CONSTRAINT ck_pedido_pagamento CHECK (pagamento IN (1)),
     CONSTRAINT ck_pedido_pix_tipo CHECK (pix_tipo IS NULL OR pix_tipo IN (1, 2, 3, 4, 5)),
     CONSTRAINT ck_pedido_pix CHECK (pagamento <> 1 OR (pix_titular IS NOT NULL AND pix_tipo IS NOT NULL AND pix_chave IS NOT NULL)),
@@ -235,6 +252,7 @@ CREATE TABLE pedido (
         AND bairro IS NOT NULL AND cidade IS NOT NULL AND uf IS NOT NULL)),
     CONSTRAINT ck_pedido_valores CHECK (subtotal_bruto >= 0 AND desconto >= 0 AND frete >= 0 AND total >= 0),
     INDEX ix_pedido_situacao (situacao, criado_em),
+    INDEX ix_pedido_expira (situacao, expira_em),
     INDEX ix_pedido_usuario (id_usuario, criado_em)
 ) ENGINE=InnoDB;
 
@@ -304,7 +322,7 @@ CREATE TABLE estoque (
 ) ENGINE=InnoDB;
 
 -- Linha do tempo do pedido (a mesma fotografia que o pedido: nada é relido do cadastro). situacao é a do pedido depois do
--- evento (1 aguardando, 2 pago, 3 cancelado, 4 expirado; a E13 amplia); id_usuario NULL = o Sistema; descricao é um texto
+-- evento (1 aguardando, 2 pago, 3 cancelado, 4 expirado, 5 revisão, 6 concluído); id_usuario NULL = o Sistema; descricao é um texto
 -- curto, sem dados pessoais. Gravada na mesma transação da mudança; nunca se apaga nem se altera (RESTRICT: pedido e
 -- usuário com histórico não se apagam)
 
@@ -317,7 +335,7 @@ CREATE TABLE historico (
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_historico_pedido FOREIGN KEY (id_pedido) REFERENCES pedido(id),
     CONSTRAINT fk_historico_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
-    CONSTRAINT ck_historico_situacao CHECK (situacao IN (1, 2, 3, 4)),
+    CONSTRAINT ck_historico_situacao CHECK (situacao IN (1, 2, 3, 4, 5, 6)),
     INDEX ix_historico_pedido (id_pedido, criado_em)
 ) ENGINE=InnoDB;
 

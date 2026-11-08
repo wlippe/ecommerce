@@ -1,9 +1,10 @@
 (() => {
   'use strict';
 
-  // <app-secao-pedidos ativa="secao === 'pedidos'" on-aviso="fn(texto, tipo)">: seção com estado e carga próprios (convenção das
-  // seções novas do painel). Lista paginada, buscada, filtrada (situação e período) e ordenada no servidor; recarrega ao abrir a
-  // seção. O olho abre o <app-modal-pedido> com o detalhe. O toast é do container.
+  // <app-secao-pedidos ativa="secao === 'pedidos'" on-aviso="fn(texto, tipo)" on-confirmar="fn(confirmacao)">: seção com estado e
+  // carga próprios (convenção das seções novas do painel). Lista paginada, buscada, filtrada (situação e período) e ordenada no
+  // servidor; recarrega ao abrir a seção. O olho abre o <app-modal-pedido> com o detalhe e as ações, que passam pelo
+  // <app-modal-confirm> do container (on-confirmar); depois de cada ação, toast e recarga do detalhe e da lista.
   const COLUNAS = [
     { campo: 'numero', rotulo: 'Pedido' },
     { campo: 'data', rotulo: 'Data' },
@@ -18,7 +19,9 @@
     { valor: 1, rotulo: 'Aguardando pagamento' },
     { valor: 2, rotulo: 'Pago' },
     { valor: 3, rotulo: 'Cancelado' },
-    { valor: 4, rotulo: 'Expirado' }
+    { valor: 4, rotulo: 'Expirado' },
+    { valor: 5, rotulo: 'Em revisão' },
+    { valor: 6, rotulo: 'Concluído' }
   ];
 
   const ATRASO_BUSCA = 400;
@@ -29,7 +32,8 @@
       templateUrl: '/public/components/secao-pedidos/secao-pedidos.html',
       bindings: {
         ativa: '<',
-        onAviso: '&'
+        onAviso: '&',
+        onConfirmar: '&'
       },
       controller: 'SecaoPedidosController'
     });
@@ -37,10 +41,11 @@
   class SecaoPedidosController {
 
     static get $inject() {
-      return ['ApiService', 'EstoqueService', 'PedidoService', 'PAINEL_CONFIG'];
+      return ['$q', 'ApiService', 'EstoqueService', 'PedidoService', 'PAINEL_CONFIG'];
     }
 
-    constructor(ApiService, EstoqueService, PedidoService, PAINEL_CONFIG) {
+    constructor($q, ApiService, EstoqueService, PedidoService, PAINEL_CONFIG) {
+      this.$q = $q;
       this.api = ApiService;
       this.estoqueService = EstoqueService;
       this.pedidoService = PedidoService;
@@ -136,7 +141,9 @@
         }
         this.linhas = resultado.itens.map((p) => Object.assign({}, p, {
           data: this.pedidoService.formatarData(p.criadoEm, true),
-          classe: this.pedidoService.classeSituacao(p.situacao)
+          classe: this.pedidoService.classeSituacao(p.situacao),
+          classePagamento: this.pedidoService.classePagamento(p.pagamentoSituacao),
+          classeEnvio: this.pedidoService.classeEnvio(p.envioSituacao)
         }));
         this.total = resultado.meta.total;
         this.totalPaginas = totalPaginas;
@@ -175,6 +182,56 @@
             this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
           }
         });
+    }
+
+    // Toda ação do pedido passa pela confirmação do container; executar() devolve a promessa (no erro o modal de confirmação
+    // continua aberto e o toast avisa). Sucesso ou erro recarregam o detalhe (as ações permitidas podem ter mudado) e a lista.
+    acao(acao, dados) {
+      const pedido = this.pedido;
+      if (!pedido) {
+        return;
+      }
+      const textos = this.pedidoService.confirmacaoAcao(acao, pedido, dados);
+      this.onConfirmar({
+        confirmacao: {
+          titulo: textos.titulo,
+          mensagem: textos.mensagem,
+          detalhe: textos.detalhe,
+          botao: textos.botao,
+          icone: textos.icone,
+          perigo: textos.perigo,
+          processando: 'Salvando…',
+          executar: () => this.pedidoService.executarAcao(acao, pedido.id, dados).then((atualizado) => {
+            this.onAviso({ texto: textos.sucesso, tipo: 'sucesso' });
+            this.atualizarPedido(atualizado);
+            this.carregar();
+          }).catch((resposta) => {
+            if (!resposta || resposta.status !== 401) {
+              this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
+            }
+            this.recarregarPedido(pedido.id);
+            this.carregar();
+            return this.$q.reject(resposta);
+          })
+        }
+      });
+    }
+
+    // A resposta da ação já é o detalhe atualizado; só vale se o mesmo pedido continua aberto.
+    atualizarPedido(atualizado) {
+      if (this.modalAberto && this.pedido && atualizado && atualizado.id === this.pedido.id) {
+        this.requisicaoPedido++;
+        this.pedido = atualizado;
+      }
+    }
+
+    recarregarPedido(id) {
+      const numero = ++this.requisicaoPedido;
+      this.pedidoService.detalharPainel(id).then((pedido) => {
+        if (numero === this.requisicaoPedido && this.modalAberto) {
+          this.pedido = pedido;
+        }
+      }).catch(angular.noop);
     }
 
     fechar() {

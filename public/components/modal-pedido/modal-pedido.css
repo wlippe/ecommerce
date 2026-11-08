@@ -90,3 +90,33 @@ app-modal-pedido .modal-body {
 .pedido-modal-chave {
   word-break: break-all;
 }
+
+.pedido-modal-situacoes {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .35rem .75rem;
+  align-items: center;
+  margin-bottom: .6rem;
+}
+
+.pedido-modal-situacoes dt {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.pedido-modal-situacoes dd {
+  margin: 0;
+}
+
+.pedido-modal-form {
+  padding-bottom: .75rem;
+  margin-bottom: .75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Ações que desfazem a venda (cancelar, devolução): contorno no vermelho do status "Sem estoque". */
+.pedido-modal-cartao .pedido-modal-perigo {
+  color: var(--rose-d);
+  border-color: var(--rose-d);
+}

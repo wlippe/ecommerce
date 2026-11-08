@@ -6,8 +6,8 @@ use Model\ModelPedido;
 use Utils\Query;
 
 /**
- * Persistência dos pedidos. O pedido é gravado uma vez (insere) e nunca regravado inteiro: mudanças de situação (E13)
- * serão transições condicionais (UPDATE ... WHERE situacao = ...), nunca o altera.
+ * Persistência dos pedidos. O pedido é gravado uma vez (insere) e nunca regravado inteiro: as situações mudam só por
+ * transição condicional (transicionar: UPDATE das colunas de estado WHERE o estado ainda é o lido), nunca pelo altera.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
  */
@@ -37,6 +37,8 @@ class PersistenciaPedido extends PersistenciaPadrao {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_usuario", "idUsuario")->notNull()->foreignKey();
         $this->addColuna("situacao")->notNull();
+        $this->addColuna("pagamento_situacao", "pagamentoSituacao")->notNull();
+        $this->addColuna("envio_situacao", "envioSituacao");
         $this->addColuna("pagamento")->notNull();
         $this->addColuna("id_recebimento", "idRecebimento")->foreignKey();
         $this->addColuna("recebimento")->notNull();
@@ -68,8 +70,93 @@ class PersistenciaPedido extends PersistenciaPadrao {
         $this->addColuna("frete")->notNull();
         $this->addColuna("total")->notNull();
         $this->addColuna("expira_em", "expiraEm")->notNull();
+        $this->addColuna("rastreio");
+        $this->addColuna("nota_numero", "notaNumero");
+        $this->addColuna("nota_chave", "notaChave");
+        $this->addColuna("pago_em", "pagoEm");
+        $this->addColuna("postado_em", "postadoEm");
+        $this->addColuna("entregue_em", "entregueEm");
+        $this->addColuna("cancelado_em", "canceladoEm");
         $this->addColuna("criado_em", "criadoEm")->somenteLeitura();
         $this->addColuna("atualizado_em", "atualizadoEm")->somenteLeitura();
+    }
+
+    /**
+     * Trava o pedido até o fim da transação (SELECT ... FOR UPDATE) e o devolve como está agora; null se não existe (confira
+     * isErro). Toda transição trava o pedido primeiro e só depois as variações.
+     */
+    public function bloquear($id) {
+        return $this->getModelBySql("SELECT * FROM pedido WHERE id = :id FOR UPDATE", [":id" => (int) $id]);
+    }
+
+    /**
+     * Grava a transição: só as colunas de estado (situações, rastreio, nota e datas) com os valores de $novo, e só se o pedido
+     * ainda estiver no estado lido em $atual (situação, pagamento e envio). Devolve as linhas encontradas (1 = mudou; 0 = o
+     * pedido mudou antes) ou null se deu erro. A fotografia da compra nunca é regravada.
+     */
+    public function transicionar($atual, $novo) {
+        $sql = "UPDATE pedido SET situacao = :situacao, pagamento_situacao = :pagamento, envio_situacao = :envio,"
+            . " rastreio = :rastreio, nota_numero = :nota_numero, nota_chave = :nota_chave, pago_em = :pago_em,"
+            . " postado_em = :postado_em, entregue_em = :entregue_em, cancelado_em = :cancelado_em"
+            . " WHERE id = :id AND situacao = :situacao_lida AND pagamento_situacao = :pagamento_lido"
+            . " AND envio_situacao <=> :envio_lido";
+        $query = new Query();
+        return $query->executeUpdate($sql, [
+            ":situacao" => (int) $novo->getSituacao(),
+            ":pagamento" => (int) $novo->getPagamentoSituacao(),
+            ":envio" => $this->getInteiroOuNulo($novo->getEnvioSituacao()),
+            ":rastreio" => $novo->getRastreio(),
+            ":nota_numero" => $novo->getNotaNumero(),
+            ":nota_chave" => $novo->getNotaChave(),
+            ":pago_em" => $novo->getPagoEm(),
+            ":postado_em" => $novo->getPostadoEm(),
+            ":entregue_em" => $novo->getEntregueEm(),
+            ":cancelado_em" => $novo->getCanceladoEm(),
+            ":id" => (int) $atual->getId(),
+            ":situacao_lida" => (int) $atual->getSituacao(),
+            ":pagamento_lido" => (int) $atual->getPagamentoSituacao(),
+            ":envio_lido" => $this->getInteiroOuNulo($atual->getEnvioSituacao())
+        ]);
+    }
+
+    private function getInteiroOuNulo($valor) {
+        if ($valor === null) {
+            return null;
+        }
+        return (int) $valor;
+    }
+
+    /**
+     * Existe pedido aguardando com o prazo vencido? Consulta barata, sem trava (índice situacao, expira_em); null se deu erro.
+     */
+    public function existeVencido() {
+        $query = new Query();
+        $linha = $query->fetch("SELECT id FROM pedido WHERE " . self::SQL_VENCIDO . " LIMIT 1");
+        if ($linha === null && $query->isErro()) {
+            return null;
+        }
+        return $linha !== null;
+    }
+
+    /**
+     * Até $limite pedidos aguardando com o prazo vencido, em id crescente, travados (FOR UPDATE) até o fim da transação; a
+     * leitura com trava vê o último estado gravado, então um pedido que outra requisição acabou de pagar já não vem (null se
+     * deu erro). Os ids são lidos antes sem trava e travados pela chave primária, como nas ações do painel: travar pelo
+     * índice de situação cruzava com a ação que muda a situação (deadlock).
+     */
+    public function bloquearVencidos($limite) {
+        $query = new Query();
+        $linhas = $query->fetchAll("SELECT id FROM pedido WHERE " . self::SQL_VENCIDO . " ORDER BY id LIMIT :limite", [":limite" => (int) $limite]);
+        if ($linhas === null) {
+            return null;
+        }
+        if (empty($linhas)) {
+            return [];
+        }
+        $parametros = $this->getParametrosIds(array_column($linhas, "id"));
+        $sql = "SELECT * FROM pedido WHERE id IN (" . implode(", ", array_keys($parametros)) . ") AND " . self::SQL_VENCIDO
+            . " ORDER BY id FOR UPDATE";
+        return $this->getModelsBySql($sql, $parametros);
     }
 
     /**

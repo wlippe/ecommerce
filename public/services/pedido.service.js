@@ -1,14 +1,86 @@
 (() => {
   'use strict';
 
-  // Situações do pedido (as mesmas de ModelPedido no servidor) e a cor do <app-status> de cada uma.
+  // Situações do pedido, do pagamento e do envio (as mesmas de ModelPedido no servidor) e a cor do <app-status> de cada uma.
   const SITUACOES = {
     1: 'low',
     2: 'ok',
     3: 'out',
-    4: 'out'
+    4: 'out',
+    5: 'orange',
+    6: 'ok'
+  };
+  const PAGAMENTOS = {
+    1: 'low',
+    2: 'ok',
+    3: 'orange',
+    4: 'arquivado'
+  };
+  const ENVIOS = {
+    1: 'low',
+    2: 'low',
+    3: 'ok',
+    4: 'ok',
+    5: 'out'
   };
   const SITUACAO_AGUARDANDO = 1;
+
+  // Ações do painel (ModelPedido::ACAO_*; a lista permitida vem do servidor em pedido.acoes): botão do modal e confirmação.
+  // perigo usa o botão vermelho; formulario diz que a ação tem campos próprios no modal (rastreio, nota).
+  const ACOES = {
+    confirmar: {
+      rotulo: 'Confirmar pagamento', icone: 'bi-cash-coin', sucesso: 'Pagamento confirmado.',
+      mensagem: 'Confirmar o pagamento do pedido nº {id}?',
+      detalhe: 'O estoque dos itens é baixado e o cliente recebe o e-mail. Pago depois do prazo e sem estoque livre, o pedido fica em revisão.'
+    },
+    liberar: {
+      rotulo: 'Liberar revisão', icone: 'bi-unlock', sucesso: 'Revisão liberada.',
+      mensagem: 'Liberar a revisão do pedido nº {id}?',
+      detalhe: 'O estoque é conferido de novo: havendo estoque livre, ele é baixado e o pedido fica pago.'
+    },
+    separar: {
+      rotulo: 'Iniciar separação', icone: 'bi-box-seam', sucesso: 'Separação iniciada.',
+      mensagem: 'Iniciar a separação do pedido nº {id}?',
+      detalhe: 'O envio passa para "Separando".'
+    },
+    postar: {
+      rotulo: 'Registrar postagem', rotuloRetirada: 'Pronto para retirada', icone: 'bi-truck', sucesso: 'Postagem registrada.',
+      mensagem: 'Registrar a postagem do pedido nº {id}?', mensagemRetirada: 'Avisar que o pedido nº {id} está pronto para retirada?',
+      detalhe: 'O cliente recebe o e-mail de envio.', formulario: true
+    },
+    entregar: {
+      rotulo: 'Marcar entregue', rotuloRetirada: 'Marcar retirado', icone: 'bi-check2-circle', sucesso: 'Entrega registrada.',
+      mensagem: 'Marcar o pedido nº {id} como entregue?', mensagemRetirada: 'Marcar o pedido nº {id} como retirado?',
+      detalhe: 'O pedido fica concluído.'
+    },
+    nota: {
+      rotulo: 'Salvar', titulo: 'Nota fiscal', icone: 'bi-check-lg', sucesso: 'Nota fiscal registrada.',
+      mensagem: 'Registrar a nota fiscal nº {numero} no pedido nº {id}?',
+      detalhe: 'A situação do pedido não muda; o registro fica na linha do tempo.', formulario: true
+    },
+    cancelar: {
+      rotulo: 'Cancelar pedido', icone: 'bi-x-circle', sucesso: 'Pedido cancelado.', perigo: true,
+      mensagem: 'Cancelar o pedido nº {id}?',
+      detalhe: 'O cliente recebe o e-mail de cancelamento. Esta ação não pode ser desfeita.'
+    },
+    devolucao: {
+      rotulo: 'Registrar devolução', icone: 'bi-arrow-return-left', sucesso: 'Devolução registrada.', perigo: true,
+      mensagem: 'Registrar a devolução do pedido nº {id}?',
+      detalhe: 'O estorno fica pendente. O estoque só volta depois da avaliação dos itens devolvidos.'
+    },
+    estornar: {
+      rotulo: 'Marcar estorno feito', icone: 'bi-cash-stack', sucesso: 'Estorno registrado.',
+      mensagem: 'O valor do pedido nº {id} já foi devolvido ao cliente?',
+      detalhe: 'Faça o estorno no banco antes: aqui só fica registrado que ele foi feito.'
+    }
+  };
+
+  // Começo do detalhe da confirmação de cancelar, pela situação do pedido.
+  const DETALHE_CANCELAR = {
+    1: 'A reserva dos itens é liberada; o estoque físico não muda.',
+    2: 'Os itens voltam ao estoque e o estorno fica pendente: faça o estorno e marque como feito.',
+    5: 'Não houve baixa de estoque; o estorno fica pendente: faça o estorno e marque como feito.'
+  };
   const BYTES_UUID = 16;
 
   // Pedidos do cliente logado: criar (checkout), listar e detalhar (só os próprios), a chave de idempotência da tentativa,
@@ -44,9 +116,52 @@
       return this.api.getPagina('/api/pedidos/painel', params);
     }
 
-    // Painel: o pedido completo com a linha do tempo (historico) e os e-mails (notificacoes).
+    // Painel: o pedido completo com a linha do tempo (historico), os e-mails (notificacoes) e as ações permitidas (acoes).
     detalharPainel(id) {
       return this.api.get('/api/pedidos/painel/detalhe?id=' + encodeURIComponent(id));
+    }
+
+    // Painel: executa uma ação da máquina de estados (dados: {rastreio} ou {numero, chave}); devolve o detalhe atualizado.
+    executarAcao(acao, id, dados) {
+      if (!ACOES[acao]) {
+        return this.$q.reject();
+      }
+      return this.api.post('/api/pedidos/painel/' + acao, Object.assign({ id: id }, dados || {}));
+    }
+
+    // Botões das ações permitidas, na ordem do servidor: {acao, rotulo, icone, perigo, formulario}.
+    botoesAcoes(pedido) {
+      return ((pedido && pedido.acoes) || []).filter((acao) => ACOES[acao]).map((acao) => ({
+        acao: acao,
+        rotulo: this.rotuloAcao(acao, pedido),
+        icone: ACOES[acao].icone,
+        perigo: !!ACOES[acao].perigo,
+        formulario: !!ACOES[acao].formulario
+      }));
+    }
+
+    rotuloAcao(acao, pedido) {
+      const config = ACOES[acao] || {};
+      return pedido.retirada && config.rotuloRetirada ? config.rotuloRetirada : config.rotulo;
+    }
+
+    // Textos do <app-modal-confirm> ({titulo, mensagem, detalhe, botao, icone, perigo}) e o toast de sucesso da ação.
+    confirmacaoAcao(acao, pedido, dados) {
+      const config = ACOES[acao] || {};
+      const mensagem = pedido.retirada && config.mensagemRetirada ? config.mensagemRetirada : config.mensagem;
+      let detalhe = config.detalhe;
+      if (acao === 'cancelar' && DETALHE_CANCELAR[pedido.situacao]) {
+        detalhe = DETALHE_CANCELAR[pedido.situacao] + ' ' + detalhe;
+      }
+      return {
+        titulo: config.titulo || this.rotuloAcao(acao, pedido),
+        mensagem: String(mensagem || '').replace('{id}', pedido.id).replace('{numero}', (dados && dados.numero) || ''),
+        detalhe: detalhe,
+        botao: this.rotuloAcao(acao, pedido),
+        icone: config.icone,
+        perigo: !!config.perigo,
+        sucesso: config.sucesso
+      };
     }
 
     // UUID v4 da tentativa de checkout: crypto.randomUUID quando existe (só em HTTPS/localhost), senão getRandomValues.
@@ -71,6 +186,14 @@
 
     classeSituacao(situacao) {
       return SITUACOES[situacao] || 'out';
+    }
+
+    classePagamento(situacao) {
+      return PAGAMENTOS[situacao] || 'out';
+    }
+
+    classeEnvio(situacao) {
+      return ENVIOS[situacao] || 'out';
     }
 
     // "2026-11-08 15:30:00" vira "08/11 15:30" (com ano: "08/11/2026 15:30"); a data vem no fuso da loja.

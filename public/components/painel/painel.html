@@ -34,7 +34,7 @@
                           on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-pagamentos>
 
     <app-secao-pedidos ng-show="$ctrl.secao === 'pedidos'" ativa="$ctrl.secao === 'pedidos'"
-                       on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-pedidos>
+                       on-aviso="$ctrl.avisar(texto, tipo)" on-confirmar="$ctrl.pedirConfirmacao(confirmacao)"></app-secao-pedidos>
 
     <app-secao-notificacoes ng-show="$ctrl.secao === 'emails'" ativa="$ctrl.secao === 'emails'"
                             on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-notificacoes>

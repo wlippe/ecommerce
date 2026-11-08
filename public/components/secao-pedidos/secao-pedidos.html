@@ -40,7 +40,13 @@
             </td>
             <td>{{ p.quantidadeItens }}</td>
             <td>{{ p.total | brl }}</td>
-            <td><app-status tipo="{{ p.classe }}">{{ p.situacaoDescricao }}</app-status></td>
+            <td>
+              <div class="pedidos-selos">
+                <app-status tipo="{{ p.classe }}">{{ p.situacaoDescricao }}</app-status>
+                <app-status tipo="{{ p.classePagamento }}">{{ p.pagamentoSituacaoDescricao }}</app-status>
+                <app-status tipo="{{ p.classeEnvio }}" ng-if="p.envioSituacao">{{ p.envioSituacaoDescricao }}</app-status>
+              </div>
+            </td>
             <td>
               <div class="d-flex gap-2 justify-content-end">
                 <button type="button" class="icon-btn" aria-label="Ver pedido {{ p.id }}" title="Ver pedido" ng-click="$ctrl.ver(p)"><i class="bi bi-eye"></i></button>
@@ -59,5 +65,6 @@
   </app-card-painel>
 
   <app-modal-pedido aberto="$ctrl.modalAberto" pedido="$ctrl.pedido" carregando="$ctrl.carregandoPedido"
-                    on-fechar="$ctrl.fechar()"></app-modal-pedido>
+                    on-fechar="$ctrl.fechar()" on-acao="$ctrl.acao(acao, dados)"
+                    on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-modal-pedido>
 </section>

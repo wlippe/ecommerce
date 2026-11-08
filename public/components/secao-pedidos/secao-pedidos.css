@@ -11,3 +11,11 @@ app-secao-pedidos .pedidos-rotulo-data,
 app-secao-pedidos .pedidos-email {
   font-size: .75rem;
 }
+
+/* Situação do pedido, do pagamento e do envio, um selo embaixo do outro. */
+app-secao-pedidos .pedidos-selos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .25rem;
+}

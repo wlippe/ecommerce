@@ -17,18 +17,23 @@ class ControllerRecebimento extends ControllerPadrao {
 
     /**
      * GET público: os meios que o cliente pode escolher agora, só com id, tipo e nome (os dados bancários saem só no pedido).
+     * Só o checkout chama esta rota ao abrir: é ali que os pedidos vencidos expiram (ControllerPedido::expirarVencidos), com os
+     * e-mails enviados depois da resposta.
      */
     public function disponiveis() {
+        $controllerPedido = new ControllerPedido();
+        $controllerPedido->expirarVencidos();
         $persistencia = new PersistenciaRecebimento();
         $recebimentos = $persistencia->getDisponiveis();
         if ($recebimentos === null) {
             $this->responderErroInterno();
-            return;
+        } else {
+            foreach ($recebimentos as $recebimento) {
+                $recebimento->setResumido(true);
+            }
+            $this->responderSucesso($recebimentos);
         }
-        foreach ($recebimentos as $recebimento) {
-            $recebimento->setResumido(true);
-        }
-        $this->responderSucesso($recebimentos);
+        $controllerPedido->enviarNotificacoes();
     }
 
     /**

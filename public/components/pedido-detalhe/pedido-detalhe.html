@@ -31,6 +31,23 @@
       </div>
     </section>
 
+    <section class="pedido-detalhe-cartao" ng-if="$ctrl.pedido.pagamentoSituacao !== 1" aria-labelledby="pedidoAndamentoTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoAndamentoTitulo">Acompanhamento</h2>
+      <div class="pedido-detalhe-selos">
+        <app-status tipo="{{ $ctrl.classePagamento }}">{{ $ctrl.pedido.pagamentoSituacaoDescricao }}</app-status>
+        <app-status tipo="{{ $ctrl.classeEnvio }}" ng-if="$ctrl.pedido.envioSituacao">{{ $ctrl.pedido.envioSituacaoDescricao }}</app-status>
+      </div>
+      <ul class="pedido-detalhe-andamento list-unstyled mb-0">
+        <li ng-if="$ctrl.pagoEm"><i class="bi bi-check-circle me-2" aria-hidden="true"></i>Pagamento confirmado em {{ $ctrl.pagoEm }}</li>
+        <li ng-if="$ctrl.postadoEm"><i class="bi bi-truck me-2" aria-hidden="true"></i>{{ $ctrl.pedido.retirada ? 'Pronto para retirada desde' : 'Postado em' }} {{ $ctrl.postadoEm }}</li>
+        <li ng-if="$ctrl.pedido.rastreio"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Código de rastreio: <strong class="pedido-detalhe-rastreio">{{ $ctrl.pedido.rastreio }}</strong></li>
+        <li ng-if="$ctrl.entregueEm"><i class="bi bi-house-check me-2" aria-hidden="true"></i>{{ $ctrl.pedido.retirada ? 'Retirado em' : 'Entregue em' }} {{ $ctrl.entregueEm }}</li>
+        <li ng-if="$ctrl.pedido.notaNumero"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Nota fiscal nº {{ $ctrl.pedido.notaNumero }}</li>
+        <li ng-if="$ctrl.pedido.situacao === 5"><i class="bi bi-hourglass-split me-2" aria-hidden="true"></i>Recebemos o pagamento depois do prazo e estamos conferindo o estoque. A loja vai entrar em contato.</li>
+        <li ng-if="$ctrl.pedido.pagamentoSituacao === 3"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>O valor pago será devolvido pela loja.</li>
+      </ul>
+    </section>
+
     <section class="pedido-detalhe-cartao pedido-detalhe-expirado" ng-if="$ctrl.pedido.situacao === 4" role="note">
       <i class="bi bi-hourglass-bottom me-2" aria-hidden="true"></i>O prazo para o pagamento terminou e a reserva dos itens foi liberada.
       Se ainda quiser os produtos, faça um novo pedido.

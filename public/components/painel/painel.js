@@ -70,7 +70,7 @@
       this.titulo = SECOES.dashboard;
       this.menuAberto = false;
       this.modais = { produto: false, estoque: false, tamanhos: false, modelagens: false, cores: false, conta: false, confirmar: false };
-      // Pedido de confirmação aberto no <app-modal-confirm>: {titulo, mensagem, detalhe, executar()}.
+      // Pedido de confirmação aberto no <app-modal-confirm>: {titulo, mensagem, detalhe, botao?, icone?, perigo?, executar()}.
       this.confirmacao = null;
       this.produtoEmEdicao = null;
       this.variacaoEmAjuste = null;
@@ -168,7 +168,7 @@
       }
     }
 
-    // Toda exclusão passa pelo modal de confirmação; executar() devolve a promessa da exclusão.
+    // Toda exclusão (e toda ação do pedido) passa pelo modal de confirmação; executar() devolve a promessa da ação.
     pedirConfirmacao(confirmacao) {
       this.confirmacao = confirmacao;
       this.abrirModal('confirmar');
