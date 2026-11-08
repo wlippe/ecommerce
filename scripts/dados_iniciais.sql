@@ -22,6 +22,11 @@ INSERT INTO transportadora (nome, tipo, ativo, prazo_extra, cep, servicos, descr
     ('Melhor Envio', 1, 0, 1, NULL, NULL, NULL),
     ('Retirada na loja', 3, 0, 1, NULL, NULL, NULL);
 
+-- Meio de pagamento do checkout: PIX com confirmação manual, desligado até cadastrar a conta da loja no painel
+-- (Pagamentos > Contas bancárias) e ligá-lo com ela.
+INSERT INTO recebimento (tipo, nome, instrucoes, ordem, ativo, id_conta) VALUES
+    (1, 'PIX', 'Pague pelo PIX com a chave abaixo e envie o comprovante pelo WhatsApp da loja.', 0, 0, NULL);
+
 -- Administrador inicial (tipo 0, e-mail já confirmado). Antes de rodar, troque o e-mail e gere o hash da senha com:
 -- php -r "echo password_hash('SuaSenhaForte1', PASSWORD_DEFAULT);"
 INSERT INTO usuario (nome, email, senha, tipo, verificado_em) VALUES

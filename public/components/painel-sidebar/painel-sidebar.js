@@ -31,6 +31,7 @@
         { id: 'estoque', rotulo: 'Controle de estoque', icone: 'bi-boxes' },
         { id: 'atributos', rotulo: 'Opções de produto', icone: 'bi-palette2' },
         { id: 'transportadoras', rotulo: 'Transportadoras', icone: 'bi-truck' },
+        { id: 'pagamentos', rotulo: 'Pagamentos', icone: 'bi-cash-coin' },
         { id: 'visual', rotulo: 'Personalizar site', icone: 'bi-brush' }
       ];
     }

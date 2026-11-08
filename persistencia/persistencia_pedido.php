@@ -25,6 +25,13 @@ class PersistenciaPedido extends PersistenciaPadrao {
         $this->addColuna("id_usuario", "idUsuario")->notNull()->foreignKey();
         $this->addColuna("situacao")->notNull();
         $this->addColuna("pagamento")->notNull();
+        $this->addColuna("id_recebimento", "idRecebimento")->foreignKey();
+        $this->addColuna("recebimento")->notNull();
+        $this->addColuna("instrucoes");
+        $this->addColuna("pix_titular", "pixTitular");
+        $this->addColuna("pix_tipo", "pixTipo");
+        $this->addColuna("pix_chave", "pixChave");
+        $this->addColuna("pix_banco", "pixBanco");
         $this->addColuna("chave")->notNull();
         $this->addColuna("nome")->notNull();
         $this->addColuna("email")->notNull();
@@ -42,6 +49,7 @@ class PersistenciaPedido extends PersistenciaPadrao {
         $this->addColuna("servico")->notNull();
         $this->addColuna("prazo")->notNull();
         $this->addColuna("retirada")->notNull();
+        $this->addColuna("local_retirada", "localRetirada");
         $this->addColuna("subtotal_bruto", "subtotalBruto")->notNull();
         $this->addColuna("desconto")->notNull();
         $this->addColuna("frete")->notNull();
@@ -57,6 +65,15 @@ class PersistenciaPedido extends PersistenciaPadrao {
     public function getByUsuarioChave($idUsuario, $chave) {
         $sql = "SELECT * FROM pedido WHERE id_usuario = :id_usuario AND chave = :chave";
         return $this->getModelBySql($sql, [":id_usuario" => (int) $idUsuario, ":chave" => (string) $chave]);
+    }
+
+    /**
+     * O pedido pelo id, só se for do cliente informado (pedido de outro cliente fica igual a inexistente); null se não
+     * encontrou (confira isErro).
+     */
+    public function getByUsuarioId($idUsuario, $id) {
+        $sql = "SELECT * FROM pedido WHERE id = :id AND id_usuario = :id_usuario";
+        return $this->getModelBySql($sql, [":id" => (int) $id, ":id_usuario" => (int) $idUsuario]);
     }
 
     /**

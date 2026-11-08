@@ -5,6 +5,10 @@
   // escolhida (só na tela; o pedido cota de novo no servidor), o toast e a confirmação de exclusão.
   const CHAVE_CEP = 'luci.carrinho.cep';
   const MENSAGEM_SEM_OPCAO = 'Nenhuma opção de entrega para este CEP.';
+  // Avisos que o checkout manda pela query string ao devolver o cliente ao carrinho.
+  const AVISOS = {
+    indisponivel: 'Algum item do carrinho mudou de preço ou de estoque. Confira antes de finalizar.'
+  };
   angular
     .module('luci.carrinho', ['luci.core', 'luci.toast', 'luci.modal-confirm'])
     .component('appCarrinho', {
@@ -39,6 +43,8 @@
       this.frete = null;
       this.recalcular = false;
       this.temIndisponivel = false;
+      // O pedido leva o carrinho inteiro: só finaliza com itens e todos disponíveis.
+      this.podeFinalizar = false;
       this.carregando = true;
       this.salvando = false;
       this.notificacao = null;
@@ -48,6 +54,10 @@
     }
 
     $onInit() {
+      const aviso = new URLSearchParams(this.$window.location.search).get('aviso');
+      if (AVISOS[aviso]) {
+        this.avisar(AVISOS[aviso], 'erro');
+      }
       this.carrinhoService.listar()
         .then((itens) => this.definirItens(itens))
         .catch((resposta) => this.avisar(this.api.mensagemErro(resposta), 'erro'))
@@ -137,6 +147,7 @@
       this.subtotalNormal = this.carrinhoService.somar(itens, 'subtotalNormal');
       this.descontos = this.carrinhoService.somar(itens, 'economia');
       this.temIndisponivel = itens.some((item) => !item.disponivel);
+      this.podeFinalizar = itens.length > 0 && !this.temIndisponivel;
       this.calcularTotal();
     }
 

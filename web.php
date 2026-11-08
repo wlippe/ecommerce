@@ -12,6 +12,7 @@ $rotas = new Controller\ControllerRoute();
 // Telas
 $rotas->view("/", "view/view_catalogo.php");
 $rotas->view("/carrinho", "view/view_carrinho.php");
+$rotas->view("/checkout", "view/view_checkout.php")->cliente();
 $rotas->view("/admin/login", "view/view_login.php");
 $rotas->view("/admin/dashboard", "view/view_dashboard.php")->admin();
 
@@ -38,6 +39,8 @@ $rotas->view("/conta/recuperar-senha", "view/view_conta.php");
 $rotas->post("/conta/recuperar-senha", "Controller\ControllerSenha", "recuperarConta");
 $rotas->view("/conta/redefinir-senha", "view/view_conta.php");
 $rotas->post("/conta/redefinir-senha", "Controller\ControllerSenha", "redefinirConta");
+$rotas->view("/conta/pedidos", "view/view_pedidos.php")->cliente();
+$rotas->view("/conta/pedido", "view/view_pedidos.php")->cliente();
 $rotas->get("/api/clientes/atual", "Controller\ControllerCliente", "atual")->cliente();
 $rotas->post("/api/clientes/reenviar-verificacao", "Controller\ControllerCliente", "reenviarVerificacao")->cliente();
 
@@ -52,13 +55,24 @@ $rotas->post("/api/carrinho/remover", "Controller\ControllerCarrinho", "remover"
 
 // Frete: cotação pública do carrinho (itens lidos do cookie no servidor); transportadoras só no painel
 $rotas->post("/api/frete/cotar", "Controller\ControllerFrete", "cotar");
+$rotas->get("/api/cep", "Controller\ControllerFrete", "cep");
 $rotas->get("/api/transportadoras", "Controller\ControllerTransportadora", "listar")->admin();
 $rotas->post("/api/transportadoras/salvar", "Controller\ControllerTransportadora", "salvar")->admin();
 $rotas->post("/api/transportadoras/remover", "Controller\ControllerTransportadora", "remover")->admin();
 
 // Pedidos do cliente logado (criar exige e-mail confirmado; preços, frete e estoque conferidos no servidor)
 $rotas->get("/api/pedidos", "Controller\ControllerPedido", "listar")->cliente();
+$rotas->get("/api/pedidos/detalhe", "Controller\ControllerPedido", "detalhe")->cliente();
 $rotas->post("/api/pedidos/criar", "Controller\ControllerPedido", "criar")->cliente();
+
+// Pagamento: meios disponíveis no checkout (público, só id, tipo e nome); contas bancárias e meios só no painel
+$rotas->get("/api/recebimentos", "Controller\ControllerRecebimento", "disponiveis");
+$rotas->get("/api/recebimentos/todos", "Controller\ControllerRecebimento", "listar")->admin();
+$rotas->post("/api/recebimentos/salvar", "Controller\ControllerRecebimento", "salvar")->admin();
+$rotas->post("/api/recebimentos/remover", "Controller\ControllerRecebimento", "remover")->admin();
+$rotas->get("/api/contas", "Controller\ControllerConta", "listar")->admin();
+$rotas->post("/api/contas/salvar", "Controller\ControllerConta", "salvar")->admin();
+$rotas->post("/api/contas/remover", "Controller\ControllerConta", "remover")->admin();
 
 // Banner da vitrine: leitura pública, edição só do administrador
 $rotas->get("/api/banner", "Controller\ControllerBanner", "obter");

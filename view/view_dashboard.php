@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="/public/components/secao-estoque/secao-estoque.css">
   <link rel="stylesheet" href="/public/components/secao-atributos/secao-atributos.css">
   <link rel="stylesheet" href="/public/components/secao-transportadoras/secao-transportadoras.css">
+  <link rel="stylesheet" href="/public/components/secao-pagamentos/secao-pagamentos.css">
   <link rel="stylesheet" href="/public/components/hero/hero.css">
   <link rel="stylesheet" href="/public/components/filtros/filtros.css">
   <link rel="stylesheet" href="/public/components/secao-visual/secao-visual.css">
@@ -73,6 +74,7 @@
   <script src="/public/services/loja.service.js"></script>
   <script src="/public/services/catalogo.service.js"></script>
   <script src="/public/services/frete.service.js"></script>
+  <script src="/public/services/pagamento.service.js"></script>
 
   <script src="/public/components/footer/footer.js"></script>
 
@@ -96,6 +98,7 @@
   <script src="/public/components/secao-estoque/secao-estoque.js"></script>
   <script src="/public/components/secao-atributos/secao-atributos.js"></script>
   <script src="/public/components/secao-transportadoras/secao-transportadoras.js"></script>
+  <script src="/public/components/secao-pagamentos/secao-pagamentos.js"></script>
   <script src="/public/components/filtros/filtros.js"></script>
   <script src="/public/components/produto-card/produto-card.js"></script>
   <script src="/public/components/produto-modal/produto-modal.js"></script>

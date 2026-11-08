@@ -1,0 +1,35 @@
+app-secao-pagamentos {
+  display: block;
+}
+
+app-secao-pagamentos app-card-painel + app-card-painel {
+  display: block;
+  margin-top: 1.25rem;
+}
+
+.secao-pagamentos-acoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+/* Altura fixa: trocar o tipo da chave ou ligar a conta não muda o tamanho do modal; o excesso rola por dentro. */
+app-secao-pagamentos .modal-body {
+  height: 28rem;
+}
+
+@media (max-width: 575.98px) {
+  app-secao-pagamentos .modal-body {
+    height: 30rem;
+  }
+
+  .secao-pagamentos-acoes {
+    width: 100%;
+  }
+
+  .secao-pagamentos-acoes app-filtro-tabela {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}

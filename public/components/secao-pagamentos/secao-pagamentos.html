@@ -1,0 +1,209 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Configurações da loja" titulo="Pagamentos"
+                        subtitulo="Contas bancárias da loja e os meios de pagamento oferecidos no checkout."></app-cabecalho-pagina>
+
+  <app-card-painel titulo="Meios de pagamento" subtitulo="Só os ativos aparecem para o cliente no checkout" quebrar="true">
+    <card-acao>
+      <div class="secao-pagamentos-acoes">
+        <app-filtro-tabela filtro="$ctrl.tabelas.recebimentos.filtro" placeholder="Pesquisar" rotulo-busca="Buscar meio de pagamento"
+                           on-change="$ctrl.filtrar('recebimentos', filtro)"></app-filtro-tabela>
+        <button type="button" class="btn btn-accent" ng-click="$ctrl.novoRecebimento()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.tabelas.recebimentos.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem('recebimentos', c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor('recebimentos', c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem('recebimentos', c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="r in $ctrl.tabelas.recebimentos.linhas track by r.id">
+            <td>
+              <strong>{{ r.nome }}</strong>
+              <div class="text-secondary small">{{ r.tipoDescricao }}</div>
+            </td>
+            <td>{{ r.contaTexto }}</td>
+            <td>{{ r.ordem }}</td>
+            <td><app-status tipo="{{ r.ativo ? 'orange' : 'out' }}">{{ r.ativo ? 'Ativo' : 'Desativado' }}</app-status></td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" aria-label="Editar meio de pagamento {{ r.nome }}" title="Editar" ng-click="$ctrl.editarRecebimento(r)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn icon-btn-perigo" aria-label="Excluir meio de pagamento {{ r.nome }}" title="Excluir"
+                        ng-click="$ctrl.onExcluirRecebimento({recebimento: r})"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.tabelas.recebimentos.linhas.length">
+            <td colspan="5" class="text-center text-secondary py-4">Nenhum meio de pagamento encontrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.tabelas.recebimentos.pagina" total="$ctrl.tabelas.recebimentos.totalPaginas" rotulo="Paginação dos meios de pagamento"
+                   compacta="true" on-mudar="$ctrl.irParaPagina('recebimentos', pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-card-painel titulo="Contas bancárias" subtitulo="Recebem o PIX; o cliente vê a chave e o titular no pedido" quebrar="true">
+    <card-acao>
+      <div class="secao-pagamentos-acoes">
+        <app-filtro-tabela filtro="$ctrl.tabelas.contas.filtro" placeholder="Pesquisar" rotulo-busca="Buscar conta bancária"
+                           on-change="$ctrl.filtrar('contas', filtro)"></app-filtro-tabela>
+        <button type="button" class="btn btn-accent" ng-click="$ctrl.novaConta()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.tabelas.contas.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem('contas', c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor('contas', c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem('contas', c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="c in $ctrl.tabelas.contas.linhas track by c.id">
+            <td>
+              <strong>{{ c.titular }}</strong>
+              <div class="text-secondary small">{{ c.documentoTexto }}</div>
+            </td>
+            <td>
+              {{ c.banco }}
+              <div class="text-secondary small" ng-if="c.agenciaTexto">{{ c.agenciaTexto }}</div>
+            </td>
+            <td>
+              {{ c.chaveTexto }}
+              <div class="text-secondary small">{{ c.tipoChaveDescricao }}</div>
+            </td>
+            <td><app-status tipo="{{ c.ativo ? 'orange' : 'out' }}">{{ c.ativo ? 'Ativa' : 'Desativada' }}</app-status></td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" aria-label="Editar conta de {{ c.titular }}" title="Editar" ng-click="$ctrl.editarConta(c)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn icon-btn-perigo" aria-label="Excluir conta de {{ c.titular }}" title="Excluir"
+                        ng-click="$ctrl.onExcluirConta({conta: c})"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.tabelas.contas.linhas.length">
+            <td colspan="5" class="text-center text-secondary py-4">Nenhuma conta encontrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.tabelas.contas.pagina" total="$ctrl.tabelas.contas.totalPaginas" rotulo="Paginação das contas bancárias"
+                   compacta="true" on-mudar="$ctrl.irParaPagina('contas', pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal aberto="$ctrl.modalRecebimento" on-fechar="$ctrl.fecharRecebimento()" tamanho="md" rolavel="true" eyebrow="Pagamentos"
+             titulo="{{ $ctrl.formRecebimento.id ? 'Editar meio de pagamento' : 'Adicionar meio de pagamento' }}"
+             descricao="Como o cliente paga no checkout.">
+    <form id="formRecebimento" ng-submit="$ctrl.enviarRecebimento()" novalidate>
+      <div class="row g-3">
+        <div class="col-sm-7">
+          <label class="form-label" for="recebimentoTipo">Tipo *</label>
+          <select id="recebimentoTipo" class="form-select" ng-model="$ctrl.formRecebimento.tipo"
+                  ng-options="o.tipo as o.rotulo for o in $ctrl.tipos"></select>
+        </div>
+        <div class="col-sm-5">
+          <label class="form-label" for="recebimentoOrdem">Ordem no checkout</label>
+          <input id="recebimentoOrdem" class="form-control" inputmode="numeric" mascara-inteiro ng-model="$ctrl.formRecebimento.ordem">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="recebimentoNome">Nome exibido ao cliente *</label>
+          <input id="recebimentoNome" class="form-control" maxlength="40" placeholder="Ex.: PIX" ng-model="$ctrl.formRecebimento.nome">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="recebimentoConta">Conta bancária<span ng-if="$ctrl.formRecebimento.ativo"> *</span></label>
+          <select id="recebimentoConta" class="form-select" ng-model="$ctrl.formRecebimento.idConta"
+                  ng-options="c.id as c.rotulo for c in $ctrl.opcoesConta">
+            <option value="">Sem conta</option>
+          </select>
+          <div class="form-text">O PIX só pode ser ativado com uma conta ativa. A chave e o titular são copiados para cada pedido.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="recebimentoInstrucoes">Instruções para o cliente</label>
+          <textarea id="recebimentoInstrucoes" class="form-control" rows="3" maxlength="{{ $ctrl.limiteInstrucoes }}"
+                    placeholder="Ex.: Envie o comprovante pelo WhatsApp." ng-model="$ctrl.formRecebimento.instrucoes"></textarea>
+          <div class="form-text">{{ ($ctrl.formRecebimento.instrucoes || '').length }}/{{ $ctrl.limiteInstrucoes }}</div>
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="recebimentoAtivo" ng-model="$ctrl.formRecebimento.ativo">
+            <label class="form-check-label" for="recebimentoAtivo">Ativo no checkout</label>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <modal-rodape>
+      <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Cancelar</button>
+      <button type="submit" form="formRecebimento" class="btn btn-accent" ng-disabled="$ctrl.salvando"><i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}</button>
+    </modal-rodape>
+  </app-modal>
+
+  <app-modal aberto="$ctrl.modalConta" on-fechar="$ctrl.fecharConta()" tamanho="md" rolavel="true" eyebrow="Pagamentos"
+             titulo="{{ $ctrl.formConta.id ? 'Editar conta bancária' : 'Adicionar conta bancária' }}"
+             descricao="Dados da conta que recebe o PIX da loja.">
+    <form id="formConta" ng-submit="$ctrl.enviarConta()" novalidate>
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label" for="contaTitular">Titular *</label>
+          <input id="contaTitular" class="form-control" maxlength="100" placeholder="Nome ou razão social" ng-model="$ctrl.formConta.titular">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="contaDocumento">CPF ou CNPJ do titular *</label>
+          <input id="contaDocumento" class="form-control" inputmode="numeric" mascara-documento ng-model="$ctrl.formConta.documento">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="contaBanco">Banco *</label>
+          <input id="contaBanco" class="form-control" maxlength="60" placeholder="Ex.: Banco do Brasil" ng-model="$ctrl.formConta.banco">
+        </div>
+        <div class="col-5">
+          <label class="form-label" for="contaAgencia">Agência</label>
+          <input id="contaAgencia" class="form-control" maxlength="10" placeholder="0001" ng-model="$ctrl.formConta.agencia">
+        </div>
+        <div class="col-7">
+          <label class="form-label" for="contaNumero">Conta</label>
+          <input id="contaNumero" class="form-control" maxlength="20" placeholder="12345-6" ng-model="$ctrl.formConta.numero">
+        </div>
+        <div class="col-sm-5">
+          <label class="form-label" for="contaTipoChave">Tipo da chave PIX *</label>
+          <select id="contaTipoChave" class="form-select" ng-model="$ctrl.formConta.tipoChave" ng-change="$ctrl.trocarTipoChave()"
+                  ng-options="o.tipo as o.rotulo for o in $ctrl.tiposChave"></select>
+        </div>
+        <div class="col-sm-7">
+          <label class="form-label" for="contaChave">Chave PIX *</label>
+          <input id="contaChave" class="form-control" inputmode="numeric" placeholder="000.000.000-00" mascara-cpf
+                 ng-model="$ctrl.formConta.chave" ng-if="$ctrl.formConta.tipoChave === $ctrl.CHAVE_CPF">
+          <input id="contaChave" class="form-control" inputmode="numeric" placeholder="00.000.000/0000-00" mascara-documento
+                 ng-model="$ctrl.formConta.chave" ng-if="$ctrl.formConta.tipoChave === $ctrl.CHAVE_CNPJ">
+          <input id="contaChave" type="email" class="form-control" maxlength="77" placeholder="pix@sualoja.com.br"
+                 ng-model="$ctrl.formConta.chave" ng-if="$ctrl.formConta.tipoChave === $ctrl.CHAVE_EMAIL">
+          <input id="contaChave" class="form-control" inputmode="numeric" placeholder="+55 (47) 99999-9999" mascara-telefone
+                 ng-model="$ctrl.formConta.chave" ng-if="$ctrl.formConta.tipoChave === $ctrl.CHAVE_TELEFONE">
+          <input id="contaChave" class="form-control" maxlength="36" placeholder="123e4567-e89b-12d3-a456-426614174000"
+                 ng-model="$ctrl.formConta.chave" ng-if="$ctrl.formConta.tipoChave === $ctrl.CHAVE_ALEATORIA">
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="contaAtivo" ng-model="$ctrl.formConta.ativo">
+            <label class="form-check-label" for="contaAtivo">Conta ativa</label>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <modal-rodape>
+      <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Cancelar</button>
+      <button type="submit" form="formConta" class="btn btn-accent" ng-disabled="$ctrl.salvando"><i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}</button>
+    </modal-rodape>
+  </app-modal>
+</section>

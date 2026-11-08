@@ -1,0 +1,53 @@
+<ul class="checkout-revisao-itens list-unstyled">
+  <li class="checkout-revisao-item" ng-repeat="item in $ctrl.itens track by item.idVariacao">
+    <img class="checkout-revisao-capa" ng-src="{{ item.capa }}" alt="{{ item.nome }}" img-fallback>
+    <div class="checkout-revisao-info">
+      <div class="checkout-revisao-nome">{{ item.nome }}</div>
+      <div class="checkout-revisao-variacao">
+        <span class="dot" ng-style="{ background: item.cor.hex }"></span><span>{{ item.cor.nome }} · Tamanho {{ item.tamanho }} · {{ item.quantidade }} un.</span>
+      </div>
+      <div class="checkout-revisao-preco">
+        <s class="checkout-revisao-antigo" ng-if="item.economia > 0">{{ item.precoNormal | brl }}</s>
+        {{ item.preco | brl }} <span>cada</span>
+      </div>
+      <div class="checkout-revisao-economia" ng-if="item.economia > 0">Você economiza {{ item.economia | brl }}</div>
+    </div>
+    <div class="checkout-revisao-subtotal">{{ item.subtotal | brl }}</div>
+  </li>
+</ul>
+
+<div class="checkout-revisao-blocos">
+  <div class="checkout-revisao-bloco">
+    <div class="checkout-revisao-cabeca">
+      <h3>Seus dados</h3>
+      <button type="button" class="btn btn-link p-0" ng-click="$ctrl.onIr({ etapa: 1 })">Alterar</button>
+    </div>
+    <p>{{ $ctrl.dados.nome }}<br>{{ $ctrl.dados.email }}<br><span class="text-nowrap">{{ $ctrl.telefone }}</span> · <span class="text-nowrap">CPF {{ $ctrl.cpf }}</span></p>
+  </div>
+
+  <div class="checkout-revisao-bloco">
+    <div class="checkout-revisao-cabeca">
+      <h3>Entrega</h3>
+      <button type="button" class="btn btn-link p-0" ng-click="$ctrl.onIr({ etapa: 2 })">Alterar</button>
+    </div>
+    <p ng-if="$ctrl.frete && $ctrl.frete.retirada">
+      Retirar na loja · {{ $ctrl.prazo }}
+      <span class="checkout-revisao-local" ng-if="$ctrl.frete.descricao">{{ $ctrl.frete.descricao }}</span>
+    </p>
+    <p ng-if="$ctrl.frete && !$ctrl.frete.retirada">
+      {{ $ctrl.frete.transportadora }} · {{ $ctrl.frete.servico }} · entrega {{ $ctrl.prazo }}<br>
+      {{ $ctrl.endereco.logradouro }}, {{ $ctrl.endereco.numero }}<span ng-if="$ctrl.endereco.complemento"> — {{ $ctrl.endereco.complemento }}</span><br>
+      {{ $ctrl.endereco.bairro }}, {{ $ctrl.endereco.cidade }}/{{ $ctrl.endereco.uf }} · CEP {{ $ctrl.cep }}
+    </p>
+  </div>
+
+  <div class="checkout-revisao-bloco">
+    <div class="checkout-revisao-cabeca">
+      <h3>Pagamento</h3>
+      <button type="button" class="btn btn-link p-0" ng-click="$ctrl.onIr({ etapa: 3 })">Alterar</button>
+    </div>
+    <p>{{ $ctrl.recebimento.nome }}</p>
+  </div>
+</div>
+
+<p class="checkout-revisao-nota">Ao finalizar, os itens ficam reservados por 2 horas enquanto aguardamos o pagamento.</p>

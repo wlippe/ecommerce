@@ -7,6 +7,7 @@
     estoque: 'Controle de estoque',
     atributos: 'Opções de produto',
     transportadoras: 'Transportadoras',
+    pagamentos: 'Pagamentos',
     visual: 'Personalizar site'
   };
 
@@ -28,10 +29,10 @@
   class PainelController {
 
     static get $inject() {
-      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService', 'FreteService'];
+      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService', 'FreteService', 'PagamentoService'];
     }
 
-    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService, FreteService) {
+    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService, FreteService, PagamentoService) {
       this.$location = $location;
       this.$window = $window;
       this.$q = $q;
@@ -43,6 +44,7 @@
       this.bannerService = BannerService;
       this.lojaService = LojaService;
       this.freteService = FreteService;
+      this.pagamentoService = PagamentoService;
 
       this.produtos = [];
       this.produtosRecentes = [];
@@ -56,6 +58,8 @@
       this.banner = null;
       this.loja = null;
       this.transportadoras = [];
+      this.contas = [];
+      this.recebimentos = [];
 
       this.usuario = null;
       this.iniciais = 'AD';
@@ -78,6 +82,7 @@
       this.carregarDados();
       OPCOES.forEach((tipo) => this.carregarOpcao(tipo));
       this.carregarTransportadoras();
+      this.carregarPagamentos();
       this.bannerService.obter().then((banner) => {
         this.banner = banner;
       }).catch((resposta) => this.avisarErro(resposta));
@@ -116,6 +121,14 @@
     carregarTransportadoras() {
       return this.freteService.listarTransportadoras().then((lista) => {
         this.transportadoras = lista;
+      }).catch((resposta) => this.avisarErro(resposta));
+    }
+
+    // Contas e meios mudam juntos: a tabela de meios mostra a conta de cada um.
+    carregarPagamentos() {
+      return this.$q.all([this.pagamentoService.listarContas(), this.pagamentoService.listarRecebimentos()]).then((respostas) => {
+        this.contas = respostas[0];
+        this.recebimentos = respostas[1];
       }).catch((resposta) => this.avisarErro(resposta));
     }
 
@@ -196,6 +209,26 @@
         detalhe: 'Ela deixa de aparecer no cálculo do frete. Esta ação não pode ser desfeita.',
         executar: () => this.executar(this.freteService.removerTransportadora(transportadora), 'Transportadora excluída.')
           .then(() => this.carregarTransportadoras())
+      });
+    }
+
+    excluirConta(conta) {
+      this.pedirConfirmacao({
+        titulo: 'Excluir conta bancária',
+        mensagem: 'Excluir a conta de "' + conta.titular + '" (' + conta.banco + ')?',
+        detalhe: 'Os pedidos já feitos guardam a chave PIX da época. Esta ação não pode ser desfeita.',
+        executar: () => this.executar(this.pagamentoService.removerConta(conta), 'Conta bancária excluída.')
+          .then(() => this.carregarPagamentos())
+      });
+    }
+
+    excluirRecebimento(recebimento) {
+      this.pedirConfirmacao({
+        titulo: 'Excluir meio de pagamento',
+        mensagem: 'Excluir o meio de pagamento "' + recebimento.nome + '"?',
+        detalhe: 'Ele deixa de aparecer no checkout; os pedidos já feitos não mudam. Esta ação não pode ser desfeita.',
+        executar: () => this.executar(this.pagamentoService.removerRecebimento(recebimento), 'Meio de pagamento excluído.')
+          .then(() => this.carregarPagamentos())
       });
     }
 
@@ -293,6 +326,17 @@
     salvarTransportadora(transportadora) {
       const mensagem = transportadora.id ? 'Transportadora atualizada.' : 'Transportadora adicionada.';
       return this.executar(this.freteService.salvarTransportadora(transportadora), mensagem).then(() => this.carregarTransportadoras());
+    }
+
+    // Com id altera o próprio registro; sem id é Adicionar. Em erro o toast avisa e o modal continua aberto.
+    salvarConta(conta) {
+      const mensagem = conta.id ? 'Conta bancária atualizada.' : 'Conta bancária adicionada.';
+      return this.executar(this.pagamentoService.salvarConta(conta), mensagem).then(() => this.carregarPagamentos());
+    }
+
+    salvarRecebimento(recebimento) {
+      const mensagem = recebimento.id ? 'Meio de pagamento atualizado.' : 'Meio de pagamento adicionado.';
+      return this.executar(this.pagamentoService.salvarRecebimento(recebimento), mensagem).then(() => this.carregarPagamentos());
     }
 
     salvarBanner(banner) {

@@ -23,6 +23,7 @@
     'luci.secao-estoque',
     'luci.secao-atributos',
     'luci.secao-transportadoras',
+    'luci.secao-pagamentos',
     'luci.filtros',
     'luci.produto-card',
     'luci.produto-modal',

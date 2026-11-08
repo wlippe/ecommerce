@@ -1,0 +1,33 @@
+app-pedidos {
+  display: block;
+}
+
+.pedidos-pagina {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+  min-height: 60vh;
+}
+
+.pedidos-pagina .btn {
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.pedidos-carregando {
+  color: var(--muted);
+}
+
+.pedidos-vazio {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.pedidos-vazio .bi {
+  display: block;
+  font-size: 2.4rem;
+  margin-bottom: .5rem;
+}

@@ -154,9 +154,48 @@ CREATE TABLE transportadora (
     CONSTRAINT ck_transportadora_cep CHECK (cep IS NULL OR cep REGEXP '^[0-9]{8}$')
 ) ENGINE=InnoDB;
 
--- Pedidos (situacao: 1 aguardando pagamento, 2 pago, 3 cancelado, 4 expirado; a E13 amplia o CHECK. pagamento: 1 PIX
--- manual). Fotografia da compra: comprador, endereço, frete e valores são copiados aqui e nunca relidos do cadastro.
--- chave é a idempotência (UUID gerado pela tela a cada tentativa), única por cliente. Na retirada o endereço fica NULL.
+-- Contas bancárias da loja (recebem o PIX manual). documento é o CPF ou o CNPJ do titular, só dígitos; tipo_chave da chave
+-- PIX: 1 CPF, 2 CNPJ, 3 e-mail, 4 telefone (+55 com DDD), 5 aleatória (UUID). Segredos de gateways nunca ficam no banco
+
+CREATE TABLE conta (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    titular VARCHAR(100) NOT NULL,
+    documento VARCHAR(14) NOT NULL,
+    banco VARCHAR(60) NOT NULL,
+    agencia VARCHAR(10) NULL,
+    numero VARCHAR(20) NULL,
+    tipo_chave TINYINT NOT NULL,
+    chave VARCHAR(77) NOT NULL,
+    ativo TINYINT NOT NULL DEFAULT 1,
+    CONSTRAINT ck_conta_documento CHECK (documento REGEXP '^([0-9]{11}|[0-9]{14})$'),
+    CONSTRAINT ck_conta_tipo_chave CHECK (tipo_chave IN (1, 2, 3, 4, 5)),
+    CONSTRAINT ck_conta_ativo CHECK (ativo IN (0, 1))
+) ENGINE=InnoDB;
+
+-- Meios de pagamento do checkout (tipo: 1 PIX com confirmação manual; reservados para depois: 2 PIX automático, 3 cartão,
+-- 4 boleto). nome e instrucoes aparecem para o cliente; o PIX manual só fica ativo com uma conta (id_conta, que não pode
+-- ser excluída enquanto estiver em uso)
+
+CREATE TABLE recebimento (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tipo TINYINT NOT NULL,
+    nome VARCHAR(40) NOT NULL,
+    instrucoes VARCHAR(500) NULL,
+    ordem TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    ativo TINYINT NOT NULL DEFAULT 0,
+    id_conta INT NULL,
+    CONSTRAINT fk_recebimento_conta FOREIGN KEY (id_conta) REFERENCES conta(id),
+    CONSTRAINT ck_recebimento_tipo CHECK (tipo IN (1)),
+    CONSTRAINT ck_recebimento_ativo CHECK (ativo IN (0, 1)),
+    CONSTRAINT ck_recebimento_ordem CHECK (ordem <= 99),
+    CONSTRAINT ck_recebimento_pix CHECK (tipo <> 1 OR ativo = 0 OR id_conta IS NOT NULL)
+) ENGINE=InnoDB;
+
+-- Pedidos (situacao: 1 aguardando pagamento, 2 pago, 3 cancelado, 4 expirado; a E13 amplia o CHECK. pagamento: o tipo do
+-- meio escolhido, o mesmo de recebimento.tipo). Fotografia da compra: comprador, endereço, frete, pagamento e valores são
+-- copiados aqui e nunca relidos do cadastro (recebimento, instrucoes e pix_* guardam o meio e a conta PIX daquele momento;
+-- local_retirada, o endereço e o horário da retirada). chave é a idempotência (UUID gerado pela tela a cada tentativa),
+-- única por cliente. Na retirada o endereço fica NULL.
 -- subtotal_bruto soma os preços normais; desconto é a economia das promoções; total = subtotal_bruto - desconto + frete
 
 CREATE TABLE pedido (
@@ -164,6 +203,13 @@ CREATE TABLE pedido (
     id_usuario INT NOT NULL,
     situacao TINYINT NOT NULL DEFAULT 1,
     pagamento TINYINT NOT NULL DEFAULT 1,
+    id_recebimento INT NULL,
+    recebimento VARCHAR(40) NOT NULL,
+    instrucoes VARCHAR(500) NULL,
+    pix_titular VARCHAR(100) NULL,
+    pix_tipo TINYINT NULL,
+    pix_chave VARCHAR(77) NULL,
+    pix_banco VARCHAR(60) NULL,
     chave CHAR(36) NOT NULL,
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL,
@@ -181,6 +227,7 @@ CREATE TABLE pedido (
     servico VARCHAR(60) NOT NULL,
     prazo SMALLINT UNSIGNED NOT NULL DEFAULT 0,
     retirada TINYINT NOT NULL DEFAULT 0,
+    local_retirada VARCHAR(300) NULL,
     subtotal_bruto DECIMAL(10,2) NOT NULL,
     desconto DECIMAL(10,2) NOT NULL DEFAULT 0,
     frete DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -191,8 +238,11 @@ CREATE TABLE pedido (
     CONSTRAINT uq_pedido_chave UNIQUE (id_usuario, chave),
     CONSTRAINT fk_pedido_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
     CONSTRAINT fk_pedido_transportadora FOREIGN KEY (id_transportadora) REFERENCES transportadora(id) ON DELETE SET NULL,
+    CONSTRAINT fk_pedido_recebimento FOREIGN KEY (id_recebimento) REFERENCES recebimento(id) ON DELETE SET NULL,
     CONSTRAINT ck_pedido_situacao CHECK (situacao IN (1, 2, 3, 4)),
     CONSTRAINT ck_pedido_pagamento CHECK (pagamento IN (1)),
+    CONSTRAINT ck_pedido_pix_tipo CHECK (pix_tipo IS NULL OR pix_tipo IN (1, 2, 3, 4, 5)),
+    CONSTRAINT ck_pedido_pix CHECK (pagamento <> 1 OR (pix_titular IS NOT NULL AND pix_tipo IS NOT NULL AND pix_chave IS NOT NULL)),
     CONSTRAINT ck_pedido_retirada CHECK (retirada IN (0, 1)),
     CONSTRAINT ck_pedido_cpf CHECK (cpf REGEXP '^[0-9]{11}$'),
     CONSTRAINT ck_pedido_telefone CHECK (telefone REGEXP '^[0-9]{10,11}$'),

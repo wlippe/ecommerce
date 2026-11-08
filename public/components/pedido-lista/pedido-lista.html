@@ -1,0 +1,27 @@
+<div class="pedido-lista-topo">
+  <h1 class="pedido-lista-titulo">Meus pedidos</h1>
+  <a class="btn btn-outline-soft" href="/"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Continuar comprando</a>
+</div>
+
+<div class="pedido-lista-vazio" ng-if="!$ctrl.linhas.length">
+  <i class="bi bi-receipt" aria-hidden="true"></i>
+  <p class="mb-3">Você ainda não fez nenhum pedido.</p>
+  <a class="btn btn-accent" href="/">Ver produtos</a>
+</div>
+
+<ul class="pedido-lista list-unstyled mb-0" ng-if="$ctrl.linhas.length">
+  <li class="pedido-lista-item" ng-repeat="p in $ctrl.linhas track by p.id">
+    <div class="pedido-lista-capas" aria-hidden="true">
+      <img ng-repeat="item in p.capas track by $index" ng-src="{{ item.capa }}" alt="" img-fallback>
+    </div>
+    <div class="pedido-lista-info">
+      <div class="pedido-lista-numero">Pedido #{{ p.id }}</div>
+      <div class="pedido-lista-data">{{ p.data }} · {{ p.unidades }} {{ p.unidades === 1 ? 'item' : 'itens' }}</div>
+      <app-status tipo="{{ p.classe }}">{{ p.situacaoDescricao }}</app-status>
+    </div>
+    <div class="pedido-lista-fim">
+      <strong>{{ p.total | brl }}</strong>
+      <a class="btn btn-outline-soft btn-sm" ng-href="/conta/pedido?id={{ p.id }}" aria-label="Ver o pedido {{ p.id }}">Ver pedido</a>
+    </div>
+  </li>
+</ul>

@@ -8,8 +8,10 @@ use Model\ModelPedido;
 use Model\ModelReserva;
 use Model\ModelTransportadora;
 use Persistencia\PersistenciaCarrinho;
+use Persistencia\PersistenciaConta;
 use Persistencia\PersistenciaItem;
 use Persistencia\PersistenciaPedido;
+use Persistencia\PersistenciaRecebimento;
 use Persistencia\PersistenciaReserva;
 use Persistencia\PersistenciaVariacao;
 use Throwable;
@@ -23,7 +25,8 @@ use Utils\Validate;
 
 /**
  * Pedido do cliente logado com e-mail confirmado: lê o carrinho do cookie, recalcula preços e frete no servidor e, numa
- * transação com as variações travadas, grava a fotografia do pedido e dos itens e reserva o estoque por 2 h.
+ * transação com as variações travadas, grava a fotografia do pedido (com o meio de pagamento e a conta PIX) e dos itens e
+ * reserva o estoque por 2 h. O cliente só vê os próprios pedidos.
  * Estende o ControllerFrete para cotar de novo com a mesma lógica da tela do carrinho.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
@@ -34,6 +37,8 @@ class ControllerPedido extends ControllerFrete {
     const MENSAGEM_FRETE = "Calcule o frete novamente.";
     const MENSAGEM_CARRINHO_VAZIO = "Seu carrinho está vazio.";
     const MENSAGEM_ERRO_PEDIDO = "Não foi possível finalizar o pedido. Tente novamente.";
+    const MENSAGEM_RECEBIMENTO = "Esta forma de pagamento não está mais disponível. Escolha outra.";
+    const MENSAGEM_PEDIDO_NAO_ENCONTRADO = "Pedido não encontrado.";
     // Deadlock: o banco desfaz a transação inteira, que é repetida uma vez.
     const TENTATIVAS = 2;
     const TAMANHO_TEXTO_FRETE = 60;
@@ -55,8 +60,31 @@ class ControllerPedido extends ControllerFrete {
     }
 
     /**
-     * POST: chave (UUID da tentativa), nome, email, telefone, cpf, frete (codigo da cotação) e, fora da retirada, cep,
-     * logradouro, numero, complemento?, bairro, cidade e uf. Mesma chave devolve o pedido já criado (200); senão 201.
+     * GET ?id=N: um pedido do cliente logado com os itens. Pedido de outro cliente responde 404, igual ao inexistente.
+     */
+    public function detalhe() {
+        $id = $this->getQueryInteiro("id");
+        if ($id === null || $id < 1) {
+            $this->responderNaoEncontrado(self::MENSAGEM_PEDIDO_NAO_ENCONTRADO);
+            return;
+        }
+        $persistencia = new PersistenciaPedido();
+        $pedido = $persistencia->getByUsuarioId($this->getIdUsuarioLogado(), $id);
+        if ($pedido === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
+        if ($pedido === null) {
+            $this->responderNaoEncontrado(self::MENSAGEM_PEDIDO_NAO_ENCONTRADO);
+            return;
+        }
+        $this->responderPedido($pedido, HttpStatus::OK);
+    }
+
+    /**
+     * POST: chave (UUID da tentativa), nome, email, telefone, cpf, recebimento (id de um meio de pagamento disponível), frete
+     * (codigo da cotação) e, fora da retirada, cep, logradouro, numero, complemento?, bairro, cidade e uf. Mesma chave
+     * devolve o pedido já criado (200); senão 201.
      */
     public function criar() {
         $usuario = self::getUsuarioLogado();
@@ -82,6 +110,17 @@ class ControllerPedido extends ControllerFrete {
         }
         if ($existente !== null) {
             $this->responderPedido($existente, HttpStatus::OK);
+            return;
+        }
+
+        // Conferência antes do carrinho e da cotação; a fotografia definitiva é relida dentro da transação.
+        $recebimento = $this->aplicarRecebimento($pedido, $validate);
+        if ($recebimento === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        if (!$recebimento) {
+            $this->responderErroValidacao($validate);
             return;
         }
 
@@ -155,6 +194,7 @@ class ControllerPedido extends ControllerFrete {
         $email = $this->getEmail("email");
         $telefone = Sanitizacao::digitos($this->getRequest()->getParametro("telefone"));
         $cpf = Sanitizacao::digitos($this->getRequest()->getParametro("cpf"));
+        $idRecebimento = $this->getInteiro("recebimento");
 
         if (!ModelPedido::isChaveValida($chave)) {
             $validate->addError("chave", "Atualize a página e tente novamente.");
@@ -167,6 +207,9 @@ class ControllerPedido extends ControllerFrete {
             $validate->addError("telefone", "Informe o telefone com DDD, só números (10 ou 11 dígitos).");
         }
         $validate->required("cpf", $cpf)->cpf("cpf", $cpf);
+        if ($idRecebimento === null) {
+            $validate->addError("recebimento", "Escolha a forma de pagamento.");
+        }
 
         $pedido = new ModelPedido();
         $pedido->setChave($chave);
@@ -174,6 +217,7 @@ class ControllerPedido extends ControllerFrete {
         $pedido->setEmail($email);
         $pedido->setTelefone($telefone);
         $pedido->setCpf($cpf);
+        $pedido->setIdRecebimento($idRecebimento);
         // Na retirada o endereço não é pedido nem guardado.
         if (!ModelCotacao::isCodigoRetirada($codigoFrete)) {
             $this->lerEndereco($pedido, $validate);
@@ -214,6 +258,35 @@ class ControllerPedido extends ControllerFrete {
         $pedido->setBairro($bairro);
         $pedido->setCidade($cidade);
         $pedido->setUf($uf);
+    }
+
+    /**
+     * Confere o meio de pagamento escolhido (ativo; no PIX manual, com a conta ativa) e copia para a fotografia do pedido o
+     * nome, as instruções e a chave PIX de agora. false com o erro no Validate; null se deu erro no banco.
+     */
+    private function aplicarRecebimento($pedido, $validate) {
+        $recebimento = null;
+        if ($pedido->getIdRecebimento() !== null) {
+            $persistencia = new PersistenciaRecebimento();
+            $recebimento = $persistencia->getById($pedido->getIdRecebimento());
+            if ($recebimento === null && $persistencia->isErro()) {
+                return null;
+            }
+        }
+        $conta = null;
+        if ($recebimento !== null && $recebimento->getIdConta() !== null) {
+            $persistenciaConta = new PersistenciaConta();
+            $conta = $persistenciaConta->getById($recebimento->getIdConta());
+            if ($conta === null && $persistenciaConta->isErro()) {
+                return null;
+            }
+        }
+        if ($recebimento === null || !$recebimento->isDisponivel($conta)) {
+            $validate->addError("recebimento", self::MENSAGEM_RECEBIMENTO);
+            return false;
+        }
+        $pedido->aplicarRecebimento($recebimento, $conta);
+        return true;
     }
 
     /**
@@ -277,14 +350,18 @@ class ControllerPedido extends ControllerFrete {
         $pedido->setPrazo(max(0, (int) $cotacao->getPrazo()));
         $pedido->setFrete(Dinheiro::paraTexto($cotacao->getValorCentavos()));
         $pedido->setRetirada(0);
+        $pedido->setLocalRetirada(null);
         if ($cotacao->isRetirada()) {
             $pedido->setRetirada(1);
+            if ($cotacao->getDescricao() !== null) {
+                $pedido->setLocalRetirada(mb_substr((string) $cotacao->getDescricao(), 0, ModelTransportadora::TAMANHO_DESCRICAO));
+            }
         }
     }
 
     /**
-     * Numa transação: trava as variações (FOR UPDATE, id crescente), relê produto, preço e reservado, confere o disponível
-     * de cada item e grava pedido, itens e reservas, tirando os itens do carrinho. Retorna o pedido gravado, ou null
+     * Numa transação: trava as variações (FOR UPDATE, id crescente), relê o meio de pagamento, produto, preço e reservado,
+     * confere o disponível de cada item e grava pedido (com a fotografia do pagamento), itens e reservas, tirando os itens do carrinho. Retorna o pedido gravado, ou null
      * (regra violada vai para o Validate; chave repetida marca duplicado; deadlock fica em Conexao::isDeadlock).
      */
     private function gravar($pedido, $itens, $chaveCarrinho, $validate) {
@@ -304,6 +381,10 @@ class ControllerPedido extends ControllerFrete {
             $travadas = $persistenciaVariacao->bloquear($ids);
             // Duplo envio com a mesma chave: o primeiro já gravou enquanto este esperava a trava.
             if ($travadas !== null && $this->isChaveGravada($pedido)) {
+                $travadas = null;
+            }
+            // O meio de pagamento é relido aqui: a fotografia é a da conta no momento da gravação.
+            if ($travadas !== null && $this->aplicarRecebimento($pedido, $validate) !== true) {
                 $travadas = null;
             }
             if ($travadas !== null && $persistenciaCarrinho->carregarRelacionamentos($itens) !== null) {
@@ -347,7 +428,6 @@ class ControllerPedido extends ControllerFrete {
         $pedido->setItens($itensPedido);
         $pedido->calcularTotais(Dinheiro::paraCentavos($pedido->getFrete()));
         $pedido->setSituacao(ModelPedido::SITUACAO_AGUARDANDO);
-        $pedido->setPagamento(ModelPedido::PAGAMENTO_PIX_MANUAL);
         $pedido->setExpiraEm($expiraEm);
 
         $persistenciaPedido = new PersistenciaPedido();

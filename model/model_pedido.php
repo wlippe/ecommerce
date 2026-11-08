@@ -4,11 +4,13 @@ namespace Model;
 
 use JsonSerializable;
 use ReturnTypeWillChange;
+use Utils\DateUtils;
 use Utils\Dinheiro;
 
 /**
- * Pedido do cliente: fotografia do comprador, do endereço, do frete e dos valores na hora da compra (nada é relido do
- * cadastro depois). Os valores ficam como o decimal do banco ("123.45"); as contas usam os getters em centavos.
+ * Pedido do cliente: fotografia do comprador, do endereço, do frete, do meio de pagamento (com a conta PIX) e dos valores na
+ * hora da compra (nada é relido do cadastro depois). Os valores ficam como o decimal do banco ("123.45"); as contas usam os
+ * getters em centavos. pagamento é o tipo do meio escolhido (ModelRecebimento::TIPO_*).
  * As situações abaixo são as da E07; a E13 acrescenta as do preparo e do envio. itens é relacionamento (não é coluna).
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
@@ -25,8 +27,6 @@ class ModelPedido implements JsonSerializable {
         self::SITUACAO_CANCELADO => "Cancelado",
         self::SITUACAO_EXPIRADO => "Expirado"
     ];
-    const PAGAMENTO_PIX_MANUAL = 1;
-    const PAGAMENTOS = [self::PAGAMENTO_PIX_MANUAL => "PIX"];
     const MINUTOS_RESERVA = 120;
     const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI",
         "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
@@ -42,7 +42,14 @@ class ModelPedido implements JsonSerializable {
     private $id;
     private $idUsuario;
     private $situacao = self::SITUACAO_AGUARDANDO;
-    private $pagamento = self::PAGAMENTO_PIX_MANUAL;
+    private $pagamento = ModelRecebimento::TIPO_PIX_MANUAL;
+    private $idRecebimento;
+    private $recebimento;
+    private $instrucoes;
+    private $pixTitular;
+    private $pixTipo;
+    private $pixChave;
+    private $pixBanco;
     private $chave;
     private $nome;
     private $email;
@@ -60,6 +67,7 @@ class ModelPedido implements JsonSerializable {
     private $servico;
     private $prazo = 0;
     private $retirada = 0;
+    private $localRetirada;
     private $subtotalBruto = "0.00";
     private $desconto = "0.00";
     private $frete = "0.00";
@@ -104,6 +112,69 @@ class ModelPedido implements JsonSerializable {
 
     public function setPagamento($pagamento) {
         $this->pagamento = $pagamento;
+        return $this;
+    }
+
+    public function getIdRecebimento() {
+        return $this->idRecebimento;
+    }
+
+    public function setIdRecebimento($idRecebimento) {
+        $this->idRecebimento = $idRecebimento;
+        return $this;
+    }
+
+    public function getRecebimento() {
+        return $this->recebimento;
+    }
+
+    public function setRecebimento($recebimento) {
+        $this->recebimento = $recebimento;
+        return $this;
+    }
+
+    public function getInstrucoes() {
+        return $this->instrucoes;
+    }
+
+    public function setInstrucoes($instrucoes) {
+        $this->instrucoes = $instrucoes;
+        return $this;
+    }
+
+    public function getPixTitular() {
+        return $this->pixTitular;
+    }
+
+    public function setPixTitular($pixTitular) {
+        $this->pixTitular = $pixTitular;
+        return $this;
+    }
+
+    public function getPixTipo() {
+        return $this->pixTipo;
+    }
+
+    public function setPixTipo($pixTipo) {
+        $this->pixTipo = $pixTipo;
+        return $this;
+    }
+
+    public function getPixChave() {
+        return $this->pixChave;
+    }
+
+    public function setPixChave($pixChave) {
+        $this->pixChave = $pixChave;
+        return $this;
+    }
+
+    public function getPixBanco() {
+        return $this->pixBanco;
+    }
+
+    public function setPixBanco($pixBanco) {
+        $this->pixBanco = $pixBanco;
         return $this;
     }
 
@@ -260,6 +331,15 @@ class ModelPedido implements JsonSerializable {
         return $this;
     }
 
+    public function getLocalRetirada() {
+        return $this->localRetirada;
+    }
+
+    public function setLocalRetirada($localRetirada) {
+        $this->localRetirada = $localRetirada;
+        return $this;
+    }
+
     public function getSubtotalBruto() {
         return $this->subtotalBruto;
     }
@@ -341,6 +421,44 @@ class ModelPedido implements JsonSerializable {
     }
 
     /**
+     * Aguardando pagamento com o prazo da reserva vencido: para o cliente já é "Expirado" (sem tarefa agendada; a E13 grava).
+     */
+    public function isExpirado() {
+        return $this->isAguardando() && is_string($this->expiraEm) && $this->expiraEm <= DateUtils::currentDateTime();
+    }
+
+    /**
+     * Situação para exibir: a gravada, ou expirado quando o prazo do pagamento passou.
+     */
+    public function getSituacaoAtual() {
+        if ($this->isExpirado()) {
+            return self::SITUACAO_EXPIRADO;
+        }
+        return (int) $this->situacao;
+    }
+
+    /**
+     * Copia para a fotografia o meio de pagamento escolhido e, no PIX manual, os dados da conta (titular, banco e chave).
+     */
+    public function aplicarRecebimento($recebimento, $conta) {
+        $this->pagamento = (int) $recebimento->getTipo();
+        $this->idRecebimento = (int) $recebimento->getId();
+        $this->recebimento = $recebimento->getNome();
+        $this->instrucoes = $recebimento->getInstrucoes();
+        $this->pixTitular = null;
+        $this->pixTipo = null;
+        $this->pixChave = null;
+        $this->pixBanco = null;
+        if ($recebimento->isPixManual() && $conta !== null) {
+            $this->pixTitular = $conta->getTitular();
+            $this->pixTipo = (int) $conta->getTipoChave();
+            $this->pixChave = $conta->getChave();
+            $this->pixBanco = $conta->getBanco();
+        }
+        return $this;
+    }
+
+    /**
      * Chave de idempotência no formato UUID (gerada pela tela a cada tentativa de checkout), já em minúsculas.
      */
     public static function isChaveValida($chave) {
@@ -392,30 +510,39 @@ class ModelPedido implements JsonSerializable {
     }
 
     public function getSituacaoDescricao() {
-        if (isset(self::SITUACOES[(int) $this->situacao])) {
-            return self::SITUACOES[(int) $this->situacao];
+        $situacao = $this->getSituacaoAtual();
+        if (isset(self::SITUACOES[$situacao])) {
+            return self::SITUACOES[$situacao];
         }
         return null;
     }
 
     /**
-     * Formato da API (dono do pedido): os dados da fotografia com o CPF mascarado, valores em reais (subtotal = bruto menos
-     * o desconto) e os itens. A chave de idempotência não sai.
+     * Formato da API (dono do pedido): os dados da fotografia com o CPF mascarado, a situação atual (expirado quando o prazo
+     * passou), o meio de pagamento com as instruções e a chave PIX gravadas na compra, valores em reais (subtotal = bruto
+     * menos o desconto) e os itens. A chave de idempotência não sai.
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
-        $pagamento = null;
-        if (isset(self::PAGAMENTOS[(int) $this->pagamento])) {
-            $pagamento = self::PAGAMENTOS[(int) $this->pagamento];
+        $pixTipo = null;
+        if ($this->pixTipo !== null) {
+            $pixTipo = (int) $this->pixTipo;
         }
         $bruto = Dinheiro::paraCentavos($this->subtotalBruto);
         $desconto = Dinheiro::paraCentavos($this->desconto);
 
         return [
             "id" => (int) $this->id,
-            "situacao" => (int) $this->situacao,
+            "situacao" => $this->getSituacaoAtual(),
             "situacaoDescricao" => $this->getSituacaoDescricao(),
-            "pagamento" => $pagamento,
+            "pagamento" => $this->recebimento,
+            "pagamentoTipo" => (int) $this->pagamento,
+            "instrucoes" => $this->instrucoes,
+            "pixTitular" => $this->pixTitular,
+            "pixTipo" => $pixTipo,
+            "pixTipoDescricao" => ModelConta::getTipoChaveDescricao($this->pixTipo),
+            "pixChave" => $this->pixChave,
+            "pixBanco" => $this->pixBanco,
             "nome" => $this->nome,
             "email" => $this->email,
             "telefone" => $this->telefone,
@@ -431,6 +558,7 @@ class ModelPedido implements JsonSerializable {
             "servico" => $this->servico,
             "prazo" => (int) $this->prazo,
             "retirada" => $this->isRetirada(),
+            "localRetirada" => $this->localRetirada,
             "subtotalBruto" => Dinheiro::paraDecimal($bruto),
             "desconto" => Dinheiro::paraDecimal($desconto),
             "subtotal" => Dinheiro::paraDecimal($bruto - $desconto),

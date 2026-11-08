@@ -65,6 +65,8 @@
     .directive('mascaraCodigo', mascaraCodigo)
     .directive('mascaraTelefone', mascaraTelefone)
     .directive('mascaraCep', mascaraCep)
+    .directive('mascaraCpf', mascaraCpf)
+    .directive('mascaraDocumento', mascaraDocumento)
     .directive('bannerAjustado', ['$window', bannerAjustado]);
 
   const ESCALA_MINIMA_BANNER = 0.3;
@@ -155,6 +157,8 @@
   const MAXIMO_DIGITOS_INTEIRO = 6;
   const MAXIMO_DIGITOS_TELEFONE = 13;
   const DIGITOS_CEP = 8;
+  const DIGITOS_CPF = 11;
+  const DIGITOS_CNPJ = 14;
 
   function brl(valor) {
     return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -277,6 +281,64 @@
       (texto) => formatarCep(texto.replace(/\D/g, '').slice(0, DIGITOS_CEP)),
       (texto) => texto.replace(/\D/g, '') || null,
       (valor) => formatarCep(String(valor).replace(/\D/g, '').slice(0, DIGITOS_CEP))
+    );
+  }
+
+  // "52998224725" vira "529.982.247-25" (também enquanto digita).
+  function formatarCpf(numeros) {
+    let texto = numeros.slice(0, 3);
+    if (numeros.length > 3) {
+      texto += '.' + numeros.slice(3, 6);
+    }
+    if (numeros.length > 6) {
+      texto += '.' + numeros.slice(6, 9);
+    }
+    if (numeros.length > 9) {
+      texto += '-' + numeros.slice(9, 11);
+    }
+    return texto;
+  }
+
+  // "11222333000181" vira "11.222.333/0001-81" (também enquanto digita).
+  function formatarCnpj(numeros) {
+    let texto = numeros.slice(0, 2);
+    if (numeros.length > 2) {
+      texto += '.' + numeros.slice(2, 5);
+    }
+    if (numeros.length > 5) {
+      texto += '.' + numeros.slice(5, 8);
+    }
+    if (numeros.length > 8) {
+      texto += '/' + numeros.slice(8, 12);
+    }
+    if (numeros.length > 12) {
+      texto += '-' + numeros.slice(12, 14);
+    }
+    return texto;
+  }
+
+  // Até 11 dígitos é CPF; de 12 a 14, CNPJ.
+  function formatarDocumento(numeros) {
+    return numeros.length > DIGITOS_CPF ? formatarCnpj(numeros) : formatarCpf(numeros);
+  }
+
+  // <input mascara-cpf ng-model="...">: CPF no formato 000.000.000-00; o model recebe só os 11 dígitos (texto, zeros à
+  // esquerda mantidos) ou null.
+  function mascaraCpf() {
+    return criarMascara(
+      (texto) => formatarCpf(texto.replace(/\D/g, '').slice(0, DIGITOS_CPF)),
+      (texto) => texto.replace(/\D/g, '') || null,
+      (valor) => formatarCpf(String(valor).replace(/\D/g, '').slice(0, DIGITOS_CPF))
+    );
+  }
+
+  // <input mascara-documento ng-model="...">: CPF (000.000.000-00) ou CNPJ (00.000.000/0000-00) pelo número de dígitos;
+  // o model recebe só os dígitos (texto) ou null.
+  function mascaraDocumento() {
+    return criarMascara(
+      (texto) => formatarDocumento(texto.replace(/\D/g, '').slice(0, DIGITOS_CNPJ)),
+      (texto) => texto.replace(/\D/g, '') || null,
+      (valor) => formatarDocumento(String(valor).replace(/\D/g, '').slice(0, DIGITOS_CNPJ))
     );
   }
 

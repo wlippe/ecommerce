@@ -148,6 +148,37 @@ class Validate {
     }
 
     /**
+     * Valida o CNPJ só com dígitos (14) e os dois dígitos verificadores; sequências repetidas são recusadas.
+     * Valor vazio é ignorado (use required).
+     */
+    public function cnpj($name, $value) {
+        if ($this->isVazio($value)) {
+            return $this;
+        }
+        if (!$this->isCnpjValido((string) $value)) {
+            $this->addError($name, "Informe um CNPJ válido.");
+        }
+        return $this;
+    }
+
+    /**
+     * Valida CPF (11 dígitos) ou CNPJ (14 dígitos), só com dígitos, conforme o tamanho. Valor vazio é ignorado (use required).
+     */
+    public function documento($name, $value) {
+        if ($this->isVazio($value)) {
+            return $this;
+        }
+        $documento = (string) $value;
+        if (strlen($documento) === 14) {
+            return $this->cnpj($name, $documento);
+        }
+        if (strlen($documento) !== 11 || !$this->isCpfValido($documento)) {
+            $this->addError($name, "Informe um CPF ou CNPJ válido.");
+        }
+        return $this;
+    }
+
+    /**
      * Valida se a senha tem de 8 caracteres a 72 bytes e ao menos uma letra maiúscula, uma minúscula e um número.
      */
     public function password($name, $value) {
@@ -181,6 +212,34 @@ class Validate {
             }
             $digito = ($soma * 10) % 11 % 10;
             if ($digito !== (int) $cpf[$posicao]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Confere os dois dígitos verificadores do CNPJ (módulo 11, pesos de 2 a 9).
+     */
+    private function isCnpjValido($cnpj) {
+        if (preg_match("/^\d{14}$/", $cnpj) !== 1 || preg_match("/^(\d)\\1{13}$/", $cnpj) === 1) {
+            return false;
+        }
+        for ($posicao = 12; $posicao <= 13; $posicao++) {
+            $soma = 0;
+            $peso = $posicao - 7;
+            for ($indice = 0; $indice < $posicao; $indice++) {
+                $soma += (int) $cnpj[$indice] * $peso;
+                $peso--;
+                if ($peso < 2) {
+                    $peso = 9;
+                }
+            }
+            $digito = 11 - $soma % 11;
+            if ($digito >= 10) {
+                $digito = 0;
+            }
+            if ($digito !== (int) $cnpj[$posicao]) {
                 return false;
             }
         }

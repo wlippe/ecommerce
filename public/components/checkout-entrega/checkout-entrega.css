@@ -1,0 +1,89 @@
+app-checkout-entrega {
+  display: block;
+}
+
+.checkout-entrega-cep {
+  display: flex;
+  gap: .5rem;
+}
+
+.checkout-entrega-cep .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.checkout-entrega-cep .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.checkout-entrega-ajuda {
+  display: inline-block;
+  margin-top: .4rem;
+  font-size: .8rem;
+}
+
+.checkout-entrega-nota {
+  color: var(--muted);
+  font-size: .8rem;
+  margin: .5rem 0 0;
+}
+
+.checkout-entrega-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+
+.checkout-entrega-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.checkout-entrega-opcao.selecionada {
+  border-color: var(--orange-d);
+  background: var(--orange-soft);
+}
+
+.checkout-entrega-opcao .form-check-input {
+  flex: 0 0 auto;
+  margin-top: .2rem;
+}
+
+.checkout-entrega-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.checkout-entrega-nome {
+  font-weight: 700;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+
+.checkout-entrega-prazo {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+/* Endereço e horário da retirada mantêm as quebras de linha digitadas no painel. */
+.checkout-entrega-retirada {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: .8rem;
+  margin-top: .2rem;
+}
+
+.checkout-entrega-valor {
+  flex: 0 0 auto;
+  font-weight: 800;
+  font-size: .9rem;
+}

@@ -1,0 +1,22 @@
+<form class="row g-3" novalidate ng-submit="$event.preventDefault()">
+  <div class="col-12">
+    <label class="form-label" for="checkoutNome">Nome completo *</label>
+    <input id="checkoutNome" class="form-control" maxlength="100" autocomplete="name" ng-model="$ctrl.form.nome" ng-change="$ctrl.alterou()">
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="checkoutEmail">E-mail</label>
+    <input id="checkoutEmail" type="email" class="form-control" ng-model="$ctrl.form.email" readonly aria-describedby="checkoutEmailAjuda">
+    <div id="checkoutEmailAjuda" class="form-text">É o e-mail da sua conta; as novidades do pedido chegam nele.</div>
+  </div>
+  <div class="col-sm-6">
+    <label class="form-label" for="checkoutTelefone">Telefone com DDD *</label>
+    <input id="checkoutTelefone" class="form-control" inputmode="numeric" autocomplete="tel" placeholder="+55 (47) 99999-9999"
+           mascara-telefone ng-model="$ctrl.form.telefone" ng-change="$ctrl.alterou()">
+  </div>
+  <div class="col-sm-6">
+    <label class="form-label" for="checkoutCpf">CPF *</label>
+    <input id="checkoutCpf" class="form-control" inputmode="numeric" placeholder="000.000.000-00"
+           mascara-cpf ng-model="$ctrl.form.cpf" ng-change="$ctrl.alterou()" aria-describedby="checkoutCpfAjuda">
+    <div id="checkoutCpfAjuda" class="form-text">Exigido para a nota fiscal e o envio.</div>
+  </div>
+</form>

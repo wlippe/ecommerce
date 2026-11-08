@@ -1,0 +1,72 @@
+<form class="row g-3" novalidate ng-submit="$event.preventDefault()">
+  <div class="col-sm-7">
+    <label class="form-label" for="checkoutCep">CEP *</label>
+    <div class="checkout-entrega-cep">
+      <input id="checkoutCep" class="form-control" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"
+             mascara-cep ng-model="$ctrl.form.cep" ng-change="$ctrl.alterou()">
+      <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.onBuscar()" ng-disabled="$ctrl.buscando">
+        <i class="bi bi-search me-2" aria-hidden="true"></i>{{ $ctrl.buscando ? 'Buscando…' : 'Buscar' }}
+      </button>
+    </div>
+    <a class="checkout-entrega-ajuda" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>
+  </div>
+
+  <div class="col-12">
+    <button type="button" class="btn btn-outline-soft checkout-entrega-calcular" ng-click="$ctrl.onCalcular()" ng-disabled="$ctrl.cotando">
+      <i class="bi bi-truck me-2" aria-hidden="true"></i>{{ $ctrl.cotando ? 'Calculando…' : 'Calcular frete' }}
+    </button>
+    <p class="checkout-entrega-nota" ng-if="$ctrl.recalcular">O CEP ou o pedido mudou. Calcule o frete de novo.</p>
+
+    <div class="checkout-entrega-opcoes" role="radiogroup" aria-label="Opções de entrega" ng-if="$ctrl.opcoes.length">
+      <label class="checkout-entrega-opcao" ng-repeat="o in $ctrl.opcoes track by o.codigo" ng-class="{ selecionada: $ctrl.escolhida === o.codigo }">
+        <input type="radio" class="form-check-input" name="checkoutFrete" ng-value="o.codigo" ng-model="$ctrl.selecionada"
+               ng-change="$ctrl.onEscolher({ codigo: $ctrl.selecionada })">
+        <span class="checkout-entrega-info">
+          <span class="checkout-entrega-nome">{{ o.retirada ? 'Retirar na loja' : o.transportadora + ' · ' + o.servico }}</span>
+          <span class="checkout-entrega-prazo">{{ o.retirada ? 'Pronto para retirar' : 'Entrega' }} {{ $ctrl.rotuloPrazo(o.prazo) }}</span>
+          <span class="checkout-entrega-retirada" ng-if="o.retirada && o.descricao">{{ o.descricao }}</span>
+        </span>
+        <span class="checkout-entrega-valor">
+          <span ng-if="o.valor > 0">{{ o.valor | brl }}</span>
+          <span ng-if="o.valor <= 0">Grátis</span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="col-12" ng-if="!$ctrl.isRetirada()">
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label" for="checkoutLogradouro">Rua *</label>
+        <input id="checkoutLogradouro" class="form-control" maxlength="150" autocomplete="address-line1" ng-model="$ctrl.form.logradouro" ng-change="$ctrl.alterou()">
+      </div>
+      <div class="col-5 col-sm-4">
+        <label class="form-label" for="checkoutNumero">Número *</label>
+        <input id="checkoutNumero" class="form-control" maxlength="20" placeholder="123" ng-model="$ctrl.form.numero" ng-change="$ctrl.alterou()">
+      </div>
+      <div class="col-7 col-sm-8">
+        <label class="form-label" for="checkoutComplemento">Complemento</label>
+        <input id="checkoutComplemento" class="form-control" maxlength="100" autocomplete="address-line2" placeholder="Apto, bloco…"
+               ng-model="$ctrl.form.complemento" ng-change="$ctrl.alterou()">
+      </div>
+      <div class="col-sm-5">
+        <label class="form-label" for="checkoutBairro">Bairro *</label>
+        <input id="checkoutBairro" class="form-control" maxlength="100" ng-model="$ctrl.form.bairro" ng-change="$ctrl.alterou()">
+      </div>
+      <div class="col-8 col-sm-5">
+        <label class="form-label" for="checkoutCidade">Cidade *</label>
+        <input id="checkoutCidade" class="form-control" maxlength="100" autocomplete="address-level2" ng-model="$ctrl.form.cidade" ng-change="$ctrl.alterou()">
+      </div>
+      <div class="col-4 col-sm-2">
+        <label class="form-label" for="checkoutUf">UF *</label>
+        <select id="checkoutUf" class="form-select" ng-model="$ctrl.form.uf" ng-change="$ctrl.alterou()"
+                ng-options="uf for uf in $ctrl.ufs">
+          <option value=""></option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="col-12" ng-if="$ctrl.isRetirada()">
+    <p class="checkout-entrega-nota mb-0">Na retirada, o endereço de entrega não é necessário.</p>
+  </div>
+</form>

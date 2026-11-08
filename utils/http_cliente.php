@@ -21,6 +21,17 @@ class HttpCliente {
     private $status = 0;
     private $corpo = null;
     private $erro = false;
+    private $segundosConexao = self::SEGUNDOS_CONEXAO;
+    private $segundosTotal = self::SEGUNDOS_TOTAL;
+
+    /**
+     * Troca os limites de tempo (conexão e total, em segundos) para as próximas chamadas; consultas rápidas usam menos.
+     */
+    public function setTempoLimite($segundosConexao, $segundosTotal) {
+        $this->segundosConexao = (int) $segundosConexao;
+        $this->segundosTotal = (int) $segundosTotal;
+        return $this;
+    }
 
     /**
      * Status HTTP da última resposta (0 se nem houve resposta).
@@ -93,8 +104,8 @@ class HttpCliente {
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $metodo);
         curl_setopt($curl, CURLOPT_HTTPHEADER, $todos);
-        curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, self::SEGUNDOS_CONEXAO);
-        curl_setopt($curl, CURLOPT_TIMEOUT, self::SEGUNDOS_TOTAL);
+        curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, $this->segundosConexao);
+        curl_setopt($curl, CURLOPT_TIMEOUT, $this->segundosTotal);
         curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
         curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
         curl_setopt($curl, CURLOPT_FOLLOWLOCATION, false);

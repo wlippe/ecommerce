@@ -1,0 +1,16 @@
+<div class="checkout-pagamento-vazio" ng-if="!$ctrl.recebimentos.length" role="note">
+  <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+  <span>Pagamento indisponível no momento. Tente novamente mais tarde ou fale com a loja.</span>
+</div>
+
+<div class="checkout-pagamento-opcoes" role="radiogroup" aria-label="Formas de pagamento" ng-if="$ctrl.recebimentos.length">
+  <label class="checkout-pagamento-opcao" ng-repeat="r in $ctrl.recebimentos track by r.id" ng-class="{ selecionada: $ctrl.escolhido === r.id }">
+    <input type="radio" class="form-check-input" name="checkoutPagamento" ng-value="r.id" ng-model="$ctrl.selecionado"
+           ng-change="$ctrl.onEscolher({ id: $ctrl.selecionado })">
+    <i class="bi checkout-pagamento-icone" ng-class="$ctrl.icone(r.tipo)" aria-hidden="true"></i>
+    <span class="checkout-pagamento-info">
+      <span class="checkout-pagamento-nome">{{ r.nome }}</span>
+      <span class="checkout-pagamento-ajuda">{{ $ctrl.ajuda(r.tipo) }}</span>
+    </span>
+  </label>
+</div>

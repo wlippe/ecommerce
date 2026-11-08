@@ -1,0 +1,62 @@
+app-checkout-pagamento {
+  display: block;
+}
+
+.checkout-pagamento-vazio {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--rose);
+  color: var(--rose-d);
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+.checkout-pagamento-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.checkout-pagamento-opcao {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .8rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.checkout-pagamento-opcao.selecionada {
+  border-color: var(--orange-d);
+  background: var(--orange-soft);
+}
+
+.checkout-pagamento-opcao .form-check-input {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.checkout-pagamento-icone {
+  font-size: 1.4rem;
+  color: var(--orange-d);
+}
+
+.checkout-pagamento-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.checkout-pagamento-nome {
+  font-weight: 700;
+}
+
+.checkout-pagamento-ajuda {
+  color: var(--muted);
+  font-size: .8rem;
+}

@@ -11,17 +11,20 @@ use Utils\Cookie;
 use Utils\HttpStatus;
 use Utils\MelhorEnvio;
 use Utils\Validate;
+use Utils\ViaCep;
 
 /**
  * Cotação do frete do carrinho (público, sem login): lê os itens do cookie no servidor (nunca da tela), cota em cada
  * transportadora ativa do Melhor Envio e acrescenta a retirada na loja, se ativa. Os valores são só para exibição; o pedido
- * cota de novo no servidor.
+ * cota de novo no servidor. Também consulta o endereço pelo CEP (ViaCEP) para o checkout.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
  */
 class ControllerFrete extends ControllerPadrao {
 
     const MENSAGEM_INDISPONIVEL = "Cálculo de frete indisponível no momento.";
+    const MENSAGEM_CEP_INVALIDO = "Informe um CEP válido, com 8 números.";
+    const MENSAGEM_CEP_INDISPONIVEL = "Busca de endereço indisponível no momento. Preencha o endereço.";
 
     // Resultado da última cotarEntregas: o Melhor Envio falhou / havia transportadora do Melhor Envio para cotar.
     private $falhaCotacao = false;
@@ -38,7 +41,7 @@ class ControllerFrete extends ControllerPadrao {
             $cep = str_replace("-", "", $cep);
         }
         if (!ModelTransportadora::isCepValido($cep)) {
-            $validate->addError("cep", "Informe um CEP válido, com 8 números.");
+            $validate->addError("cep", self::MENSAGEM_CEP_INVALIDO);
             $this->responderErroValidacao($validate);
             return;
         }
@@ -70,6 +73,35 @@ class ControllerFrete extends ControllerPadrao {
             $aviso = self::MENSAGEM_INDISPONIVEL;
         }
         $this->responderSucesso($entregas, HttpStatus::OK, $aviso);
+    }
+
+    /**
+     * GET ?cep= (8 dígitos; aceita o hífen): endereço do CEP pelo ViaCEP ({cep, logradouro, bairro, cidade, uf}). CEP
+     * inválido ou desconhecido responde 422; ViaCEP fora, 503 (a tela deixa o cliente digitar).
+     */
+    public function cep() {
+        $validate = new Validate();
+        $cep = $this->getQueryTexto("cep");
+        if ($cep !== null) {
+            $cep = str_replace("-", "", $cep);
+        }
+        if (!ModelTransportadora::isCepValido($cep)) {
+            $validate->addError("cep", self::MENSAGEM_CEP_INVALIDO);
+            $this->responderErroValidacao($validate);
+            return;
+        }
+        $viaCep = new ViaCep();
+        $resultado = $viaCep->consultar($cep);
+        if ($resultado === null) {
+            $this->responderErro(self::MENSAGEM_CEP_INDISPONIVEL, HttpStatus::SERVICE_UNAVAILABLE);
+            return;
+        }
+        if ($resultado === ViaCep::NAO_ENCONTRADO) {
+            $validate->addError("cep", "CEP não encontrado. Confira os números ou preencha o endereço.");
+            $this->responderErroValidacao($validate);
+            return;
+        }
+        $this->responderSucesso($viaCep);
     }
 
     /**

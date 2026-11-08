@@ -8,7 +8,8 @@
     3: 'Retirada na loja'
   };
 
-  // Frete: cotação do carrinho por CEP (o servidor lê os itens do cookie) e o cadastro de transportadoras do painel.
+  // Frete: cotação do carrinho por CEP (o servidor lê os itens do cookie), busca do endereço pelo CEP e o cadastro de
+  // transportadoras do painel.
   // Os valores da cotação são só para exibição; o pedido cota de novo no servidor.
   class FreteService {
 
@@ -27,6 +28,11 @@
         opcoes: resposta.data || [],
         aviso: typeof resposta.meta === 'string' ? resposta.meta : null
       }));
+    }
+
+    // Endereço do CEP pelo ViaCEP ({cep, logradouro, bairro, cidade, uf}); 422 CEP inválido ou desconhecido, 503 serviço fora.
+    buscarCep(cep) {
+      return this.api.get('/api/cep?cep=' + encodeURIComponent(cep));
     }
 
     listarTransportadoras() {

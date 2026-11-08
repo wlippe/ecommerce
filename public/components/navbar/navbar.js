@@ -2,8 +2,8 @@
   'use strict';
 
   // <app-navbar termo on-buscar="fn(termo)" carrinho="unidades" sem-busca="true?" on-aviso="fn(texto, tipo)" modo="admin?" voltar-href voltar-texto rotulo>:
-  // topo da loja com a marca, a busca, a conta do cliente (Entrar, ou o nome com "Sair" e o reenvio da confirmação do e-mail,
-  // avisado por on-aviso) e o carrinho; no modo admin, o link de volta e o rótulo da área.
+  // topo da loja com a marca, a busca, a conta do cliente (Entrar, ou o nome com "Meus pedidos", "Sair" e o reenvio da
+  // confirmação do e-mail, avisado por on-aviso) e o carrinho; no modo admin, o link de volta e o rótulo da área.
   angular
     .module('luci.navbar', ['luci.core', 'luci.campo-csrf'])
     .component('appNavbar', {

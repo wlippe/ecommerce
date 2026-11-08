@@ -1,0 +1,103 @@
+app-pedido-lista {
+  display: block;
+}
+
+.pedido-lista-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.pedido-lista-titulo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin: 0;
+}
+
+.pedido-lista-vazio {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.pedido-lista-vazio .bi {
+  display: block;
+  font-size: 2.4rem;
+  margin-bottom: .5rem;
+}
+
+.pedido-lista {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.pedido-lista-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: .9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.pedido-lista-capas {
+  display: flex;
+}
+
+.pedido-lista-capas img {
+  width: 3rem;
+  height: 3.6rem;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid var(--surface);
+}
+
+.pedido-lista-capas img + img {
+  margin-left: -1.2rem;
+}
+
+.pedido-lista-info {
+  min-width: 0;
+}
+
+.pedido-lista-numero {
+  font-weight: 800;
+}
+
+.pedido-lista-data {
+  color: var(--muted);
+  font-size: .85rem;
+  margin-bottom: .3rem;
+}
+
+.pedido-lista-fim {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .4rem;
+}
+
+.pedido-lista-fim strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+@media (max-width: 575.98px) {
+  .pedido-lista-item {
+    grid-template-columns: 1fr auto;
+  }
+
+  .pedido-lista-capas {
+    display: none;
+  }
+}

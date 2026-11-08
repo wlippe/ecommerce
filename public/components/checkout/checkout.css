@@ -1,0 +1,233 @@
+app-checkout {
+  display: block;
+}
+
+.checkout-pagina {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+  min-height: 60vh;
+}
+
+.checkout-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.checkout-titulo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin: 0;
+}
+
+.checkout-pagina .btn {
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.checkout-pagina .btn-link {
+  border-radius: 0;
+}
+
+.checkout-carregando {
+  color: var(--muted);
+}
+
+/* Indicador de progresso: número + rótulo; no celular só o rótulo da etapa atual. */
+.checkout-etapas {
+  display: flex;
+  gap: .5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.checkout-etapas li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.checkout-etapa {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .55rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.checkout-etapa:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.checkout-etapa-numero {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--ink);
+  font-size: .8rem;
+}
+
+.checkout-etapa-rotulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checkout-etapas .atual .checkout-etapa {
+  border-color: var(--orange-d);
+  color: var(--ink);
+  background: var(--orange-soft);
+}
+
+.checkout-etapas .atual .checkout-etapa-numero {
+  background: var(--orange-d);
+  color: #fff;
+}
+
+.checkout-etapas .feita .checkout-etapa {
+  color: var(--ink);
+}
+
+.checkout-etapas .feita .checkout-etapa-numero {
+  background: var(--mint);
+  color: var(--mint-d);
+}
+
+.checkout-verificacao {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: .75rem;
+  padding: .9rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--orange-line);
+  border-radius: var(--radius);
+  background: var(--orange-soft);
+  font-size: .85rem;
+}
+
+.checkout-verificacao > .bi {
+  font-size: 1.3rem;
+  color: var(--orange-d);
+}
+
+.checkout-verificacao div {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.checkout-cartao,
+.checkout-resumo {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.checkout-cartao-titulo,
+.checkout-resumo-titulo {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0 0 1rem;
+}
+
+.checkout-navegacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.checkout-finalizar {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.checkout-resumo {
+  position: sticky;
+  top: 6rem;
+}
+
+.checkout-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem;
+  margin-bottom: .5rem;
+}
+
+.checkout-desconto {
+  color: var(--mint-d);
+  font-weight: 700;
+}
+
+.checkout-pendente {
+  color: var(--muted);
+}
+
+.checkout-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: .75rem;
+  margin: .75rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 1.1rem;
+}
+
+.checkout-total strong {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.checkout-nota {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+@media (max-width: 575.98px) {
+  .checkout-etapas {
+    gap: .35rem;
+  }
+
+  .checkout-etapa {
+    justify-content: center;
+    padding: .5rem .35rem;
+  }
+
+  .checkout-etapas li:not(.atual) .checkout-etapa-rotulo {
+    display: none;
+  }
+
+  .checkout-etapas li.atual {
+    flex-grow: 2.5;
+  }
+
+  .checkout-cartao,
+  .checkout-resumo {
+    padding: 1rem;
+  }
+
+  .checkout-navegacao .btn {
+    flex: 1 1 auto;
+  }
+}

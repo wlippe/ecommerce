@@ -104,12 +104,14 @@
           <strong>{{ $ctrl.total | brl }}</strong>
         </div>
         <p class="carrinho-nota" ng-if="$ctrl.opcoes.length && !$ctrl.frete">Escolha a entrega para somar o frete.</p>
-        <p class="carrinho-nota" ng-if="$ctrl.temIndisponivel">Itens indisponíveis não entram no total.</p>
+        <p class="carrinho-nota" ng-if="$ctrl.temIndisponivel">Itens indisponíveis não entram no total. Ajuste ou exclua esses itens para finalizar.</p>
         <p class="carrinho-nota">Os preços são conferidos de novo ao finalizar a compra.</p>
-        <button type="button" class="btn btn-accent carrinho-finalizar w-100" disabled aria-describedby="carrinhoEmBreve">
+        <a class="btn btn-accent carrinho-finalizar w-100" href="/checkout" ng-if="$ctrl.podeFinalizar">
+          <i class="bi bi-bag-check me-2"></i>Finalizar compra
+        </a>
+        <button type="button" class="btn btn-accent carrinho-finalizar w-100" disabled ng-if="!$ctrl.podeFinalizar">
           <i class="bi bi-bag-check me-2"></i>Finalizar compra
         </button>
-        <div id="carrinhoEmBreve" class="carrinho-nota text-center mt-2 mb-0">Em breve</div>
       </aside>
     </div>
   </div>

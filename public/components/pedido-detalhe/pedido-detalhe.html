@@ -1,0 +1,98 @@
+<div class="pedido-detalhe-topo">
+  <div>
+    <h1 class="pedido-detalhe-titulo">Pedido #{{ $ctrl.pedido.id }}</h1>
+    <div class="pedido-detalhe-data">Feito em {{ $ctrl.criadoEm }}</div>
+  </div>
+  <app-status tipo="{{ $ctrl.classe }}">{{ $ctrl.pedido.situacaoDescricao }}</app-status>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="pedido-detalhe-cartao pedido-detalhe-pagar" ng-if="$ctrl.aguardando" aria-labelledby="pedidoPagarTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoPagarTitulo">
+        <i class="bi bi-qr-code me-2" aria-hidden="true"></i>Pague com {{ $ctrl.pedido.pagamento }}
+      </h2>
+      <p class="pedido-detalhe-prazo">Pague até <strong>{{ $ctrl.expiraEm }}</strong>. Depois disso, a reserva dos itens é liberada.</p>
+      <p class="pedido-detalhe-instrucoes" ng-if="$ctrl.pedido.instrucoes">{{ $ctrl.pedido.instrucoes }}</p>
+
+      <div class="pedido-detalhe-pix" ng-if="$ctrl.pedido.pixChave">
+        <div class="pedido-detalhe-rotulo">Chave PIX ({{ $ctrl.pedido.pixTipoDescricao }})</div>
+        <div class="pedido-detalhe-chave">
+          <span class="pedido-detalhe-chave-texto">{{ $ctrl.chave }}</span>
+          <button type="button" class="btn btn-accent btn-sm" ng-click="$ctrl.onCopiar({ texto: $ctrl.pedido.pixChave })">
+            <i class="bi bi-copy me-2" aria-hidden="true"></i>Copiar chave
+          </button>
+        </div>
+        <dl class="pedido-detalhe-dados">
+          <dt>Titular</dt><dd>{{ $ctrl.pedido.pixTitular }}</dd>
+          <dt ng-if="$ctrl.pedido.pixBanco">Banco</dt><dd ng-if="$ctrl.pedido.pixBanco">{{ $ctrl.pedido.pixBanco }}</dd>
+          <dt>Valor</dt><dd><strong>{{ $ctrl.pedido.total | brl }}</strong></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="pedido-detalhe-cartao pedido-detalhe-expirado" ng-if="$ctrl.pedido.situacao === 4" role="note">
+      <i class="bi bi-hourglass-bottom me-2" aria-hidden="true"></i>O prazo para o pagamento terminou e a reserva dos itens foi liberada.
+      Se ainda quiser os produtos, faça um novo pedido.
+    </section>
+
+    <section class="pedido-detalhe-cartao" aria-labelledby="pedidoItensTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoItensTitulo">Itens</h2>
+      <ul class="pedido-detalhe-itens list-unstyled mb-0">
+        <li class="pedido-detalhe-item" ng-repeat="item in $ctrl.pedido.itens track by item.id">
+          <img class="pedido-detalhe-capa" ng-src="{{ item.capa }}" alt="{{ item.produto }}" img-fallback>
+          <div class="pedido-detalhe-info">
+            <div class="pedido-detalhe-nome">{{ item.produto }}</div>
+            <div class="pedido-detalhe-variacao">
+              <span class="dot" ng-style="{ background: item.hex }"></span><span>{{ item.cor }} · Tamanho {{ item.tamanho }}</span>
+            </div>
+            <div class="pedido-detalhe-preco">
+              <s class="pedido-detalhe-antigo" ng-if="item.precoNormal > item.preco">{{ item.precoNormal | brl }}</s>
+              {{ item.preco | brl }} <span>× {{ item.quantidade }}</span>
+            </div>
+          </div>
+          <div class="pedido-detalhe-subtotal">{{ item.subtotal | brl }}</div>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="pedido-detalhe-cartao" aria-labelledby="pedidoTotaisTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoTotaisTitulo">Valores</h2>
+      <div class="pedido-detalhe-linha" ng-if="$ctrl.pedido.desconto > 0">
+        <span>Subtotal sem desconto</span><span>{{ $ctrl.pedido.subtotalBruto | brl }}</span>
+      </div>
+      <div class="pedido-detalhe-linha pedido-detalhe-desconto" ng-if="$ctrl.pedido.desconto > 0">
+        <span>Descontos</span><span>− {{ $ctrl.pedido.desconto | brl }}</span>
+      </div>
+      <div class="pedido-detalhe-linha"><span>Subtotal</span><span>{{ $ctrl.pedido.subtotal | brl }}</span></div>
+      <div class="pedido-detalhe-linha">
+        <span>Frete</span>
+        <span ng-if="$ctrl.pedido.frete > 0">{{ $ctrl.pedido.frete | brl }}</span>
+        <span class="fw-bold" ng-if="$ctrl.pedido.frete <= 0">Grátis</span>
+      </div>
+      <div class="pedido-detalhe-total"><span>Total</span><strong>{{ $ctrl.pedido.total | brl }}</strong></div>
+    </section>
+
+    <section class="pedido-detalhe-cartao" aria-labelledby="pedidoEntregaTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoEntregaTitulo">{{ $ctrl.pedido.retirada ? 'Retirada' : 'Entrega' }}</h2>
+      <p class="pedido-detalhe-texto" ng-if="$ctrl.pedido.retirada">
+        Retirar na loja · pronto {{ $ctrl.prazo }}
+        <span class="pedido-detalhe-local" ng-if="$ctrl.pedido.localRetirada">{{ $ctrl.pedido.localRetirada }}</span>
+      </p>
+      <p class="pedido-detalhe-texto" ng-if="!$ctrl.pedido.retirada">
+        {{ $ctrl.pedido.transportadora }} · {{ $ctrl.pedido.servico }} · entrega {{ $ctrl.prazo }}<br>
+        {{ $ctrl.pedido.logradouro }}, {{ $ctrl.pedido.numero }}<span ng-if="$ctrl.pedido.complemento"> — {{ $ctrl.pedido.complemento }}</span><br>
+        {{ $ctrl.pedido.bairro }}, {{ $ctrl.pedido.cidade }}/{{ $ctrl.pedido.uf }} · CEP {{ $ctrl.cep }}
+      </p>
+    </section>
+
+    <section class="pedido-detalhe-cartao" aria-labelledby="pedidoDadosTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoDadosTitulo">Comprador</h2>
+      <p class="pedido-detalhe-texto">{{ $ctrl.pedido.nome }}<br>{{ $ctrl.pedido.email }}<br><span class="text-nowrap">{{ $ctrl.telefone }}</span> · <span class="text-nowrap">CPF {{ $ctrl.pedido.cpf }}</span></p>
+    </section>
+
+    <a class="btn btn-outline-soft w-100" href="/conta/pedidos"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Meus pedidos</a>
+  </div>
+</div>

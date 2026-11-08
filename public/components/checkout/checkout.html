@@ -1,0 +1,100 @@
+<app-navbar carrinho="$ctrl.quantidade" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+
+<main class="container checkout-pagina">
+  <div class="checkout-topo">
+    <h1 class="checkout-titulo">Finalizar compra</h1>
+    <a class="btn btn-outline-soft" href="/carrinho"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Voltar ao carrinho</a>
+  </div>
+
+  <p class="checkout-carregando" ng-if="$ctrl.carregando" aria-live="polite">Carregando…</p>
+
+  <div class="row g-4" ng-if="!$ctrl.carregando && $ctrl.itens.length">
+    <div class="col-lg-8">
+      <ol class="checkout-etapas" aria-label="Etapas da compra">
+        <li ng-repeat="e in $ctrl.etapas track by e.id" ng-class="{ atual: $ctrl.etapa === e.id, feita: $ctrl.etapa > e.id }">
+          <button type="button" class="checkout-etapa" ng-click="$ctrl.irPara(e.id)" ng-disabled="e.id > $ctrl.etapa"
+                  ng-attr-aria-current="{{ $ctrl.etapa === e.id ? 'step' : undefined }}">
+            <span class="checkout-etapa-numero" aria-hidden="true">
+              <i class="bi bi-check-lg" ng-if="$ctrl.etapa > e.id"></i><span ng-if="$ctrl.etapa <= e.id">{{ e.id }}</span>
+            </span>
+            <span class="checkout-etapa-rotulo">{{ e.rotulo }}</span>
+          </button>
+        </li>
+      </ol>
+
+      <div class="checkout-verificacao" ng-if="$ctrl.cliente && !$ctrl.cliente.verificado" role="note">
+        <i class="bi bi-envelope-exclamation" aria-hidden="true"></i>
+        <div>
+          <strong>Confirme seu e-mail para finalizar a compra.</strong>
+          <div>Enviamos um link para {{ $ctrl.cliente.email }}. Depois de confirmar, recarregue esta página.</div>
+        </div>
+        <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.reenviar()" ng-disabled="$ctrl.reenviando">
+          <i class="bi bi-envelope me-2" aria-hidden="true"></i>{{ $ctrl.reenviando ? 'Enviando…' : 'Reenviar e-mail' }}
+        </button>
+      </div>
+
+      <section class="checkout-cartao" aria-labelledby="checkoutEtapaTitulo">
+        <h2 class="checkout-cartao-titulo" id="checkoutEtapaTitulo">{{ $ctrl.etapas[$ctrl.etapa - 1].titulo }}</h2>
+
+        <app-checkout-dados ng-if="$ctrl.etapa === 1" dados="$ctrl.dados" on-alterar="$ctrl.alterarDados(dados)"></app-checkout-dados>
+
+        <app-checkout-entrega ng-if="$ctrl.etapa === 2" endereco="$ctrl.endereco" opcoes="$ctrl.opcoes" escolhida="$ctrl.freteCodigo"
+                              buscando="$ctrl.buscando" cotando="$ctrl.cotando" recalcular="$ctrl.recalcular"
+                              on-alterar="$ctrl.alterarEndereco(endereco)" on-buscar="$ctrl.buscarCep()"
+                              on-calcular="$ctrl.calcularFrete()" on-escolher="$ctrl.escolherFrete(codigo)"></app-checkout-entrega>
+
+        <app-checkout-pagamento ng-if="$ctrl.etapa === 3" recebimentos="$ctrl.recebimentos" escolhido="$ctrl.recebimentoId"
+                                on-escolher="$ctrl.escolherRecebimento(id)"></app-checkout-pagamento>
+
+        <app-checkout-revisao ng-if="$ctrl.etapa === 4" itens="$ctrl.itens" dados="$ctrl.dados" endereco="$ctrl.endereco"
+                              frete="$ctrl.frete" recebimento="$ctrl.recebimento" on-ir="$ctrl.irPara(etapa)"></app-checkout-revisao>
+
+        <div class="checkout-navegacao">
+          <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.voltar()" ng-if="$ctrl.etapa > 1" ng-disabled="$ctrl.enviando">
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Voltar
+          </button>
+          <button type="button" class="btn btn-accent ms-auto" ng-click="$ctrl.continuar()" ng-if="$ctrl.etapa < 4">
+            Continuar<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="btn btn-accent ms-auto checkout-finalizar" ng-click="$ctrl.finalizar()" ng-if="$ctrl.etapa === 4"
+                  ng-disabled="$ctrl.enviando || !$ctrl.cliente.verificado">
+            <i class="bi bi-bag-check me-2" aria-hidden="true"></i>{{ $ctrl.enviando ? 'Finalizando…' : 'Finalizar pedido' }}
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="checkout-resumo" aria-label="Resumo do pedido">
+        <h2 class="checkout-resumo-titulo">Resumo</h2>
+        <div class="checkout-linha">
+          <span>{{ $ctrl.quantidade }} {{ $ctrl.quantidade === 1 ? 'item' : 'itens' }}</span>
+          <span>{{ $ctrl.subtotalNormal | brl }}</span>
+        </div>
+        <div class="checkout-linha checkout-desconto" ng-if="$ctrl.descontos > 0">
+          <span>Descontos</span>
+          <span>− {{ $ctrl.descontos | brl }}</span>
+        </div>
+        <div class="checkout-linha">
+          <span>Subtotal</span>
+          <span>{{ $ctrl.subtotal | brl }}</span>
+        </div>
+        <div class="checkout-linha">
+          <span>Frete</span>
+          <span ng-if="$ctrl.frete && $ctrl.frete.valor > 0">{{ $ctrl.frete.valor | brl }}</span>
+          <span class="fw-bold" ng-if="$ctrl.frete && $ctrl.frete.valor <= 0">Grátis</span>
+          <span class="checkout-pendente" ng-if="!$ctrl.frete">A calcular</span>
+        </div>
+        <div class="checkout-total">
+          <span>Total</span>
+          <strong>{{ $ctrl.total | brl }}</strong>
+        </div>
+        <p class="checkout-nota mb-0">Preços, estoque e frete são conferidos de novo ao finalizar.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<app-footer></app-footer>
+
+<app-toast notificacao="$ctrl.notificacao"></app-toast>

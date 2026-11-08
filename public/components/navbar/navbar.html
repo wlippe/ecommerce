@@ -34,6 +34,7 @@
               <i class="bi bi-envelope me-2" aria-hidden="true"></i>{{ $ctrl.reenviando ? 'Enviando…' : 'Reenviar e-mail' }}
             </button>
           </div>
+          <a class="dropdown-item" href="/conta/pedidos"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Meus pedidos</a>
           <div class="dropdown-divider"></div>
           <form action="/conta/sair" method="post">
             <app-campo-csrf></app-campo-csrf>
