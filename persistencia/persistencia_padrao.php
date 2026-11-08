@@ -375,6 +375,46 @@ abstract class PersistenciaPadrao implements Persistencia {
     }
 
     /**
+     * Cláusula ORDER BY da página. ordens é o mapa fixo nome público => expressão SQL da coluna (a ordem pedida só vale se
+     * estiver nele; nada da entrada vira SQL); sem ordem pedida usa o padrão. desempate (ex.: "id DESC") mantém a ordem estável.
+     */
+    protected function getSqlOrdem($pagina, $ordens, $padrao, $desempate) {
+        $ordem = $pagina->getOrdem();
+        if ($ordem === null || !isset($ordens[$ordem])) {
+            return " ORDER BY " . $padrao;
+        }
+        $direcao = "DESC";
+        if ($pagina->isCrescente()) {
+            $direcao = "ASC";
+        }
+        return " ORDER BY " . $ordens[$ordem] . " " . $direcao . ", " . $desempate;
+    }
+
+    /**
+     * Cláusula LIMIT/OFFSET da página, com parâmetros nomeados (valores em getParametrosLimite).
+     */
+    protected function getSqlLimite() {
+        return " LIMIT :limite OFFSET :offset";
+    }
+
+    /**
+     * Valores inteiros de LIMIT e OFFSET da página.
+     */
+    protected function getParametrosLimite($pagina) {
+        return [
+            ":limite" => (int) $pagina->getPorPagina(),
+            ":offset" => (int) $pagina->getOffset()
+        ];
+    }
+
+    /**
+     * Texto da busca para LIKE "contém": % _ e \ digitados deixam de ser curinga.
+     */
+    protected function getTermoLike($busca) {
+        return "%" . addcslashes($busca, "%_\\") . "%";
+    }
+
+    /**
      * Retorna como modelos os registros do SQL informado ([] se não encontrou), ou null se deu erro no banco.
      */
     protected function getModelsBySql($sql, $parametros = []) {

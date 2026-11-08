@@ -1,16 +1,15 @@
 (() => {
   'use strict';
 
-  // <app-secao-notificacoes notificacoes="..." situacao="'abertas'" on-situacao="fn(situacao)" on-reenviar="fn(notificacao)">:
-  // tabela dos e-mails dos pedidos (busca, ordenação e paginação) com o filtro de situação e o botão de reenviar. O container
-  // carrega a lista e faz o reenvio (devolve a promessa); o toast é dele.
+  // <app-secao-notificacoes ativa="secao === 'emails'" on-aviso="fn(texto, tipo)">: seção com estado e carga próprios (convenção
+  // das seções novas do painel). Lista paginada, buscada e ordenada no servidor; recarrega ao abrir a seção. O toast é do container.
   const COLUNAS = [
-    { campo: 'criadoEm', rotulo: 'Data', valor: (n) => n.criadoEm },
-    { campo: 'idPedido', rotulo: 'Pedido', valor: (n) => n.idPedido },
-    { campo: 'eventoTexto', rotulo: 'E-mail', valor: (n) => n.eventoTexto },
-    { campo: 'email', rotulo: 'Destino', valor: (n) => n.email },
-    { campo: 'situacao', rotulo: 'Situação', valor: (n) => n.situacao },
-    { campo: 'tentativas', rotulo: 'Tentativas', valor: (n) => n.tentativas }
+    { campo: 'criadoEm', rotulo: 'Data' },
+    { campo: 'idPedido', rotulo: 'Pedido' },
+    { campo: 'eventoTexto', rotulo: 'E-mail' },
+    { campo: 'email', rotulo: 'Destino' },
+    { campo: 'situacao', rotulo: 'Situação' },
+    { campo: 'tentativas', rotulo: 'Tentativas' }
   ];
 
   const FILTROS = [
@@ -19,15 +18,15 @@
     { valor: 'todas', rotulo: 'Todos' }
   ];
 
+  const ATRASO_BUSCA = 400;
+
   angular
     .module('luci.secao-notificacoes', ['luci.core', 'luci.status'])
     .component('appSecaoNotificacoes', {
       templateUrl: '/public/components/secao-notificacoes/secao-notificacoes.html',
       bindings: {
-        notificacoes: '<',
-        situacao: '<',
-        onSituacao: '&',
-        onReenviar: '&'
+        ativa: '<',
+        onAviso: '&'
       },
       controller: 'SecaoNotificacoesController'
     });
@@ -35,57 +34,55 @@
   class SecaoNotificacoesController {
 
     static get $inject() {
-      return ['$q', 'EstoqueService', 'NotificacaoService', 'PAINEL_CONFIG'];
+      return ['ApiService', 'EstoqueService', 'NotificacaoService', 'PAINEL_CONFIG'];
     }
 
-    constructor($q, EstoqueService, NotificacaoService, PAINEL_CONFIG) {
-      this.$q = $q;
+    constructor(ApiService, EstoqueService, NotificacaoService, PAINEL_CONFIG) {
+      this.api = ApiService;
       this.estoqueService = EstoqueService;
       this.notificacaoService = NotificacaoService;
       this.porPagina = PAINEL_CONFIG.porPagina;
       this.colunas = COLUNAS;
       this.filtros = FILTROS;
+      this.atrasoBusca = ATRASO_BUSCA;
+      this.situacao = 'abertas';
       this.filtro = { termo: '' };
       this.ordem = null;
       this.pagina = 1;
       this.totalPaginas = 1;
-      this.lista = [];
+      this.total = 0;
       this.linhas = [];
+      this.carregando = false;
       this.reenviando = null;
+      this.requisicao = 0;
     }
 
     $onChanges(mudancas) {
-      if (mudancas.notificacoes) {
-        this.lista = (this.notificacoes || []).map((n) => Object.assign({}, n, {
-          data: this.notificacaoService.formatarData(n.criadoEm),
-          situacaoInfo: this.notificacaoService.situacao(n),
-          reenviavel: this.notificacaoService.isReenviavel(n),
-          busca: [n.email, n.eventoTexto, n.idPedido].join(' ')
-        }));
-        this.aplicar();
+      if (mudancas.ativa && this.ativa) {
+        this.carregar();
       }
     }
 
     filtrar(filtro) {
       this.filtro = filtro;
       this.pagina = 1;
-      this.aplicar();
+      this.carregar();
     }
 
     mudarSituacao() {
       this.pagina = 1;
-      this.onSituacao({ situacao: this.situacao });
+      this.carregar();
     }
 
     ordenarPor(campo) {
       this.ordem = this.estoqueService.alternarOrdem(this.ordem, campo);
       this.pagina = 1;
-      this.aplicar();
+      this.carregar();
     }
 
     irParaPagina(pagina) {
       this.pagina = pagina;
-      this.aplicar();
+      this.carregar();
     }
 
     iconeOrdem(campo) {
@@ -96,28 +93,63 @@
       return this.estoqueService.ariaOrdem(this.ordem, campo);
     }
 
-    aplicar() {
-      let lista = this.estoqueService.filtrar(this.lista, this.filtro, 'busca');
-      if (this.ordem) {
-        const coluna = COLUNAS.find((c) => c.campo === this.ordem.campo);
-        lista = this.estoqueService.ordenar(lista, coluna.valor, this.ordem.crescente);
-      }
-      const resultado = this.estoqueService.paginar(lista, this.pagina, this.porPagina);
-      this.linhas = resultado.itens;
-      this.pagina = resultado.pagina;
-      this.totalPaginas = resultado.totalPaginas;
+    // Só a última consulta vale: a resposta de uma consulta antiga que chega depois é descartada. Se a página pedida passou
+    // do fim (ex.: a lista encolheu), pede a última.
+    carregar() {
+      const numero = ++this.requisicao;
+      this.carregando = true;
+      return this.notificacaoService.listarPagina({
+        situacao: this.situacao,
+        pagina: this.pagina,
+        por_pagina: this.porPagina,
+        busca: this.filtro.termo,
+        ordem: this.ordem ? this.ordem.campo : null,
+        direcao: this.ordem ? (this.ordem.crescente ? 'asc' : 'desc') : null
+      }).then((resultado) => {
+        if (numero !== this.requisicao) {
+          return null;
+        }
+        const totalPaginas = Math.max(1, Math.ceil(resultado.meta.total / (resultado.meta.porPagina || this.porPagina)));
+        if (this.pagina > totalPaginas) {
+          this.pagina = totalPaginas;
+          return this.carregar();
+        }
+        this.linhas = resultado.itens.map((n) => Object.assign({}, n, {
+          data: this.notificacaoService.formatarData(n.criadoEm),
+          situacaoInfo: this.notificacaoService.situacao(n),
+          reenviavel: this.notificacaoService.isReenviavel(n)
+        }));
+        this.total = resultado.meta.total;
+        this.totalPaginas = totalPaginas;
+        this.carregando = false;
+        return null;
+      }).catch((resposta) => {
+        if (numero !== this.requisicao) {
+          return;
+        }
+        this.carregando = false;
+        if (!resposta || resposta.status !== 401) {
+          this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
+        }
+      });
     }
 
-    // Uma linha por vez: o botão fica desligado até o container responder (sucesso ou erro, ambos com toast).
+    // Uma linha por vez; sucesso ou falha, a página é recarregada (o reenvio muda a situação e as tentativas de qualquer jeito).
     reenviar(notificacao) {
       if (this.reenviando) {
         return;
       }
       this.reenviando = notificacao.id;
-      this.$q.when(this.onReenviar({ notificacao: notificacao }))
-        .catch(angular.noop)
+      this.notificacaoService.reenviar(notificacao)
+        .then(() => this.onAviso({ texto: 'E-mail reenviado.', tipo: 'sucesso' }))
+        .catch((resposta) => {
+          if (!resposta || resposta.status !== 401) {
+            this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
+          }
+        })
         .finally(() => {
           this.reenviando = null;
+          this.carregar();
         });
     }
 

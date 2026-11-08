@@ -37,7 +37,8 @@ class ControllerNotificacao extends ControllerPadrao {
     const QUEBRA = "\n";
 
     /**
-     * GET ?situacao=: "abertas" (padrão: pendentes e com falha), "enviadas" ou "todas"; da mais nova para a mais antiga.
+     * GET ?situacao=: "abertas" (padrão: pendentes e com falha), "enviadas" ou "todas"; paginado no servidor (pagina,
+     * por_pagina, busca, ordem, direcao: ver lerPagina) e, sem ordem pedida, da mais nova para a mais antiga.
      */
     public function listar() {
         $filtro = $this->getQueryTexto("situacao");
@@ -49,13 +50,17 @@ class ControllerNotificacao extends ControllerPadrao {
             $this->responderErro("Filtro de situação inválido.", HttpStatus::UNPROCESSABLE_ENTITY);
             return;
         }
+        $pagina = $this->lerPagina(PersistenciaNotificacao::ORDENS);
+        if ($pagina === null) {
+            return;
+        }
         $persistencia = new PersistenciaNotificacao();
-        $notificacoes = $persistencia->getBySituacoes($situacoes);
+        $notificacoes = $persistencia->getPagina($situacoes, $pagina);
         if ($notificacoes === null) {
             $this->responderErroInterno();
             return;
         }
-        $this->responderSucesso($notificacoes);
+        $this->responderPagina($notificacoes, $pagina);
     }
 
     /**

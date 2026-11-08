@@ -8,12 +8,12 @@
         <select class="form-select form-select-sm notificacoes-situacao" aria-label="Filtrar e-mails por situação"
                 ng-model="$ctrl.situacao" ng-change="$ctrl.mudarSituacao()"
                 ng-options="f.valor as f.rotulo for f in $ctrl.filtros"></select>
-        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar e-mail"
+        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar e-mail" atraso="{{ $ctrl.atrasoBusca }}"
                            on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
       </div>
     </card-acao>
 
-    <div class="table-responsive">
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
       <table class="table">
         <thead>
           <tr>
@@ -38,7 +38,7 @@
               </div>
             </td>
           </tr>
-          <tr ng-if="!$ctrl.linhas.length">
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
             <td colspan="7" class="text-center text-secondary py-4">Nenhum e-mail encontrado.</td>
           </tr>
         </tbody>

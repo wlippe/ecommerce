@@ -13,8 +13,15 @@ use Utils\Query;
  */
 class PersistenciaNotificacao extends PersistenciaPadrao {
 
-    // Teto da lista do painel: as falhas e pendentes são poucas; o histórico de enviados é só consulta.
-    const LIMITE_LISTA = 500;
+    // Ordenações da lista do painel: nome público (query "ordem") => coluna. Só estas valem.
+    const ORDENS = [
+        "criadoEm" => "criado_em",
+        "idPedido" => "id_pedido",
+        "eventoTexto" => "evento",
+        "email" => "email",
+        "situacao" => "situacao",
+        "tentativas" => "tentativas"
+    ];
 
     public function getModelClass() {
         return ModelNotificacao::class;
@@ -38,23 +45,46 @@ class PersistenciaNotificacao extends PersistenciaPadrao {
     }
 
     /**
-     * Notificações das situações informadas (lista de ModelNotificacao::SITUACAO_*), da mais nova para a mais antiga, até
-     * LIMITE_LISTA; [] se nenhuma, null se deu erro.
+     * Uma página das notificações das situações informadas (lista de ModelNotificacao::SITUACAO_*), com a busca (e-mail,
+     * assunto ou número do pedido) e a ordem da Pagina (padrão: da mais nova para a mais antiga). Preenche o total da
+     * Pagina com um COUNT à parte; [] se nenhuma, null se deu erro.
      */
-    public function getBySituacoes($situacoes) {
+    public function getPagina($situacoes, $pagina) {
+        $pagina->setTotal(0);
         if (empty($situacoes)) {
             return [];
         }
-        $parametros = [];
         $nomes = [];
+        $parametros = [];
         foreach (array_values($situacoes) as $indice => $situacao) {
             $nome = ":situacao" . $indice;
             $nomes[] = $nome;
             $parametros[$nome] = (int) $situacao;
         }
-        $sql = "SELECT * FROM notificacao WHERE situacao IN (" . implode(", ", $nomes) . ")"
-            . " ORDER BY criado_em DESC, id DESC LIMIT " . self::LIMITE_LISTA;
-        return $this->getModelsBySql($sql, $parametros);
+        $where = " WHERE situacao IN (" . implode(", ", $nomes) . ")";
+        if ($pagina->getBusca() !== null) {
+            $where .= " AND (email LIKE :busca1 OR assunto LIKE :busca2 OR id_pedido = :idPedido)";
+            $termo = $this->getTermoLike($pagina->getBusca());
+            $parametros[":busca1"] = $termo;
+            $parametros[":busca2"] = $termo;
+            $idPedido = null;
+            if (ctype_digit($pagina->getBusca()) && strlen($pagina->getBusca()) <= 9) {
+                $idPedido = (int) $pagina->getBusca();
+            }
+            $parametros[":idPedido"] = $idPedido;
+        }
+
+        $query = new Query();
+        $linha = $query->fetch("SELECT COUNT(*) AS total FROM notificacao" . $where, $parametros);
+        if ($linha === null) {
+            return null;
+        }
+        $pagina->setTotal($linha["total"]);
+
+        $sql = "SELECT * FROM notificacao" . $where
+            . $this->getSqlOrdem($pagina, self::ORDENS, "criado_em DESC, id DESC", "id DESC")
+            . $this->getSqlLimite();
+        return $this->getModelsBySql($sql, $parametros + $this->getParametrosLimite($pagina));
     }
 
     /**

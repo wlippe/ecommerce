@@ -13,6 +13,7 @@ use Utils\Criptografia;
 use Utils\HttpRequest;
 use Utils\HttpResponse;
 use Utils\HttpStatus;
+use Utils\Pagina;
 use Utils\Sanitizacao;
 use Utils\Sessao;
 
@@ -91,6 +92,42 @@ abstract class ControllerPadrao {
 
     protected function responderSucesso($dados, $status = HttpStatus::OK, $meta = null) {
         $this->response->sucesso($dados, $status, $meta);
+    }
+
+    /**
+     * Responde a lista da página com o meta {pagina, porPagina, total} (a Pagina já com o total preenchido).
+     */
+    protected function responderPagina($itens, $pagina) {
+        $this->response->sucesso($itens, HttpStatus::OK, $pagina);
+    }
+
+    /**
+     * Lê da query string pagina, por_pagina (no máximo Pagina::POR_PAGINA_MAXIMO), busca, ordem e direcao ("asc" ou "desc").
+     * ordens é o mapa fixo da tela (nome público => coluna): ordem ou direção fora dele responde 422 e retorna null.
+     */
+    protected function lerPagina($ordens) {
+        $pagina = new Pagina();
+        $pagina->setPagina($this->getQueryInteiro("pagina"));
+        $pagina->setPorPagina($this->getQueryInteiro("por_pagina"));
+        $pagina->setBusca($this->getQueryTexto("busca"));
+
+        $ordem = $this->getQueryTexto("ordem");
+        if ($ordem !== null) {
+            if (!isset($ordens[$ordem])) {
+                $this->responderErro("Ordenação inválida.", HttpStatus::UNPROCESSABLE_ENTITY);
+                return null;
+            }
+            $pagina->setOrdem($ordem);
+        }
+        $direcao = $this->getQueryTexto("direcao");
+        if ($direcao !== null) {
+            if ($direcao !== "asc" && $direcao !== "desc") {
+                $this->responderErro("Direção da ordenação inválida.", HttpStatus::UNPROCESSABLE_ENTITY);
+                return null;
+            }
+            $pagina->setCrescente($direcao === "asc");
+        }
+        return $pagina;
     }
 
     protected function responderCriado($dados) {

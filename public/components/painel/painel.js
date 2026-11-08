@@ -30,10 +30,10 @@
   class PainelController {
 
     static get $inject() {
-      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService', 'FreteService', 'PagamentoService', 'NotificacaoService'];
+      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService', 'FreteService', 'PagamentoService'];
     }
 
-    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService, FreteService, PagamentoService, NotificacaoService) {
+    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService, FreteService, PagamentoService) {
       this.$location = $location;
       this.$window = $window;
       this.$q = $q;
@@ -46,7 +46,6 @@
       this.lojaService = LojaService;
       this.freteService = FreteService;
       this.pagamentoService = PagamentoService;
-      this.notificacaoService = NotificacaoService;
 
       this.produtos = [];
       this.produtosRecentes = [];
@@ -62,8 +61,6 @@
       this.transportadoras = [];
       this.contas = [];
       this.recebimentos = [];
-      this.notificacoes = [];
-      this.situacaoNotificacoes = 'abertas';
 
       this.usuario = null;
       this.iniciais = 'AD';
@@ -87,7 +84,6 @@
       OPCOES.forEach((tipo) => this.carregarOpcao(tipo));
       this.carregarTransportadoras();
       this.carregarPagamentos();
-      this.carregarNotificacoes();
       this.bannerService.obter().then((banner) => {
         this.banner = banner;
       }).catch((resposta) => this.avisarErro(resposta));
@@ -135,22 +131,6 @@
         this.contas = respostas[0];
         this.recebimentos = respostas[1];
       }).catch((resposta) => this.avisarErro(resposta));
-    }
-
-    // situacao: 'abertas' (padrão: falhas e pendentes), 'enviadas' ou 'todas'; sem ela, repete a última escolhida.
-    carregarNotificacoes(situacao) {
-      if (situacao) {
-        this.situacaoNotificacoes = situacao;
-      }
-      return this.notificacaoService.listar(this.situacaoNotificacoes).then((lista) => {
-        this.notificacoes = lista;
-      }).catch((resposta) => this.avisarErro(resposta));
-    }
-
-    // Sucesso ou falha, a lista é recarregada: o reenvio muda a situação e as tentativas de qualquer jeito.
-    reenviarNotificacao(notificacao) {
-      return this.executar(this.notificacaoService.reenviar(notificacao), 'E-mail reenviado.')
-        .finally(() => this.carregarNotificacoes());
     }
 
     lerSecao() {

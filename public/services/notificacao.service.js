@@ -9,7 +9,7 @@
   };
   const SITUACAO_ENVIADO = 1;
 
-  // E-mails dos pedidos no painel: lista por situação ('abertas', 'enviadas' ou 'todas') e reenvio.
+  // E-mails dos pedidos no painel: lista paginada no servidor e reenvio.
   class NotificacaoService {
 
     static get $inject() {
@@ -20,8 +20,9 @@
       this.api = ApiService;
     }
 
-    listar(situacao) {
-      return this.api.get('/api/notificacoes?situacao=' + encodeURIComponent(situacao || 'abertas')).then((lista) => lista || []);
+    // params: {situacao ('abertas', 'enviadas' ou 'todas'), pagina, por_pagina, busca, ordem, direcao}; devolve {itens, meta}.
+    listarPagina(params) {
+      return this.api.getPagina('/api/notificacoes', params);
     }
 
     reenviar(notificacao) {

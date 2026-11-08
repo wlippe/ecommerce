@@ -33,9 +33,8 @@
                           on-excluir-recebimento="$ctrl.excluirRecebimento(recebimento)"
                           on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-pagamentos>
 
-    <app-secao-notificacoes ng-show="$ctrl.secao === 'emails'" notificacoes="$ctrl.notificacoes" situacao="$ctrl.situacaoNotificacoes"
-                            on-situacao="$ctrl.carregarNotificacoes(situacao)"
-                            on-reenviar="$ctrl.reenviarNotificacao(notificacao)"></app-secao-notificacoes>
+    <app-secao-notificacoes ng-show="$ctrl.secao === 'emails'" ativa="$ctrl.secao === 'emails'"
+                            on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-notificacoes>
 
     <app-secao-visual ng-show="$ctrl.secao === 'visual'" banner="$ctrl.banner" loja="$ctrl.loja"
                       tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelagens" cores="$ctrl.cores"

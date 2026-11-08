@@ -9,15 +9,17 @@
     </div>
   </div>
 
-  <div class="nav-label">Principal</div>
-  <nav aria-label="Menu principal">
-    <a class="side-link" ng-repeat="item in $ctrl.itens track by item.id"
-       ng-class="{active: $ctrl.secao === item.id}"
-       ng-href="#!/{{ item.id }}"
-       ng-attr-aria-current="{{ $ctrl.secao === item.id ? 'page' : undefined }}"
-       ng-click="$event.preventDefault(); $ctrl.onIr({secao: item.id})">
-      <i class="bi" ng-class="item.icone"></i>{{ item.rotulo }}
-    </a>
+  <nav class="side-nav" aria-label="Menu principal">
+    <div ng-repeat="grupo in $ctrl.grupos track by grupo.id" role="group" aria-labelledby="menu-grupo-{{ grupo.id }}">
+      <div class="nav-label" id="menu-grupo-{{ grupo.id }}">{{ grupo.rotulo }}</div>
+      <a class="side-link" ng-repeat="item in grupo.itens track by item.id"
+         ng-class="{active: $ctrl.secao === item.id}"
+         ng-href="#!/{{ item.id }}"
+         ng-attr-aria-current="{{ $ctrl.secao === item.id ? 'page' : undefined }}"
+         ng-click="$event.preventDefault(); $ctrl.onIr({secao: item.id})">
+        <i class="bi" ng-class="item.icone"></i>{{ item.rotulo }}
+      </a>
+    </div>
   </nav>
 
   <div class="sidebar-bottom">

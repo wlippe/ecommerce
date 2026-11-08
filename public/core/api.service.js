@@ -22,6 +22,24 @@
       return this.responder(this.$http.get(url));
     }
 
+    // Lista paginada no servidor: params vira a query string (valores vazios ficam de fora) e devolve {itens, meta}, com
+    // meta = {pagina, porPagina, total}. O get segue devolvendo só o data.
+    getPagina(url, params) {
+      const filtrados = {};
+      Object.keys(params || {}).forEach((chave) => {
+        const valor = params[chave];
+        if (valor !== null && valor !== undefined && valor !== '') {
+          filtrados[chave] = valor;
+        }
+      });
+      return this.$http.get(url, { params: filtrados })
+        .then((resposta) => {
+          const corpo = resposta.data || {};
+          return { itens: corpo.data || [], meta: corpo.meta || { pagina: 1, porPagina: 0, total: 0 } };
+        })
+        .catch((resposta) => this.tratarFalha(resposta));
+    }
+
     post(url, dados) {
       return this.responder(this.$http.post(url, dados));
     }
