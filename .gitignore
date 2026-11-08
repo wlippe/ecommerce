@@ -14,3 +14,6 @@ scripts/admin.sql
 
 # Massa de dados só para testes locais
 dados_teste.sql
+
+# Configuração local do Claude Code (agentes)
+.claude/
