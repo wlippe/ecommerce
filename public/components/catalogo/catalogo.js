@@ -180,7 +180,11 @@
           this.quantidadeSacola = this.sacolaService.contar(itens);
           this.avisar('Produto adicionado à sacola.', 'sucesso');
         })
-        .catch((resposta) => this.avisar(this.api.mensagemErro(resposta), 'erro'))
+        .catch((resposta) => {
+          // 422 (estoque, produto indisponível) é orientação ao comprador; falha técnica continua como erro
+          const tipo = resposta && resposta.status === 422 ? 'aviso' : 'erro';
+          this.avisar(this.api.mensagemErro(resposta), tipo);
+        })
         .finally(() => {
           this.adicionando = false;
         });

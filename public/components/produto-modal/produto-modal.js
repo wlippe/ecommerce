@@ -135,12 +135,12 @@
         return;
       }
       if (!this.opcoes.cores || !this.opcoes.tamanhos) {
-        this.onAviso({ tipo: 'erro', texto: 'Não é possível escolher cor e tamanho por aqui. Fale com a loja pelo WhatsApp.' });
+        this.onAviso({ tipo: 'aviso', texto: 'Não é possível escolher cor e tamanho por aqui. Fale com a loja pelo WhatsApp.' });
         return;
       }
       const idVariacao = this.idVariacaoSelecionada();
       if (!idVariacao) {
-        this.onAviso({ tipo: 'erro', texto: 'Escolha a cor e o tamanho para adicionar à sacola.' });
+        this.onAviso({ tipo: 'aviso', texto: 'Escolha a cor e o tamanho para adicionar à sacola.' });
         return;
       }
       this.onAdicionar({ idVariacao: idVariacao, quantidade: 1 });

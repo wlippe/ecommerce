@@ -2,21 +2,28 @@ app-toast {
   display: block;
 }
 
-.toast-elevado {
-  bottom: 76px;
+/* Canto superior direito, acima do topo fixo e dos modais, com menos folga que o p-3 do Bootstrap. */
+app-toast .toast-container {
+  padding: .5rem !important;
+  z-index: 1090;
 }
 
-/* Fino e delicado: 25% da largura da tela; em telas pequenas não fica mais estreito que 280px (nem passa da tela). */
+/* Fino e delicado: 20% da largura da tela; em telas pequenas não fica mais estreito que 240px (nem passa da tela). */
 .toast {
-  --bs-toast-font-size: .84rem;
-  --bs-toast-padding-x: .8rem;
-  --bs-toast-padding-y: .45rem;
-  width: 25vw;
-  min-width: min(280px, calc(100vw - 2rem));
-  max-width: calc(100vw - 2rem);
-  border-radius: 12px;
-  line-height: 1.35;
+  --bs-toast-font-size: .78rem;
+  --bs-toast-padding-x: .7rem;
+  --bs-toast-padding-y: .35rem;
+  width: 20vw;
+  min-width: min(240px, calc(100vw - 1rem));
+  max-width: calc(100vw - 1rem);
+  border-radius: 10px;
+  line-height: 1.3;
   box-shadow: 0 6px 18px rgba(47, 42, 54, .12) !important;
+}
+
+.toast-aviso {
+  background-color: var(--aviso);
+  color: #fff;
 }
 
 .toast .btn-close {

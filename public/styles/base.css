@@ -25,6 +25,8 @@
   --peach-d: #b8643f;
   --rose: #fbe0e4;
   --rose-d: #b4495c;
+  /* Toast de aviso (laranja fixo, independente da cor da loja): orientação ao usuário, mais leve que o erro. */
+  --aviso: #b85f00;
   --radius: 20px;
   --shadow: 0 10px 30px rgba(80, 60, 110, .08);
   /* Fonte do site; as views trocam pela escolhida em Personalizar site (o tamanho base vai no html). */

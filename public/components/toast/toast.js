@@ -1,16 +1,15 @@
 (() => {
   'use strict';
 
-  // <app-toast notificacao="{tipo, texto}">: mostra a notificação com a cor do tipo ('sucesso' verde ou 'erro' vermelho;
-  // tipo desconhecido vira erro). Uma notificação nova (objeto novo) reabre o toast, que some sozinho após 8 segundos.
-  // elevado="true" sobe o toast para não cobrir botão flutuante no canto (WhatsApp do catálogo).
+  // <app-toast notificacao="{tipo, texto}">: mostra a notificação com a cor do tipo ('sucesso' verde, 'aviso' laranja
+  // para orientação ao usuário ou 'erro' vermelho; tipo desconhecido vira erro). Uma notificação nova (objeto novo) reabre o toast, que some sozinho após 8 segundos.
+  // Aparece sempre no canto superior direito.
   angular
     .module('luci.toast', [])
     .component('appToast', {
       templateUrl: '/public/components/toast/toast.html',
       bindings: {
-        notificacao: '<',
-        elevado: '@?'
+        notificacao: '<'
       },
       controller: 'ToastController'
     });
@@ -19,6 +18,7 @@
 
   const TIPOS = {
     sucesso: { classe: 'text-bg-success', icone: 'bi-check-circle' },
+    aviso: { classe: 'toast-aviso', icone: 'bi-info-circle' },
     erro: { classe: 'text-bg-danger', icone: 'bi-x-circle' }
   };
 
