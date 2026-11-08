@@ -3,6 +3,7 @@
 namespace Controller;
 
 use Model\ModelCotacao;
+use Model\ModelHistorico;
 use Model\ModelItem;
 use Model\ModelNotificacao;
 use Model\ModelPedido;
@@ -10,7 +11,9 @@ use Model\ModelReserva;
 use Model\ModelTransportadora;
 use Persistencia\PersistenciaCarrinho;
 use Persistencia\PersistenciaConta;
+use Persistencia\PersistenciaHistorico;
 use Persistencia\PersistenciaItem;
+use Persistencia\PersistenciaNotificacao;
 use Persistencia\PersistenciaPedido;
 use Persistencia\PersistenciaRecebimento;
 use Persistencia\PersistenciaReserva;
@@ -28,7 +31,8 @@ use Utils\Validate;
 /**
  * Pedido do cliente logado com e-mail confirmado: lê o carrinho do cookie, recalcula preços e frete no servidor e, numa
  * transação com as variações travadas, grava a fotografia do pedido (com o meio de pagamento e a conta PIX) e dos itens e
- * reserva o estoque por 2 h. O cliente só vê os próprios pedidos.
+ * reserva o estoque por 2 h e abre a linha do tempo (historico). O cliente só vê os próprios pedidos; o painel (administrador)
+ * lista e detalha todos.
  * Estende o ControllerFrete para cotar de novo com a mesma lógica da tela do carrinho.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
@@ -41,6 +45,8 @@ class ControllerPedido extends ControllerFrete {
     const MENSAGEM_ERRO_PEDIDO = "Não foi possível finalizar o pedido. Tente novamente.";
     const MENSAGEM_RECEBIMENTO = "Esta forma de pagamento não está mais disponível. Escolha outra.";
     const MENSAGEM_PEDIDO_NAO_ENCONTRADO = "Pedido não encontrado.";
+    const MENSAGEM_PERIODO = "A data final não pode ser anterior à inicial.";
+    const MENSAGEM_DATA = "Informe a data no formato AAAA-MM-DD.";
     // Deadlock: o banco desfaz a transação inteira, que é repetida uma vez.
     const TENTATIVAS = 2;
     const TAMANHO_TEXTO_FRETE = 60;
@@ -84,6 +90,109 @@ class ControllerPedido extends ControllerFrete {
             return;
         }
         $this->responderPedido($pedido, HttpStatus::OK);
+    }
+
+    /**
+     * Painel, GET: pedidos de todos os clientes, paginados no servidor (pagina, por_pagina, ordem, direcao: ver lerPagina).
+     * Filtros: busca (número do pedido, nome ou e-mail do comprador), situacao (1 aguardando, 2 pago, 3 cancelado, 4 expirado:
+     * o vencido conta como expirado) e o período de/ate (AAAA-MM-DD, ate inclusive). Sem ordem pedida, do mais novo ao mais antigo.
+     */
+    public function listarPainel() {
+        $pagina = $this->lerPagina(PersistenciaPedido::ORDENS);
+        if ($pagina === null) {
+            return;
+        }
+        $validate = new Validate();
+        $situacao = $this->lerSituacaoFiltro($validate);
+        $de = $this->lerDataFiltro("de", $validate);
+        $ate = $this->lerDataFiltro("ate", $validate);
+        if ($de !== null && $ate !== null && $de > $ate) {
+            $validate->addError("ate", self::MENSAGEM_PERIODO);
+        }
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaPedido();
+        $pedidos = $persistencia->carregarItens($persistencia->getPagina($situacao, $de, $ate, $pagina));
+        if ($pedidos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        foreach ($pedidos as $pedido) {
+            $pedido->setResumido(true);
+        }
+        $this->responderPagina($pedidos, $pagina);
+    }
+
+    /**
+     * Painel, GET ?id=N: o pedido completo pela fotografia (comprador com CPF mascarado, entrega ou retirada, frete, pagamento
+     * com a conta PIX da compra, itens e totais) com a linha do tempo em ordem cronológica e as notificações (e-mails) dele.
+     * Nada é relido do cadastro de produto, de cliente ou da loja.
+     */
+    public function detalharPainel() {
+        $id = $this->getQueryInteiro("id");
+        if ($id === null || $id < 1) {
+            $this->responderNaoEncontrado(self::MENSAGEM_PEDIDO_NAO_ENCONTRADO);
+            return;
+        }
+        $persistencia = new PersistenciaPedido();
+        $pedido = $persistencia->getById($id);
+        if ($pedido === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
+        if ($pedido === null) {
+            $this->responderNaoEncontrado(self::MENSAGEM_PEDIDO_NAO_ENCONTRADO);
+            return;
+        }
+
+        $persistenciaHistorico = new PersistenciaHistorico();
+        $persistenciaNotificacao = new PersistenciaNotificacao();
+        $historico = $persistenciaHistorico->getByPedido($id);
+        $notificacoes = $persistenciaNotificacao->getByPedido($id);
+        if ($historico === null || $notificacoes === null || $persistencia->carregarItens([$pedido]) === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $pedido->setHistorico($historico);
+        $pedido->setNotificacoes($notificacoes);
+        $this->responderSucesso($pedido);
+    }
+
+    /**
+     * Situação do filtro do painel (query "situacao", número de ModelPedido::SITUACOES); fora da lista vira erro no Validate.
+     */
+    private function lerSituacaoFiltro($validate) {
+        $texto = $this->getQueryTexto("situacao");
+        if ($texto === null) {
+            return null;
+        }
+        $situacao = null;
+        if (ctype_digit($texto) && strlen($texto) <= 2) {
+            $situacao = (int) $texto;
+        }
+        if (!ModelPedido::isSituacaoValida($situacao)) {
+            $validate->addError("situacao", "Situação inválida.");
+            return null;
+        }
+        return $situacao;
+    }
+
+    /**
+     * Data do filtro (query "de" ou "ate", AAAA-MM-DD); data inexistente ou em outro formato vira erro no Validate.
+     */
+    private function lerDataFiltro($nome, $validate) {
+        $texto = $this->getQueryTexto($nome);
+        if ($texto === null) {
+            return null;
+        }
+        if (!DateUtils::isDataValida($texto)) {
+            $validate->addError($nome, self::MENSAGEM_DATA);
+            return null;
+        }
+        return $texto;
     }
 
     /**
@@ -460,6 +569,12 @@ class ControllerPedido extends ControllerFrete {
                 return false;
             }
             $idsVariacao[] = (int) $itemPedido->getIdVariacao();
+        }
+
+        // A linha do tempo abre com o pedido criado pelo cliente, na mesma transação.
+        $persistenciaHistorico = new PersistenciaHistorico();
+        if (!$persistenciaHistorico->registrar($pedido->getId(), ModelPedido::SITUACAO_AGUARDANDO, ModelHistorico::DESCRICAO_CRIADO, $pedido->getIdUsuario())) {
+            return false;
         }
 
         // O e-mail do pedido é gravado na mesma transação (não se perde); o envio é depois do commit.

@@ -88,6 +88,14 @@ class PersistenciaNotificacao extends PersistenciaPadrao {
     }
 
     /**
+     * Notificações do pedido, da mais antiga para a mais nova ([] se nenhuma), ou null se deu erro.
+     */
+    public function getByPedido($idPedido) {
+        $sql = "SELECT * FROM notificacao WHERE id_pedido = :id_pedido ORDER BY criado_em, id";
+        return $this->getModelsBySql($sql, [":id_pedido" => (int) $idPedido]);
+    }
+
+    /**
      * Reserva a próxima tentativa de envio: soma 1 em tentativas só se a linha ainda não foi enviada e continua com a
      * contagem lida. Dois envios ao mesmo tempo (duplo clique, dois administradores) não passam juntos: o segundo encontra a
      * contagem já mudada. true se reservou; false se não reservou ou se deu erro (nesse caso, não envia).

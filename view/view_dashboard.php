@@ -41,7 +41,9 @@
   <link rel="stylesheet" href="/public/components/secao-atributos/secao-atributos.css">
   <link rel="stylesheet" href="/public/components/secao-transportadoras/secao-transportadoras.css">
   <link rel="stylesheet" href="/public/components/secao-pagamentos/secao-pagamentos.css">
+  <link rel="stylesheet" href="/public/components/secao-pedidos/secao-pedidos.css">
   <link rel="stylesheet" href="/public/components/secao-notificacoes/secao-notificacoes.css">
+  <link rel="stylesheet" href="/public/components/modal-pedido/modal-pedido.css">
   <link rel="stylesheet" href="/public/components/hero/hero.css">
   <link rel="stylesheet" href="/public/components/filtros/filtros.css">
   <link rel="stylesheet" href="/public/components/secao-visual/secao-visual.css">
@@ -77,6 +79,7 @@
   <script src="/public/services/frete.service.js"></script>
   <script src="/public/services/pagamento.service.js"></script>
   <script src="/public/services/notificacao.service.js"></script>
+  <script src="/public/services/pedido.service.js"></script>
 
   <script src="/public/components/footer/footer.js"></script>
 
@@ -101,6 +104,8 @@
   <script src="/public/components/secao-atributos/secao-atributos.js"></script>
   <script src="/public/components/secao-transportadoras/secao-transportadoras.js"></script>
   <script src="/public/components/secao-pagamentos/secao-pagamentos.js"></script>
+  <script src="/public/components/modal-pedido/modal-pedido.js"></script>
+  <script src="/public/components/secao-pedidos/secao-pedidos.js"></script>
   <script src="/public/components/secao-notificacoes/secao-notificacoes.js"></script>
   <script src="/public/components/filtros/filtros.js"></script>
   <script src="/public/components/produto-card/produto-card.js"></script>

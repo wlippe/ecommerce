@@ -12,7 +12,7 @@
   const BYTES_UUID = 16;
 
   // Pedidos do cliente logado: criar (checkout), listar e detalhar (só os próprios), a chave de idempotência da tentativa,
-  // datas para exibir e a cópia da chave PIX.
+  // datas para exibir e a cópia da chave PIX. Também a lista e o detalhe do painel (todos os pedidos, só administrador).
   class PedidoService {
 
     static get $inject() {
@@ -37,6 +37,16 @@
 
     detalhe(id) {
       return this.api.get('/api/pedidos/detalhe?id=' + encodeURIComponent(id));
+    }
+
+    // Painel. params: {situacao (1 a 4), de, ate (AAAA-MM-DD), pagina, por_pagina, busca, ordem, direcao}; devolve {itens, meta}.
+    listarPainel(params) {
+      return this.api.getPagina('/api/pedidos/painel', params);
+    }
+
+    // Painel: o pedido completo com a linha do tempo (historico) e os e-mails (notificacoes).
+    detalharPainel(id) {
+      return this.api.get('/api/pedidos/painel/detalhe?id=' + encodeURIComponent(id));
     }
 
     // UUID v4 da tentativa de checkout: crypto.randomUUID quando existe (só em HTTPS/localhost), senão getRandomValues.

@@ -1,0 +1,92 @@
+app-modal-pedido {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho entre carregando e carregado nem com mais itens ou eventos; o conteúdo rola. */
+app-modal-pedido .modal-body {
+  height: calc(100vh - 180px);
+}
+
+@media (max-width: 575.98px) {
+  app-modal-pedido .modal-body {
+    height: calc(100vh - 145px);
+  }
+}
+
+.pedido-modal-cartao {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: .85rem 1rem;
+  margin-bottom: 1rem;
+  font-size: .875rem;
+}
+
+.pedido-modal-secao {
+  font-size: .8125rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin: 0 0 .6rem;
+}
+
+.pedido-modal-pequeno {
+  font-size: .75rem;
+}
+
+.pedido-modal-item {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pedido-modal-item:last-child {
+  border-bottom: 0;
+}
+
+.pedido-modal-capa {
+  width: 3rem;
+  height: 3.75rem;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.pedido-modal-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pedido-modal-cartao .dot {
+  display: inline-block;
+  width: .65rem;
+  height: .65rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  margin-right: .35rem;
+}
+
+.pedido-modal-linha {
+  display: flex;
+  justify-content: space-between;
+  padding: .15rem 0;
+}
+
+.pedido-modal-total {
+  border-top: 1px solid var(--line);
+  margin-top: .35rem;
+  padding-top: .5rem;
+  font-size: 1rem;
+}
+
+.pedido-modal-tempo li {
+  padding: .45rem 0 .45rem .9rem;
+  border-left: 2px solid var(--line);
+}
+
+.pedido-modal-chave {
+  word-break: break-all;
+}

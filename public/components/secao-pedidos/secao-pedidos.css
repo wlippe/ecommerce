@@ -1,0 +1,13 @@
+app-secao-pedidos {
+  display: block;
+}
+
+app-secao-pedidos .pedidos-situacao,
+app-secao-pedidos .pedidos-data {
+  width: auto;
+}
+
+app-secao-pedidos .pedidos-rotulo-data,
+app-secao-pedidos .pedidos-email {
+  font-size: .75rem;
+}

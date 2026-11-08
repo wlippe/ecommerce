@@ -30,6 +30,7 @@
           { id: 'dashboard', rotulo: 'Visão geral', icone: 'bi-house-door' }
         ] },
         { id: 'vendas', rotulo: 'Vendas', itens: [
+          { id: 'pedidos', rotulo: 'Pedidos', icone: 'bi-receipt' },
           { id: 'emails', rotulo: 'E-mails', icone: 'bi-envelope' }
         ] },
         { id: 'catalogo', rotulo: 'Catálogo', itens: [

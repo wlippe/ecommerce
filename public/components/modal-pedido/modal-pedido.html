@@ -1,0 +1,119 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="xl" rolavel="true"
+           eyebrow="Pedidos" titulo="{{ $ctrl.titulo }}"
+           descricao="Tudo como foi gravado na compra: preços, frete, endereço e conta do PIX não mudam se o cadastro mudar.">
+
+  <div class="pedido-modal-carregando text-secondary" ng-if="$ctrl.carregando" role="status">Carregando pedido…</div>
+
+  <div class="row g-3" ng-if="$ctrl.pedido">
+    <div class="col-lg-7">
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalItens">
+        <h3 class="pedido-modal-secao" id="pedidoModalItens">Itens</h3>
+        <ul class="list-unstyled mb-0">
+          <li class="pedido-modal-item" ng-repeat="item in $ctrl.pedido.itens track by item.id">
+            <img class="pedido-modal-capa" ng-src="{{ item.capa }}" alt="" img-fallback>
+            <div class="pedido-modal-info">
+              <div class="fw-semibold">{{ item.produto }}<span class="text-secondary fw-normal" ng-if="item.sku"> · {{ item.sku }}</span></div>
+              <div class="text-secondary pedido-modal-pequeno">
+                <span class="dot" ng-style="{ background: item.hex }"></span>{{ item.cor }} · Tamanho {{ item.tamanho }}
+              </div>
+              <div class="pedido-modal-pequeno">
+                <s class="text-secondary" ng-if="item.precoNormal > item.preco">{{ item.precoNormal | brl }}</s>
+                {{ item.preco | brl }} <span class="text-secondary">× {{ item.quantidade }}</span>
+              </div>
+            </div>
+            <div class="fw-semibold">{{ item.subtotal | brl }}</div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalValores">
+        <h3 class="pedido-modal-secao" id="pedidoModalValores">Valores</h3>
+        <div class="pedido-modal-linha" ng-if="$ctrl.pedido.desconto > 0">
+          <span>Subtotal sem desconto</span><span>{{ $ctrl.pedido.subtotalBruto | brl }}</span>
+        </div>
+        <div class="pedido-modal-linha" ng-if="$ctrl.pedido.desconto > 0">
+          <span>Descontos</span><span>− {{ $ctrl.pedido.desconto | brl }}</span>
+        </div>
+        <div class="pedido-modal-linha"><span>Subtotal</span><span>{{ $ctrl.pedido.subtotal | brl }}</span></div>
+        <div class="pedido-modal-linha">
+          <span>Frete</span>
+          <span ng-if="$ctrl.pedido.frete > 0">{{ $ctrl.pedido.frete | brl }}</span>
+          <span ng-if="$ctrl.pedido.frete <= 0">Grátis</span>
+        </div>
+        <div class="pedido-modal-linha pedido-modal-total"><span>Total</span><strong>{{ $ctrl.pedido.total | brl }}</strong></div>
+      </section>
+
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalHistorico">
+        <h3 class="pedido-modal-secao" id="pedidoModalHistorico">Linha do tempo</h3>
+        <ol class="pedido-modal-tempo list-unstyled mb-0">
+          <li ng-repeat="e in $ctrl.historico track by e.id">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="fw-semibold">{{ e.descricao }}</span>
+              <app-status tipo="{{ e.classe }}">{{ e.situacaoDescricao }}</app-status>
+            </div>
+            <div class="text-secondary pedido-modal-pequeno">{{ e.autor }} · {{ e.data }}</div>
+          </li>
+        </ol>
+        <div class="text-secondary" ng-if="!$ctrl.historico.length">Nenhum evento registrado.</div>
+      </section>
+
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalEmails">
+        <h3 class="pedido-modal-secao" id="pedidoModalEmails">E-mails enviados ao comprador</h3>
+        <ul class="pedido-modal-tempo list-unstyled mb-0">
+          <li ng-repeat="n in $ctrl.notificacoes track by n.id">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="fw-semibold">{{ n.eventoTexto }}</span>
+              <app-status tipo="{{ n.classe }}">{{ n.situacaoTexto }}</app-status>
+            </div>
+            <div class="text-secondary pedido-modal-pequeno">{{ n.email }} · {{ n.data }} · {{ n.tentativas }} tentativa(s)</div>
+          </li>
+        </ul>
+        <div class="text-secondary" ng-if="!$ctrl.notificacoes.length">Nenhum e-mail registrado.</div>
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalSituacao">
+        <h3 class="pedido-modal-secao" id="pedidoModalSituacao">Situação</h3>
+        <div class="mb-1"><app-status tipo="{{ $ctrl.classe }}">{{ $ctrl.pedido.situacaoDescricao }}</app-status></div>
+        <div class="text-secondary pedido-modal-pequeno">Feito em {{ $ctrl.criadoEm }}</div>
+        <div class="text-secondary pedido-modal-pequeno">Pagamento até {{ $ctrl.expiraEm }}</div>
+      </section>
+
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalComprador">
+        <h3 class="pedido-modal-secao" id="pedidoModalComprador">Comprador</h3>
+        <div>{{ $ctrl.pedido.nome }}</div>
+        <div class="text-secondary">{{ $ctrl.pedido.email }}</div>
+        <div class="text-secondary"><span class="text-nowrap">{{ $ctrl.telefone }}</span> · <span class="text-nowrap">CPF {{ $ctrl.pedido.cpf }}</span></div>
+      </section>
+
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalEntrega">
+        <h3 class="pedido-modal-secao" id="pedidoModalEntrega">{{ $ctrl.pedido.retirada ? 'Retirada' : 'Entrega' }}</h3>
+        <div ng-if="$ctrl.pedido.retirada">
+          Retirar na loja · pronto {{ $ctrl.prazo }}
+          <div class="text-secondary" ng-if="$ctrl.pedido.localRetirada">{{ $ctrl.pedido.localRetirada }}</div>
+        </div>
+        <div ng-if="!$ctrl.pedido.retirada">
+          {{ $ctrl.pedido.transportadora }} · {{ $ctrl.pedido.servico }} · entrega {{ $ctrl.prazo }}
+          <div class="text-secondary">
+            {{ $ctrl.pedido.logradouro }}, {{ $ctrl.pedido.numero }}<span ng-if="$ctrl.pedido.complemento"> — {{ $ctrl.pedido.complemento }}</span><br>
+            {{ $ctrl.pedido.bairro }}, {{ $ctrl.pedido.cidade }}/{{ $ctrl.pedido.uf }} · CEP {{ $ctrl.cep }}
+          </div>
+        </div>
+      </section>
+
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalPagamento">
+        <h3 class="pedido-modal-secao" id="pedidoModalPagamento">Pagamento</h3>
+        <div>{{ $ctrl.pedido.pagamento }}</div>
+        <div class="text-secondary" ng-if="$ctrl.pedido.pixChave">
+          Chave PIX ({{ $ctrl.pedido.pixTipoDescricao }}): <span class="pedido-modal-chave">{{ $ctrl.chave }}</span><br>
+          Titular: {{ $ctrl.pedido.pixTitular }}<span ng-if="$ctrl.pedido.pixBanco"> · {{ $ctrl.pedido.pixBanco }}</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>

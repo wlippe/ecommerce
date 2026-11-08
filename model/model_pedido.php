@@ -76,8 +76,12 @@ class ModelPedido implements JsonSerializable {
     private $criadoEm;
     private $atualizadoEm;
 
-    // Relacionamento: não é coluna, a persistência não grava.
+    // Relacionamentos: não são colunas, a persistência não grava. historico e notificacoes só vêm no detalhe do painel (null:
+    // não carregados, e então não saem no JSON). resumido é o formato enxuto da lista do painel.
     private $itens = [];
+    private $historico = null;
+    private $notificacoes = null;
+    private $resumido = false;
 
     public function getId() {
         return $this->id;
@@ -412,6 +416,33 @@ class ModelPedido implements JsonSerializable {
         return $this;
     }
 
+    public function getHistorico() {
+        return $this->historico;
+    }
+
+    public function setHistorico($historico) {
+        $this->historico = $historico;
+        return $this;
+    }
+
+    public function getNotificacoes() {
+        return $this->notificacoes;
+    }
+
+    public function setNotificacoes($notificacoes) {
+        $this->notificacoes = $notificacoes;
+        return $this;
+    }
+
+    public function isResumido() {
+        return $this->resumido;
+    }
+
+    public function setResumido($resumido) {
+        $this->resumido = $resumido;
+        return $this;
+    }
+
     public function isRetirada() {
         return (int) $this->retirada === 1;
     }
@@ -472,6 +503,10 @@ class ModelPedido implements JsonSerializable {
         return is_string($telefone) && preg_match("/^[0-9]{10,11}$/", $telefone) === 1;
     }
 
+    public static function isSituacaoValida($situacao) {
+        return is_int($situacao) && isset(self::SITUACOES[$situacao]);
+    }
+
     public static function isUfValida($uf) {
         return is_string($uf) && in_array($uf, self::UFS, true);
     }
@@ -509,6 +544,17 @@ class ModelPedido implements JsonSerializable {
         return "***." . substr($this->cpf, 3, 3) . "." . substr($this->cpf, 6, 3) . "-**";
     }
 
+    /**
+     * Soma das quantidades dos itens carregados (a lista do painel mostra o total de peças).
+     */
+    public function getQuantidadeItens() {
+        $total = 0;
+        foreach ($this->itens as $item) {
+            $total += (int) $item->getQuantidade();
+        }
+        return $total;
+    }
+
     public function getSituacaoDescricao() {
         $situacao = $this->getSituacaoAtual();
         if (isset(self::SITUACOES[$situacao])) {
@@ -524,6 +570,9 @@ class ModelPedido implements JsonSerializable {
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
+        if ($this->resumido) {
+            return $this->getJsonResumido();
+        }
         $pixTipo = null;
         if ($this->pixTipo !== null) {
             $pixTipo = (int) $this->pixTipo;
@@ -531,7 +580,7 @@ class ModelPedido implements JsonSerializable {
         $bruto = Dinheiro::paraCentavos($this->subtotalBruto);
         $desconto = Dinheiro::paraCentavos($this->desconto);
 
-        return [
+        $json = [
             "id" => (int) $this->id,
             "situacao" => $this->getSituacaoAtual(),
             "situacaoDescricao" => $this->getSituacaoDescricao(),
@@ -567,6 +616,30 @@ class ModelPedido implements JsonSerializable {
             "expiraEm" => $this->expiraEm,
             "criadoEm" => $this->criadoEm,
             "itens" => $this->itens
+        ];
+        if ($this->historico !== null) {
+            $json["historico"] = $this->historico;
+        }
+        if ($this->notificacoes !== null) {
+            $json["notificacoes"] = $this->notificacoes;
+        }
+        return $json;
+    }
+
+    /**
+     * Formato da lista do painel: só o que a tabela mostra (comprador, peças, total e situação atual).
+     */
+    private function getJsonResumido() {
+        return [
+            "id" => (int) $this->id,
+            "situacao" => $this->getSituacaoAtual(),
+            "situacaoDescricao" => $this->getSituacaoDescricao(),
+            "nome" => $this->nome,
+            "email" => $this->email,
+            "quantidadeItens" => $this->getQuantidadeItens(),
+            "total" => Dinheiro::paraDecimal(Dinheiro::paraCentavos($this->total)),
+            "expiraEm" => $this->expiraEm,
+            "criadoEm" => $this->criadoEm
         ];
     }
 

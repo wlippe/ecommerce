@@ -8,6 +8,7 @@
     atributos: 'Opções de produto',
     transportadoras: 'Transportadoras',
     pagamentos: 'Pagamentos',
+    pedidos: 'Pedidos',
     emails: 'E-mails',
     visual: 'Personalizar site'
   };

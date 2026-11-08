@@ -1,0 +1,192 @@
+(() => {
+  'use strict';
+
+  // <app-secao-pedidos ativa="secao === 'pedidos'" on-aviso="fn(texto, tipo)">: seção com estado e carga próprios (convenção das
+  // seções novas do painel). Lista paginada, buscada, filtrada (situação e período) e ordenada no servidor; recarrega ao abrir a
+  // seção. O olho abre o <app-modal-pedido> com o detalhe. O toast é do container.
+  const COLUNAS = [
+    { campo: 'numero', rotulo: 'Pedido' },
+    { campo: 'data', rotulo: 'Data' },
+    { campo: 'comprador', rotulo: 'Comprador' },
+    { campo: null, rotulo: 'Itens' },
+    { campo: 'total', rotulo: 'Total' },
+    { campo: 'situacao', rotulo: 'Situação' }
+  ];
+
+  const SITUACOES = [
+    { valor: null, rotulo: 'Todas as situações' },
+    { valor: 1, rotulo: 'Aguardando pagamento' },
+    { valor: 2, rotulo: 'Pago' },
+    { valor: 3, rotulo: 'Cancelado' },
+    { valor: 4, rotulo: 'Expirado' }
+  ];
+
+  const ATRASO_BUSCA = 400;
+
+  angular
+    .module('luci.secao-pedidos', ['luci.core', 'luci.status', 'luci.modal-pedido'])
+    .component('appSecaoPedidos', {
+      templateUrl: '/public/components/secao-pedidos/secao-pedidos.html',
+      bindings: {
+        ativa: '<',
+        onAviso: '&'
+      },
+      controller: 'SecaoPedidosController'
+    });
+
+  class SecaoPedidosController {
+
+    static get $inject() {
+      return ['ApiService', 'EstoqueService', 'PedidoService', 'PAINEL_CONFIG'];
+    }
+
+    constructor(ApiService, EstoqueService, PedidoService, PAINEL_CONFIG) {
+      this.api = ApiService;
+      this.estoqueService = EstoqueService;
+      this.pedidoService = PedidoService;
+      this.porPagina = PAINEL_CONFIG.porPagina;
+      this.colunas = COLUNAS;
+      this.situacoes = SITUACOES;
+      this.atrasoBusca = ATRASO_BUSCA;
+      this.situacao = null;
+      this.de = null;
+      this.ate = null;
+      this.filtro = { termo: '' };
+      this.ordem = null;
+      this.pagina = 1;
+      this.totalPaginas = 1;
+      this.total = 0;
+      this.linhas = [];
+      this.carregando = false;
+      this.requisicao = 0;
+      this.modalAberto = false;
+      this.pedido = null;
+      this.carregandoPedido = false;
+      this.requisicaoPedido = 0;
+    }
+
+    $onChanges(mudancas) {
+      if (mudancas.ativa && this.ativa) {
+        this.carregar();
+      }
+    }
+
+    filtrar(filtro) {
+      this.filtro = filtro;
+      this.pagina = 1;
+      this.carregar();
+    }
+
+    mudarFiltro() {
+      this.pagina = 1;
+      this.carregar();
+    }
+
+    ordenarPor(campo) {
+      this.ordem = this.estoqueService.alternarOrdem(this.ordem, campo);
+      this.pagina = 1;
+      this.carregar();
+    }
+
+    irParaPagina(pagina) {
+      this.pagina = pagina;
+      this.carregar();
+    }
+
+    iconeOrdem(campo) {
+      return this.estoqueService.iconeOrdem(this.ordem, campo);
+    }
+
+    ariaOrdem(campo) {
+      return this.estoqueService.ariaOrdem(this.ordem, campo);
+    }
+
+    // O campo de data devolve um Date (ou null se vazio ou incompleto); a API recebe AAAA-MM-DD no dia local escolhido.
+    formatarDia(data) {
+      if (!(data instanceof Date) || isNaN(data.getTime())) {
+        return null;
+      }
+      const mes = String(data.getMonth() + 1).padStart(2, '0');
+      const dia = String(data.getDate()).padStart(2, '0');
+      return data.getFullYear() + '-' + mes + '-' + dia;
+    }
+
+    // Só a última consulta vale: a resposta de uma consulta antiga que chega depois é descartada. Se a página pedida passou
+    // do fim (ex.: a lista encolheu), pede a última.
+    carregar() {
+      const numero = ++this.requisicao;
+      this.carregando = true;
+      return this.pedidoService.listarPainel({
+        situacao: this.situacao,
+        de: this.formatarDia(this.de),
+        ate: this.formatarDia(this.ate),
+        pagina: this.pagina,
+        por_pagina: this.porPagina,
+        busca: this.filtro.termo,
+        ordem: this.ordem ? this.ordem.campo : null,
+        direcao: this.ordem ? (this.ordem.crescente ? 'asc' : 'desc') : null
+      }).then((resultado) => {
+        if (numero !== this.requisicao) {
+          return null;
+        }
+        const totalPaginas = Math.max(1, Math.ceil(resultado.meta.total / (resultado.meta.porPagina || this.porPagina)));
+        if (this.pagina > totalPaginas) {
+          this.pagina = totalPaginas;
+          return this.carregar();
+        }
+        this.linhas = resultado.itens.map((p) => Object.assign({}, p, {
+          data: this.pedidoService.formatarData(p.criadoEm, true),
+          classe: this.pedidoService.classeSituacao(p.situacao)
+        }));
+        this.total = resultado.meta.total;
+        this.totalPaginas = totalPaginas;
+        this.carregando = false;
+        return null;
+      }).catch((resposta) => {
+        if (numero !== this.requisicao) {
+          return;
+        }
+        this.carregando = false;
+        if (!resposta || resposta.status !== 401) {
+          this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
+        }
+      });
+    }
+
+    // Abre o modal e busca o pedido inteiro; se o modal for fechado antes da resposta, ela é descartada.
+    ver(linha) {
+      const numero = ++this.requisicaoPedido;
+      this.pedido = null;
+      this.carregandoPedido = true;
+      this.modalAberto = true;
+      this.pedidoService.detalharPainel(linha.id)
+        .then((pedido) => {
+          if (numero === this.requisicaoPedido) {
+            this.pedido = pedido;
+            this.carregandoPedido = false;
+          }
+        })
+        .catch((resposta) => {
+          if (numero !== this.requisicaoPedido) {
+            return;
+          }
+          this.fechar();
+          if (!resposta || resposta.status !== 401) {
+            this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
+          }
+        });
+    }
+
+    fechar() {
+      this.requisicaoPedido++;
+      this.modalAberto = false;
+      this.carregandoPedido = false;
+      this.pedido = null;
+    }
+
+  }
+
+  angular
+    .module('luci.secao-pedidos')
+    .controller('SecaoPedidosController', SecaoPedidosController);
+})();

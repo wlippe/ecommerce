@@ -2,6 +2,8 @@
 
 namespace Utils;
 
+use DateTime;
+
 /**
  * Funções úteis referentes a datas, no formato usado pelo banco de dados.
  * @author Walter Felipe Bachmann
@@ -51,6 +53,17 @@ class DateUtils {
             return "";
         }
         return date(self::FORMATO_EXIBICAO, $tempo);
+    }
+
+    /**
+     * Confere se o texto é uma data real no formato do banco ("2026-11-02"); "2026-02-31" e "02/11/2026" são inválidas.
+     */
+    public static function isDataValida($texto) {
+        if (!is_string($texto)) {
+            return false;
+        }
+        $data = DateTime::createFromFormat("!" . self::FORMATO_DATA, $texto);
+        return $data !== false && $data->format(self::FORMATO_DATA) === $texto;
     }
 
 }

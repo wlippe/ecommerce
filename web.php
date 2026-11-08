@@ -65,6 +65,10 @@ $rotas->get("/api/pedidos", "Controller\ControllerPedido", "listar")->cliente();
 $rotas->get("/api/pedidos/detalhe", "Controller\ControllerPedido", "detalhe")->cliente();
 $rotas->post("/api/pedidos/criar", "Controller\ControllerPedido", "criar")->cliente();
 
+// Pedidos no painel: lista paginada (busca, situação, período) e detalhe com a linha do tempo e os e-mails, só do administrador
+$rotas->get("/api/pedidos/painel", "Controller\ControllerPedido", "listarPainel")->admin();
+$rotas->get("/api/pedidos/painel/detalhe", "Controller\ControllerPedido", "detalharPainel")->admin();
+
 // Pagamento: meios disponíveis no checkout (público, só id, tipo e nome); contas bancárias e meios só no painel
 $rotas->get("/api/recebimentos", "Controller\ControllerRecebimento", "disponiveis");
 $rotas->get("/api/recebimentos/todos", "Controller\ControllerRecebimento", "listar")->admin();

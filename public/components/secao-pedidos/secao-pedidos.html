@@ -1,0 +1,63 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Vendas" titulo="Pedidos"
+                        subtitulo="Pedidos feitos na loja, com a situação, o comprador e a linha do tempo de cada um."></app-cabecalho-pagina>
+
+  <app-card-painel titulo="Pedidos" subtitulo="Do mais novo para o mais antigo" quebrar="true">
+    <card-acao>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select class="form-select form-select-sm pedidos-situacao" aria-label="Filtrar pedidos por situação"
+                ng-model="$ctrl.situacao" ng-change="$ctrl.mudarFiltro()"
+                ng-options="s.valor as s.rotulo for s in $ctrl.situacoes"></select>
+        <label class="text-secondary pedidos-rotulo-data" for="pedidosDe">De</label>
+        <input type="date" id="pedidosDe" class="form-control form-control-sm pedidos-data" aria-label="Data inicial do período"
+               ng-model="$ctrl.de" ng-change="$ctrl.mudarFiltro()">
+        <label class="text-secondary pedidos-rotulo-data" for="pedidosAte">até</label>
+        <input type="date" id="pedidosAte" class="form-control form-control-sm pedidos-data" aria-label="Data final do período"
+               ng-model="$ctrl.ate" ng-change="$ctrl.mudarFiltro()">
+        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar pedido por número, nome ou e-mail"
+                           atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.rotulo" ng-attr-aria-sort="{{ c.campo ? $ctrl.ariaOrdem(c.campo) : undefined }}">
+              <button type="button" class="ordenar" ng-if="c.campo" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+              <span ng-if="!c.campo">{{ c.rotulo }}</span>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="p in $ctrl.linhas track by p.id">
+            <td>nº {{ p.id }}</td>
+            <td>{{ p.data }}</td>
+            <td>
+              <div>{{ p.nome }}</div>
+              <div class="text-secondary pedidos-email">{{ p.email }}</div>
+            </td>
+            <td>{{ p.quantidadeItens }}</td>
+            <td>{{ p.total | brl }}</td>
+            <td><app-status tipo="{{ p.classe }}">{{ p.situacaoDescricao }}</app-status></td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" aria-label="Ver pedido {{ p.id }}" title="Ver pedido" ng-click="$ctrl.ver(p)"><i class="bi bi-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="7" class="text-center text-secondary py-4">Nenhum pedido encontrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação dos pedidos" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-pedido aberto="$ctrl.modalAberto" pedido="$ctrl.pedido" carregando="$ctrl.carregandoPedido"
+                    on-fechar="$ctrl.fechar()"></app-modal-pedido>
+</section>
