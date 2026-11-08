@@ -3,7 +3,12 @@
     <h1 class="pedido-detalhe-titulo">Pedido #{{ $ctrl.pedido.id }}</h1>
     <div class="pedido-detalhe-data">Feito em {{ $ctrl.criadoEm }}</div>
   </div>
-  <app-status tipo="{{ $ctrl.classe }}">{{ $ctrl.pedido.situacaoDescricao }}</app-status>
+  <div class="pedido-detalhe-topo-acoes">
+    <app-status tipo="{{ $ctrl.classe }}">{{ $ctrl.pedido.situacaoDescricao }}</app-status>
+    <button type="button" class="btn btn-outline-soft btn-sm pedido-detalhe-imprimir" ng-click="$ctrl.imprimir()">
+      <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
+    </button>
+  </div>
 </div>
 
 <div class="row g-4">
@@ -108,8 +113,19 @@
     <section class="pedido-detalhe-cartao" aria-labelledby="pedidoDadosTitulo">
       <h2 class="pedido-detalhe-secao" id="pedidoDadosTitulo">Comprador</h2>
       <p class="pedido-detalhe-texto">{{ $ctrl.pedido.nome }}<br>{{ $ctrl.pedido.email }}<br><span class="text-nowrap">{{ $ctrl.telefone }}</span> · <span class="text-nowrap">CPF {{ $ctrl.pedido.cpf }}</span></p>
+      <p class="pedido-detalhe-texto pedido-detalhe-aceite" ng-if="$ctrl.pedido.termosVersao">Termos aceitos: versão {{ $ctrl.pedido.termosVersao }} dos termos de uso e versão {{ $ctrl.pedido.privacidadeVersao }} da política de privacidade.</p>
     </section>
 
-    <a class="btn btn-outline-soft w-100" href="/conta/pedidos"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Meus pedidos</a>
+    <section class="pedido-detalhe-cartao d-none d-print-block" aria-labelledby="pedidoLojaTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoLojaTitulo">Vendido por {{ $ctrl.loja.nome }}</h2>
+      <p class="pedido-detalhe-texto">
+        <span ng-if="$ctrl.loja.razaoSocial">{{ $ctrl.loja.razaoSocial }}<br></span>
+        <span ng-if="$ctrl.loja.documento">CPF/CNPJ {{ $ctrl.loja.documento }}<br></span>
+        <span ng-if="$ctrl.loja.endereco">{{ $ctrl.loja.endereco }}<br></span>
+        <span ng-if="$ctrl.loja.emailContato">{{ $ctrl.loja.emailContato }}</span><span ng-if="$ctrl.loja.emailContato && $ctrl.loja.telefoneContato"> · </span><span ng-if="$ctrl.loja.telefoneContato">{{ $ctrl.loja.telefoneContato }}</span>
+      </p>
+    </section>
+
+    <a class="btn btn-outline-soft w-100 pedido-detalhe-voltar" href="/conta/pedidos"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Meus pedidos</a>
   </div>
 </div>

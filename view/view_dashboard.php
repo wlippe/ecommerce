@@ -43,6 +43,8 @@
   <link rel="stylesheet" href="/public/components/secao-pagamentos/secao-pagamentos.css">
   <link rel="stylesheet" href="/public/components/secao-pedidos/secao-pedidos.css">
   <link rel="stylesheet" href="/public/components/secao-notificacoes/secao-notificacoes.css">
+  <link rel="stylesheet" href="/public/components/modal-pagina/modal-pagina.css">
+  <link rel="stylesheet" href="/public/components/secao-paginas/secao-paginas.css">
   <link rel="stylesheet" href="/public/components/modal-pedido/modal-pedido.css">
   <link rel="stylesheet" href="/public/components/hero/hero.css">
   <link rel="stylesheet" href="/public/components/filtros/filtros.css">
@@ -80,6 +82,7 @@
   <script src="/public/services/pagamento.service.js"></script>
   <script src="/public/services/notificacao.service.js"></script>
   <script src="/public/services/pedido.service.js"></script>
+  <script src="/public/services/pagina.service.js"></script>
 
   <script src="/public/components/footer/footer.js"></script>
 
@@ -107,6 +110,8 @@
   <script src="/public/components/modal-pedido/modal-pedido.js"></script>
   <script src="/public/components/secao-pedidos/secao-pedidos.js"></script>
   <script src="/public/components/secao-notificacoes/secao-notificacoes.js"></script>
+  <script src="/public/components/modal-pagina/modal-pagina.js"></script>
+  <script src="/public/components/secao-paginas/secao-paginas.js"></script>
   <script src="/public/components/filtros/filtros.js"></script>
   <script src="/public/components/produto-card/produto-card.js"></script>
   <script src="/public/components/produto-modal/produto-modal.js"></script>

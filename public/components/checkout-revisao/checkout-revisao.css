@@ -111,6 +111,20 @@ app-checkout-revisao {
   margin-top: .2rem;
 }
 
+.checkout-revisao-loja {
+  margin-top: 1rem;
+}
+
+.checkout-revisao-aceite {
+  margin-top: 1rem;
+  font-size: .9rem;
+}
+
+.checkout-revisao-aceite a {
+  color: var(--orange-d);
+  font-weight: 600;
+}
+
 .checkout-revisao-nota {
   color: var(--muted);
   font-size: .8rem;

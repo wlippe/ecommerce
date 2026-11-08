@@ -29,6 +29,25 @@ app-footer {
   color: var(--ink);
 }
 
+.footer-legal {
+  margin-top: .5rem;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.5;
+}
+
+.footer-paginas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+}
+
+@media (min-width: 768px) {
+  .footer-paginas {
+    justify-content: flex-end;
+  }
+}
+
 .site-footer-simples {
   margin-top: 0;
   color: var(--muted);

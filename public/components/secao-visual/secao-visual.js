@@ -2,10 +2,10 @@
   'use strict';
 
   // <app-secao-visual banner loja tamanhos modelagens cores on-salvar-banner="fn(banner)" on-salvar-loja="fn(dados)"
-  // on-salvar-filtros="fn(filtros)" on-salvar-redes="fn(dados)" on-salvar-card="fn(card)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
-  // personalizar o site: identidade da loja, banner, filtros do catálogo, redes sociais e o modal de detalhes do produto.
+  // on-salvar-filtros="fn(filtros)" on-salvar-redes="fn(dados)" on-salvar-legais="fn(dados)" on-salvar-card="fn(card)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
+  // personalizar o site: identidade da loja, banner, filtros do catálogo, redes sociais, dados legais e o modal de detalhes do produto.
   // Cada bloco tem o próprio rascunho (que já é o preview) e o próprio "Salvar".
-  const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, sigla: 4, textoRodape: 60, mensagem: 200 };
+  const LIMITES = { etiqueta: 40, titulo: 80, texto: 200, nome: 40, sigla: 4, textoRodape: 60, mensagem: 200, razaoSocial: 100, emailContato: 150, logradouro: 150, numero: 20, complemento: 100, bairro: 100, cidade: 100 };
 
   // Mesmos padrões do ModelLoja, usados enquanto a loja não foi carregada.
   const MENSAGEM_FLUTUANTE_PADRAO = 'Olá! Tenho uma dúvida sobre as camisetas.';
@@ -114,6 +114,7 @@
         onSalvarLoja: '&',
         onSalvarFiltros: '&',
         onSalvarRedes: '&',
+        onSalvarLegais: '&',
         onSalvarCard: '&',
         onSalvarModal: '&',
         onAviso: '&'
@@ -124,15 +125,17 @@
   class SecaoVisualController {
 
     static get $inject() {
-      return ['$q', '$element', '$scope', '$window', 'BannerService', 'LojaService'];
+      return ['$q', '$element', '$scope', '$window', 'ApiService', 'BannerService', 'FreteService', 'LojaService'];
     }
 
-    constructor($q, $element, $scope, $window, BannerService, LojaService) {
+    constructor($q, $element, $scope, $window, ApiService, BannerService, FreteService, LojaService) {
       this.$q = $q;
       this.$element = $element;
       this.$scope = $scope;
       this.url = $window.URL;
+      this.api = ApiService;
       this.bannerService = BannerService;
+      this.freteService = FreteService;
       this.lojaService = LojaService;
       this.urlPreviewLogo = null;
       this.aoEscolherLogo = this.aoEscolherLogo.bind(this);
@@ -148,11 +151,14 @@
       this.alturaBanner = BannerService.altura;
       this.textos = TEXTOS;
       // Seções expansíveis: todas começam recolhidas.
-      this.secoes = { loja: false, banner: false, filtros: false, redes: false, card: false, modal: false };
+      this.secoes = { loja: false, banner: false, filtros: false, redes: false, legais: false, card: false, modal: false };
       this.salvandoBanner = false;
       this.salvandoLoja = false;
       this.salvandoFiltros = false;
       this.salvandoRedes = false;
+      this.salvandoLegais = false;
+      this.buscandoCep = false;
+      this.ufs = FreteService.ufs;
       this.salvandoModal = false;
       this.salvandoCard = false;
       this.infosCard = INFOS_CARD;
@@ -170,6 +176,7 @@
       this.descartarLoja();
       this.descartarFiltros();
       this.descartarRedes();
+      this.descartarLegais();
       this.descartarCard();
       this.descartarModal();
       this.montarPreviaCard();
@@ -183,6 +190,7 @@
         this.descartarLoja();
         this.descartarFiltros();
         this.descartarRedes();
+        this.descartarLegais();
         this.descartarCard();
         this.descartarModal();
       }
@@ -528,6 +536,102 @@
         .catch(angular.noop)
         .finally(() => {
           this.salvandoRedes = false;
+        });
+    }
+
+    // Dados legais: razão social, CPF ou CNPJ, endereço e contato (rodapé, e-mails e página de contato). Tudo é opcional; com o
+    // documento, a razão social é obrigatória.
+
+    descartarLegais() {
+      const loja = this.loja || {};
+      this.dadosLegais = {
+        razaoSocial: loja.razaoSocial || '',
+        documento: loja.documento || null,
+        cep: loja.cep || null,
+        logradouro: loja.logradouro || '',
+        numero: loja.numero || '',
+        complemento: loja.complemento || '',
+        bairro: loja.bairro || '',
+        cidade: loja.cidade || '',
+        uf: loja.uf || '',
+        emailContato: loja.emailContato || '',
+        telefoneContato: loja.telefoneContato || null
+      };
+    }
+
+    isLegaisAlterado() {
+      if (!this.loja) {
+        return true;
+      }
+      const dados = this.dadosLegais;
+      const loja = this.loja;
+      return ['razaoSocial', 'documento', 'cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'emailContato', 'telefoneContato']
+        .some((campo) => (dados[campo] || '') !== (loja[campo] || ''));
+    }
+
+    // Preenche rua, bairro, cidade e UF pelo CEP (ViaCEP, pelo servidor); número e complemento continuam com quem digita.
+    buscarCepLegal() {
+      const cep = this.dadosLegais.cep;
+      if (!cep || cep.length !== 8) {
+        this.onAviso({ tipo: 'erro', texto: 'Informe um CEP válido, com 8 números.' });
+        return;
+      }
+      this.buscandoCep = true;
+      this.freteService.buscarCep(cep)
+        .then((achado) => {
+          if (this.dadosLegais.cep !== cep) {
+            return;
+          }
+          this.dadosLegais = Object.assign({}, this.dadosLegais, {
+            logradouro: achado.logradouro || this.dadosLegais.logradouro,
+            bairro: achado.bairro || this.dadosLegais.bairro,
+            cidade: achado.cidade || this.dadosLegais.cidade,
+            uf: achado.uf || this.dadosLegais.uf
+          });
+        })
+        .catch((resposta) => this.onAviso({ tipo: 'erro', texto: this.api.mensagemErro(resposta) }))
+        .finally(() => {
+          this.buscandoCep = false;
+        });
+    }
+
+    salvarLegais() {
+      if (this.salvandoLegais || !this.isLegaisAlterado()) {
+        return;
+      }
+      const dados = {};
+      ['razaoSocial', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'emailContato'].forEach((campo) => {
+        dados[campo] = (this.dadosLegais[campo] || '').trim();
+      });
+      dados.documento = this.dadosLegais.documento || '';
+      dados.cep = this.dadosLegais.cep || '';
+      dados.uf = this.dadosLegais.uf || '';
+      dados.telefoneContato = this.dadosLegais.telefoneContato || '';
+      if (dados.documento && dados.documento.length !== 11 && dados.documento.length !== 14) {
+        this.onAviso({ tipo: 'erro', texto: 'Informe o CPF com 11 números ou o CNPJ com 14.' });
+        return;
+      }
+      if (dados.documento && !dados.razaoSocial) {
+        this.onAviso({ tipo: 'erro', texto: 'Informe a razão social (para CPF, o nome do responsável).' });
+        return;
+      }
+      if (dados.cep && dados.cep.length !== 8) {
+        this.onAviso({ tipo: 'erro', texto: 'Informe um CEP válido, com 8 números.' });
+        return;
+      }
+      if (dados.emailContato && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.emailContato)) {
+        this.onAviso({ tipo: 'erro', texto: 'Informe um e-mail de contato válido.' });
+        return;
+      }
+      if (dados.telefoneContato && !/^[0-9]{12,13}$/.test(dados.telefoneContato)) {
+        this.onAviso({ tipo: 'erro', texto: 'Informe o telefone com DDI e DDD, ex.: +55 (47) 99999-9999.' });
+        return;
+      }
+      this.salvandoLegais = true;
+      this.$q.when(this.onSalvarLegais({ dados: dados }))
+        .catch(angular.noop)
+        .finally(() => {
+          this.salvandoLegais = false;
         });
     }
 

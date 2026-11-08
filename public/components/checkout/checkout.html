@@ -47,7 +47,8 @@
                                 on-escolher="$ctrl.escolherRecebimento(id)"></app-checkout-pagamento>
 
         <app-checkout-revisao ng-if="$ctrl.etapa === 4" itens="$ctrl.itens" dados="$ctrl.dados" endereco="$ctrl.endereco"
-                              frete="$ctrl.frete" recebimento="$ctrl.recebimento" on-ir="$ctrl.irPara(etapa)"></app-checkout-revisao>
+                              frete="$ctrl.frete" recebimento="$ctrl.recebimento" aceite="$ctrl.aceite"
+                              on-aceite="$ctrl.alterarAceite(aceite)" on-ir="$ctrl.irPara(etapa)"></app-checkout-revisao>
 
         <div class="checkout-navegacao">
           <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.voltar()" ng-if="$ctrl.etapa > 1" ng-disabled="$ctrl.enviando">

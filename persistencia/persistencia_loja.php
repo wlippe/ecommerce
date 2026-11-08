@@ -40,6 +40,17 @@ class PersistenciaLoja extends PersistenciaPadrao {
         $this->addColuna("filtro_cor", "filtroCor")->notNull();
         $this->addColuna("whatsapp");
         $this->addColuna("instagram");
+        $this->addColuna("razao_social", "razaoSocial");
+        $this->addColuna("documento");
+        $this->addColuna("cep");
+        $this->addColuna("logradouro");
+        $this->addColuna("numero");
+        $this->addColuna("complemento");
+        $this->addColuna("bairro");
+        $this->addColuna("cidade");
+        $this->addColuna("uf");
+        $this->addColuna("email_contato", "emailContato");
+        $this->addColuna("telefone_contato", "telefoneContato");
         $this->addColuna("mensagem_flutuante", "mensagemFlutuante")->notNull();
         $this->addColuna("mensagem_produto", "mensagemProduto")->notNull();
         $this->addColuna("modal_imagens", "modalImagens")->notNull();

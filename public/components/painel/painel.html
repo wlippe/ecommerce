@@ -39,10 +39,14 @@
     <app-secao-notificacoes ng-show="$ctrl.secao === 'emails'" ativa="$ctrl.secao === 'emails'"
                             on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-notificacoes>
 
+    <app-secao-paginas ng-show="$ctrl.secao === 'paginas'" ativa="$ctrl.secao === 'paginas'"
+                       on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-paginas>
+
     <app-secao-visual ng-show="$ctrl.secao === 'visual'" banner="$ctrl.banner" loja="$ctrl.loja"
                       tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelagens" cores="$ctrl.cores"
                       on-salvar-banner="$ctrl.salvarBanner(banner)" on-salvar-loja="$ctrl.salvarLoja(dados)"
                       on-salvar-filtros="$ctrl.salvarFiltros(filtros)" on-salvar-redes="$ctrl.salvarRedes(dados)"
+                      on-salvar-legais="$ctrl.salvarLegais(dados)"
                       on-salvar-card="$ctrl.salvarCard(card)" on-salvar-modal="$ctrl.salvarModal(modal)"
                       on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-visual>
   </div>

@@ -1,6 +1,6 @@
 <section>
   <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Personalizar site"
-                        subtitulo="Identidade da loja, banner, filtros da vitrine, redes sociais e detalhes do produto. Nada muda no site até você salvar."></app-cabecalho-pagina>
+                        subtitulo="Identidade da loja, banner, filtros da vitrine, redes sociais, dados legais e detalhes do produto. Nada muda no site até você salvar."></app-cabecalho-pagina>
 
   <form class="panel mb-4" name="formLoja" ng-submit="$ctrl.salvarLoja()" novalidate>
     <div class="panel-body">
@@ -396,6 +396,119 @@
         <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarRedes()" ng-disabled="!$ctrl.isRedesAlterado() || $ctrl.salvandoRedes">Cancelar</button>
         <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isRedesAlterado() || $ctrl.salvandoRedes">
           <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoRedes ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+      </div>
+    </div>
+  </form>
+
+  <form class="panel mt-4" name="formLegais" ng-submit="$ctrl.salvarLegais()" novalidate>
+    <div class="panel-body">
+      <div class="banner-barra" ng-class="{ 'mb-0': !$ctrl.secoes.legais }">
+        <div class="secao-cabecalho" ng-click="$ctrl.alternarSecao('legais')">
+          <h2 class="section-title mb-1">
+            <button type="button" class="secao-alternar" aria-expanded="{{ $ctrl.secoes.legais }}" aria-controls="secaoLegais">
+              <i class="bi bi-chevron-down secao-seta" ng-class="{ 'secao-seta-aberta': $ctrl.secoes.legais }" aria-hidden="true"></i>Dados legais
+            </button>
+          </h2>
+          <div class="section-subtitle">Razão social, CPF ou CNPJ, endereço e contato da loja. Aparecem no rodapé, nos e-mails de pedido e na página de contato.</div>
+        </div>
+      </div>
+      <div class="secao-conteudo" id="secaoLegais" ng-show="$ctrl.secoes.legais">
+
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="banner-grupo">
+            <div class="banner-grupo-titulo">Identificação</div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="legalRazaoSocial">Razão social</label>
+                <input id="legalRazaoSocial" class="form-control" maxlength="{{ $ctrl.limites.razaoSocial }}" autocomplete="off"
+                       ng-model="$ctrl.dadosLegais.razaoSocial">
+                <div class="form-text">Nome legal da empresa. Para CPF, o nome do responsável.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="legalDocumento">CPF ou CNPJ</label>
+                <input id="legalDocumento" class="form-control" inputmode="numeric" placeholder="00.000.000/0000-00" autocomplete="off"
+                       mascara-documento ng-model="$ctrl.dadosLegais.documento">
+                <div class="form-text">Validado pelos dígitos verificadores. Exige a razão social.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="banner-grupo">
+            <div class="banner-grupo-titulo">Contato</div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="legalEmail">E-mail de contato</label>
+                <input id="legalEmail" type="email" class="form-control" maxlength="{{ $ctrl.limites.emailContato }}" autocomplete="off"
+                       ng-model="$ctrl.dadosLegais.emailContato">
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="legalTelefone">Telefone de contato</label>
+                <input id="legalTelefone" class="form-control" inputmode="numeric" placeholder="+55 (47) 99999-9999" autocomplete="off"
+                       mascara-telefone ng-model="$ctrl.dadosLegais.telefoneContato">
+                <div class="form-text">Com DDI e DDD.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="banner-grupo">
+            <div class="banner-grupo-titulo">Endereço</div>
+            <div class="row g-3">
+              <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="legalCep">CEP</label>
+                <div class="d-flex gap-2">
+                  <input id="legalCep" class="form-control" inputmode="numeric" placeholder="00000-000" autocomplete="off"
+                         mascara-cep ng-model="$ctrl.dadosLegais.cep">
+                  <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.buscarCepLegal()" ng-disabled="$ctrl.buscandoCep"
+                          aria-label="Buscar endereço pelo CEP" title="Buscar endereço pelo CEP">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col-sm-6 col-lg-6">
+                <label class="form-label" for="legalLogradouro">Rua</label>
+                <input id="legalLogradouro" class="form-control" maxlength="{{ $ctrl.limites.logradouro }}" autocomplete="off"
+                       ng-model="$ctrl.dadosLegais.logradouro">
+              </div>
+              <div class="col-sm-4 col-lg-3">
+                <label class="form-label" for="legalNumero">Número</label>
+                <input id="legalNumero" class="form-control" maxlength="{{ $ctrl.limites.numero }}" autocomplete="off"
+                       ng-model="$ctrl.dadosLegais.numero">
+              </div>
+              <div class="col-sm-8 col-lg-4">
+                <label class="form-label" for="legalComplemento">Complemento</label>
+                <input id="legalComplemento" class="form-control" maxlength="{{ $ctrl.limites.complemento }}" autocomplete="off"
+                       ng-model="$ctrl.dadosLegais.complemento">
+              </div>
+              <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="legalBairro">Bairro</label>
+                <input id="legalBairro" class="form-control" maxlength="{{ $ctrl.limites.bairro }}" autocomplete="off"
+                       ng-model="$ctrl.dadosLegais.bairro">
+              </div>
+              <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="legalCidade">Cidade</label>
+                <input id="legalCidade" class="form-control" maxlength="{{ $ctrl.limites.cidade }}" autocomplete="off"
+                       ng-model="$ctrl.dadosLegais.cidade">
+              </div>
+              <div class="col-sm-4 col-lg-2">
+                <label class="form-label" for="legalUf">UF</label>
+                <select id="legalUf" class="form-select" ng-model="$ctrl.dadosLegais.uf" ng-options="uf for uf in $ctrl.ufs">
+                  <option value=""></option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-acoes">
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.descartarLegais()" ng-disabled="!$ctrl.isLegaisAlterado() || $ctrl.salvandoLegais">Cancelar</button>
+        <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isLegaisAlterado() || $ctrl.salvandoLegais">
+          <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoLegais ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>
       </div>

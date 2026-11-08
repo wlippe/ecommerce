@@ -3,7 +3,8 @@
 
   // <app-pedido-detalhe pedido="ModelPedido" on-copiar="fn(texto)">: detalhe do pedido do cliente, todo vindo da fotografia
   // gravada na compra: situação, prazo e instruções do PIX (com "Copiar chave", que o container executa), o acompanhamento
-  // (pagamento, envio, rastreio e datas), itens, valores, entrega e comprador.
+  // (pagamento, envio, rastreio e datas), itens, valores, entrega, comprador e os termos aceitos. Serve de comprovante: o botão
+  // "Imprimir" abre a impressão do navegador, e o CSS de impressão esconde o que não faz parte (topo, rodapé e botões) e mostra os dados da loja.
   angular
     .module('luci.pedido-detalhe', ['luci.core', 'luci.status'])
     .component('appPedidoDetalhe', {
@@ -18,13 +19,19 @@
   class PedidoDetalheController {
 
     static get $inject() {
-      return ['FreteService', 'PagamentoService', 'PedidoService'];
+      return ['$window', 'FreteService', 'PagamentoService', 'PedidoService', 'LOJA'];
     }
 
-    constructor(FreteService, PagamentoService, PedidoService) {
+    constructor($window, FreteService, PagamentoService, PedidoService, LOJA) {
+      this.$window = $window;
+      this.loja = LOJA;
       this.freteService = FreteService;
       this.pagamentoService = PagamentoService;
       this.pedidoService = PedidoService;
+    }
+
+    imprimir() {
+      this.$window.print();
     }
 
     $onChanges() {

@@ -13,6 +13,11 @@ $rotas = new Controller\ControllerRoute();
 $rotas->view("/", "view/view_catalogo.php");
 $rotas->view("/carrinho", "view/view_carrinho.php");
 $rotas->view("/checkout", "view/view_checkout.php")->cliente();
+$rotas->view("/termos", "view/view_paginas.php");
+$rotas->view("/privacidade", "view/view_paginas.php");
+$rotas->view("/trocas", "view/view_paginas.php");
+$rotas->view("/entrega", "view/view_paginas.php");
+$rotas->view("/contato", "view/view_paginas.php");
 $rotas->view("/admin/login", "view/view_login.php");
 $rotas->view("/admin/dashboard", "view/view_dashboard.php")->admin();
 
@@ -97,13 +102,18 @@ $rotas->post("/api/notificacoes/reenviar", "Controller\ControllerNotificacao", "
 $rotas->get("/api/banner", "Controller\ControllerBanner", "obter");
 $rotas->post("/api/banner/salvar", "Controller\ControllerBanner", "salvar")->admin();
 
-// Dados da loja (nome, localização, logo, cor principal, filtros, redes sociais, card e modal do produto): leitura pública, edição só do administrador
+// Dados da loja (nome, localização, logo, cor principal, filtros, redes sociais, dados legais, card e modal do produto): leitura pública, edição só do administrador
 $rotas->get("/api/loja", "Controller\ControllerLoja", "obter");
 $rotas->post("/api/loja/salvar", "Controller\ControllerLoja", "salvar")->admin();
 $rotas->post("/api/loja/filtros", "Controller\ControllerLoja", "salvarFiltros")->admin();
 $rotas->post("/api/loja/redes", "Controller\ControllerLoja", "salvarRedes")->admin();
+$rotas->post("/api/loja/legais", "Controller\ControllerLoja", "salvarLegais")->admin();
 $rotas->post("/api/loja/card", "Controller\ControllerLoja", "salvarCard")->admin();
 $rotas->post("/api/loja/modal", "Controller\ControllerLoja", "salvarModal")->admin();
+
+// Páginas institucionais (termos, privacidade, trocas, entrega e contato): leitura pública por slug da lista fixa, edição do texto só do administrador
+$rotas->get("/api/paginas", "Controller\ControllerPagina", "obter");
+$rotas->post("/api/paginas/salvar", "Controller\ControllerPagina", "salvar")->admin();
 
 // Opções: leitura pública (filtros da vitrine), escrita só do administrador
 $rotas->get("/api/tamanhos", "Controller\ControllerTamanho", "listar");

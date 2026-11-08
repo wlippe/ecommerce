@@ -1,0 +1,42 @@
+<app-navbar carrinho="$ctrl.quantidadeCarrinho" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+
+<main class="container paginas-pagina">
+  <nav class="paginas-menu" aria-label="Informações da loja">
+    <a ng-repeat="link in $ctrl.links track by link.slug" ng-href="{{ link.caminho }}" class="paginas-menu-link"
+       ng-class="{ ativa: link.slug === $ctrl.slug }" ng-attr-aria-current="{{ link.slug === $ctrl.slug ? 'page' : undefined }}">{{ link.rotulo }}</a>
+  </nav>
+
+  <article class="paginas-cartao" aria-live="polite" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+    <p class="paginas-carregando" ng-if="$ctrl.carregando">Carregando…</p>
+    <p class="paginas-carregando" ng-if="$ctrl.falhou">Não foi possível carregar esta página agora.</p>
+
+    <div ng-if="$ctrl.pagina">
+      <h1 class="paginas-titulo">{{ $ctrl.pagina.titulo }}</h1>
+      <div class="paginas-versao" ng-if="$ctrl.slug === 'termos' || $ctrl.slug === 'privacidade'">Versão {{ $ctrl.pagina.versao }} · atualizada em {{ $ctrl.atualizadoEm }}</div>
+
+      <div class="paginas-texto">
+        <div ng-repeat="bloco in $ctrl.blocos track by $index">
+          <h2 class="paginas-subtitulo" ng-if="bloco.tipo === 'subtitulo'">{{ bloco.texto }}</h2>
+          <p class="paginas-paragrafo" ng-if="bloco.tipo === 'paragrafo'">{{ bloco.texto }}</p>
+        </div>
+      </div>
+
+      <section class="paginas-contato" ng-if="$ctrl.slug === 'contato'" aria-labelledby="paginasContatoTitulo">
+        <h2 class="paginas-subtitulo" id="paginasContatoTitulo">Dados da loja</h2>
+        <ul class="paginas-contato-lista list-unstyled mb-0">
+          <li ng-if="$ctrl.loja.razaoSocial"><i class="bi bi-building me-2" aria-hidden="true"></i>{{ $ctrl.loja.razaoSocial }}</li>
+          <li ng-if="$ctrl.loja.documento"><i class="bi bi-card-text me-2" aria-hidden="true"></i>CPF/CNPJ {{ $ctrl.loja.documento }}</li>
+          <li ng-if="$ctrl.loja.endereco"><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>{{ $ctrl.loja.endereco }}</li>
+          <li ng-if="$ctrl.loja.emailContato"><i class="bi bi-envelope me-2" aria-hidden="true"></i><a ng-href="mailto:{{ $ctrl.loja.emailContato }}">{{ $ctrl.loja.emailContato }}</a></li>
+          <li ng-if="$ctrl.loja.telefoneContato"><i class="bi bi-telephone me-2" aria-hidden="true"></i><span class="text-nowrap">{{ $ctrl.loja.telefoneContato }}</span></li>
+          <li ng-if="$ctrl.whatsapp"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i><a ng-href="{{ $ctrl.whatsapp }}" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a></li>
+          <li ng-if="$ctrl.loja.instagram"><i class="bi bi-instagram me-2" aria-hidden="true"></i><a ng-href="https://www.instagram.com/{{ $ctrl.loja.instagram }}/" target="_blank" rel="noopener noreferrer">@{{ $ctrl.loja.instagram }}</a></li>
+        </ul>
+      </section>
+    </div>
+  </article>
+</main>
+
+<app-footer></app-footer>
+
+<app-toast notificacao="$ctrl.notificacao"></app-toast>

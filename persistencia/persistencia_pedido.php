@@ -77,6 +77,8 @@ class PersistenciaPedido extends PersistenciaPadrao {
         $this->addColuna("postado_em", "postadoEm");
         $this->addColuna("entregue_em", "entregueEm");
         $this->addColuna("cancelado_em", "canceladoEm");
+        $this->addColuna("termos_versao", "termosVersao");
+        $this->addColuna("privacidade_versao", "privacidadeVersao");
         $this->addColuna("criado_em", "criadoEm")->somenteLeitura();
         $this->addColuna("atualizado_em", "atualizadoEm")->somenteLeitura();
     }

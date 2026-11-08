@@ -155,6 +155,24 @@
       });
     }
 
+    // dados: {razaoSocial, documento (só dígitos), cep, logradouro, numero, complemento, bairro, cidade, uf, emailContato,
+    // telefoneContato (só dígitos); vazio vira nulo no servidor}.
+    salvarLegais(dados) {
+      return this.api.post('/api/loja/legais', {
+        razao_social: dados.razaoSocial || '',
+        documento: dados.documento || '',
+        cep: dados.cep || '',
+        logradouro: dados.logradouro || '',
+        numero: dados.numero || '',
+        complemento: dados.complemento || '',
+        bairro: dados.bairro || '',
+        cidade: dados.cidade || '',
+        uf: dados.uf || '',
+        email_contato: dados.emailContato || '',
+        telefone_contato: dados.telefoneContato || ''
+      });
+    }
+
     // Configuração do modal do produto a partir da loja (API); campo ausente fica com o padrão.
     modal(loja) {
       const modal = Object.assign({}, MODAL_PADRAO);
@@ -285,6 +303,11 @@
         textoRodape: loja.textoRodape || '',
         whatsapp: loja.whatsapp || '',
         instagram: loja.instagram || '',
+        razaoSocial: loja.razaoSocial || '',
+        documento: loja.documentoFormatado || '',
+        endereco: loja.enderecoLegal || '',
+        emailContato: loja.emailContato || '',
+        telefoneContato: loja.telefoneContatoFormatado || '',
         mensagemFlutuante: loja.mensagemFlutuante,
         filtros: { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelagem: loja.filtroModelagem, cor: loja.filtroCor }
       });

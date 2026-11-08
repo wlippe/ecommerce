@@ -7,6 +7,7 @@ use Model\ModelEstoque;
 use Model\ModelHistorico;
 use Model\ModelItem;
 use Model\ModelNotificacao;
+use Model\ModelPagina;
 use Model\ModelPedido;
 use Model\ModelReserva;
 use Model\ModelTransportadora;
@@ -16,6 +17,7 @@ use Persistencia\PersistenciaEstoque;
 use Persistencia\PersistenciaHistorico;
 use Persistencia\PersistenciaItem;
 use Persistencia\PersistenciaNotificacao;
+use Persistencia\PersistenciaPagina;
 use Persistencia\PersistenciaPedido;
 use Persistencia\PersistenciaRecebimento;
 use Persistencia\PersistenciaReserva;
@@ -46,6 +48,7 @@ class ControllerPedido extends ControllerFrete {
     const MENSAGEM_FRETE = "Calcule o frete novamente.";
     const MENSAGEM_CARRINHO_VAZIO = "Seu carrinho está vazio.";
     const MENSAGEM_ERRO_PEDIDO = "Não foi possível finalizar o pedido. Tente novamente.";
+    const MENSAGEM_ACEITE = "Aceite os termos de uso e a política de privacidade para finalizar a compra.";
     const MENSAGEM_RECEBIMENTO = "Esta forma de pagamento não está mais disponível. Escolha outra.";
     const MENSAGEM_PEDIDO_NAO_ENCONTRADO = "Pedido não encontrado.";
     const MENSAGEM_PERIODO = "A data final não pode ser anterior à inicial.";
@@ -361,6 +364,9 @@ class ControllerPedido extends ControllerFrete {
             $validate->addError("telefone", "Informe o telefone com DDD, só números (10 ou 11 dígitos).");
         }
         $validate->required("cpf", $cpf)->cpf("cpf", $cpf);
+        if ($this->getBooleano("aceite") !== true) {
+            $validate->addError("aceite", self::MENSAGEM_ACEITE);
+        }
         if ($idRecebimento === null) {
             $validate->addError("recebimento", "Escolha a forma de pagamento.");
         }
@@ -584,6 +590,9 @@ class ControllerPedido extends ControllerFrete {
         $pedido->calcularTotais(Dinheiro::paraCentavos($pedido->getFrete()));
         $pedido->setSituacao(ModelPedido::SITUACAO_AGUARDANDO);
         $pedido->setExpiraEm($expiraEm);
+        if (!$this->aplicarAceite($pedido)) {
+            return false;
+        }
 
         $persistenciaPedido = new PersistenciaPedido();
         if ($persistenciaPedido->insere($pedido) === null) {
@@ -625,6 +634,23 @@ class ControllerPedido extends ControllerFrete {
 
         $persistenciaCarrinho = new PersistenciaCarrinho();
         return $persistenciaCarrinho->removerItens($chaveCarrinho, $idsVariacao);
+    }
+
+    /**
+     * Grava no pedido as versões dos termos de uso e da política de privacidade que valem agora, lidas do banco dentro da
+     * transação da compra. false se as páginas não existem ou deu erro (o pedido não é gravado sem o registro do aceite).
+     */
+    private function aplicarAceite($pedido) {
+        $persistenciaPagina = new PersistenciaPagina();
+        $termos = $persistenciaPagina->getBySlug(ModelPagina::SLUG_TERMOS);
+        $privacidade = $persistenciaPagina->getBySlug(ModelPagina::SLUG_PRIVACIDADE);
+        if ($termos === null || $privacidade === null) {
+            Log::erro("Páginas de termos ou de privacidade ausentes: não foi possível registrar o aceite do pedido.");
+            return false;
+        }
+        $pedido->setTermosVersao((int) $termos->getVersao());
+        $pedido->setPrivacidadeVersao((int) $privacidade->getVersao());
+        return true;
     }
 
     /**

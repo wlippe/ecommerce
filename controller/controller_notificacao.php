@@ -28,6 +28,7 @@ use const URL_SITE;
 class ControllerNotificacao extends ControllerPadrao {
 
     const ROTA_PEDIDO = "/conta/pedido?id=";
+    const ROTA_TROCAS = "/trocas";
     const FILTRO_ABERTAS = "abertas";
     const FILTRO_ENVIADAS = "enviadas";
     const FILTRO_TODAS = "todas";
@@ -126,7 +127,7 @@ class ControllerNotificacao extends ControllerPadrao {
         $notificacao->setEvento($evento);
         $notificacao->setEmail($pedido->getEmail());
         $notificacao->setAssunto(mb_substr($this->montarAssunto($evento, $numero, $nomeLoja), 0, ModelNotificacao::TAMANHO_ASSUNTO));
-        $notificacao->setMensagem($this->montarMensagem($pedido, $evento, $nomeLoja, $rastreio));
+        $notificacao->setMensagem($this->montarMensagem($pedido, $evento, $loja, $rastreio));
 
         $persistencia = new PersistenciaNotificacao();
         if ($persistencia->insere($notificacao) === null) {
@@ -197,7 +198,8 @@ class ControllerNotificacao extends ControllerPadrao {
         return $assunto . " - " . $nomeLoja;
     }
 
-    private function montarMensagem($pedido, $evento, $nomeLoja, $rastreio) {
+    private function montarMensagem($pedido, $evento, $loja, $rastreio) {
+        $nomeLoja = $loja->getNome();
         $texto = StringBuilder::newInstance();
         $texto->append("Olá, " . $pedido->getNome() . "." . self::QUEBRA . self::QUEBRA);
 
@@ -217,7 +219,38 @@ class ControllerNotificacao extends ControllerPadrao {
         }
 
         $texto->append("Acompanhe o pedido em:" . self::QUEBRA . URL_SITE . self::ROTA_PEDIDO . (int) $pedido->getId() . self::QUEBRA);
+        if ($evento === ModelNotificacao::EVENTO_RECEBIDO) {
+            $texto->append(self::QUEBRA . "Trocas e devoluções:" . self::QUEBRA . URL_SITE . self::ROTA_TROCAS . self::QUEBRA);
+            $this->montarDadosLegais($texto, $loja);
+        }
         return $texto->toString();
+    }
+
+    /**
+     * Rodapé do e-mail de pedido recebido com os dados legais da loja (razão social, CPF ou CNPJ, endereço e contato), só o
+     * que estiver preenchido.
+     */
+    private function montarDadosLegais($texto, $loja) {
+        $linhas = StringBuilder::newInstance();
+        if ($loja->getRazaoSocial() !== null) {
+            $linhas->append($loja->getRazaoSocial() . self::QUEBRA);
+        }
+        if ($loja->getDocumentoFormatado() !== null) {
+            $linhas->append("CPF/CNPJ: " . $loja->getDocumentoFormatado() . self::QUEBRA);
+        }
+        if ($loja->getEnderecoLegal() !== null) {
+            $linhas->append($loja->getEnderecoLegal() . self::QUEBRA);
+        }
+        if ($loja->getEmailContato() !== null) {
+            $linhas->append("E-mail: " . $loja->getEmailContato() . self::QUEBRA);
+        }
+        if ($loja->getTelefoneContatoFormatado() !== null) {
+            $linhas->append("Telefone: " . $loja->getTelefoneContatoFormatado() . self::QUEBRA);
+        }
+        if ($linhas->toString() === "") {
+            return;
+        }
+        $texto->append(self::QUEBRA . "--" . self::QUEBRA . $linhas->toString());
     }
 
     private function montarRecebido($texto, $pedido, $nomeLoja) {

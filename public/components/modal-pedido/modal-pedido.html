@@ -143,6 +143,7 @@
         <div>{{ $ctrl.pedido.nome }}</div>
         <div class="text-secondary">{{ $ctrl.pedido.email }}</div>
         <div class="text-secondary"><span class="text-nowrap">{{ $ctrl.telefone }}</span> · <span class="text-nowrap">CPF {{ $ctrl.pedido.cpf }}</span></div>
+        <div class="text-secondary pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.termosVersao">Termos aceitos: versão {{ $ctrl.pedido.termosVersao }} dos termos de uso e versão {{ $ctrl.pedido.privacidadeVersao }} da política de privacidade.</div>
       </section>
 
       <section class="pedido-modal-cartao" aria-labelledby="pedidoModalEntrega">

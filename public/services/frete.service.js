@@ -8,6 +8,9 @@
     3: 'Retirada na loja'
   };
 
+  const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
+    'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+
   // Frete: cotação do carrinho por CEP (o servidor lê os itens do cookie), busca do endereço pelo CEP e o cadastro de
   // transportadoras do painel.
   // Os valores da cotação são só para exibição; o pedido cota de novo no servidor.
@@ -20,6 +23,7 @@
     constructor(ApiService) {
       this.api = ApiService;
       this.tipos = TIPOS;
+      this.ufs = UFS;
     }
 
     // Devolve {opcoes: ModelCotacao[], aviso}; aviso vem quando o Melhor Envio falhou e só sobrou a retirada.

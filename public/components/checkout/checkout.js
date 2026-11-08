@@ -14,13 +14,15 @@
   const ETAPA_DO_CAMPO = {
     nome: 1, email: 1, telefone: 1, cpf: 1,
     cep: 2, logradouro: 2, numero: 2, complemento: 2, bairro: 2, cidade: 2, uf: 2, frete: 2,
-    recebimento: 3
+    recebimento: 3,
+    aceite: 4
   };
   const CHAVE_CEP = 'luci.carrinho.cep';
   const DDI = '55';
   const ROTA_CARRINHO = '/carrinho';
   const ROTA_ENTRAR = '/conta/entrar?voltar=' + encodeURIComponent('/checkout');
   const MENSAGEM_SEM_PAGAMENTO = 'Pagamento indisponível no momento.';
+  const MENSAGEM_ACEITE = 'Aceite os termos de uso e a política de privacidade para finalizar a compra.';
   const MENSAGEM_REDE = 'Não foi possível falar com a loja. Confira sua conexão e tente de novo.';
 
   angular
@@ -76,6 +78,7 @@
       this.assinaturaChave = null;
       this.enviando = false;
       this.reenviando = false;
+      this.aceite = false;
       this.notificacao = null;
     }
 
@@ -170,6 +173,10 @@
 
     alterarDados(dados) {
       this.dados = dados;
+    }
+
+    alterarAceite(aceite) {
+      this.aceite = aceite === true;
     }
 
     // CEP diferente do cotado invalida as opções de frete.
@@ -330,7 +337,8 @@
         telefone: this.pedidoService.telefoneSemDdi(this.dados.telefone),
         cpf: this.dados.cpf,
         recebimento: this.recebimentoId,
-        frete: this.freteCodigo
+        frete: this.freteCodigo,
+        aceite: this.aceite ? 1 : 0
       };
       if (this.frete && !this.frete.retirada) {
         ['cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf'].forEach((campo) => {
@@ -365,6 +373,10 @@
           this.avisar(erro, 'erro');
           return;
         }
+      }
+      if (!this.aceite) {
+        this.avisar(MENSAGEM_ACEITE, 'erro');
+        return;
       }
       const dados = this.montarPedido();
       dados.chave = this.chaveDaTentativa(dados);

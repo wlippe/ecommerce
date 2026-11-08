@@ -18,6 +18,12 @@ app-pedido-detalhe {
   margin: 0;
 }
 
+.pedido-detalhe-topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
 .pedido-detalhe-data {
   color: var(--muted);
   font-size: .85rem;
@@ -239,4 +245,27 @@ app-pedido-detalhe {
 
 .pedido-detalhe-rastreio {
   word-break: break-all;
+}
+
+.pedido-detalhe-aceite {
+  margin-top: .5rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+/* Comprovante: só o pedido e os dados da loja saem no papel (sem topo, rodapé nem botões). */
+@media print {
+  app-navbar,
+  app-footer,
+  app-toast,
+  .pedido-detalhe-imprimir,
+  .pedido-detalhe-voltar,
+  .pedido-detalhe-chave .btn {
+    display: none !important;
+  }
+
+  .pedido-detalhe-cartao {
+    break-inside: avoid;
+    background: transparent;
+  }
 }

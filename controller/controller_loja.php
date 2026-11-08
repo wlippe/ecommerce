@@ -3,6 +3,8 @@
 namespace Controller;
 
 use Model\ModelLoja;
+use Model\ModelPedido;
+use Model\ModelTransportadora;
 use Persistencia\PersistenciaLoja;
 use Utils\Sanitizacao;
 use Utils\Upload;
@@ -11,7 +13,7 @@ use Utils\Validate;
 use const DIR_ROOT;
 
 /**
- * API dos dados da loja (nome, texto do rodapé, logo, cor principal, filtros, WhatsApp e modal do produto): leitura pública
+ * API dos dados da loja (nome, texto do rodapé, logo, cor principal, filtros, WhatsApp, dados legais e modal do produto): leitura pública
  * e edição pelo administrador.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
@@ -209,6 +211,85 @@ class ControllerLoja extends ControllerPadrao {
         $loja->setInstagram($instagram);
         $loja->setMensagemFlutuante($mensagemFlutuante);
         $loja->setMensagemProduto($mensagemProduto);
+
+        if ($novo) {
+            $gravou = $persistencia->insere($loja) !== null;
+        } else {
+            $gravou = $persistencia->altera($loja);
+        }
+        if (!$gravou) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($loja);
+    }
+
+    /**
+     * POST (razao_social, documento, cep, logradouro, numero, complemento, bairro, cidade, uf, email_contato, telefone_contato):
+     * dados legais da loja, todos opcionais. documento é o CPF ou o CNPJ (só dígitos, conferido pelo tipo) e exige a razão social;
+     * o telefone vem com DDI e DDD. Cria o registro se não existe.
+     */
+    public function salvarLegais() {
+        $razaoSocial = $this->getTexto("razao_social");
+        $documento = Sanitizacao::digitos($this->getTexto("documento"));
+        $cep = Sanitizacao::digitos($this->getTexto("cep"));
+        $logradouro = $this->getTexto("logradouro");
+        $numero = $this->getTexto("numero");
+        $complemento = $this->getTexto("complemento");
+        $bairro = $this->getTexto("bairro");
+        $cidade = $this->getTexto("cidade");
+        $uf = $this->getTexto("uf");
+        if ($uf !== null) {
+            $uf = strtoupper($uf);
+        }
+        $emailContato = $this->getTexto("email_contato");
+        $telefoneContato = Sanitizacao::digitos($this->getTexto("telefone_contato"));
+
+        $validate = new Validate();
+        $validate->max("razao_social", $razaoSocial, ModelLoja::TAMANHO_RAZAO_SOCIAL);
+        $validate->documento("documento", $documento);
+        if ($documento !== null) {
+            $validate->required("razao_social", $razaoSocial);
+        }
+        if ($cep !== null && !ModelTransportadora::isCepValido($cep)) {
+            $validate->addError("cep", "Informe um CEP válido, com 8 números.");
+        }
+        $validate->max("logradouro", $logradouro, ModelPedido::TAMANHO_LOGRADOURO);
+        $validate->max("numero", $numero, ModelPedido::TAMANHO_NUMERO);
+        $validate->max("complemento", $complemento, ModelPedido::TAMANHO_COMPLEMENTO);
+        $validate->max("bairro", $bairro, ModelPedido::TAMANHO_BAIRRO);
+        $validate->max("cidade", $cidade, ModelPedido::TAMANHO_CIDADE);
+        if ($uf !== null && !ModelPedido::isUfValida($uf)) {
+            $validate->addError("uf", "Selecione um estado (UF) válido.");
+        }
+        $validate->email("email_contato", $emailContato)->max("email_contato", $emailContato, ModelLoja::TAMANHO_EMAIL_CONTATO);
+        $validate->telefone("telefone_contato", $telefoneContato);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaLoja();
+        $loja = $persistencia->getAtual();
+        if ($loja === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
+        $novo = $loja === null;
+        if ($novo) {
+            $loja = new ModelLoja();
+        }
+        $loja->setRazaoSocial($razaoSocial);
+        $loja->setDocumento($documento);
+        $loja->setCep($cep);
+        $loja->setLogradouro($logradouro);
+        $loja->setNumero($numero);
+        $loja->setComplemento($complemento);
+        $loja->setBairro($bairro);
+        $loja->setCidade($cidade);
+        $loja->setUf($uf);
+        $loja->setEmailContato($emailContato);
+        $loja->setTelefoneContato($telefoneContato);
 
         if ($novo) {
             $gravou = $persistencia->insere($loja) !== null;

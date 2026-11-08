@@ -8,7 +8,8 @@ use Utils\CorUtils;
 
 /**
  * Dados da loja (registro único): nome, texto do rodapé, logo, cor principal, filtros exibidos no catálogo, WhatsApp
- * e o que o modal do produto mostra (informações e frases fixas).
+ * e o que o modal do produto mostra (informações e frases fixas). Também guarda os dados legais (razão social, CPF ou CNPJ,
+ * endereço e contato), mostrados no rodapé, nos e-mails e na página de contato.
  * Usados no topo, rodapé, títulos, e-mails e na vitrine.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
@@ -89,6 +90,8 @@ class ModelLoja implements JsonSerializable {
     const TAMANHO_TEXTO_RODAPE = 60;
     const TAMANHO_MENSAGEM = 200;
     const TAMANHO_INSTAGRAM = 30;
+    const TAMANHO_RAZAO_SOCIAL = 100;
+    const TAMANHO_EMAIL_CONTATO = 150;
     const TAMANHO_MODAL_ETIQUETA = 40;
     const TAMANHO_MODAL_OFERTA = 20;
     const TAMANHO_MODAL_INFORMATIVO = 120;
@@ -115,6 +118,17 @@ class ModelLoja implements JsonSerializable {
     private $filtroCor = 0;
     private $whatsapp;
     private $instagram;
+    private $razaoSocial;
+    private $documento;
+    private $cep;
+    private $logradouro;
+    private $numero;
+    private $complemento;
+    private $bairro;
+    private $cidade;
+    private $uf;
+    private $emailContato;
+    private $telefoneContato;
     private $mensagemFlutuante = self::MENSAGEM_FLUTUANTE_PADRAO;
     private $mensagemProduto = self::MENSAGEM_PRODUTO_PADRAO;
     private $modalImagens = 1;
@@ -391,6 +405,171 @@ class ModelLoja implements JsonSerializable {
      */
     public static function isInstagramValido($instagram) {
         return is_string($instagram) && preg_match("/^[a-z0-9._]{1," . self::TAMANHO_INSTAGRAM . "}$/", $instagram) === 1;
+    }
+
+    public function getRazaoSocial() {
+        return $this->razaoSocial;
+    }
+
+    public function setRazaoSocial($razaoSocial) {
+        $this->razaoSocial = $razaoSocial;
+        return $this;
+    }
+
+    public function getDocumento() {
+        return $this->documento;
+    }
+
+    public function setDocumento($documento) {
+        $this->documento = $documento;
+        return $this;
+    }
+
+    public function getCep() {
+        return $this->cep;
+    }
+
+    public function setCep($cep) {
+        $this->cep = $cep;
+        return $this;
+    }
+
+    public function getLogradouro() {
+        return $this->logradouro;
+    }
+
+    public function setLogradouro($logradouro) {
+        $this->logradouro = $logradouro;
+        return $this;
+    }
+
+    public function getNumero() {
+        return $this->numero;
+    }
+
+    public function setNumero($numero) {
+        $this->numero = $numero;
+        return $this;
+    }
+
+    public function getComplemento() {
+        return $this->complemento;
+    }
+
+    public function setComplemento($complemento) {
+        $this->complemento = $complemento;
+        return $this;
+    }
+
+    public function getBairro() {
+        return $this->bairro;
+    }
+
+    public function setBairro($bairro) {
+        $this->bairro = $bairro;
+        return $this;
+    }
+
+    public function getCidade() {
+        return $this->cidade;
+    }
+
+    public function setCidade($cidade) {
+        $this->cidade = $cidade;
+        return $this;
+    }
+
+    public function getUf() {
+        return $this->uf;
+    }
+
+    public function setUf($uf) {
+        $this->uf = $uf;
+        return $this;
+    }
+
+    public function getEmailContato() {
+        return $this->emailContato;
+    }
+
+    public function setEmailContato($emailContato) {
+        $this->emailContato = $emailContato;
+        return $this;
+    }
+
+    public function getTelefoneContato() {
+        return $this->telefoneContato;
+    }
+
+    public function setTelefoneContato($telefoneContato) {
+        $this->telefoneContato = $telefoneContato;
+        return $this;
+    }
+
+    /**
+     * CPF (000.000.000-00) ou CNPJ (00.000.000/0000-00) formatado; null se não há documento.
+     */
+    public function getDocumentoFormatado() {
+        if (!is_string($this->documento)) {
+            return null;
+        }
+        if (strlen($this->documento) === 11) {
+            return preg_replace("/^([0-9]{3})([0-9]{3})([0-9]{3})([0-9]{2})$/", "$1.$2.$3-$4", $this->documento);
+        }
+        if (strlen($this->documento) === 14) {
+            return preg_replace("/^([0-9]{2})([0-9]{3})([0-9]{3})([0-9]{4})([0-9]{2})$/", "$1.$2.$3/$4-$5", $this->documento);
+        }
+        return null;
+    }
+
+    /**
+     * Telefone de contato como +55 (47) 99999-9999 (o fixo sai com 4 dígitos antes do hífen); null se não há telefone.
+     */
+    public function getTelefoneContatoFormatado() {
+        if (!is_string($this->telefoneContato)) {
+            return null;
+        }
+        return preg_replace("/^([0-9]{2})([0-9]{2})([0-9]{4,5})([0-9]{4})$/", "+$1 ($2) $3-$4", $this->telefoneContato);
+    }
+
+    /**
+     * Endereço legal numa linha só ("Rua A, 10 - sala 2, Centro, Indaial/SC - CEP 89130-000"), com só o que está preenchido;
+     * null se nada foi informado.
+     */
+    public function getEnderecoLegal() {
+        $partes = [];
+        $rua = trim((string) $this->logradouro);
+        if ($rua !== "" && trim((string) $this->numero) !== "") {
+            $rua .= ", " . trim((string) $this->numero);
+        }
+        if ($rua !== "" && trim((string) $this->complemento) !== "") {
+            $rua .= " - " . trim((string) $this->complemento);
+        }
+        if ($rua !== "") {
+            $partes[] = $rua;
+        }
+        if (trim((string) $this->bairro) !== "") {
+            $partes[] = trim((string) $this->bairro);
+        }
+        $cidade = trim((string) $this->cidade);
+        if ($cidade !== "" && trim((string) $this->uf) !== "") {
+            $cidade .= "/" . trim((string) $this->uf);
+        }
+        if ($cidade !== "") {
+            $partes[] = $cidade;
+        }
+        $endereco = implode(", ", $partes);
+        if (is_string($this->cep) && strlen($this->cep) === 8) {
+            $cep = "CEP " . substr($this->cep, 0, 5) . "-" . substr($this->cep, 5);
+            if ($endereco === "") {
+                return $cep;
+            }
+            return $endereco . " - " . $cep;
+        }
+        if ($endereco === "") {
+            return null;
+        }
+        return $endereco;
     }
 
     public function getMensagemFlutuante() {
@@ -854,6 +1033,20 @@ class ModelLoja implements JsonSerializable {
             "filtroCor" => $this->isLigado($this->filtroCor),
             "whatsapp" => $this->whatsapp,
             "instagram" => $this->instagram,
+            "razaoSocial" => $this->razaoSocial,
+            "documento" => $this->documento,
+            "documentoFormatado" => $this->getDocumentoFormatado(),
+            "cep" => $this->cep,
+            "logradouro" => $this->logradouro,
+            "numero" => $this->numero,
+            "complemento" => $this->complemento,
+            "bairro" => $this->bairro,
+            "cidade" => $this->cidade,
+            "uf" => $this->uf,
+            "enderecoLegal" => $this->getEnderecoLegal(),
+            "emailContato" => $this->emailContato,
+            "telefoneContato" => $this->telefoneContato,
+            "telefoneContatoFormatado" => $this->getTelefoneContatoFormatado(),
             "mensagemFlutuante" => $this->mensagemFlutuante,
             "mensagemProduto" => $this->mensagemProduto,
             "modalImagens" => $this->isLigado($this->modalImagens),

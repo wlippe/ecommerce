@@ -50,4 +50,21 @@
   </div>
 </div>
 
+<div class="checkout-revisao-bloco checkout-revisao-loja" ng-if="$ctrl.loja.razaoSocial || $ctrl.loja.documento || $ctrl.loja.endereco || $ctrl.loja.emailContato || $ctrl.loja.telefoneContato">
+  <div class="checkout-revisao-cabeca"><h3>Vendido por</h3></div>
+  <p>
+    <span ng-if="$ctrl.loja.razaoSocial">{{ $ctrl.loja.razaoSocial }}<br></span>
+    <span ng-if="$ctrl.loja.documento">CPF/CNPJ {{ $ctrl.loja.documento }}<br></span>
+    <span ng-if="$ctrl.loja.endereco">{{ $ctrl.loja.endereco }}<br></span>
+    <span ng-if="$ctrl.loja.emailContato">{{ $ctrl.loja.emailContato }}</span><span ng-if="$ctrl.loja.emailContato && $ctrl.loja.telefoneContato"> · </span><span class="text-nowrap" ng-if="$ctrl.loja.telefoneContato">{{ $ctrl.loja.telefoneContato }}</span>
+  </p>
+</div>
+
+<div class="form-check checkout-revisao-aceite">
+  <input id="checkoutAceite" class="form-check-input" type="checkbox" ng-model="$ctrl.marcado" ng-change="$ctrl.onAceite({ aceite: $ctrl.marcado })" required>
+  <label class="form-check-label" for="checkoutAceite">Li e aceito os
+    <a href="/termos" target="_blank" rel="noopener">termos de uso</a> e a
+    <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a> *</label>
+</div>
+
 <p class="checkout-revisao-nota">Ao finalizar, os itens ficam reservados por 2 horas enquanto aguardamos o pagamento.</p>

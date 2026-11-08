@@ -1,0 +1,96 @@
+app-paginas {
+  display: block;
+}
+
+.paginas-pagina {
+  max-width: 820px;
+  padding-top: 2rem;
+}
+
+.paginas-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+
+.paginas-menu-link {
+  padding: .35rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.paginas-menu-link:hover {
+  color: var(--ink);
+}
+
+.paginas-menu-link.ativa {
+  border-color: var(--orange-line);
+  background: var(--orange-soft);
+  color: var(--orange-d);
+}
+
+.paginas-cartao {
+  padding: 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.paginas-carregando {
+  margin: 0;
+  color: var(--muted);
+}
+
+.paginas-titulo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin: 0 0 .25rem;
+}
+
+.paginas-versao {
+  color: var(--muted);
+  font-size: .8rem;
+  margin-bottom: 1.25rem;
+}
+
+.paginas-subtitulo {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 1.5rem 0 .5rem;
+}
+
+/* pre-line mantém as quebras de linha digitadas dentro do parágrafo (listas com "- "). */
+.paginas-paragrafo {
+  margin: 0 0 .75rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.paginas-contato {
+  margin-top: 1.25rem;
+  padding-top: .25rem;
+  border-top: 1px solid var(--line);
+}
+
+.paginas-contato-lista li {
+  margin-bottom: .5rem;
+  overflow-wrap: anywhere;
+}
+
+.paginas-contato-lista a {
+  color: var(--orange-d);
+}
+
+@media (max-width: 575.98px) {
+  .paginas-cartao {
+    padding: 1.25rem;
+  }
+}

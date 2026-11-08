@@ -1,0 +1,34 @@
+app-modal-pagina {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho com o texto; o campo do texto ocupa o que sobra e rola por dentro. */
+app-modal-pagina .modal-body {
+  height: calc(100vh - 200px);
+}
+
+app-modal-pagina .pagina-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+app-modal-pagina .pagina-form-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+app-modal-pagina .pagina-conteudo {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  line-height: 1.5;
+}
+
+@media (max-width: 575.98px) {
+  app-modal-pagina .modal-body {
+    height: calc(100vh - 165px);
+  }
+}

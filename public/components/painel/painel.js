@@ -10,7 +10,8 @@
     pagamentos: 'Pagamentos',
     pedidos: 'Pedidos',
     emails: 'E-mails',
-    visual: 'Personalizar site'
+    visual: 'Personalizar site',
+    paginas: 'Páginas'
   };
 
   const OPCOES = ['tamanhos', 'cores', 'modelagens'];
@@ -365,6 +366,14 @@
 
     salvarRedes(dados) {
       return this.executar(this.lojaService.salvarRedes(dados), 'Redes sociais salvas.').then((loja) => {
+        this.loja = loja;
+        this.lojaService.aplicar(loja);
+      });
+    }
+
+    // Os dados legais entram na constante LOJA (rodapé e página de contato) sem recarregar.
+    salvarLegais(dados) {
+      return this.executar(this.lojaService.salvarLegais(dados), 'Dados legais salvos.').then((loja) => {
         this.loja = loja;
         this.lojaService.aplicar(loja);
       });

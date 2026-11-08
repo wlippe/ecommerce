@@ -1,0 +1,43 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Páginas"
+                        subtitulo="Termos de uso, privacidade, trocas, entrega e contato, mostrados no rodapé da loja. Os textos são modelos em rascunho: revise com advogado e contador antes de publicar."></app-cabecalho-pagina>
+
+  <app-card-painel titulo="Páginas da loja" subtitulo="Lista fixa; cada gravação sobe a versão (os pedidos guardam a versão dos termos e da privacidade aceita)">
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Página</th>
+            <th>Versão</th>
+            <th>Atualizada em</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="p in $ctrl.linhas track by p.id">
+            <td>
+              <div class="fw-semibold">{{ p.titulo }}</div>
+              <div class="text-secondary paginas-endereco">{{ p.caminho }}</div>
+            </td>
+            <td>{{ p.versao }}</td>
+            <td>{{ p.data }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <a class="icon-btn" ng-href="{{ p.caminho }}" target="_blank" rel="noopener"
+                   aria-label="Ver {{ p.titulo }} no site" title="Ver no site"><i class="bi bi-eye"></i></a>
+                <button type="button" class="icon-btn" aria-label="Editar {{ p.titulo }}" title="Editar"
+                        ng-click="$ctrl.editar(p)"><i class="bi bi-pencil"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="4" class="text-center text-secondary py-4">Nenhuma página encontrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </app-card-painel>
+
+  <app-modal-pagina aberto="$ctrl.modalAberto" pagina="$ctrl.paginaAberta" salvando="$ctrl.salvando"
+                    on-fechar="$ctrl.fechar()" on-salvar="$ctrl.salvar(pagina)"></app-modal-pagina>
+</section>

@@ -1,0 +1,24 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="xl"
+           eyebrow="Páginas" titulo="Editar {{ $ctrl.pagina.titulo }}"
+           descricao="Texto puro: uma linha em branco separa os parágrafos e uma linha começando com ## vira subtítulo. Cada gravação sobe a versão da página.">
+
+  <form class="pagina-form" id="formPagina" ng-submit="$ctrl.salvar()" novalidate>
+    <div class="mb-3">
+      <label class="form-label" for="paginaTitulo">Título *</label>
+      <input id="paginaTitulo" class="form-control" maxlength="{{ $ctrl.limiteTitulo }}" required autocomplete="off" ng-model="$ctrl.form.titulo">
+    </div>
+    <div class="pagina-form-texto">
+      <label class="form-label" for="paginaConteudo">Texto *</label>
+      <textarea id="paginaConteudo" class="form-control pagina-conteudo" maxlength="{{ $ctrl.limiteConteudo }}" required spellcheck="true"
+                ng-model="$ctrl.form.conteudo"></textarea>
+      <div class="form-text text-end">{{ ($ctrl.form.conteudo || '').length }}/{{ $ctrl.limiteConteudo }} · versão atual {{ $ctrl.pagina.versao }}</div>
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.salvando">Cancelar</button>
+    <button type="submit" form="formPagina" class="btn btn-accent" ng-disabled="!$ctrl.isAlterado() || $ctrl.salvando">
+      <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </modal-rodape>
+</app-modal>

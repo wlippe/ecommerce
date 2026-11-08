@@ -11,7 +11,8 @@
     '</svg>'
   );
 
-  // Nome, sigla, logo, texto do rodapé, filtros visíveis, card do catálogo, WhatsApp e Instagram da loja, escritos pela view (PHP) na meta "loja".
+  // Nome, sigla, logo, texto do rodapé, filtros visíveis, card do catálogo, WhatsApp, Instagram e dados legais (razão social, CPF ou CNPJ,
+  // endereço e contato, já formatados) da loja, escritos pela view (PHP) na meta "loja".
   // O painel atualiza este objeto ao salvar. Sem a meta, vale o padrão: busca e tamanho visíveis.
   const META_LOJA = document.querySelector('meta[name="loja"]');
 
@@ -33,6 +34,11 @@
       textoRodape: dados.textoRodape || '',
       whatsapp: dados.whatsapp || '',
       instagram: dados.instagram || '',
+      razaoSocial: dados.razaoSocial || '',
+      documento: dados.documento || '',
+      endereco: dados.endereco || '',
+      emailContato: dados.emailContato || '',
+      telefoneContato: dados.telefoneContato || '',
       mensagemFlutuante: dados.mensagemFlutuante || 'Olá! Tenho uma dúvida sobre as camisetas.',
       card: {
         ligados: card,

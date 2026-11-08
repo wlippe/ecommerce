@@ -1,0 +1,7 @@
+app-secao-paginas {
+  display: block;
+}
+
+app-secao-paginas .paginas-endereco {
+  font-size: .75rem;
+}

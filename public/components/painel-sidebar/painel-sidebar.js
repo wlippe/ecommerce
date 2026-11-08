@@ -41,7 +41,8 @@
         { id: 'loja', rotulo: 'Loja', itens: [
           { id: 'visual', rotulo: 'Personalizar site', icone: 'bi-brush' },
           { id: 'transportadoras', rotulo: 'Transportadoras', icone: 'bi-truck' },
-          { id: 'pagamentos', rotulo: 'Pagamentos', icone: 'bi-cash-coin' }
+          { id: 'pagamentos', rotulo: 'Pagamentos', icone: 'bi-cash-coin' },
+          { id: 'paginas', rotulo: 'Páginas', icone: 'bi-file-earmark-text' }
         ] }
       ];
     }

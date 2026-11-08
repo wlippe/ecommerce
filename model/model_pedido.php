@@ -126,6 +126,8 @@ class ModelPedido implements JsonSerializable {
     private $postadoEm;
     private $entregueEm;
     private $canceladoEm;
+    private $termosVersao;
+    private $privacidadeVersao;
     private $criadoEm;
     private $atualizadoEm;
 
@@ -288,6 +290,24 @@ class ModelPedido implements JsonSerializable {
 
     public function setTelefone($telefone) {
         $this->telefone = $telefone;
+        return $this;
+    }
+
+    public function getTermosVersao() {
+        return $this->termosVersao;
+    }
+
+    public function setTermosVersao($termosVersao) {
+        $this->termosVersao = $termosVersao;
+        return $this;
+    }
+
+    public function getPrivacidadeVersao() {
+        return $this->privacidadeVersao;
+    }
+
+    public function setPrivacidadeVersao($privacidadeVersao) {
+        $this->privacidadeVersao = $privacidadeVersao;
         return $this;
     }
 
@@ -893,6 +913,8 @@ class ModelPedido implements JsonSerializable {
             "postadoEm" => $this->postadoEm,
             "entregueEm" => $this->entregueEm,
             "canceladoEm" => $this->canceladoEm,
+            "termosVersao" => $this->getVersaoJson($this->termosVersao),
+            "privacidadeVersao" => $this->getVersaoJson($this->privacidadeVersao),
             "pagamento" => $this->recebimento,
             "pagamentoTipo" => (int) $this->pagamento,
             "instrucoes" => $this->instrucoes,
@@ -936,6 +958,16 @@ class ModelPedido implements JsonSerializable {
             $json["acoes"] = $this->getAcoes();
         }
         return $json;
+    }
+
+    /**
+     * Versão aceita como número; null nos pedidos anteriores ao aceite dos termos.
+     */
+    private function getVersaoJson($versao) {
+        if ($versao === null) {
+            return null;
+        }
+        return (int) $versao;
     }
 
     /**
