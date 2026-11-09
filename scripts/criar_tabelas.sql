@@ -560,3 +560,29 @@ CREATE TABLE pagina (
     CONSTRAINT ck_pagina_versao CHECK (versao >= 1),
     CONSTRAINT ck_pagina_ativo CHECK (ativo IN (0, 1))
 ) ENGINE=InnoDB;
+
+-- Auditoria do painel (E16): quem mudou o quê. Só se insere: a aplicação nunca altera nem apaga uma linha (registro imutável;
+-- a PersistenciaAuditoria recusa altera e delete). É gravada na mesma transação da mudança, então a mudança só vale com o
+-- registro. id_usuario NULL = Sistema. acao é uma das constantes de ModelAuditoria (ex.: produto.preco, pedido.cancelar);
+-- entidade e id_entidade apontam o registro (produto, usuario, conta, recebimento, transportadora, pedido, devolucao).
+-- antes e depois são JSON com só os campos que importam, já mascarados (chave PIX e documento mostram só o final) e nunca com
+-- CPF completo, senha, hash, token ou chave PIX inteira; NULL = não havia (cadastro) ou não há mais (remoção). Separada do
+-- historico (linha do tempo do pedido, visível ao cliente): a auditoria aparece só no painel.
+
+CREATE TABLE auditoria (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NULL,
+    acao VARCHAR(30) NOT NULL,
+    entidade VARCHAR(20) NOT NULL,
+    id_entidade INT NULL,
+    antes TEXT NULL,
+    depois TEXT NULL,
+    ip VARCHAR(45) NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_auditoria_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
+    CONSTRAINT ck_auditoria_antes CHECK (antes IS NULL OR JSON_VALID(antes)),
+    CONSTRAINT ck_auditoria_depois CHECK (depois IS NULL OR JSON_VALID(depois)),
+    INDEX ix_auditoria_criado (criado_em),
+    INDEX ix_auditoria_entidade (entidade, id_entidade),
+    INDEX ix_auditoria_usuario (id_usuario, criado_em)
+) ENGINE=InnoDB;

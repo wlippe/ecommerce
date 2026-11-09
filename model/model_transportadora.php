@@ -167,6 +167,17 @@ class ModelTransportadora implements JsonSerializable {
     }
 
     /**
+     * Recorte para a auditoria (mapa campo => valor): nome, situação e CEP de origem.
+     */
+    public function getRecorteAuditoria() {
+        return [
+            "nome" => $this->nome,
+            "ativo" => $this->isAtivo(),
+            "cep" => $this->cep
+        ];
+    }
+
+    /**
      * Formato da API (painel): {id, nome, tipo (1/2/3), ativo, prazoExtra, cep, servicos, descricao}.
      */
     #[ReturnTypeWillChange]

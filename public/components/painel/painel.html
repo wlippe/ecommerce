@@ -42,6 +42,9 @@
     <app-secao-paginas ng-show="$ctrl.secao === 'paginas'" ativa="$ctrl.secao === 'paginas'"
                        on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-paginas>
 
+    <app-secao-auditoria ng-show="$ctrl.secao === 'auditoria'" ativa="$ctrl.secao === 'auditoria'"
+                         on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-auditoria>
+
     <app-secao-visual ng-show="$ctrl.secao === 'visual'" banner="$ctrl.banner" loja="$ctrl.loja"
                       tamanhos="$ctrl.tamanhos" modelagens="$ctrl.modelagens" cores="$ctrl.cores"
                       on-salvar-banner="$ctrl.salvarBanner(banner)" on-salvar-loja="$ctrl.salvarLoja(dados)"

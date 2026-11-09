@@ -189,6 +189,17 @@ class ModelDevolucao implements JsonSerializable {
     }
 
     /**
+     * Recorte para a auditoria (mapa campo => valor): situação e a observação da loja (resumo da avaliação ou justificativa).
+     * Nunca o motivo do cliente.
+     */
+    public function getRecorteAuditoria() {
+        return [
+            "situacao" => $this->getSituacaoDescricao(),
+            "observacao" => $this->observacao
+        ];
+    }
+
+    /**
      * Formato da API: o recibo (protocolo, situação, motivo e datas). A observação sai só na recusa (a justificativa) ou no painel.
      */
     #[ReturnTypeWillChange]

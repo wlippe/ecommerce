@@ -183,6 +183,21 @@ class ModelConta implements JsonSerializable {
     }
 
     /**
+     * Recorte para a auditoria (mapa campo => valor): titular, banco, tipo da chave e situação, com o documento e a chave PIX
+     * mascarados (só o final). Agência e número da conta ficam de fora.
+     */
+    public function getRecorteAuditoria() {
+        return [
+            "titular" => $this->titular,
+            "documento" => ModelAuditoria::mascarar($this->documento),
+            "banco" => $this->banco,
+            "tipoChave" => self::getTipoChaveDescricao($this->tipoChave),
+            "chave" => ModelAuditoria::mascarar($this->chave),
+            "ativo" => $this->isAtivo()
+        ];
+    }
+
+    /**
      * Formato da API (painel): {id, titular, documento, banco, agencia, numero, tipoChave, tipoChaveDescricao, chave, ativo}.
      * Os dados bancários só saem no painel; o cliente vê a fotografia gravada no pedido.
      */

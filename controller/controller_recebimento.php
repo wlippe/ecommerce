@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use Model\ModelAuditoria;
 use Model\ModelRecebimento;
 use Persistencia\PersistenciaConta;
 use Persistencia\PersistenciaRecebimento;
@@ -109,6 +110,7 @@ class ControllerRecebimento extends ControllerPadrao {
             return;
         }
 
+        $antes = $recebimento->getRecorteAuditoria();
         $recebimento->setTipo($tipo);
         $recebimento->setNome($nome);
         $recebimento->setInstrucoes($instrucoes);
@@ -119,16 +121,20 @@ class ControllerRecebimento extends ControllerPadrao {
             $recebimento->setAtivo(1);
         }
 
-        if ($id === null) {
-            if ($persistencia->insere($recebimento) === null) {
-                $this->responderErroInterno();
-                return;
+        $gravou = $this->emTransacao(function () use ($persistencia, $recebimento, $id, $antes) {
+            if ($id === null) {
+                return $persistencia->insere($recebimento) !== null
+                    && $this->auditar(ModelAuditoria::RECEBIMENTO_SALVAR, ModelAuditoria::ENTIDADE_RECEBIMENTO, $recebimento->getId(), null, $recebimento->getRecorteAuditoria());
             }
-            $this->responderCriado($recebimento);
+            return $persistencia->altera($recebimento)
+                && $this->auditarAlteracao(ModelAuditoria::RECEBIMENTO_SALVAR, ModelAuditoria::ENTIDADE_RECEBIMENTO, $recebimento->getId(), $antes, $recebimento->getRecorteAuditoria());
+        });
+        if (!$gravou) {
+            $this->responderErroInterno();
             return;
         }
-        if (!$persistencia->altera($recebimento)) {
-            $this->responderErroInterno();
+        if ($id === null) {
+            $this->responderCriado($recebimento);
             return;
         }
         $this->responderSucesso($recebimento);
@@ -156,7 +162,12 @@ class ControllerRecebimento extends ControllerPadrao {
             $this->responderNaoEncontrado("Meio de pagamento não encontrado.");
             return;
         }
-        if (!$persistencia->delete($recebimento)) {
+        $antes = $recebimento->getRecorteAuditoria();
+        $gravou = $this->emTransacao(function () use ($persistencia, $recebimento, $antes) {
+            return $persistencia->delete($recebimento)
+                && $this->auditar(ModelAuditoria::RECEBIMENTO_REMOVER, ModelAuditoria::ENTIDADE_RECEBIMENTO, $recebimento->getId(), $antes, null);
+        });
+        if (!$gravou) {
             $this->responderErroInterno();
             return;
         }

@@ -43,6 +43,9 @@
           { id: 'transportadoras', rotulo: 'Transportadoras', icone: 'bi-truck' },
           { id: 'pagamentos', rotulo: 'Pagamentos', icone: 'bi-cash-coin' },
           { id: 'paginas', rotulo: 'Páginas', icone: 'bi-file-earmark-text' }
+        ] },
+        { id: 'seguranca', rotulo: 'Segurança', itens: [
+          { id: 'auditoria', rotulo: 'Auditoria', icone: 'bi-shield-check' }
         ] }
       ];
     }

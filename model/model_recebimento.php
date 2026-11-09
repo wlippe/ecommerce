@@ -140,6 +140,21 @@ class ModelRecebimento implements JsonSerializable {
     }
 
     /**
+     * Recorte para a auditoria (mapa campo => valor): nome, situação e a conta ligada.
+     */
+    public function getRecorteAuditoria() {
+        $idConta = null;
+        if ($this->idConta !== null) {
+            $idConta = (int) $this->idConta;
+        }
+        return [
+            "nome" => $this->nome,
+            "ativo" => $this->isAtivo(),
+            "idConta" => $idConta
+        ];
+    }
+
+    /**
      * Formato da API. Painel: {id, tipo, tipoDescricao, nome, instrucoes, ordem, ativo, idConta}; resumido (checkout,
      * público): só {id, tipo, nome}, sem instruções nem conta.
      */

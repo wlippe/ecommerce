@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use Model\ModelAuditoria;
 use Model\ModelTransportadora;
 use Persistencia\PersistenciaTransportadora;
 use Utils\Validate;
@@ -88,6 +89,7 @@ class ControllerTransportadora extends ControllerPadrao {
             return;
         }
 
+        $antes = $transportadora->getRecorteAuditoria();
         $transportadora->setNome($nome);
         $transportadora->setTipo($tipo);
         $transportadora->setAtivo(0);
@@ -99,16 +101,20 @@ class ControllerTransportadora extends ControllerPadrao {
         $transportadora->setServicos($servicos);
         $transportadora->setDescricao($descricao);
 
-        if ($id === null) {
-            if ($persistencia->insere($transportadora) === null) {
-                $this->responderErroInterno();
-                return;
+        $gravou = $this->emTransacao(function () use ($persistencia, $transportadora, $id, $antes) {
+            if ($id === null) {
+                return $persistencia->insere($transportadora) !== null
+                    && $this->auditar(ModelAuditoria::TRANSPORTADORA_SALVAR, ModelAuditoria::ENTIDADE_TRANSPORTADORA, $transportadora->getId(), null, $transportadora->getRecorteAuditoria());
             }
-            $this->responderCriado($transportadora);
+            return $persistencia->altera($transportadora)
+                && $this->auditarAlteracao(ModelAuditoria::TRANSPORTADORA_SALVAR, ModelAuditoria::ENTIDADE_TRANSPORTADORA, $transportadora->getId(), $antes, $transportadora->getRecorteAuditoria());
+        });
+        if (!$gravou) {
+            $this->responderErroInterno();
             return;
         }
-        if (!$persistencia->altera($transportadora)) {
-            $this->responderErroInterno();
+        if ($id === null) {
+            $this->responderCriado($transportadora);
             return;
         }
         $this->responderSucesso($transportadora);
@@ -141,7 +147,12 @@ class ControllerTransportadora extends ControllerPadrao {
             $this->responderErroValidacao($validate);
             return;
         }
-        if (!$persistencia->delete($transportadora)) {
+        $antes = $transportadora->getRecorteAuditoria();
+        $gravou = $this->emTransacao(function () use ($persistencia, $transportadora, $antes) {
+            return $persistencia->delete($transportadora)
+                && $this->auditar(ModelAuditoria::TRANSPORTADORA_REMOVER, ModelAuditoria::ENTIDADE_TRANSPORTADORA, $transportadora->getId(), $antes, null);
+        });
+        if (!$gravou) {
             $this->responderErroInterno();
             return;
         }

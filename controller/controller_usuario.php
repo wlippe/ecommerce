@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use Model\ModelAuditoria;
 use Model\ModelUsuario;
 use Persistencia\PersistenciaToken;
 use Persistencia\PersistenciaUsuario;
@@ -74,7 +75,11 @@ class ControllerUsuario extends ControllerPadrao {
         $usuario->setEmail($email);
         $usuario->setSenha(Criptografia::gerarHash($senha));
         $usuario->setTipo($tipo);
-        if ($persistencia->insere($usuario) === null) {
+        $gravou = $this->emTransacao(function () use ($persistencia, $usuario) {
+            return $persistencia->insere($usuario) !== null
+                && $this->auditar(ModelAuditoria::USUARIO_CADASTRO, ModelAuditoria::ENTIDADE_USUARIO, $usuario->getId(), null, $usuario->getRecorteAuditoria());
+        });
+        if (!$gravou) {
             if ($persistencia->isDuplicidade()) {
                 $validate->addError("email", self::MENSAGEM_EMAIL_DUPLICADO);
                 $this->responderErroValidacao($validate);
@@ -99,9 +104,14 @@ class ControllerUsuario extends ControllerPadrao {
         }
 
         $usuario = self::getUsuarioLogado();
+        $antes = $usuario->getRecorteAuditoria();
         $usuario->setNome($nome);
         $persistencia = new PersistenciaUsuario();
-        if (!$persistencia->altera($usuario)) {
+        $gravou = $this->emTransacao(function () use ($persistencia, $usuario, $antes) {
+            return $persistencia->altera($usuario)
+                && $this->auditarAlteracao(ModelAuditoria::USUARIO_NOME, ModelAuditoria::ENTIDADE_USUARIO, $usuario->getId(), $antes, $usuario->getRecorteAuditoria());
+        });
+        if (!$gravou) {
             $this->responderErro("Não foi possível alterar o nome. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }
@@ -146,7 +156,11 @@ class ControllerUsuario extends ControllerPadrao {
 
         $usuario->setSenha(Criptografia::gerarHash($senha));
         $persistencia = new PersistenciaUsuario();
-        if (!$persistencia->altera($usuario)) {
+        $gravou = $this->emTransacao(function () use ($persistencia, $usuario) {
+            return $persistencia->altera($usuario)
+                && $this->auditar(ModelAuditoria::USUARIO_SENHA, ModelAuditoria::ENTIDADE_USUARIO, $usuario->getId(), null, ModelUsuario::getRecorteSenhaAuditoria());
+        });
+        if (!$gravou) {
             $this->responderErro("Não foi possível alterar a senha. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
             return;
         }

@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use Model\ModelAuditoria;
 use Model\ModelCotacao;
 use Model\ModelDevolucao;
 use Model\ModelEstoque;
@@ -58,6 +59,12 @@ class ControllerPedido extends ControllerFrete {
     const MENSAGEM_PEDIDO_NAO_ENCONTRADO = "Pedido não encontrado.";
     const MENSAGEM_PERIODO = "A data final não pode ser anterior à inicial.";
     const MENSAGEM_DATA = "Informe a data no formato AAAA-MM-DD.";
+    // Ações do painel que entram na auditoria (a avaliação e a recusa da devolução são auditadas à parte, com o resumo).
+    const AUDITORIAS = [
+        ModelPedido::ACAO_CONFIRMAR => ModelAuditoria::PEDIDO_CONFIRMAR,
+        ModelPedido::ACAO_CANCELAR => ModelAuditoria::PEDIDO_CANCELAR,
+        ModelPedido::ACAO_ESTORNAR => ModelAuditoria::PEDIDO_ESTORNAR
+    ];
     // Deadlock: o banco desfaz a transação inteira, que é repetida uma vez.
     const TENTATIVAS = 2;
     // Sorteios do protocolo da devolução se o sorteado já existir.
@@ -1102,7 +1109,11 @@ class ControllerPedido extends ControllerFrete {
                 $validate->addError("acao", $pedido->getMensagemAcaoNegada($acao));
                 $resultado = self::ACAO_RECUSADA;
             } else if ($pedido !== null && $persistencia->carregarItens([$pedido]) !== null) {
+                $antes = $pedido->getRecorteAuditoria();
                 $resultado = $this->aplicarAcao($acao, $pedido, $entrada, $validate);
+                if ($resultado === self::ACAO_OK) {
+                    $resultado = $this->auditarAcao($acao, $id, $antes);
+                }
             }
             if ($resultado === self::ACAO_OK) {
                 if (Conexao::confirmarTransacao()) {
@@ -1117,6 +1128,36 @@ class ControllerPedido extends ControllerFrete {
         Conexao::desfazerTransacao();
         $this->notificacoes = [];
         return $resultado;
+    }
+
+    /**
+     * Auditoria da ação do painel (confirmar, cancelar, estornar), na transação da mudança: situações do pedido antes e depois.
+     * Se a gravação falhar devolve ACAO_ERRO e a transação inteira é desfeita.
+     */
+    private function auditarAcao($acao, $id, $antes) {
+        if (!isset(self::AUDITORIAS[$acao])) {
+            return self::ACAO_OK;
+        }
+        $persistencia = new PersistenciaPedido();
+        $depois = $persistencia->getById($id);
+        if ($depois === null || !$this->auditarAlteracao(self::AUDITORIAS[$acao], ModelAuditoria::ENTIDADE_PEDIDO, (int) $id, $antes, $depois->getRecorteAuditoria())) {
+            return self::ACAO_ERRO;
+        }
+        return self::ACAO_OK;
+    }
+
+    /**
+     * Auditoria da avaliação ou da recusa da devolução (situação e resumo/justificativa), depois de a devolução mudar.
+     */
+    private function auditarDevolucao($resultado, $pedido, $antes) {
+        if ($resultado !== self::ACAO_OK) {
+            return $resultado;
+        }
+        $devolucao = $pedido->getDevolucao();
+        if (!$this->auditarAlteracao(ModelAuditoria::DEVOLUCAO_AVALIAR, ModelAuditoria::ENTIDADE_DEVOLUCAO, (int) $devolucao->getId(), $antes, $devolucao->getRecorteAuditoria())) {
+            return self::ACAO_ERRO;
+        }
+        return self::ACAO_OK;
     }
 
     private function aplicarAcao($acao, $pedido, $entrada, $validate) {
@@ -1354,8 +1395,10 @@ class ControllerPedido extends ControllerFrete {
         if ($nota !== null) {
             $observacao .= " " . $nota;
         }
-        return $this->mudarDevolucao($pedido, ModelDevolucao::SITUACAO_CONCLUIDA, $observacao,
+        $antes = $devolucao->getRecorteAuditoria();
+        $resultado = $this->mudarDevolucao($pedido, ModelDevolucao::SITUACAO_CONCLUIDA, $observacao,
             "Devolução avaliada (protocolo " . $devolucao->getProtocolo() . "): " . $resumo, $idUsuario, null);
+        return $this->auditarDevolucao($resultado, $pedido, $antes);
     }
 
     /**
@@ -1372,8 +1415,10 @@ class ControllerPedido extends ControllerFrete {
             return self::ACAO_RECUSADA;
         }
         $devolucao = $pedido->getDevolucao();
-        return $this->mudarDevolucao($pedido, ModelDevolucao::SITUACAO_RECUSADA, $observacao,
+        $antes = $devolucao->getRecorteAuditoria();
+        $resultado = $this->mudarDevolucao($pedido, ModelDevolucao::SITUACAO_RECUSADA, $observacao,
             "Devolução recusada (protocolo " . $devolucao->getProtocolo() . ")", $idUsuario, ModelNotificacao::EVENTO_ARREPENDIMENTO);
+        return $this->auditarDevolucao($resultado, $pedido, $antes);
     }
 
     /**

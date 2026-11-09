@@ -104,6 +104,11 @@ $rotas->post("/api/contas/remover", "Controller\ControllerConta", "remover")->ad
 $rotas->get("/api/notificacoes", "Controller\ControllerNotificacao", "listar")->admin();
 $rotas->post("/api/notificacoes/reenviar", "Controller\ControllerNotificacao", "reenviar")->admin();
 
+// Auditoria do painel (só leitura, só administrador): lista paginada com filtros, detalhe com antes e depois e autores do filtro
+$rotas->get("/api/auditoria", "Controller\ControllerAuditoria", "listar")->admin();
+$rotas->get("/api/auditoria/detalhe", "Controller\ControllerAuditoria", "detalhe")->admin();
+$rotas->get("/api/auditoria/autores", "Controller\ControllerAuditoria", "autores")->admin();
+
 // Banner da vitrine: leitura pública, edição só do administrador
 $rotas->get("/api/banner", "Controller\ControllerBanner", "obter");
 $rotas->post("/api/banner/salvar", "Controller\ControllerBanner", "salvar")->admin();

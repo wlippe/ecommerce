@@ -1,0 +1,61 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Segurança" titulo="Auditoria"
+                        subtitulo="Quem mudou preços, usuários, contas bancárias, meios de pagamento, transportadoras e pedidos. Os registros não podem ser alterados nem apagados."></app-cabecalho-pagina>
+
+  <app-card-painel titulo="Registros de auditoria" subtitulo="Do mais novo para o mais antigo" quebrar="true">
+    <card-acao>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select class="form-select form-select-sm auditoria-filtro" aria-label="Filtrar por ação"
+                ng-model="$ctrl.acao" ng-change="$ctrl.mudarFiltro()"
+                ng-options="a.valor as a.rotulo for a in $ctrl.acoes"></select>
+        <select class="form-select form-select-sm auditoria-filtro" aria-label="Filtrar por autor"
+                ng-model="$ctrl.autor" ng-change="$ctrl.mudarFiltro()"
+                ng-options="a.valor as a.rotulo for a in $ctrl.autores"></select>
+        <label class="text-secondary auditoria-rotulo-data" for="auditoriaDe">De</label>
+        <input type="date" id="auditoriaDe" class="form-control form-control-sm auditoria-data" aria-label="Data inicial do período"
+               ng-model="$ctrl.de" ng-change="$ctrl.mudarFiltro()">
+        <label class="text-secondary auditoria-rotulo-data" for="auditoriaAte">até</label>
+        <input type="date" id="auditoriaAte" class="form-control form-control-sm auditoria-data" aria-label="Data final do período"
+               ng-model="$ctrl.ate" ng-change="$ctrl.mudarFiltro()">
+        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar por autor, IP, ação ou número do registro"
+                           atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="r in $ctrl.linhas track by r.id">
+            <td>{{ r.data }}</td>
+            <td>{{ r.autor }}</td>
+            <td>{{ r.acaoTexto }}</td>
+            <td>{{ r.registroTexto }}</td>
+            <td>{{ r.ip || '—' }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" aria-label="Ver registro {{ r.id }}" title="Ver detalhes" ng-click="$ctrl.ver(r)"><i class="bi bi-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="6" class="text-center text-secondary py-4">Nenhum registro encontrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação da auditoria" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-auditoria aberto="$ctrl.modalAberto" registro="$ctrl.registro" carregando="$ctrl.carregandoRegistro"
+                       on-fechar="$ctrl.fechar()"></app-modal-auditoria>
+</section>

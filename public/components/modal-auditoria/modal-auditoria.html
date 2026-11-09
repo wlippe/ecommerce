@@ -1,0 +1,47 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg" rolavel="true"
+           eyebrow="Auditoria" titulo="Registro nº {{ $ctrl.registro.id }}"
+           descricao="O que existia antes e o que passou a valer depois. Segredos (senha, CPF, chave PIX inteira) nunca são gravados.">
+
+  <div class="auditoria-modal-carregando text-secondary" ng-if="$ctrl.carregando" role="status">Carregando registro…</div>
+
+  <div ng-if="$ctrl.registro">
+    <dl class="row auditoria-modal-dados">
+      <dt class="col-4 col-sm-3">Ação</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.registro.acaoTexto }}</dd>
+      <dt class="col-4 col-sm-3">Registro</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.registroTexto }}</dd>
+      <dt class="col-4 col-sm-3">Autor</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.registro.autor }}</dd>
+      <dt class="col-4 col-sm-3">Data</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.data }}</dd>
+      <dt class="col-4 col-sm-3">IP</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.registro.ip || '—' }}</dd>
+    </dl>
+
+    <div class="table-responsive">
+      <table class="table auditoria-modal-tabela">
+        <thead>
+          <tr>
+            <th>Campo</th>
+            <th>Antes</th>
+            <th>Depois</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="c in $ctrl.campos track by c.campo">
+            <td class="fw-semibold">{{ c.rotulo }}</td>
+            <td>{{ c.antes }}</td>
+            <td>{{ c.depois }}</td>
+          </tr>
+          <tr ng-if="!$ctrl.campos.length">
+            <td colspan="3" class="text-center text-secondary py-4">Este registro não tem campos para comparar.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>

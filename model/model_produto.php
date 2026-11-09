@@ -341,6 +341,27 @@ class ModelProduto implements JsonSerializable {
     }
 
     /**
+     * Recorte de preços para a auditoria (mapa campo => valor), com valores de duas casas; sem promoção, o promocional é null.
+     */
+    public function getRecortePrecoAuditoria() {
+        $promocional = null;
+        if ($this->isPromocao()) {
+            $promocional = round((float) $this->precoPromocional, 2);
+        }
+        return [
+            "preco" => round((float) $this->preco, 2),
+            "precoPromocional" => $promocional
+        ];
+    }
+
+    /**
+     * Recorte da situação na vitrine ("ativo", "rascunho" ou "arquivado") para a auditoria.
+     */
+    public function getRecorteStatusAuditoria() {
+        return ["status" => $this->getStatusTexto()];
+    }
+
+    /**
      * Formato único da API, usado pelo painel e pelo catálogo.
      * estoqueTotal é o físico (painel); cores traz, por tamanho de cada cor, o disponível para venda (físico menos as
      * reservas ativas) e o id da variação (usado pela sacola):

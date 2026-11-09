@@ -39,6 +39,14 @@ class PersistenciaUsuario extends PersistenciaPadrao {
     }
 
     /**
+     * Usuários que têm registros na auditoria, por nome (para o filtro de autor do painel); [] se nenhum, null se deu erro.
+     */
+    public function getAutoresDaAuditoria() {
+        $sql = "SELECT u.* FROM usuario u WHERE EXISTS (SELECT 1 FROM auditoria a WHERE a.id_usuario = u.id) ORDER BY u.nome, u.id";
+        return $this->getModelsBySql($sql);
+    }
+
+    /**
      * Grava a confirmação do e-mail (agora, pelo relógio do banco); a primeira confirmação é mantida.
      */
     public function marcarVerificado($idUsuario) {

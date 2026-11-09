@@ -947,6 +947,17 @@ class ModelPedido implements JsonSerializable {
     }
 
     /**
+     * Recorte para a auditoria (mapa campo => valor): só as três situações. Nada do comprador (CPF, endereço, contato).
+     */
+    public function getRecorteAuditoria() {
+        return [
+            "situacao" => $this->getSituacaoDescricao(),
+            "pagamento" => $this->getPagamentoSituacaoDescricao(),
+            "envio" => $this->getEnvioSituacaoDescricao()
+        ];
+    }
+
+    /**
      * Formato da API (dono do pedido): os dados da fotografia com o CPF mascarado, a situação atual (expirado quando o prazo
      * passou), o meio de pagamento com as instruções e a chave PIX gravadas na compra, valores em reais (subtotal = bruto
      * menos o desconto) e os itens. A chave de idempotência não sai.

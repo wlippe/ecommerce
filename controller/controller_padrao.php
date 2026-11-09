@@ -2,17 +2,21 @@
 
 namespace Controller;
 
+use Model\ModelAuditoria;
 use Model\ModelLogin;
 use Model\ModelToken;
+use Persistencia\PersistenciaAuditoria;
 use Persistencia\PersistenciaLogin;
 use Persistencia\PersistenciaToken;
 use Persistencia\PersistenciaUsuario;
+use Throwable;
 use Utils\Conexao;
 use Utils\Cookie;
 use Utils\Criptografia;
 use Utils\HttpRequest;
 use Utils\HttpResponse;
 use Utils\HttpStatus;
+use Utils\Log;
 use Utils\Pagina;
 use Utils\Sanitizacao;
 use Utils\Sessao;
@@ -47,6 +51,64 @@ abstract class ControllerPadrao {
 
     protected function getResponse() {
         return $this->response;
+    }
+
+    /**
+     * Executa a operação (função sem parâmetro que devolve true se deu certo) numa transação: confirma se devolveu true e o
+     * commit passou; senão desfaz. Exceção vai para o Log. Devolve true só se confirmou.
+     */
+    protected function emTransacao($operacao) {
+        if (!Conexao::iniciarTransacao()) {
+            return false;
+        }
+        try {
+            if ($operacao() === true && Conexao::confirmarTransacao()) {
+                return true;
+            }
+        } catch (Throwable $ex) {
+            Log::erro("Erro na transação", $ex);
+        }
+        Conexao::desfazerTransacao();
+        return false;
+    }
+
+    /**
+     * Grava o registro de auditoria (só insere) com o administrador logado e o IP da requisição. Chamar dentro da transação
+     * da mudança: se devolver false, a mudança deve ser desfeita. antes e depois são os recortes dos models
+     * (getRecorteAuditoria: mapa campo => valor, sem segredos); null ou vazio grava NULL (cadastro ou remoção).
+     */
+    protected function auditar($acao, $entidade, $idEntidade, $antes, $depois) {
+        try {
+            $ip = $this->request->getIp();
+            if ($ip === "") {
+                $ip = null;
+            }
+            $auditoria = new ModelAuditoria();
+            $auditoria->setIdUsuario($this->getIdUsuarioLogado());
+            $auditoria->setAcao($acao);
+            $auditoria->setEntidade($entidade);
+            $auditoria->setIdEntidade($idEntidade);
+            $auditoria->setRecorteAntes($antes);
+            $auditoria->setRecorteDepois($depois);
+            $auditoria->setIp($ip);
+            $persistencia = new PersistenciaAuditoria();
+            return $persistencia->insere($auditoria) !== null;
+        } catch (Throwable $ex) {
+            Log::erro("Erro ao gravar a auditoria", $ex);
+            return false;
+        }
+    }
+
+    /**
+     * Como auditar, para uma edição: registra só os campos que mudaram entre os recortes; se nada mudou, não grava e devolve true.
+     */
+    protected function auditarAlteracao($acao, $entidade, $idEntidade, $antes, $depois) {
+        $alteradosAntes = ModelAuditoria::getAlterados($antes, $depois);
+        $alteradosDepois = ModelAuditoria::getAlterados($depois, $antes);
+        if (empty($alteradosAntes) && empty($alteradosDepois)) {
+            return true;
+        }
+        return $this->auditar($acao, $entidade, $idEntidade, $alteradosAntes, $alteradosDepois);
     }
 
     /**

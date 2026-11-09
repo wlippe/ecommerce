@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use Model\ModelAuditoria;
 use Model\ModelGrade;
 use Model\ModelImagem;
 use Model\ModelProduto;
@@ -148,7 +149,7 @@ class ControllerProduto extends ControllerPadrao {
             return;
         }
 
-        if (!$this->gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais, $validate)) {
+        if (!$this->gravarAlteracao($atual, $produto, $editarImagens, $ordem, $novas, $atuais, $validate)) {
             if (!$validate->check()) {
                 $this->responderErroValidacao($validate);
                 return;
@@ -571,7 +572,7 @@ class ControllerProduto extends ControllerPadrao {
      * gravadas e as que saíram são apagadas do banco. Os arquivos das que saíram só são apagados depois do commit.
      * Retorna false se falhar; regra violada (tamanho com estoque fora da grade, SKU repetido) vai para o Validate.
      */
-    private function gravarAlteracao($produto, $editarImagens, $ordem, $novas, $atuais, $validate) {
+    private function gravarAlteracao($atual, $produto, $editarImagens, $ordem, $novas, $atuais, $validate) {
         if (!Conexao::iniciarTransacao()) {
             return false;
         }
@@ -583,6 +584,7 @@ class ControllerProduto extends ControllerPadrao {
             $persistenciaImagem = new PersistenciaImagem();
             $sucesso = $this->validarGradeComEstoque($produto, $validate) && $validate->check();
             $sucesso = $sucesso && $persistenciaProduto->altera($produto) && $this->sincronizarGrade($produto);
+            $sucesso = $sucesso && $this->auditarProduto($atual, $produto);
 
             if ($editarImagens) {
                 $mantidas = [];
@@ -625,6 +627,15 @@ class ControllerProduto extends ControllerPadrao {
 
         $this->desfazerGravacao($gravadas);
         return false;
+    }
+
+    /**
+     * Auditoria da alteração, na mesma transação: preços (normal e promocional) e situação na vitrine, só quando mudaram.
+     * Descrição, SKU, grade e galeria não são auditados.
+     */
+    private function auditarProduto($atual, $produto) {
+        return $this->auditarAlteracao(ModelAuditoria::PRODUTO_PRECO, ModelAuditoria::ENTIDADE_PRODUTO, $produto->getId(), $atual->getRecortePrecoAuditoria(), $produto->getRecortePrecoAuditoria())
+            && $this->auditarAlteracao(ModelAuditoria::PRODUTO_STATUS, ModelAuditoria::ENTIDADE_PRODUTO, $produto->getId(), $atual->getRecorteStatusAuditoria(), $produto->getRecorteStatusAuditoria());
     }
 
     /**

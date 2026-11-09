@@ -1,0 +1,12 @@
+app-secao-auditoria {
+  display: block;
+}
+
+app-secao-auditoria .auditoria-filtro,
+app-secao-auditoria .auditoria-data {
+  width: auto;
+}
+
+app-secao-auditoria .auditoria-rotulo-data {
+  font-size: .75rem;
+}

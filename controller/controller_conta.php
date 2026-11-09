@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use Model\ModelAuditoria;
 use Model\ModelConta;
 use Persistencia\PersistenciaConta;
 use Utils\HttpStatus;
@@ -84,6 +85,7 @@ class ControllerConta extends ControllerPadrao {
             return;
         }
 
+        $antes = $conta->getRecorteAuditoria();
         $conta->setTitular($titular);
         $conta->setDocumento($documento);
         $conta->setBanco($banco);
@@ -96,16 +98,20 @@ class ControllerConta extends ControllerPadrao {
             $conta->setAtivo(1);
         }
 
-        if ($id === null) {
-            if ($persistencia->insere($conta) === null) {
-                $this->responderErroInterno();
-                return;
+        $gravou = $this->emTransacao(function () use ($persistencia, $conta, $id, $antes) {
+            if ($id === null) {
+                return $persistencia->insere($conta) !== null
+                    && $this->auditar(ModelAuditoria::CONTA_SALVAR, ModelAuditoria::ENTIDADE_CONTA, $conta->getId(), null, $conta->getRecorteAuditoria());
             }
-            $this->responderCriado($conta);
+            return $persistencia->altera($conta)
+                && $this->auditarAlteracao(ModelAuditoria::CONTA_SALVAR, ModelAuditoria::ENTIDADE_CONTA, $conta->getId(), $antes, $conta->getRecorteAuditoria());
+        });
+        if (!$gravou) {
+            $this->responderErroInterno();
             return;
         }
-        if (!$persistencia->altera($conta)) {
-            $this->responderErroInterno();
+        if ($id === null) {
+            $this->responderCriado($conta);
             return;
         }
         $this->responderSucesso($conta);
@@ -142,7 +148,12 @@ class ControllerConta extends ControllerPadrao {
             $this->responderErro("Esta conta está ligada a um meio de pagamento. Troque a conta do meio de pagamento antes de excluí-la.", HttpStatus::CONFLICT);
             return;
         }
-        if (!$persistencia->delete($conta)) {
+        $antes = $conta->getRecorteAuditoria();
+        $gravou = $this->emTransacao(function () use ($persistencia, $conta, $antes) {
+            return $persistencia->delete($conta)
+                && $this->auditar(ModelAuditoria::CONTA_REMOVER, ModelAuditoria::ENTIDADE_CONTA, $conta->getId(), $antes, null);
+        });
+        if (!$gravou) {
             $this->responderErroInterno();
             return;
         }

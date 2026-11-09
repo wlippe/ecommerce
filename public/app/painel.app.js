@@ -26,6 +26,7 @@
     'luci.secao-pagamentos',
     'luci.secao-pedidos',
     'luci.secao-notificacoes',
+    'luci.secao-auditoria',
     'luci.secao-paginas',
     'luci.modal-pedido',
     'luci.filtros',

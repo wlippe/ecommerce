@@ -1,0 +1,27 @@
+app-modal-auditoria {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho entre carregando e carregado nem com mais campos; o conteúdo rola. */
+app-modal-auditoria .modal-body {
+  height: 26rem;
+  max-height: calc(100vh - 180px);
+}
+
+app-modal-auditoria .auditoria-modal-dados {
+  font-size: .875rem;
+  margin-bottom: 1rem;
+}
+
+app-modal-auditoria .auditoria-modal-dados dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+app-modal-auditoria .auditoria-modal-tabela {
+  font-size: .875rem;
+}
+
+app-modal-auditoria .auditoria-modal-tabela td {
+  overflow-wrap: anywhere;
+}

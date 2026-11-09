@@ -125,6 +125,24 @@ class ModelUsuario implements JsonSerializable {
     }
 
     /**
+     * Recorte para a auditoria (mapa campo => valor): nome, e-mail e tipo. Nunca a senha nem o hash.
+     */
+    public function getRecorteAuditoria() {
+        return [
+            "nome" => $this->nome,
+            "email" => $this->email,
+            "tipo" => $this->getTipoDescricao()
+        ];
+    }
+
+    /**
+     * Recorte da troca de senha para a auditoria: só registra que a senha mudou, nunca o valor nem o hash.
+     */
+    public static function getRecorteSenhaAuditoria() {
+        return ["senha" => "alterada"];
+    }
+
+    /**
      * Formato da API: nunca inclui a senha nem o hash.
      */
     #[ReturnTypeWillChange]

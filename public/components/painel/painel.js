@@ -11,7 +11,8 @@
     pedidos: 'Pedidos',
     emails: 'E-mails',
     visual: 'Personalizar site',
-    paginas: 'Páginas'
+    paginas: 'Páginas',
+    auditoria: 'Auditoria'
   };
 
   const OPCOES = ['tamanhos', 'cores', 'modelagens'];
