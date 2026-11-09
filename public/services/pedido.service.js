@@ -23,10 +23,19 @@
     4: 'ok',
     5: 'out'
   };
+  // Situação da devolução por arrependimento (ModelDevolucao::SITUACAO_*): solicitada, recebida, concluída e recusada.
+  const DEVOLUCOES = {
+    1: 'low',
+    2: 'orange',
+    3: 'ok',
+    4: 'out'
+  };
+  const ENVIO_POSTADO = 3;
   const SITUACAO_AGUARDANDO = 1;
 
   // Ações do painel (ModelPedido::ACAO_*; a lista permitida vem do servidor em pedido.acoes): botão do modal e confirmação.
-  // perigo usa o botão vermelho; formulario diz que a ação tem campos próprios no modal (rastreio, nota).
+  // perigo usa o botão vermelho; formulario diz que a ação tem campos próprios no modal (rastreio, nota, avaliação, justificativa);
+  // devolucao leva o botão para a seção "Devolução" do modal (arrependimento).
   const ACOES = {
     confirmar: {
       rotulo: 'Confirmar pagamento', icone: 'bi-cash-coin', sucesso: 'Pagamento confirmado.',
@@ -72,6 +81,21 @@
       rotulo: 'Marcar estorno feito', icone: 'bi-cash-stack', sucesso: 'Estorno registrado.',
       mensagem: 'O valor do pedido nº {id} já foi devolvido ao cliente?',
       detalhe: 'Faça o estorno no banco antes: aqui só fica registrado que ele foi feito.'
+    },
+    'receber-devolucao': {
+      rotulo: 'Registrar recebimento', icone: 'bi-box-arrow-in-down', sucesso: 'Recebimento registrado.', devolucao: true,
+      mensagem: 'Registrar que o produto devolvido do pedido nº {id} chegou à loja?',
+      detalhe: 'Se o envio ainda não estava em devolução, ele passa para Devolução e o estorno fica pendente. O estoque só volta na avaliação dos itens.'
+    },
+    'avaliar-devolucao': {
+      rotulo: 'Avaliar itens', icone: 'bi-clipboard-check', sucesso: 'Avaliação registrada.', devolucao: true, formulario: true,
+      mensagem: 'Registrar a avaliação dos itens devolvidos do pedido nº {id}?',
+      detalhe: 'As unidades informadas voltam ao estoque e o resto é registrado como avaria. Esta ação não pode ser desfeita.'
+    },
+    'recusar-devolucao': {
+      rotulo: 'Recusar devolução', icone: 'bi-x-circle', sucesso: 'Devolução recusada.', perigo: true, devolucao: true, formulario: true,
+      mensagem: 'Recusar a devolução do pedido nº {id}?',
+      detalhe: 'O cliente recebe a justificativa por e-mail.'
     }
   };
 
@@ -98,6 +122,36 @@
       this.SITUACAO_AGUARDANDO = SITUACAO_AGUARDANDO;
     }
 
+    // Cliente: direito de arrependimento (desistir da compra). Devolve o pedido com a devolução (recibo, protocolo).
+    arrepender(id, motivo) {
+      return this.api.post('/api/pedidos/arrependimento', { id: id, motivo: motivo || null });
+    }
+
+    classeDevolucao(situacao) {
+      return DEVOLUCOES[situacao] || 'out';
+    }
+
+    // Texto dos próximos passos da devolução, para o cliente, pela situação dela e pelo envio do pedido.
+    proximosPassosDevolucao(pedido) {
+      const devolucao = pedido && pedido.devolucao;
+      if (!devolucao) {
+        return '';
+      }
+      if (devolucao.situacao === 1) {
+        if (pedido.envioSituacao >= ENVIO_POSTADO) {
+          return 'Devolva o produto à loja (fale com a loja pelos contatos do rodapé para combinar a devolução). Depois de receber e conferir os itens, a loja devolve o valor pago pelo mesmo meio de pagamento.';
+        }
+        return 'Como o pedido ainda não foi enviado, a loja vai cancelá-lo e devolver o valor pago pelo mesmo meio de pagamento.';
+      }
+      if (devolucao.situacao === 2) {
+        return 'A loja recebeu o produto devolvido e está conferindo os itens. Depois da conferência, o valor pago é devolvido pelo mesmo meio de pagamento.';
+      }
+      if (devolucao.situacao === 3) {
+        return 'Devolução concluída. O valor pago é devolvido pela loja pelo mesmo meio de pagamento.';
+      }
+      return 'A loja não pôde aceitar a devolução. Em caso de dúvida, fale com a loja citando o protocolo.';
+    }
+
     // dados: {chave, nome, email, telefone, cpf, recebimento, frete, cep, logradouro, numero, complemento, bairro, cidade, uf}.
     criar(dados) {
       return this.api.post('/api/pedidos/criar', dados);
@@ -121,7 +175,8 @@
       return this.api.get('/api/pedidos/painel/detalhe?id=' + encodeURIComponent(id));
     }
 
-    // Painel: executa uma ação da máquina de estados (dados: {rastreio} ou {numero, chave}); devolve o detalhe atualizado.
+    // Painel: executa uma ação da máquina de estados (dados: {rastreio}, {numero, chave}, {observacao} ou {quantidade_<id do item>, observacao});
+    // devolve o detalhe atualizado.
     executarAcao(acao, id, dados) {
       if (!ACOES[acao]) {
         return this.$q.reject();
@@ -129,14 +184,15 @@
       return this.api.post('/api/pedidos/painel/' + acao, Object.assign({ id: id }, dados || {}));
     }
 
-    // Botões das ações permitidas, na ordem do servidor: {acao, rotulo, icone, perigo, formulario}.
+    // Botões das ações permitidas, na ordem do servidor: {acao, rotulo, icone, perigo, formulario, devolucao}.
     botoesAcoes(pedido) {
       return ((pedido && pedido.acoes) || []).filter((acao) => ACOES[acao]).map((acao) => ({
         acao: acao,
         rotulo: this.rotuloAcao(acao, pedido),
         icone: ACOES[acao].icone,
         perigo: !!ACOES[acao].perigo,
-        formulario: !!ACOES[acao].formulario
+        formulario: !!ACOES[acao].formulario,
+        devolucao: !!ACOES[acao].devolucao
       }));
     }
 

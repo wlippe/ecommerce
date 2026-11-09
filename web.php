@@ -69,6 +69,7 @@ $rotas->post("/api/transportadoras/remover", "Controller\ControllerTransportador
 $rotas->get("/api/pedidos", "Controller\ControllerPedido", "listar")->cliente();
 $rotas->get("/api/pedidos/detalhe", "Controller\ControllerPedido", "detalhe")->cliente();
 $rotas->post("/api/pedidos/criar", "Controller\ControllerPedido", "criar")->cliente();
+$rotas->post("/api/pedidos/arrependimento", "Controller\ControllerPedido", "arrepender")->cliente();
 
 // Pedidos no painel: lista paginada (busca, situação, período) e detalhe com a linha do tempo e os e-mails, só do administrador
 $rotas->get("/api/pedidos/painel", "Controller\ControllerPedido", "listarPainel")->admin();
@@ -84,6 +85,11 @@ $rotas->post("/api/pedidos/painel/nota", "Controller\ControllerPedido", "nota")-
 $rotas->post("/api/pedidos/painel/cancelar", "Controller\ControllerPedido", "cancelar")->admin();
 $rotas->post("/api/pedidos/painel/devolucao", "Controller\ControllerPedido", "devolucao")->admin();
 $rotas->post("/api/pedidos/painel/estornar", "Controller\ControllerPedido", "estornar")->admin();
+
+// Devolução por arrependimento: o cliente solicita (recibo com protocolo) e o painel conduz (receber, avaliar os itens, recusar)
+$rotas->post("/api/pedidos/painel/receber-devolucao", "Controller\ControllerPedido", "receberDevolucao")->admin();
+$rotas->post("/api/pedidos/painel/avaliar-devolucao", "Controller\ControllerPedido", "avaliarDevolucao")->admin();
+$rotas->post("/api/pedidos/painel/recusar-devolucao", "Controller\ControllerPedido", "recusarDevolucao")->admin();
 
 // Pagamento: meios disponíveis no checkout (público, só id, tipo e nome); contas bancárias e meios só no painel
 $rotas->get("/api/recebimentos", "Controller\ControllerRecebimento", "disponiveis");

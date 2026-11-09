@@ -3,6 +3,7 @@
 namespace Controller;
 
 use Model\ModelCotacao;
+use Model\ModelDevolucao;
 use Model\ModelEstoque;
 use Model\ModelHistorico;
 use Model\ModelItem;
@@ -13,6 +14,7 @@ use Model\ModelReserva;
 use Model\ModelTransportadora;
 use Persistencia\PersistenciaSacola;
 use Persistencia\PersistenciaConta;
+use Persistencia\PersistenciaDevolucao;
 use Persistencia\PersistenciaEstoque;
 use Persistencia\PersistenciaHistorico;
 use Persistencia\PersistenciaItem;
@@ -37,7 +39,8 @@ use Utils\Validate;
  * transação com as variações travadas, grava a fotografia do pedido (com o meio de pagamento e a conta PIX) e dos itens e
  * reserva o estoque por 2 h e abre a linha do tempo (historico). O cliente só vê os próprios pedidos; o painel (administrador)
  * lista, detalha e muda a situação (ações da máquina de estados, sempre pedido travado → variações, por transição
- * condicional) e expira os vencidos sem tarefa agendada.
+ * condicional) e expira os vencidos sem tarefa agendada. O arrependimento (desistência da compra, E15) do cliente cria a
+ * devolução com o recibo; o painel a conduz (receber, avaliar os itens, recusar) pelas mesmas ações.
  * Estende o ControllerFrete para cotar de novo com a mesma lógica da tela da sacola.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
@@ -57,6 +60,8 @@ class ControllerPedido extends ControllerFrete {
     const MENSAGEM_DATA = "Informe a data no formato AAAA-MM-DD.";
     // Deadlock: o banco desfaz a transação inteira, que é repetida uma vez.
     const TENTATIVAS = 2;
+    // Sorteios do protocolo da devolução se o sorteado já existir.
+    const TENTATIVAS_PROTOCOLO = 5;
     const TAMANHO_TEXTO_FRETE = 60;
     // Ações do painel: resultado da transação.
     const ACAO_OK = 1;
@@ -70,6 +75,10 @@ class ControllerPedido extends ControllerFrete {
     const DESCRICAO_REVISAO = "Pagamento confirmado depois do prazo, sem estoque livre para todos os itens; pedido em revisão";
     const OBSERVACAO_BAIXA = "Baixa do pedido pago";
     const OBSERVACAO_DEVOLVIDO = "Estoque devolvido pelo cancelamento do pedido";
+    const DESCRICAO_DEVOLUCAO = "Devolução registrada; estorno pendente (o estoque volta só após a avaliação dos itens)";
+    const MENSAGEM_ERRO_ARREPENDIMENTO = "Não foi possível registrar a desistência. Tente novamente.";
+    const MENSAGEM_ARREPENDIMENTO_SITUACAO = "Só é possível desistir de um pedido pago.";
+    const MENSAGEM_ARREPENDIMENTO_PRAZO = "O prazo de 7 dias depois da entrega para desistir da compra terminou.";
     // Pedidos vencidos expirados por chamada (o resto fica para a próxima abertura).
     const LIMITE_EXPIRACAO = 50;
 
@@ -82,6 +91,9 @@ class ControllerPedido extends ControllerFrete {
 
     // E-mails gravados nas transações desta requisição (pedido, ações do painel, expiração); enviados depois da resposta.
     private $notificacoes = [];
+
+    // O arrependimento da requisição criou a devolução (201) ou já existia (200).
+    private $devolucaoCriada = false;
 
     /**
      * GET: pedidos do cliente logado, do mais novo para o mais antigo, com os itens.
@@ -121,7 +133,7 @@ class ControllerPedido extends ControllerFrete {
     /**
      * Painel, GET: pedidos de todos os clientes, paginados no servidor (pagina, por_pagina, ordem, direcao: ver lerPagina).
      * Filtros: busca (número do pedido, nome ou e-mail do comprador), situacao (1 aguardando, 2 pago, 3 cancelado, 4 expirado:
-     * o vencido conta como expirado) e o período de/ate (AAAA-MM-DD, ate inclusive). Sem ordem pedida, do mais novo ao mais antigo.
+     * o vencido conta como expirado), devolucao=1 (só com devolução solicitada ou recebida) e o período de/ate (AAAA-MM-DD, ate inclusive). Sem ordem pedida, do mais novo ao mais antigo.
      */
     public function listarPainel() {
         $pagina = $this->lerPagina(PersistenciaPedido::ORDENS);
@@ -132,6 +144,7 @@ class ControllerPedido extends ControllerFrete {
         $situacao = $this->lerSituacaoFiltro($validate);
         $de = $this->lerDataFiltro("de", $validate);
         $ate = $this->lerDataFiltro("ate", $validate);
+        $comDevolucao = $this->getQueryTexto("devolucao") === "1";
         if ($de !== null && $ate !== null && $de > $ate) {
             $validate->addError("ate", self::MENSAGEM_PERIODO);
         }
@@ -143,7 +156,7 @@ class ControllerPedido extends ControllerFrete {
         // Sem tarefa agendada: abrir a lista grava como expirados os aguardando vencidos (e-mails depois da resposta).
         $this->expirarVencidos();
         $persistencia = new PersistenciaPedido();
-        $pedidos = $persistencia->carregarItens($persistencia->getPagina($situacao, $de, $ate, $pagina));
+        $pedidos = $persistencia->carregarDevolucoes($persistencia->carregarItens($persistencia->getPagina($situacao, $de, $ate, $comDevolucao, $pagina)));
         if ($pedidos === null) {
             $this->responderErroInterno();
             $this->enviarNotificacoes();
@@ -189,7 +202,8 @@ class ControllerPedido extends ControllerFrete {
         $persistenciaNotificacao = new PersistenciaNotificacao();
         $historico = $persistenciaHistorico->getByPedido($id);
         $notificacoes = $persistenciaNotificacao->getByPedido($id);
-        if ($historico === null || $notificacoes === null || $persistencia->carregarItens([$pedido]) === null) {
+        if ($historico === null || $notificacoes === null || $persistencia->carregarItens([$pedido]) === null
+            || !$this->carregarDevolucao($pedido, true)) {
             $this->responderErroInterno();
             return;
         }
@@ -851,6 +865,179 @@ class ControllerPedido extends ControllerFrete {
     }
 
     /**
+     * Painel, POST id: o produto devolvido chegou à loja (devolução solicitada, pedido já postado ou entregue). Registra a
+     * devolução do pedido junto, se ainda não estava; o estoque só volta na avaliação.
+     */
+    public function receberDevolucao() {
+        $this->executarAcao(ModelPedido::ACAO_RECEBER_DEVOLUCAO, null);
+    }
+
+    /**
+     * Painel, POST id, quantidade_<id do item> (uma por item do pedido, de 0 até a comprada) e observacao opcional: a avaliação
+     * dos itens recebidos. O que volta ao estoque vira entrada; o resto é avaria. Avaliar de novo é 422 e não mexe no estoque.
+     */
+    public function avaliarDevolucao() {
+        $this->executarAcao(ModelPedido::ACAO_AVALIAR_DEVOLUCAO, null);
+    }
+
+    /**
+     * Painel, POST id, observacao (justificativa obrigatória): recusa a devolução solicitada ou recebida e avisa o cliente.
+     */
+    public function recusarDevolucao() {
+        $this->executarAcao(ModelPedido::ACAO_RECUSAR_DEVOLUCAO, null);
+    }
+
+    /**
+     * Cliente, POST id e motivo (opcional, até 500): direito de arrependimento (CDC art. 49). Só o dono (pedido de outro é 404),
+     * pedido pago ou concluído e até 7 dias corridos depois da entrega (senão 422). Cria a devolução com o protocolo (recibo),
+     * abre o histórico do pedido e grava o e-mail de recibo na mesma transação; o e-mail sai depois da resposta. Repetir devolve
+     * a mesma devolução (200), sem duplicar. Responde o pedido do cliente com a devolução (201 na criação).
+     */
+    public function arrepender() {
+        $id = $this->getInteiro("id");
+        if ($id === null || $id < 1) {
+            $this->responderNaoEncontrado(self::MENSAGEM_PEDIDO_NAO_ENCONTRADO);
+            return;
+        }
+        $motivo = $this->getTexto("motivo");
+        $validate = new Validate();
+        $validate->max("motivo", $motivo, ModelDevolucao::TAMANHO_MOTIVO);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $resultado = self::ACAO_ERRO;
+        for ($tentativa = 1; $tentativa <= self::TENTATIVAS; $tentativa++) {
+            $validate = new Validate();
+            $resultado = $this->gravarArrependimento($id, $motivo, $validate);
+            if ($resultado !== self::ACAO_ERRO || !Conexao::isDeadlock()) {
+                break;
+            }
+        }
+
+        if ($resultado === self::ACAO_OK) {
+            $persistencia = new PersistenciaPedido();
+            $pedido = $persistencia->getById($id);
+            if ($pedido === null) {
+                $this->responderErroInterno();
+                $this->enviarNotificacoes();
+                return;
+            }
+            $status = HttpStatus::OK;
+            if ($this->devolucaoCriada) {
+                $status = HttpStatus::CREATED;
+            }
+            $this->responderPedido($pedido, $status);
+            $this->enviarNotificacoes();
+            return;
+        }
+        if ($resultado === self::ACAO_NAO_ENCONTRADO) {
+            $this->responderNaoEncontrado(self::MENSAGEM_PEDIDO_NAO_ENCONTRADO);
+            return;
+        }
+        if ($resultado === self::ACAO_RECUSADA) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+        $this->responderErro(self::MENSAGEM_ERRO_ARREPENDIMENTO, HttpStatus::INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * Numa transação: trava o pedido, confere o dono e o prazo com ele travado e grava a devolução, o histórico e o e-mail.
+     */
+    private function gravarArrependimento($id, $motivo, $validate) {
+        $this->notificacoes = [];
+        $this->devolucaoCriada = false;
+        if (!Conexao::iniciarTransacao()) {
+            return self::ACAO_ERRO;
+        }
+        $resultado = self::ACAO_ERRO;
+        try {
+            $persistencia = new PersistenciaPedido();
+            $pedido = $persistencia->bloquear($id);
+            if ($pedido === null && !$persistencia->isErro()) {
+                $resultado = self::ACAO_NAO_ENCONTRADO;
+            } else if ($pedido !== null && (int) $pedido->getIdUsuario() !== (int) $this->getIdUsuarioLogado()) {
+                $resultado = self::ACAO_NAO_ENCONTRADO;
+            } else if ($pedido !== null) {
+                $resultado = $this->criarDevolucao($pedido, $motivo, $validate);
+            }
+            if ($resultado === self::ACAO_OK) {
+                if (Conexao::confirmarTransacao()) {
+                    return self::ACAO_OK;
+                }
+                $resultado = self::ACAO_ERRO;
+            }
+        } catch (Throwable $ex) {
+            Log::erro("Erro no arrependimento do pedido " . (int) $id, $ex);
+            $resultado = self::ACAO_ERRO;
+        }
+        Conexao::desfazerTransacao();
+        $this->notificacoes = [];
+        $this->devolucaoCriada = false;
+        return $resultado;
+    }
+
+    /**
+     * Com o pedido travado: já existe devolução (ACAO_OK sem criar), fora do prazo ou da situação (422) ou cria a devolução
+     * com um protocolo novo (se o sorteio repetir um existente, sorteia de novo), o histórico e o e-mail de recibo.
+     */
+    private function criarDevolucao($pedido, $motivo, $validate) {
+        $persistencia = new PersistenciaDevolucao();
+        $existente = $persistencia->getByPedido($pedido->getId());
+        if ($existente === null && $persistencia->isErro()) {
+            return self::ACAO_ERRO;
+        }
+        if ($existente !== null) {
+            return self::ACAO_OK;
+        }
+        if (!$pedido->isArrependimentoPermitido()) {
+            $mensagem = self::MENSAGEM_ARREPENDIMENTO_SITUACAO;
+            if ($pedido->getArrependimentoAte() !== null) {
+                $mensagem = self::MENSAGEM_ARREPENDIMENTO_PRAZO;
+            }
+            $validate->addError("arrependimento", $mensagem);
+            return self::ACAO_RECUSADA;
+        }
+
+        $devolucao = new ModelDevolucao();
+        $devolucao->setIdPedido((int) $pedido->getId());
+        $devolucao->setIdUsuario((int) $this->getIdUsuarioLogado());
+        $devolucao->setMotivo($motivo);
+        $gravada = false;
+        for ($sorteio = 1; $sorteio <= self::TENTATIVAS_PROTOCOLO && !$gravada; $sorteio++) {
+            $devolucao->setProtocolo(ModelDevolucao::gerarProtocolo());
+            $gravada = $persistencia->insere($devolucao) !== null;
+            if (!$gravada && !$persistencia->isDuplicidade()) {
+                return self::ACAO_ERRO;
+            }
+        }
+        if (!$gravada) {
+            return self::ACAO_ERRO;
+        }
+        // Relida para trazer a data e a hora gravadas pelo banco (vão no recibo).
+        $devolucao = $persistencia->getByPedido($pedido->getId());
+        if ($devolucao === null) {
+            return self::ACAO_ERRO;
+        }
+
+        $persistenciaHistorico = new PersistenciaHistorico();
+        $descricao = "Arrependimento solicitado (protocolo " . $devolucao->getProtocolo() . ")";
+        if (!$persistenciaHistorico->registrar($pedido->getId(), $pedido->getSituacao(), $descricao, $this->getIdUsuarioLogado())) {
+            return self::ACAO_ERRO;
+        }
+        $controllerNotificacao = new ControllerNotificacao();
+        $notificacao = $controllerNotificacao->registrar($pedido, ModelNotificacao::EVENTO_ARREPENDIMENTO, null, $devolucao);
+        if ($notificacao === null) {
+            return self::ACAO_ERRO;
+        }
+        $this->notificacoes[] = $notificacao;
+        $this->devolucaoCriada = true;
+        return self::ACAO_OK;
+    }
+
+    /**
      * Executa a ação do painel numa transação (repetida uma vez em deadlock) e responde: o detalhe atualizado, 404, 422
      * (ação fora da máquina de estados ou dado inválido), 409 (o pedido mudou entre a leitura e a gravação) ou 500. Os
      * e-mails gravados na transação saem depois da resposta.
@@ -907,6 +1094,10 @@ class ControllerPedido extends ControllerFrete {
             if ($pedido === null && !$persistencia->isErro()) {
                 $resultado = self::ACAO_NAO_ENCONTRADO;
             }
+            // Todo escritor da devolução trava o pedido antes, então ler a devolução aqui já é seguro. Erro: segue ACAO_ERRO.
+            if ($pedido !== null && !$this->carregarDevolucao($pedido, true)) {
+                $pedido = null;
+            }
             if ($pedido !== null && !$pedido->isAcaoPermitida($acao)) {
                 $validate->addError("acao", $pedido->getMensagemAcaoNegada($acao));
                 $resultado = self::ACAO_RECUSADA;
@@ -962,7 +1153,16 @@ class ControllerPedido extends ControllerFrete {
         }
         if ($acao === ModelPedido::ACAO_DEVOLUCAO) {
             $novo->setEnvioSituacao(ModelPedido::ENVIO_DEVOLUCAO)->setPagamentoSituacao(ModelPedido::PAGAMENTO_ESTORNO_PENDENTE);
-            return $this->mudar($pedido, $novo, "Devolução registrada; estorno pendente (o estoque volta só após a avaliação dos itens)", null, $idUsuario);
+            return $this->mudar($pedido, $novo, self::DESCRICAO_DEVOLUCAO, null, $idUsuario);
+        }
+        if ($acao === ModelPedido::ACAO_RECEBER_DEVOLUCAO) {
+            return $this->confirmarRecebimento($pedido, $idUsuario);
+        }
+        if ($acao === ModelPedido::ACAO_AVALIAR_DEVOLUCAO) {
+            return $this->registrarAvaliacao($pedido, $idUsuario, $validate);
+        }
+        if ($acao === ModelPedido::ACAO_RECUSAR_DEVOLUCAO) {
+            return $this->registrarRecusa($pedido, $idUsuario, $validate);
         }
         if ($acao === ModelPedido::ACAO_ESTORNAR) {
             $novo->setPagamentoSituacao(ModelPedido::PAGAMENTO_ESTORNADO);
@@ -1060,7 +1260,154 @@ class ControllerPedido extends ControllerFrete {
         if ($resultado === self::ACAO_OK && !$this->movimentar($pedido, $variacoes, ModelEstoque::TIPO_ENTRADA, $idUsuario, self::OBSERVACAO_DEVOLVIDO)) {
             return self::ACAO_ERRO;
         }
+        // Desistência pedida antes da postagem: cancelar o pedido já resolve a devolução, na mesma transação.
+        $devolucao = $pedido->getDevolucao();
+        if ($resultado === self::ACAO_OK && $devolucao !== null && $devolucao->isAberta()) {
+            $descricao = "Devolução concluída pelo cancelamento do pedido (protocolo " . $devolucao->getProtocolo() . ")";
+            return $this->mudarDevolucao($novo, ModelDevolucao::SITUACAO_CONCLUIDA, "Pedido cancelado antes da postagem; estoque devolvido e estorno pendente.", $descricao, $idUsuario, null);
+        }
         return $resultado;
+    }
+
+    /**
+     * Devolução: o item chegou à loja. Se o envio ainda não estava em devolução, a ação "devolucao" é feita junto (envio →
+     * devolução, pagamento → estorno pendente). O estoque não muda: só a avaliação dos itens devolve.
+     */
+    private function confirmarRecebimento($pedido, $idUsuario) {
+        if ($pedido->isAcaoPermitida(ModelPedido::ACAO_DEVOLUCAO)) {
+            $novo = clone $pedido;
+            $novo->setEnvioSituacao(ModelPedido::ENVIO_DEVOLUCAO)->setPagamentoSituacao(ModelPedido::PAGAMENTO_ESTORNO_PENDENTE);
+            $resultado = $this->mudar($pedido, $novo, self::DESCRICAO_DEVOLUCAO, null, $idUsuario);
+            if ($resultado !== self::ACAO_OK) {
+                return $resultado;
+            }
+        }
+        $devolucao = $pedido->getDevolucao();
+        return $this->mudarDevolucao($pedido, ModelDevolucao::SITUACAO_RECEBIDA, $devolucao->getObservacao(),
+            "Devolução recebida na loja (protocolo " . $devolucao->getProtocolo() . ")", $idUsuario, null);
+    }
+
+    /**
+     * Devolução recebida: para cada item do pedido, quantidade_<id do item> diz quantas unidades voltam ao estoque (0 até a
+     * comprada; o resto é avaria). Trava as variações (id crescente, depois do pedido), grava uma entrada por variação ligada ao
+     * pedido e conclui a devolução com o resumo. Item de variação excluída só pode ser avaria. observacao é opcional.
+     */
+    private function registrarAvaliacao($pedido, $idUsuario, $validate) {
+        $voltaram = 0;
+        $avariados = 0;
+        $quantidades = [];
+        foreach ($pedido->getItens() as $item) {
+            $campo = "quantidade_" . (int) $item->getId();
+            $quantidade = $this->getInteiro($campo);
+            $comprada = (int) $item->getQuantidade();
+            if ($quantidade === null || $quantidade < 0 || $quantidade > $comprada) {
+                $validate->addError($campo, "Informe de 0 a " . $comprada . " unidades para " . $item->getProduto() . ".");
+                continue;
+            }
+            if ($quantidade > 0 && $item->getIdVariacao() === null) {
+                $validate->addError($campo, $item->getProduto() . " foi excluído do cadastro: só pode ser registrado como avaria.");
+                continue;
+            }
+            $voltaram += $quantidade;
+            $avariados += $comprada - $quantidade;
+            if ($quantidade > 0) {
+                $idVariacao = (int) $item->getIdVariacao();
+                if (!isset($quantidades[$idVariacao])) {
+                    $quantidades[$idVariacao] = 0;
+                }
+                $quantidades[$idVariacao] += $quantidade;
+            }
+        }
+        $nota = $this->getTexto("observacao");
+        $validate->max("observacao", $nota, ModelDevolucao::TAMANHO_NOTA_AVALIACAO);
+        if (!$validate->check()) {
+            return self::ACAO_RECUSADA;
+        }
+
+        $devolucao = $pedido->getDevolucao();
+        $persistenciaVariacao = new PersistenciaVariacao();
+        $variacoes = $persistenciaVariacao->bloquear(array_keys($quantidades));
+        if ($variacoes === null) {
+            return self::ACAO_ERRO;
+        }
+        if (count($variacoes) !== count($quantidades)) {
+            $validate->addError("acao", "Uma variação dos itens foi excluída do estoque: registre essas unidades como avaria.");
+            return self::ACAO_RECUSADA;
+        }
+        $persistenciaEstoque = new PersistenciaEstoque();
+        foreach ($variacoes as $variacao) {
+            $movimentacao = new ModelEstoque();
+            $movimentacao->setTipo(ModelEstoque::TIPO_ENTRADA)->setQuantidade($quantidades[(int) $variacao->getId()])
+                ->setIdVariacao((int) $variacao->getId())->setIdUsuario($idUsuario)->setIdPedido((int) $pedido->getId())
+                ->setReferencia("Pedido nº " . (int) $pedido->getId())
+                ->setObservacoes("Devolução " . $devolucao->getProtocolo() . " avaliada: unidades que voltaram ao estoque");
+            $saldo = $movimentacao->calcularSaldo((int) $variacao->getQuantidade());
+            $movimentacao->setSaldoResultante($saldo);
+            $variacao->setQuantidade($saldo);
+            if (!$persistenciaVariacao->altera($variacao) || $persistenciaEstoque->insere($movimentacao) === null) {
+                return self::ACAO_ERRO;
+            }
+        }
+
+        $resumo = ModelDevolucao::descreverAvaliacao($voltaram, $avariados);
+        $observacao = $resumo . ".";
+        if ($nota !== null) {
+            $observacao .= " " . $nota;
+        }
+        return $this->mudarDevolucao($pedido, ModelDevolucao::SITUACAO_CONCLUIDA, $observacao,
+            "Devolução avaliada (protocolo " . $devolucao->getProtocolo() . "): " . $resumo, $idUsuario, null);
+    }
+
+    /**
+     * Devolução solicitada ou recebida, fora das regras: a justificativa (observacao, obrigatória) vai para o cliente por
+     * e-mail. Se o item já estava em devolução, o estorno pendente continua com o administrador.
+     */
+    private function registrarRecusa($pedido, $idUsuario, $validate) {
+        $observacao = $this->getTexto("observacao");
+        if ($observacao === null) {
+            $validate->addError("observacao", "Informe a justificativa da recusa.");
+        }
+        $validate->max("observacao", $observacao, ModelDevolucao::TAMANHO_OBSERVACAO);
+        if (!$validate->check()) {
+            return self::ACAO_RECUSADA;
+        }
+        $devolucao = $pedido->getDevolucao();
+        return $this->mudarDevolucao($pedido, ModelDevolucao::SITUACAO_RECUSADA, $observacao,
+            "Devolução recusada (protocolo " . $devolucao->getProtocolo() . ")", $idUsuario, ModelNotificacao::EVENTO_ARREPENDIMENTO);
+    }
+
+    /**
+     * Grava a transição condicional da devolução (só se ainda estava na situação lida) e, junto, a linha do tempo do pedido
+     * (situação atual do pedido, autor = o administrador) e o e-mail do evento (se houver), enviado só depois do commit.
+     * ACAO_MUDOU se a devolução já tinha mudado.
+     */
+    private function mudarDevolucao($pedido, $situacao, $observacao, $descricao, $idUsuario, $evento) {
+        $atual = $pedido->getDevolucao();
+        $nova = clone $atual;
+        $nova->setSituacao($situacao)->setObservacao($observacao);
+        $persistencia = new PersistenciaDevolucao();
+        $linhas = $persistencia->transicionar($atual, $nova);
+        if ($linhas === null) {
+            return self::ACAO_ERRO;
+        }
+        if ($linhas !== 1) {
+            return self::ACAO_MUDOU;
+        }
+        $pedido->setDevolucao($nova);
+        $persistenciaHistorico = new PersistenciaHistorico();
+        if (!$persistenciaHistorico->registrar($pedido->getId(), $pedido->getSituacao(), $descricao, $idUsuario)) {
+            return self::ACAO_ERRO;
+        }
+        if ($evento === null) {
+            return self::ACAO_OK;
+        }
+        $controllerNotificacao = new ControllerNotificacao();
+        $notificacao = $controllerNotificacao->registrar($pedido, $evento, null, $nova);
+        if ($notificacao === null) {
+            return self::ACAO_ERRO;
+        }
+        $this->notificacoes[] = $notificacao;
+        return self::ACAO_OK;
     }
 
     /**
@@ -1247,11 +1594,28 @@ class ControllerPedido extends ControllerFrete {
 
     private function responderPedido($pedido, $status) {
         $persistencia = new PersistenciaPedido();
-        if ($persistencia->carregarItens([$pedido]) === null) {
+        if ($persistencia->carregarItens([$pedido]) === null || !$this->carregarDevolucao($pedido, false)) {
             $this->responderErroInterno();
             return;
         }
         $this->responderSucesso($pedido, $status);
+    }
+
+    /**
+     * Preenche a devolução do pedido (null se não tem); interno mostra também a observação da avaliação (painel). false se
+     * deu erro no banco.
+     */
+    private function carregarDevolucao($pedido, $interno) {
+        $persistencia = new PersistenciaDevolucao();
+        $devolucao = $persistencia->getByPedido($pedido->getId());
+        if ($devolucao === null && $persistencia->isErro()) {
+            return false;
+        }
+        if ($devolucao !== null) {
+            $devolucao->setInterno($interno);
+        }
+        $pedido->setDevolucao($devolucao);
+        return true;
     }
 
 }

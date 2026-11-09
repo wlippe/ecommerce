@@ -1,0 +1,23 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="md" eyebrow="Direito de arrependimento" titulo="Desistir da compra">
+
+  <p class="arrependimento-texto">
+    Pedido nº {{ $ctrl.pedido.id }}. Pelo art. 49 do Código de Defesa do Consumidor, quem compra pela internet pode desistir da compra em até 7 dias corridos
+    depois de receber o produto, sem precisar explicar o motivo.
+  </p>
+  <p class="arrependimento-texto">
+    Ao confirmar, você recebe na hora um protocolo e um e-mail com o recibo. A loja combina a devolução e devolve o valor pago
+    pelo mesmo meio de pagamento depois de conferir os itens.
+  </p>
+
+  <label class="form-label arrependimento-rotulo" for="arrependimentoMotivo">Motivo (opcional)</label>
+  <textarea id="arrependimentoMotivo" class="form-control arrependimento-motivo" rows="4" maxlength="500" ng-model="$ctrl.motivo"
+            ng-disabled="$ctrl.processando" autocomplete="off"></textarea>
+  <div class="arrependimento-contador text-secondary">{{ $ctrl.motivo.length || 0 }}/{{ $ctrl.tamanhoMotivo }}</div>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.processando">Cancelar</button>
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.confirmar()" ng-disabled="$ctrl.processando">
+      <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ $ctrl.processando ? 'Enviando…' : 'Confirmar desistência' }}
+    </button>
+  </modal-rodape>
+</app-modal>

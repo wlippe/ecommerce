@@ -253,12 +253,27 @@ app-pedido-detalhe {
   font-size: .8rem;
 }
 
+.pedido-detalhe-protocolo {
+  padding: .75rem .9rem;
+  margin-bottom: .75rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.pedido-detalhe-protocolo-codigo {
+  font-size: 1.4rem;
+  letter-spacing: .12em;
+  user-select: all;
+}
+
 /* Comprovante: só o pedido e os dados da loja saem no papel (sem topo, rodapé nem botões). */
 @media print {
   app-navbar,
   app-footer,
   app-toast,
   .pedido-detalhe-imprimir,
+  .pedido-detalhe-desistir,
   .pedido-detalhe-voltar,
   .pedido-detalhe-chave .btn {
     display: none !important;

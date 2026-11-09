@@ -21,7 +21,8 @@
     { valor: 3, rotulo: 'Cancelado' },
     { valor: 4, rotulo: 'Expirado' },
     { valor: 5, rotulo: 'Em revisão' },
-    { valor: 6, rotulo: 'Concluído' }
+    { valor: 6, rotulo: 'Concluído' },
+    { valor: 'devolucao', rotulo: 'Com devolução em aberto' }
   ];
 
   const ATRASO_BUSCA = 400;
@@ -121,8 +122,10 @@
     carregar() {
       const numero = ++this.requisicao;
       this.carregando = true;
+      const comDevolucao = this.situacao === 'devolucao';
       return this.pedidoService.listarPainel({
-        situacao: this.situacao,
+        situacao: comDevolucao ? null : this.situacao,
+        devolucao: comDevolucao ? 1 : null,
         de: this.formatarDia(this.de),
         ate: this.formatarDia(this.ate),
         pagina: this.pagina,
@@ -143,7 +146,8 @@
           data: this.pedidoService.formatarData(p.criadoEm, true),
           classe: this.pedidoService.classeSituacao(p.situacao),
           classePagamento: this.pedidoService.classePagamento(p.pagamentoSituacao),
-          classeEnvio: this.pedidoService.classeEnvio(p.envioSituacao)
+          classeEnvio: this.pedidoService.classeEnvio(p.envioSituacao),
+          devolucaoAberta: p.devolucaoSituacao === 1 || p.devolucaoSituacao === 2
         }));
         this.total = resultado.meta.total;
         this.totalPaginas = totalPaginas;

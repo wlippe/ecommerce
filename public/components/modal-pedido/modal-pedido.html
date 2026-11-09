@@ -99,7 +99,55 @@
         </div>
       </section>
 
-      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalAcoes" ng-if="$ctrl.botoes.length">
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalDevolucao" ng-if="$ctrl.pedido.devolucao">
+        <h3 class="pedido-modal-secao" id="pedidoModalDevolucao">Devolução (arrependimento)</h3>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <strong class="pedido-modal-chave">{{ $ctrl.pedido.devolucao.protocolo }}</strong>
+          <app-status tipo="{{ $ctrl.classeDevolucao }}">{{ $ctrl.pedido.devolucao.situacaoDescricao }}</app-status>
+        </div>
+        <div class="text-secondary pedido-modal-pequeno">Solicitada em {{ $ctrl.devolucaoEm }}</div>
+        <div class="pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.devolucao.motivo">Motivo do cliente: {{ $ctrl.pedido.devolucao.motivo }}</div>
+        <div class="pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.devolucao.observacao">Observação: {{ $ctrl.pedido.devolucao.observacao }}</div>
+        <div class="text-secondary pedido-modal-pequeno mt-2" ng-if="$ctrl.devolucaoAntesPostagem">
+          O pedido ainda não foi postado: use "Cancelar pedido" em Ações. O estoque volta e a devolução é concluída junto.
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="button" class="btn btn-sm btn-accent" ng-repeat="b in $ctrl.botoesDevolucao track by b.acao" ng-if="!b.formulario"
+                  ng-click="$ctrl.acionar(b.acao)">
+            <i class="bi me-2" ng-class="b.icone"></i>{{ b.rotulo }}
+          </button>
+        </div>
+
+        <form class="pedido-modal-form mt-2" ng-if="$ctrl.temAcao('avaliar-devolucao')" ng-submit="$ctrl.acionar('avaliar-devolucao')" novalidate>
+          <div class="pedido-modal-pequeno fw-semibold mb-1">Avaliar itens: unidades que voltam ao estoque (o resto é avaria)</div>
+          <div class="pedido-modal-retorno" ng-repeat="item in $ctrl.pedido.itens track by item.id">
+            <label class="pedido-modal-retorno-nome pedido-modal-pequeno" for="pedidoModalRetorno{{ item.id }}">
+              {{ item.produto }} · {{ item.cor }} · {{ item.tamanho }}
+              <span class="text-secondary">(comprou {{ item.quantidade }}<span ng-if="!item.idVariacao">; excluído do cadastro: só avaria</span>)</span>
+            </label>
+            <input type="text" id="pedidoModalRetorno{{ item.id }}" class="form-control form-control-sm pedido-modal-retorno-campo" inputmode="numeric"
+                   autocomplete="off" mascara-inteiro ng-disabled="!item.idVariacao" ng-model="$ctrl.form.retornos[item.id]">
+          </div>
+          <label class="form-label pedido-modal-pequeno mt-2" for="pedidoModalAvaliacao">Observação (opcional)</label>
+          <textarea id="pedidoModalAvaliacao" class="form-control form-control-sm pedido-modal-texto" rows="2" maxlength="300"
+                    ng-model="$ctrl.form.observacao"></textarea>
+          <div class="d-flex justify-content-end mt-2">
+            <button type="submit" class="btn btn-accent btn-sm"><i class="bi bi-clipboard-check me-2"></i>Avaliar itens</button>
+          </div>
+        </form>
+
+        <form class="pedido-modal-form mt-2" ng-if="$ctrl.temAcao('recusar-devolucao')" ng-submit="$ctrl.acionar('recusar-devolucao')" novalidate>
+          <label class="form-label pedido-modal-pequeno fw-semibold" for="pedidoModalJustificativa">Recusar: justificativa (vai por e-mail ao cliente)</label>
+          <textarea id="pedidoModalJustificativa" class="form-control form-control-sm pedido-modal-texto" rows="2" maxlength="500"
+                    ng-model="$ctrl.form.justificativa"></textarea>
+          <div class="d-flex justify-content-end mt-2">
+            <button type="submit" class="btn btn-outline-soft pedido-modal-perigo btn-sm"><i class="bi bi-x-circle me-2"></i>Recusar devolução</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalAcoes" ng-if="$ctrl.botoesPedido.length">
         <h3 class="pedido-modal-secao" id="pedidoModalAcoes">Ações</h3>
 
         <form class="pedido-modal-form" ng-if="$ctrl.temAcao('postar') && !$ctrl.pedido.retirada" ng-submit="$ctrl.acionar('postar')" novalidate>
@@ -131,7 +179,7 @@
         </form>
 
         <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="btn btn-sm" ng-repeat="b in $ctrl.botoes track by b.acao" ng-if="!b.formulario || (b.acao === 'postar' && $ctrl.pedido.retirada)"
+          <button type="button" class="btn btn-sm" ng-repeat="b in $ctrl.botoesPedido track by b.acao" ng-if="!b.formulario || (b.acao === 'postar' && $ctrl.pedido.retirada)"
                   ng-class="b.perigo ? 'btn-outline-soft pedido-modal-perigo' : 'btn-accent'" ng-click="$ctrl.acionar(b.acao)">
             <i class="bi me-2" ng-class="b.icone"></i>{{ b.rotulo }}
           </button>

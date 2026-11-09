@@ -115,6 +115,30 @@ app-modal-pedido .modal-body {
   border-bottom: 1px solid var(--line);
 }
 
+.pedido-modal-retorno {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .3rem 0;
+}
+
+.pedido-modal-retorno-nome {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.pedido-modal-retorno-campo {
+  width: 4.5rem;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.pedido-modal-texto {
+  resize: none;
+}
+
 /* Ações que desfazem a venda (cancelar, devolução): contorno no vermelho do status "Sem estoque". */
 .pedido-modal-cartao .pedido-modal-perigo {
   color: var(--rose-d);

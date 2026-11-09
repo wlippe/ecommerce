@@ -12,7 +12,7 @@ use Utils\Dinheiro;
  * hora da compra (nada é relido do cadastro depois). Os valores ficam como o decimal do banco ("123.45"); as contas usam os
  * getters em centavos. pagamento é o tipo do meio escolhido (ModelRecebimento::TIPO_*).
  * Três situações independentes (pedido, pagamento e envio) que só mudam por transição condicional (getAcoes diz o que vale
- * em cada estado); envio null = ainda sem envio (antes do pagamento). itens é relacionamento (não é coluna).
+ * em cada estado); envio null = ainda sem envio (antes do pagamento). itens e devolucao são relacionamentos (não são colunas).
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
  */
@@ -69,6 +69,10 @@ class ModelPedido implements JsonSerializable {
     const ACAO_CANCELAR = "cancelar";
     const ACAO_DEVOLUCAO = "devolucao";
     const ACAO_ESTORNAR = "estornar";
+    // Ações da devolução por arrependimento (E15; só existem com a devolução carregada).
+    const ACAO_RECEBER_DEVOLUCAO = "receber-devolucao";
+    const ACAO_AVALIAR_DEVOLUCAO = "avaliar-devolucao";
+    const ACAO_RECUSAR_DEVOLUCAO = "recusar-devolucao";
     const TAMANHO_RASTREIO = 40;
     const TAMANHO_CHAVE_NOTA = 44;
     const MINUTOS_RESERVA = 120;
@@ -139,6 +143,9 @@ class ModelPedido implements JsonSerializable {
     private $notificacoes = null;
     private $comAcoes = false;
     private $resumido = false;
+    // Devolução por arrependimento: null com devolucaoCarregada é "o pedido não tem"; sem carregar, não sai no JSON.
+    private $devolucao = null;
+    private $devolucaoCarregada = false;
 
     public function getId() {
         return $this->id;
@@ -608,6 +615,16 @@ class ModelPedido implements JsonSerializable {
         return $this;
     }
 
+    public function getDevolucao() {
+        return $this->devolucao;
+    }
+
+    public function setDevolucao($devolucao) {
+        $this->devolucao = $devolucao;
+        $this->devolucaoCarregada = true;
+        return $this;
+    }
+
     public function isRetirada() {
         return (int) $this->retirada === 1;
     }
@@ -687,7 +704,55 @@ class ModelPedido implements JsonSerializable {
         if ($this->isPagamento(self::PAGAMENTO_ESTORNO_PENDENTE)) {
             $acoes[] = self::ACAO_ESTORNAR;
         }
+        return array_merge($acoes, $this->getAcoesDevolucao());
+    }
+
+    /**
+     * Ações da devolução por arrependimento (precisa da devolução carregada): registrar o recebimento (solicitada, com o
+     * pedido já postado ou entregue; antes da postagem a saída é cancelar o pedido), avaliar os itens (recebida) e recusar
+     * (solicitada ou recebida).
+     */
+    private function getAcoesDevolucao() {
+        $acoes = [];
+        if ($this->devolucao === null) {
+            return $acoes;
+        }
+        $enviado = $this->isEnvio([self::ENVIO_POSTADO, self::ENVIO_ENTREGUE, self::ENVIO_DEVOLUCAO]);
+        if ($this->devolucao->isSolicitada() && $enviado && $this->isSituacao([self::SITUACAO_PAGO, self::SITUACAO_CONCLUIDO])) {
+            $acoes[] = self::ACAO_RECEBER_DEVOLUCAO;
+        }
+        if ($this->devolucao->isRecebida()) {
+            $acoes[] = self::ACAO_AVALIAR_DEVOLUCAO;
+        }
+        if ($this->devolucao->isAberta()) {
+            $acoes[] = self::ACAO_RECUSAR_DEVOLUCAO;
+        }
         return $acoes;
+    }
+
+    /**
+     * Fim do prazo do arrependimento: 7 dias corridos depois da entrega; null enquanto não foi entregue (o direito vale).
+     */
+    public function getArrependimentoAte() {
+        if (!is_string($this->entregueEm)) {
+            return null;
+        }
+        $tempo = strtotime($this->entregueEm . " +" . ModelDevolucao::PRAZO_DIAS . " days");
+        if ($tempo === false) {
+            return null;
+        }
+        return date(DateUtils::FORMATO_DATA_HORA, $tempo);
+    }
+
+    /**
+     * O cliente ainda pode desistir da compra: pedido pago ou concluído e dentro do prazo (não confere se já há devolução).
+     */
+    public function isArrependimentoPermitido() {
+        if (!$this->isSituacao([self::SITUACAO_PAGO, self::SITUACAO_CONCLUIDO])) {
+            return false;
+        }
+        $ate = $this->getArrependimentoAte();
+        return $ate === null || $ate >= DateUtils::currentDateTime();
     }
 
     /**
@@ -957,6 +1022,11 @@ class ModelPedido implements JsonSerializable {
         if ($this->comAcoes) {
             $json["acoes"] = $this->getAcoes();
         }
+        if ($this->devolucaoCarregada) {
+            $json["devolucao"] = $this->devolucao;
+            $json["arrependimento"] = $this->devolucao === null && $this->isArrependimentoPermitido();
+            $json["arrependimentoAte"] = $this->getArrependimentoAte();
+        }
         return $json;
     }
 
@@ -974,6 +1044,10 @@ class ModelPedido implements JsonSerializable {
      * Formato da lista do painel: só o que a tabela mostra (comprador, peças, total e situação atual).
      */
     private function getJsonResumido() {
+        $devolucaoSituacao = null;
+        if ($this->devolucao !== null) {
+            $devolucaoSituacao = (int) $this->devolucao->getSituacao();
+        }
         return [
             "id" => (int) $this->id,
             "situacao" => $this->getSituacaoAtual(),
@@ -985,6 +1059,7 @@ class ModelPedido implements JsonSerializable {
             "nome" => $this->nome,
             "email" => $this->email,
             "quantidadeItens" => $this->getQuantidadeItens(),
+            "devolucaoSituacao" => $devolucaoSituacao,
             "total" => Dinheiro::paraDecimal(Dinheiro::paraCentavos($this->total)),
             "expiraEm" => $this->expiraEm,
             "criadoEm" => $this->criadoEm

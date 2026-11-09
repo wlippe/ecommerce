@@ -22,6 +22,8 @@
   <link rel="stylesheet" href="/public/components/footer/footer.css">
   <link rel="stylesheet" href="/public/components/toast/toast.css">
   <link rel="stylesheet" href="/public/components/status/status.css">
+  <link rel="stylesheet" href="/public/components/modal/modal.css">
+  <link rel="stylesheet" href="/public/components/modal-arrependimento/modal-arrependimento.css">
   <link rel="stylesheet" href="/public/components/pedido-lista/pedido-lista.css">
   <link rel="stylesheet" href="/public/components/pedido-detalhe/pedido-detalhe.css">
   <link rel="stylesheet" href="/public/components/pedidos/pedidos.css">
@@ -47,6 +49,8 @@
   <script src="/public/components/footer/footer.js"></script>
   <script src="/public/components/toast/toast.js"></script>
   <script src="/public/components/status/status.js"></script>
+  <script src="/public/components/modal/modal.js"></script>
+  <script src="/public/components/modal-arrependimento/modal-arrependimento.js"></script>
   <script src="/public/components/pedido-lista/pedido-lista.js"></script>
   <script src="/public/components/pedido-detalhe/pedido-detalhe.js"></script>
   <script src="/public/components/pedidos/pedidos.js"></script>

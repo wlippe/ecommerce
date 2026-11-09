@@ -2,6 +2,7 @@
 
 namespace Persistencia;
 
+use Model\ModelDevolucao;
 use Model\ModelPedido;
 use Utils\Query;
 
@@ -189,10 +190,10 @@ class PersistenciaPedido extends PersistenciaPadrao {
     /**
      * Uma página de pedidos do painel, da mais nova para a mais antiga (ou na ordem da Pagina), com a busca (número exato,
      * nome ou e-mail do comprador) e os filtros opcionais: situacao (ModelPedido::SITUACAO_*, com o expirado calculado),
-     * de e ate (datas "Y-m-d" da criação, ate inclusive). Preenche o total da Pagina com um COUNT à parte; [] se nenhum,
+     * de e ate (datas "Y-m-d" da criação, ate inclusive) e devolucao (true: só pedidos com devolução solicitada ou recebida). Preenche o total da Pagina com um COUNT à parte; [] se nenhum,
      * null se deu erro.
      */
-    public function getPagina($situacao, $de, $ate, $pagina) {
+    public function getPagina($situacao, $de, $ate, $devolucao, $pagina) {
         $pagina->setTotal(0);
         $condicoes = [];
         $parametros = [];
@@ -207,6 +208,11 @@ class PersistenciaPedido extends PersistenciaPadrao {
         if ($ate !== null) {
             $condicoes[] = "criado_em < DATE_ADD(:ate, INTERVAL 1 DAY)";
             $parametros[":ate"] = $ate;
+        }
+        if ($devolucao) {
+            $condicoes[] = "EXISTS (SELECT 1 FROM devolucao WHERE devolucao.id_pedido = pedido.id AND devolucao.situacao IN (:devolucao_solicitada, :devolucao_recebida))";
+            $parametros[":devolucao_solicitada"] = ModelDevolucao::SITUACAO_SOLICITADA;
+            $parametros[":devolucao_recebida"] = ModelDevolucao::SITUACAO_RECEBIDA;
         }
         if ($pagina->getBusca() !== null) {
             $condicoes[] = "(nome LIKE :busca1 OR email LIKE :busca2 OR id = :idPedido)";
@@ -249,6 +255,32 @@ class PersistenciaPedido extends PersistenciaPadrao {
             return "(situacao = :situacao OR (" . self::SQL_VENCIDO . "))";
         }
         return "situacao = :situacao";
+    }
+
+    /**
+     * Preenche a devolução de cada pedido (null: o pedido não tem) com uma consulta só. Devolve null se a lista veio null ou se
+     * deu erro no banco.
+     */
+    public function carregarDevolucoes($pedidos) {
+        if ($pedidos === null) {
+            return null;
+        }
+        $ids = [];
+        foreach ($pedidos as $pedido) {
+            $ids[] = (int) $pedido->getId();
+        }
+        $persistenciaDevolucao = new PersistenciaDevolucao();
+        $devolucoes = $persistenciaDevolucao->getMapaPorPedidos($ids);
+        if ($devolucoes === null) {
+            return null;
+        }
+        foreach ($pedidos as $pedido) {
+            $pedido->setDevolucao(null);
+            if (isset($devolucoes[(int) $pedido->getId()])) {
+                $pedido->setDevolucao($devolucoes[(int) $pedido->getId()]);
+            }
+        }
+        return $pedidos;
     }
 
     /**

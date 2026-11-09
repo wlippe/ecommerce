@@ -45,6 +45,7 @@
                 <app-status tipo="{{ p.classe }}">{{ p.situacaoDescricao }}</app-status>
                 <app-status tipo="{{ p.classePagamento }}">{{ p.pagamentoSituacaoDescricao }}</app-status>
                 <app-status tipo="{{ p.classeEnvio }}" ng-if="p.envioSituacao">{{ p.envioSituacaoDescricao }}</app-status>
+                <app-status tipo="orange" ng-if="p.devolucaoAberta">Devolução</app-status>
               </div>
             </td>
             <td>

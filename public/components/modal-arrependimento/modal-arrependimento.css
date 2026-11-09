@@ -1,0 +1,27 @@
+app-modal-arrependimento {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho com o texto digitado; o excesso rola por dentro. */
+app-modal-arrependimento .modal-body {
+  height: 26rem;
+}
+
+.arrependimento-texto {
+  font-size: .9rem;
+}
+
+.arrependimento-rotulo {
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.arrependimento-motivo {
+  resize: none;
+}
+
+.arrependimento-contador {
+  font-size: .75rem;
+  text-align: right;
+  margin-top: .25rem;
+}

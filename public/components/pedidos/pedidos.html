@@ -6,7 +6,7 @@
   <app-pedido-lista ng-if="!$ctrl.carregando && $ctrl.pagina === 'lista'" pedidos="$ctrl.pedidos"></app-pedido-lista>
 
   <app-pedido-detalhe ng-if="!$ctrl.carregando && $ctrl.pagina === 'detalhe' && $ctrl.pedido" pedido="$ctrl.pedido"
-                      on-copiar="$ctrl.copiar(texto)"></app-pedido-detalhe>
+                      on-copiar="$ctrl.copiar(texto)" on-desistir="$ctrl.abrirArrependimento()"></app-pedido-detalhe>
 
   <div class="pedidos-vazio" ng-if="!$ctrl.carregando && $ctrl.pagina === 'detalhe' && !$ctrl.pedido">
     <i class="bi bi-receipt" aria-hidden="true"></i>
@@ -16,5 +16,8 @@
 </main>
 
 <app-footer></app-footer>
+
+<app-modal-arrependimento aberto="$ctrl.modalArrependimento" pedido="$ctrl.pedido"
+                          on-fechar="$ctrl.fecharArrependimento()" on-confirmar="$ctrl.desistir(motivo)"></app-modal-arrependimento>
 
 <app-toast notificacao="$ctrl.notificacao"></app-toast>

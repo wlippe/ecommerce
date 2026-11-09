@@ -10,6 +10,7 @@
     'luci.status',
     'luci.pedido-lista',
     'luci.pedido-detalhe',
+    'luci.modal-arrependimento',
     'luci.pedidos'
   ]);
 })();

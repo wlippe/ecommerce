@@ -53,6 +53,37 @@
       </ul>
     </section>
 
+    <section class="pedido-detalhe-cartao" ng-if="$ctrl.pedido.arrependimento" aria-labelledby="pedidoArrependimentoTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoArrependimentoTitulo">
+        <i class="bi bi-arrow-return-left me-2" aria-hidden="true"></i>Direito de arrependimento
+      </h2>
+      <p class="pedido-detalhe-texto mb-3">
+        Você pode desistir da compra em até 7 dias corridos depois de receber o pedido, sem precisar explicar o motivo<span ng-if="$ctrl.arrependimentoAte"> (até {{ $ctrl.arrependimentoAte }})</span>.
+      </p>
+      <button type="button" class="btn btn-outline-soft pedido-detalhe-desistir" ng-click="$ctrl.onDesistir()">
+        <i class="bi bi-arrow-return-left me-2" aria-hidden="true"></i>Desistir da compra
+      </button>
+    </section>
+
+    <section class="pedido-detalhe-cartao" ng-if="$ctrl.pedido.devolucao" aria-labelledby="pedidoDevolucaoTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoDevolucaoTitulo">
+        <i class="bi bi-arrow-return-left me-2" aria-hidden="true"></i>Desistência da compra
+      </h2>
+      <div class="pedido-detalhe-selos">
+        <app-status tipo="{{ $ctrl.classeDevolucao }}">{{ $ctrl.pedido.devolucao.situacaoDescricao }}</app-status>
+      </div>
+      <div class="pedido-detalhe-protocolo">
+        <div class="pedido-detalhe-rotulo">Protocolo (seu recibo)</div>
+        <strong class="pedido-detalhe-protocolo-codigo">{{ $ctrl.pedido.devolucao.protocolo }}</strong>
+      </div>
+      <dl class="pedido-detalhe-dados mb-3">
+        <dt>Solicitada em</dt><dd>{{ $ctrl.devolucaoEm }}</dd>
+        <dt ng-if="$ctrl.pedido.devolucao.motivo">Motivo</dt><dd ng-if="$ctrl.pedido.devolucao.motivo">{{ $ctrl.pedido.devolucao.motivo }}</dd>
+        <dt ng-if="$ctrl.pedido.devolucao.observacao">Justificativa da loja</dt><dd ng-if="$ctrl.pedido.devolucao.observacao">{{ $ctrl.pedido.devolucao.observacao }}</dd>
+      </dl>
+      <p class="pedido-detalhe-texto">{{ $ctrl.proximosPassos }}</p>
+    </section>
+
     <section class="pedido-detalhe-cartao pedido-detalhe-expirado" ng-if="$ctrl.pedido.situacao === 4" role="note">
       <i class="bi bi-hourglass-bottom me-2" aria-hidden="true"></i>O prazo para o pagamento terminou e a reserva dos itens foi liberada.
       Se ainda quiser os produtos, faça um novo pedido.

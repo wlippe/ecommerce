@@ -6,9 +6,9 @@ use JsonSerializable;
 use ReturnTypeWillChange;
 
 /**
- * E-mail de um pedido (recebido, pago, enviado ou cancelado) com a mensagem já montada em texto puro, gravado na mesma
- * transação do evento e enviado depois do commit. A situação e as tentativas mudam só por UPDATE condicional da
- * persistência. A mensagem não sai pela API (só o painel vê os dados de controle).
+ * E-mail de um pedido (recebido, pago, enviado, cancelado ou arrependimento: recibo e recusa da devolução) com a mensagem já
+ * montada em texto puro, gravado na mesma transação do evento e enviado depois do commit. A situação e as tentativas mudam só
+ * por UPDATE condicional da persistência. A mensagem não sai pela API (só o painel vê os dados de controle).
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
  */
@@ -18,11 +18,13 @@ class ModelNotificacao implements JsonSerializable {
     const EVENTO_PAGO = 2;
     const EVENTO_ENVIADO = 3;
     const EVENTO_CANCELADO = 4;
+    const EVENTO_ARREPENDIMENTO = 5;
     const EVENTOS = [
         self::EVENTO_RECEBIDO => "Pedido recebido",
         self::EVENTO_PAGO => "Pagamento confirmado",
         self::EVENTO_ENVIADO => "Pedido enviado",
-        self::EVENTO_CANCELADO => "Pedido cancelado"
+        self::EVENTO_CANCELADO => "Pedido cancelado",
+        self::EVENTO_ARREPENDIMENTO => "Arrependimento"
     ];
     const SITUACAO_PENDENTE = 0;
     const SITUACAO_ENVIADO = 1;

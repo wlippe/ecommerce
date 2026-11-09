@@ -21,8 +21,9 @@ use const URL_SITE;
 
 /**
  * E-mails dos pedidos. Quem muda o pedido chama registrar() dentro da transação do evento (a mensagem fica gravada e não
- * se perde) e enviar() só depois do commit; falha de envio vai para o Log e nunca desfaz o pedido. Os textos dos quatro
- * eventos ficam aqui (as ações do painel registram pago, enviado e cancelado; a expiração, cancelado). O painel lista as pendentes e com falha e
+ * se perde) e enviar() só depois do commit; falha de envio vai para o Log e nunca desfaz o pedido. Os textos dos cinco
+ * eventos ficam aqui (as ações do painel registram pago, enviado e cancelado; a expiração, cancelado; o arrependimento, o recibo
+ * do cliente e a recusa da devolução). O painel lista as pendentes e com falha e
  * reenvia (só pendente ou com falha). Nenhuma mensagem leva CPF nem a chave interna do pedido.
  * @author Walter Felipe Bachmann
  * @since 08/11/2026
@@ -112,9 +113,10 @@ class ControllerNotificacao extends ControllerPadrao {
     /**
      * Grava a notificação do evento do pedido (com os itens carregados), já com a mensagem montada. Chamar dentro da
      * transação do evento, que desfaz tudo se isto falhar. rastreio é só do evento enviado (opcional). Retorna a
-     * notificação gravada (para enviar() depois do commit) ou null.
+     * notificação gravada (para enviar() depois do commit) ou null. O evento de arrependimento leva a devolução (recibo ou
+     * recusa, conforme a situação dela).
      */
-    public function registrar($pedido, $evento, $rastreio = null) {
+    public function registrar($pedido, $evento, $rastreio = null, $devolucao = null) {
         if (!ModelNotificacao::isEventoValido($evento)) {
             Log::erro("Evento de notificação inválido.");
             return null;
@@ -128,8 +130,8 @@ class ControllerNotificacao extends ControllerPadrao {
         $notificacao->setIdPedido($numero);
         $notificacao->setEvento($evento);
         $notificacao->setEmail($pedido->getEmail());
-        $notificacao->setAssunto(mb_substr($this->montarAssunto($evento, $numero, $nomeLoja), 0, ModelNotificacao::TAMANHO_ASSUNTO));
-        $notificacao->setMensagem($this->montarMensagem($pedido, $evento, $loja, $rastreio));
+        $notificacao->setAssunto(mb_substr($this->montarAssunto($evento, $numero, $nomeLoja, $devolucao), 0, ModelNotificacao::TAMANHO_ASSUNTO));
+        $notificacao->setMensagem($this->montarMensagem($pedido, $evento, $loja, $rastreio, $devolucao));
 
         $persistencia = new PersistenciaNotificacao();
         if ($persistencia->insere($notificacao) === null) {
@@ -186,7 +188,7 @@ class ControllerNotificacao extends ControllerPadrao {
         return null;
     }
 
-    private function montarAssunto($evento, $numero, $nomeLoja) {
+    private function montarAssunto($evento, $numero, $nomeLoja, $devolucao) {
         $assunto = "Pedido nº " . $numero . " recebido";
         if ($evento === ModelNotificacao::EVENTO_PAGO) {
             $assunto = "Pagamento do pedido nº " . $numero . " confirmado";
@@ -197,10 +199,16 @@ class ControllerNotificacao extends ControllerPadrao {
         if ($evento === ModelNotificacao::EVENTO_CANCELADO) {
             $assunto = "Pedido nº " . $numero . " cancelado";
         }
+        if ($evento === ModelNotificacao::EVENTO_ARREPENDIMENTO) {
+            $assunto = "Desistência da compra do pedido nº " . $numero . " recebida";
+            if ($devolucao !== null && $devolucao->isRecusada()) {
+                $assunto = "Devolução do pedido nº " . $numero . " recusada";
+            }
+        }
         return $assunto . " - " . $nomeLoja;
     }
 
-    private function montarMensagem($pedido, $evento, $loja, $rastreio) {
+    private function montarMensagem($pedido, $evento, $loja, $rastreio, $devolucao) {
         $nomeLoja = $loja->getNome();
         $texto = StringBuilder::newInstance();
         $texto->append("Olá, " . $pedido->getNome() . "." . self::QUEBRA . self::QUEBRA);
@@ -219,12 +227,17 @@ class ControllerNotificacao extends ControllerPadrao {
         if ($evento === ModelNotificacao::EVENTO_CANCELADO) {
             $this->montarCancelado($texto, $pedido, $nomeLoja);
         }
+        if ($evento === ModelNotificacao::EVENTO_ARREPENDIMENTO) {
+            $this->montarArrependimento($texto, $pedido, $nomeLoja, $devolucao);
+        }
 
         $texto->append("Acompanhe o pedido em:" . self::QUEBRA . URL_SITE . self::ROTA_PEDIDO . (int) $pedido->getId() . self::QUEBRA);
         if ($evento === ModelNotificacao::EVENTO_RECEBIDO) {
             if ($this->isTrocasAtiva()) {
                 $texto->append(self::QUEBRA . "Trocas e devoluções:" . self::QUEBRA . URL_SITE . self::ROTA_TROCAS . self::QUEBRA);
             }
+        }
+        if ($evento === ModelNotificacao::EVENTO_RECEBIDO || $evento === ModelNotificacao::EVENTO_ARREPENDIMENTO) {
             $this->montarDadosLegais($texto, $loja);
         }
         return $texto->toString();
@@ -306,6 +319,37 @@ class ControllerNotificacao extends ControllerPadrao {
             return;
         }
         $texto->append("Se você já fez o pagamento, fale com a loja para tratar do reembolso." . self::QUEBRA . self::QUEBRA);
+    }
+
+    /**
+     * Desistência da compra: o recibo (protocolo, data e hora, motivo e próximos passos) ou, com a devolução recusada, a
+     * justificativa da loja.
+     */
+    private function montarArrependimento($texto, $pedido, $nomeLoja, $devolucao) {
+        $numero = (int) $pedido->getId();
+        if ($devolucao === null) {
+            return;
+        }
+        if ($devolucao->isRecusada()) {
+            $texto->append("A loja " . $nomeLoja . " analisou a sua solicitação de devolução (protocolo " . $devolucao->getProtocolo()
+                . ") do pedido nº " . $numero . " e não pôde aceitá-la." . self::QUEBRA);
+            $texto->append("Motivo informado pela loja: " . $devolucao->getObservacao() . self::QUEBRA . self::QUEBRA);
+            $texto->append("Em caso de dúvida, fale com a loja pelos contatos abaixo, citando o protocolo." . self::QUEBRA . self::QUEBRA);
+            return;
+        }
+        $texto->append("Recebemos o seu pedido de desistência da compra do pedido nº " . $numero . " na " . $nomeLoja
+            . " (direito de arrependimento, art. 49 do Código de Defesa do Consumidor)." . self::QUEBRA . self::QUEBRA);
+        $texto->append("Protocolo: " . $devolucao->getProtocolo() . self::QUEBRA);
+        $texto->append("Data e hora: " . DateUtils::paraExibicao($devolucao->getCriadoEm()) . self::QUEBRA);
+        if ($devolucao->getMotivo() !== null) {
+            $texto->append("Motivo: " . $devolucao->getMotivo() . self::QUEBRA);
+        }
+        $texto->append(self::QUEBRA . "Próximos passos:" . self::QUEBRA);
+        $texto->append("- Se o pedido ainda não foi enviado, a loja cancela o pedido e devolve o valor pago pelo mesmo meio de pagamento."
+            . self::QUEBRA);
+        $texto->append("- Se já foi enviado ou entregue, devolva o produto à loja (fale com a loja pelos contatos abaixo para combinar a"
+            . " devolução). Depois de receber e conferir os itens, a loja devolve o valor pago pelo mesmo meio de pagamento." . self::QUEBRA);
+        $texto->append("Guarde este protocolo: ele é o seu comprovante." . self::QUEBRA . self::QUEBRA);
     }
 
     private function montarEnviado($texto, $pedido, $nomeLoja, $rastreio) {

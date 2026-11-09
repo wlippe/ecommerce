@@ -343,7 +343,7 @@ CREATE TABLE historico (
     INDEX ix_historico_pedido (id_pedido, criado_em)
 ) ENGINE=InnoDB;
 
--- Notificações por e-mail dos pedidos (evento: 1 recebido, 2 pago, 3 enviado, 4 cancelado; situacao: 0 pendente, 1 enviado,
+-- Notificações por e-mail dos pedidos (evento: 1 recebido, 2 pago, 3 enviado, 4 cancelado, 5 arrependimento (recibo e recusa da devolução); situacao: 0 pendente, 1 enviado,
 -- 2 falha). A linha é gravada na mesma transação do evento, com a mensagem já montada em texto puro (sem CPF nem chave
 -- interna), e enviada só depois do commit; tentativas conta cada envio, inclusive os reenvios do painel. id_pedido NULL
 -- fica para usos futuros sem pedido (RESTRICT: o pedido não se apaga e o histórico dos e-mails sobrevive).
@@ -360,9 +360,34 @@ CREATE TABLE notificacao (
     enviado_em DATETIME NULL,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_notificacao_pedido FOREIGN KEY (id_pedido) REFERENCES pedido(id),
-    CONSTRAINT ck_notificacao_evento CHECK (evento IN (1, 2, 3, 4)),
+    CONSTRAINT ck_notificacao_evento CHECK (evento IN (1, 2, 3, 4, 5)),
     CONSTRAINT ck_notificacao_situacao CHECK (situacao IN (0, 1, 2)),
     INDEX ix_notificacao_situacao (situacao, criado_em)
+) ENGINE=InnoDB;
+
+-- Devolução por arrependimento (CDC art. 49): uma por pedido (UNIQUE em id_pedido: pedir de novo devolve a mesma). protocolo é o
+-- recibo do cliente (10 caracteres A-Z e 0-9, não sequencial, gerado no servidor); situacao: 1 solicitada, 2 recebida (o item
+-- chegou à loja), 3 concluída (avaliada; o estorno é manual, no pedido), 4 recusada (fora das regras, com a justificativa em
+-- observacao). id_usuario é o cliente que solicitou. Muda só por UPDATE condicional (situacao lida). RESTRICT: pedido e
+-- usuário com devolução não se apagam
+
+CREATE TABLE devolucao (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_pedido INT NOT NULL,
+    id_usuario INT NOT NULL,
+    protocolo CHAR(10) NOT NULL,
+    motivo VARCHAR(500) NULL,
+    situacao TINYINT NOT NULL DEFAULT 1,
+    observacao VARCHAR(500) NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_devolucao_pedido UNIQUE (id_pedido),
+    CONSTRAINT uq_devolucao_protocolo UNIQUE (protocolo),
+    CONSTRAINT fk_devolucao_pedido FOREIGN KEY (id_pedido) REFERENCES pedido(id),
+    CONSTRAINT fk_devolucao_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
+    CONSTRAINT ck_devolucao_situacao CHECK (situacao IN (1, 2, 3, 4)),
+    CONSTRAINT ck_devolucao_protocolo CHECK (protocolo REGEXP '^[A-Z0-9]{10}$'),
+    INDEX ix_devolucao_situacao (situacao, criado_em)
 ) ENGINE=InnoDB;
 
 -- Histórico de tentativas (tipo: 1 senha, 2 cadastro, 3 recuperação de senha), usado nos limites por e-mail e IP.
