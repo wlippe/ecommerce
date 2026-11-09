@@ -1,0 +1,47 @@
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <app-card-painel class="h-100" titulo="Pedidos pagos parados" subtitulo="Pagos há mais de 2 dias úteis e ainda sem postagem">
+      <card-acao><app-status tipo="orange">{{ $ctrl.parados.total }} pedidos</app-status></card-acao>
+
+      <button type="button" class="alerta-pedido" ng-repeat="p in $ctrl.parados.itens track by p.id"
+              aria-label="Abrir pedido {{ p.id }}" ng-click="$ctrl.onAbrir({ id: p.id })">
+        <span class="alerta-pedido-simbolo warn"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+        <span class="alerta-pedido-texto">
+          <strong>Pedido nº {{ p.id }} · {{ p.nome }}</strong>
+          <span>Pago em {{ p.pagoEm }} · {{ p.envioSituacaoDescricao }}</span>
+        </span>
+        <span class="alerta-pedido-valor">{{ p.total | brl }}</span>
+      </button>
+      <div class="text-secondary alerta-pedido-vazio" ng-if="!$ctrl.parados.total">Nenhum pedido parado.</div>
+      <div class="text-secondary alerta-pedido-vazio" ng-if="$ctrl.parados.total > $ctrl.parados.itens.length">
+        e mais {{ $ctrl.parados.total - $ctrl.parados.itens.length }}
+      </div>
+      <div class="pt-3">
+        <a class="text-link" href="#!/pedidos" ng-click="$event.preventDefault(); $ctrl.onIr({ secao: 'pedidos' })">Abrir pedidos <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+    </app-card-painel>
+  </div>
+
+  <div class="col-lg-6">
+    <app-card-painel class="h-100" titulo="Estornos pendentes" subtitulo="Pagamentos a devolver ao cliente">
+      <card-acao><app-status tipo="orange">{{ $ctrl.estornos.total }} pedidos</app-status></card-acao>
+
+      <button type="button" class="alerta-pedido" ng-repeat="p in $ctrl.estornos.itens track by p.id"
+              aria-label="Abrir pedido {{ p.id }}" ng-click="$ctrl.onAbrir({ id: p.id })">
+        <span class="alerta-pedido-simbolo danger"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></span>
+        <span class="alerta-pedido-texto">
+          <strong>Pedido nº {{ p.id }} · {{ p.nome }}</strong>
+          <span>{{ p.situacaoDescricao }} · {{ p.pagamentoSituacaoDescricao }}</span>
+        </span>
+        <span class="alerta-pedido-valor">{{ p.total | brl }}</span>
+      </button>
+      <div class="text-secondary alerta-pedido-vazio" ng-if="!$ctrl.estornos.total">Nenhum estorno pendente.</div>
+      <div class="text-secondary alerta-pedido-vazio" ng-if="$ctrl.estornos.total > $ctrl.estornos.itens.length">
+        e mais {{ $ctrl.estornos.total - $ctrl.estornos.itens.length }}
+      </div>
+      <div class="pt-3">
+        <a class="text-link" href="#!/pedidos" ng-click="$event.preventDefault(); $ctrl.onIr({ secao: 'pedidos' })">Abrir pedidos <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+    </app-card-painel>
+  </div>
+</div>

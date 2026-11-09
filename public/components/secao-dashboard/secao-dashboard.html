@@ -8,6 +8,9 @@
     <div class="col-6 col-xl-3"><app-card-estatistica tom="rose" icone="bi-slash-circle" rotulo="Sem estoque" valor="$ctrl.resumo.semEstoque" nota="Produtos indisponíveis"></app-card-estatistica></div>
   </div>
 
+  <app-alertas-pedidos ativa="$ctrl.ativa" on-abrir="$ctrl.onAbrirPedido({ id: id })" on-ir="$ctrl.onIr({ secao: secao })"
+                       on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-alertas-pedidos>
+
   <div class="row g-4">
     <div class="col-xl-8">
       <app-card-painel class="h-100" titulo="Produtos recentes" subtitulo="Últimos itens cadastrados">

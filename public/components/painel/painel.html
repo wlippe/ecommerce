@@ -12,7 +12,8 @@
     </div>
     <app-secao-dashboard ng-show="$ctrl.secao === 'dashboard'"
                          resumo="$ctrl.resumo" produtos="$ctrl.produtosRecentes" alertas="$ctrl.alertas"
-                         on-ir="$ctrl.ir(secao)" on-novo-produto="$ctrl.novoProduto()"></app-secao-dashboard>
+                         ativa="$ctrl.secao === 'dashboard'" on-ir="$ctrl.ir(secao)" on-novo-produto="$ctrl.novoProduto()"
+                         on-abrir-pedido="$ctrl.abrirPedido(id)" on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-dashboard>
 
     <app-secao-produtos ng-show="$ctrl.secao === 'produtos'"
                         produtos="$ctrl.produtos" on-novo="$ctrl.novoProduto()" on-editar="$ctrl.editarProduto(produto)"
@@ -37,7 +38,7 @@
                           on-excluir-recebimento="$ctrl.excluirRecebimento(recebimento)"
                           on-aviso="$ctrl.avisar(texto, tipo)"></app-secao-pagamentos>
 
-    <app-secao-pedidos ng-show="$ctrl.secao === 'pedidos'" ativa="$ctrl.secao === 'pedidos'"
+    <app-secao-pedidos ng-show="$ctrl.secao === 'pedidos'" ativa="$ctrl.secao === 'pedidos'" abrir="$ctrl.pedidoParaAbrir"
                        on-aviso="$ctrl.avisar(texto, tipo)" on-confirmar="$ctrl.pedirConfirmacao(confirmacao)"></app-secao-pedidos>
 
     <app-secao-notificacoes ng-show="$ctrl.secao === 'emails'" ativa="$ctrl.secao === 'emails'"

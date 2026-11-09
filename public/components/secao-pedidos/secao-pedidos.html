@@ -16,6 +16,9 @@
                ng-model="$ctrl.ate" ng-change="$ctrl.mudarFiltro()">
         <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar pedido por número, nome ou e-mail"
                            atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+        <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.exportar()">
+          <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+        </button>
       </div>
     </card-acao>
 

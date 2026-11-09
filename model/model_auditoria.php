@@ -33,6 +33,7 @@ class ModelAuditoria implements JsonSerializable {
     const PEDIDO_CONFIRMAR = "pedido.confirmar";
     const PEDIDO_CANCELAR = "pedido.cancelar";
     const PEDIDO_ESTORNAR = "pedido.estornar";
+    const PEDIDO_EXPORTAR = "pedido.exportar";
     const DEVOLUCAO_AVALIAR = "devolucao.avaliar";
     const ACOES = [
         self::PRODUTO_PRECO => "Preço do produto alterado",
@@ -52,6 +53,7 @@ class ModelAuditoria implements JsonSerializable {
         self::PEDIDO_CONFIRMAR => "Pagamento do pedido confirmado",
         self::PEDIDO_CANCELAR => "Pedido cancelado",
         self::PEDIDO_ESTORNAR => "Estorno do pedido feito",
+        self::PEDIDO_EXPORTAR => "Pedidos exportados em CSV",
         self::DEVOLUCAO_AVALIAR => "Devolução avaliada"
     ];
     const ENTIDADE_PRODUTO = "produto";

@@ -2,12 +2,15 @@
 
 namespace Controller;
 
+use Model\ModelPedido;
 use Model\ModelResumo;
 use Model\ModelVariacao;
+use Persistencia\PersistenciaPedido;
 use Persistencia\PersistenciaProduto;
+use Utils\DateUtils;
 
 /**
- * API da Visão geral do painel: totais, alertas de estoque e produtos recentes.
+ * API da Visão geral do painel: totais, alertas de estoque e de pedidos e produtos recentes.
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
@@ -82,6 +85,39 @@ class ControllerDashboard extends ControllerPadrao {
         }
         usort($alertas, fn($a, $b) => (int) $a->getQuantidade() <=> (int) $b->getQuantidade());
         $this->responderSucesso($alertas);
+    }
+
+    /**
+     * GET: pedidos pagos parados, com o envio ainda aguardando ou separando há mais de ModelPedido::DIAS_UTEIS_PARADO dias úteis
+     * (segunda a sexta, sem feriados) desde o pagamento, do pago há mais tempo para o mais recente. A conta é por dia: só
+     * entra quem foi pago antes do dia que fecha a contagem de DIAS_UTEIS_PARADO + 1 dias úteis para trás a partir de hoje
+     * (DateUtils::getDiaUtilAtras), então pago na sexta só entra na quarta. Formato resumido do pedido.
+     */
+    public function pedidosParados() {
+        $limite = DateUtils::getDiaUtilAtras(ModelPedido::DIAS_UTEIS_PARADO + 1);
+        $persistencia = new PersistenciaPedido();
+        $pedidos = $persistencia->getPagosParados($limite);
+        $this->responderPedidosResumidos($pedidos);
+    }
+
+    /**
+     * GET: pedidos com o estorno pendente (a devolver ao cliente), do mais antigo para o mais recente. Formato resumido.
+     */
+    public function estornosPendentes() {
+        $persistencia = new PersistenciaPedido();
+        $pedidos = $persistencia->getEstornosPendentes();
+        $this->responderPedidosResumidos($pedidos);
+    }
+
+    private function responderPedidosResumidos($pedidos) {
+        if ($pedidos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        foreach ($pedidos as $pedido) {
+            $pedido->setResumido(true);
+        }
+        $this->responderSucesso($pedidos);
     }
 
     /**

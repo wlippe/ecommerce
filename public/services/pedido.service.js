@@ -170,6 +170,23 @@
       return this.api.getPagina('/api/pedidos/painel', params);
     }
 
+    // Painel: endereço do CSV dos pedidos com os mesmos filtros da lista (valores vazios ficam de fora); o navegador baixa o arquivo.
+    urlCsv(params) {
+      const partes = Object.keys(params || {})
+        .filter((chave) => params[chave] !== null && params[chave] !== undefined && params[chave] !== '')
+        .map((chave) => encodeURIComponent(chave) + '=' + encodeURIComponent(params[chave]));
+      return '/api/pedidos/painel/csv' + (partes.length ? '?' + partes.join('&') : '');
+    }
+
+    // Visão geral: pedidos pagos parados (mais de 2 dias úteis sem postagem) e pedidos com o estorno pendente; formato resumido.
+    listarParados() {
+      return this.api.get('/api/painel/pedidos-parados');
+    }
+
+    listarEstornosPendentes() {
+      return this.api.get('/api/painel/estornos');
+    }
+
     // Painel: o pedido completo com a linha do tempo (historico), os e-mails (notificacoes) e as ações permitidas (acoes).
     detalharPainel(id) {
       return this.api.get('/api/pedidos/painel/detalhe?id=' + encodeURIComponent(id));

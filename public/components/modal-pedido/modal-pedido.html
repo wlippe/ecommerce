@@ -43,7 +43,7 @@
         <div class="pedido-modal-linha pedido-modal-total"><span>Total</span><strong>{{ $ctrl.pedido.total | brl }}</strong></div>
       </section>
 
-      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalHistorico">
+      <section class="pedido-modal-cartao pedido-modal-sem-impressao" aria-labelledby="pedidoModalHistorico">
         <h3 class="pedido-modal-secao" id="pedidoModalHistorico">Linha do tempo</h3>
         <ol class="pedido-modal-tempo list-unstyled mb-0">
           <li ng-repeat="e in $ctrl.historico track by e.id">
@@ -57,7 +57,7 @@
         <div class="text-secondary" ng-if="!$ctrl.historico.length">Nenhum evento registrado.</div>
       </section>
 
-      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalEmails">
+      <section class="pedido-modal-cartao pedido-modal-sem-impressao" aria-labelledby="pedidoModalEmails">
         <h3 class="pedido-modal-secao" id="pedidoModalEmails">E-mails enviados ao comprador</h3>
         <ul class="pedido-modal-tempo list-unstyled mb-0">
           <li ng-repeat="n in $ctrl.notificacoes track by n.id">
@@ -112,14 +112,14 @@
           O pedido ainda não foi postado: use "Cancelar pedido" em Ações. O estoque volta e a devolução é concluída junto.
         </div>
 
-        <div class="d-flex flex-wrap gap-2 mt-2">
+        <div class="d-flex flex-wrap gap-2 mt-2 pedido-modal-sem-impressao">
           <button type="button" class="btn btn-sm btn-accent" ng-repeat="b in $ctrl.botoesDevolucao track by b.acao" ng-if="!b.formulario"
                   ng-click="$ctrl.acionar(b.acao)">
             <i class="bi me-2" ng-class="b.icone"></i>{{ b.rotulo }}
           </button>
         </div>
 
-        <form class="pedido-modal-form mt-2" ng-if="$ctrl.temAcao('avaliar-devolucao')" ng-submit="$ctrl.acionar('avaliar-devolucao')" novalidate>
+        <form class="pedido-modal-form mt-2 pedido-modal-sem-impressao" ng-if="$ctrl.temAcao('avaliar-devolucao')" ng-submit="$ctrl.acionar('avaliar-devolucao')" novalidate>
           <div class="pedido-modal-pequeno fw-semibold mb-1">Avaliar itens: unidades que voltam ao estoque (o resto é avaria)</div>
           <div class="pedido-modal-retorno" ng-repeat="item in $ctrl.pedido.itens track by item.id">
             <label class="pedido-modal-retorno-nome pedido-modal-pequeno" for="pedidoModalRetorno{{ item.id }}">
@@ -137,7 +137,7 @@
           </div>
         </form>
 
-        <form class="pedido-modal-form mt-2" ng-if="$ctrl.temAcao('recusar-devolucao')" ng-submit="$ctrl.acionar('recusar-devolucao')" novalidate>
+        <form class="pedido-modal-form mt-2 pedido-modal-sem-impressao" ng-if="$ctrl.temAcao('recusar-devolucao')" ng-submit="$ctrl.acionar('recusar-devolucao')" novalidate>
           <label class="form-label pedido-modal-pequeno fw-semibold" for="pedidoModalJustificativa">Recusar: justificativa (vai por e-mail ao cliente)</label>
           <textarea id="pedidoModalJustificativa" class="form-control form-control-sm pedido-modal-texto" rows="2" maxlength="500"
                     ng-model="$ctrl.form.justificativa"></textarea>
@@ -147,7 +147,7 @@
         </form>
       </section>
 
-      <section class="pedido-modal-cartao" aria-labelledby="pedidoModalAcoes" ng-if="$ctrl.botoesPedido.length">
+      <section class="pedido-modal-cartao pedido-modal-sem-impressao" aria-labelledby="pedidoModalAcoes" ng-if="$ctrl.botoesPedido.length">
         <h3 class="pedido-modal-secao" id="pedidoModalAcoes">Ações</h3>
 
         <form class="pedido-modal-form" ng-if="$ctrl.temAcao('postar') && !$ctrl.pedido.retirada" ng-submit="$ctrl.acionar('postar')" novalidate>
@@ -217,10 +217,23 @@
           Titular: {{ $ctrl.pedido.pixTitular }}<span ng-if="$ctrl.pedido.pixBanco"> · {{ $ctrl.pedido.pixBanco }}</span>
         </div>
       </section>
+
+      <section class="pedido-modal-cartao d-none d-print-block" aria-labelledby="pedidoModalLoja">
+        <h3 class="pedido-modal-secao" id="pedidoModalLoja">Vendido por {{ $ctrl.loja.nome }}</h3>
+        <div>
+          <span ng-if="$ctrl.loja.razaoSocial">{{ $ctrl.loja.razaoSocial }}<br></span>
+          <span ng-if="$ctrl.loja.documento">CPF/CNPJ {{ $ctrl.loja.documento }}<br></span>
+          <span ng-if="$ctrl.loja.endereco">{{ $ctrl.loja.endereco }}<br></span>
+          <span ng-if="$ctrl.loja.emailContato">{{ $ctrl.loja.emailContato }}</span><span ng-if="$ctrl.loja.emailContato && $ctrl.loja.telefoneContato"> · </span><span ng-if="$ctrl.loja.telefoneContato">{{ $ctrl.loja.telefoneContato }}</span>
+        </div>
+      </section>
     </div>
   </div>
 
   <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" ng-if="$ctrl.pedido" ng-click="$ctrl.imprimir()">
+      <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
+    </button>
     <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
   </modal-rodape>
 </app-modal>

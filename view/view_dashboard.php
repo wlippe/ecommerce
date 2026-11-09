@@ -1,10 +1,15 @@
-<?php $persistenciaLoja = new \Persistencia\PersistenciaLoja(); $loja = $persistenciaLoja->getAtualOuPadrao(); ?>
+<?php $persistenciaLoja = new \Persistencia\PersistenciaLoja(); $loja = $persistenciaLoja->getAtualOuPadrao(); $lojaPublica = $persistenciaLoja->getPublicaOuPadrao(); ?>
 <!doctype html>
 <html lang="pt-BR" ng-app="luci.app.painel" ng-csp="no-unsafe-eval">
 <head ng-non-bindable>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="loja" data-nome="<?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?>" data-sigla="<?php echo htmlspecialchars($loja->getSigla(), ENT_QUOTES, "UTF-8"); ?>" data-logo="<?php echo htmlspecialchars((string) $loja->getUrlLogo(), ENT_QUOTES, "UTF-8"); ?>" data-texto-rodape="<?php echo htmlspecialchars((string) $loja->getTextoRodape(), ENT_QUOTES, "UTF-8"); ?>" data-filtros="<?php echo htmlspecialchars($loja->getFiltrosVisiveis(), ENT_QUOTES, "UTF-8"); ?>">
+  <meta name="loja" data-nome="<?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?>" data-sigla="<?php echo htmlspecialchars($loja->getSigla(), ENT_QUOTES, "UTF-8"); ?>" data-logo="<?php echo htmlspecialchars((string) $loja->getUrlLogo(), ENT_QUOTES, "UTF-8"); ?>" data-texto-rodape="<?php echo htmlspecialchars((string) $loja->getTextoRodape(), ENT_QUOTES, "UTF-8"); ?>" data-filtros="<?php echo htmlspecialchars($loja->getFiltrosVisiveis(), ENT_QUOTES, "UTF-8"); ?>"
+        data-razao-social="<?php echo htmlspecialchars((string) $lojaPublica->getRazaoSocial(), ENT_QUOTES, "UTF-8"); ?>"
+        data-documento="<?php echo htmlspecialchars((string) $lojaPublica->getDocumentoFormatado(), ENT_QUOTES, "UTF-8"); ?>"
+        data-endereco="<?php echo htmlspecialchars((string) $lojaPublica->getEnderecoLegal(), ENT_QUOTES, "UTF-8"); ?>"
+        data-email-contato="<?php echo htmlspecialchars((string) $lojaPublica->getEmailContato(), ENT_QUOTES, "UTF-8"); ?>"
+        data-telefone-contato="<?php echo htmlspecialchars((string) $lojaPublica->getTelefoneContatoFormatado(), ENT_QUOTES, "UTF-8"); ?>">
   <title>Painel administrativo | <?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?></title>
   <link rel="icon" href="<?php echo htmlspecialchars($loja->getUrlFavicon(), ENT_QUOTES, "UTF-8"); ?>">
 
@@ -30,6 +35,7 @@
   <link rel="stylesheet" href="/public/components/produto-celula/produto-celula.css">
   <link rel="stylesheet" href="/public/components/acao-rapida/acao-rapida.css">
   <link rel="stylesheet" href="/public/components/alerta-estoque/alerta-estoque.css">
+  <link rel="stylesheet" href="/public/components/alertas-pedidos/alertas-pedidos.css">
   <link rel="stylesheet" href="/public/components/pilula/pilula.css">
   <link rel="stylesheet" href="/public/components/paginacao/paginacao.css">
 
@@ -101,6 +107,7 @@
   <script src="/public/components/produto-celula/produto-celula.js"></script>
   <script src="/public/components/acao-rapida/acao-rapida.js"></script>
   <script src="/public/components/alerta-estoque/alerta-estoque.js"></script>
+  <script src="/public/components/alertas-pedidos/alertas-pedidos.js"></script>
   <script src="/public/components/pilula/pilula.js"></script>
   <script src="/public/components/paginacao/paginacao.js"></script>
 

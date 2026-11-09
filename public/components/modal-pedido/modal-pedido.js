@@ -5,6 +5,7 @@
   // painel, todo vindo da fotografia gravada na compra, com as três situações, a linha do tempo, os e-mails e os botões só das ações
   // que o servidor permite (pedido.acoes); rastreio e nota têm formulário aqui. Quem abriu confirma e executa a ação.
   // Com devolução por arrependimento, a seção "Devolução" mostra o recibo e as ações dela (receber, avaliar os itens, recusar).
+  // "Imprimir" (window.print) imprime só o pedido: o CSS de impressão esconde o painel e as ações e mostra os dados legais da loja.
   angular
     .module('luci.modal-pedido', ['luci.core', 'luci.modal', 'luci.status'])
     .component('appModalPedido', {
@@ -23,10 +24,12 @@
   class ModalPedidoController {
 
     static get $inject() {
-      return ['FreteService', 'PagamentoService', 'PedidoService', 'NotificacaoService'];
+      return ['$window', 'FreteService', 'PagamentoService', 'PedidoService', 'NotificacaoService', 'LOJA'];
     }
 
-    constructor(FreteService, PagamentoService, PedidoService, NotificacaoService) {
+    constructor($window, FreteService, PagamentoService, PedidoService, NotificacaoService, LOJA) {
+      this.$window = $window;
+      this.loja = LOJA;
       this.freteService = FreteService;
       this.pagamentoService = PagamentoService;
       this.pedidoService = PedidoService;
@@ -86,6 +89,14 @@
         data: this.pedidoService.formatarData(n.criadoEm, true),
         classe: this.notificacaoService.situacao(n).tipo
       }));
+    }
+
+    // Marca o body para o CSS de impressão esconder o painel (só o pedido sai no papel); a marca sai quando a impressão termina.
+    imprimir() {
+      const corpo = this.$window.document.body;
+      corpo.classList.add('imprimindo-pedido');
+      this.$window.addEventListener('afterprint', () => corpo.classList.remove('imprimindo-pedido'), { once: true });
+      this.$window.print();
     }
 
     temAcao(acao) {

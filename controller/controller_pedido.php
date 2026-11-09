@@ -28,6 +28,7 @@ use Persistencia\PersistenciaVariacao;
 use Throwable;
 use Utils\Ambiente;
 use Utils\Conexao;
+use Utils\Csv;
 use Utils\DateUtils;
 use Utils\Dinheiro;
 use Utils\HttpStatus;
@@ -59,6 +60,11 @@ class ControllerPedido extends ControllerFrete {
     const MENSAGEM_PEDIDO_NAO_ENCONTRADO = "Pedido não encontrado.";
     const MENSAGEM_PERIODO = "A data final não pode ser anterior à inicial.";
     const MENSAGEM_DATA = "Informe a data no formato AAAA-MM-DD.";
+    // Exportação em CSV (painel): limite de pedidos e cabeçalho (mesma ordem de getLinhaCsv).
+    const LIMITE_CSV = 20000;
+    const MENSAGEM_LIMITE_CSV = "Há mais de 20.000 pedidos neste filtro. Reduza o período para exportar.";
+    const COLUNAS_CSV = ["Pedido", "Data", "Situação", "Pagamento", "Envio", "Comprador", "E-mail", "Telefone", "Cidade/UF", "Itens",
+        "Subtotal sem desconto", "Desconto", "Frete", "Total", "Rastreio", "Nota fiscal"];
     // Ações do painel que entram na auditoria (a avaliação e a recusa da devolução são auditadas à parte, com o resumo).
     const AUDITORIAS = [
         ModelPedido::ACAO_CONFIRMAR => ModelAuditoria::PEDIDO_CONFIRMAR,
@@ -101,6 +107,12 @@ class ControllerPedido extends ControllerFrete {
 
     // O arrependimento da requisição criou a devolução (201) ou já existia (200).
     private $devolucaoCriada = false;
+
+    // Filtros do painel lidos da query string por lerFiltros (situação, período e só com devolução).
+    private $filtroSituacao = null;
+    private $filtroDe = null;
+    private $filtroAte = null;
+    private $filtroDevolucao = false;
 
     /**
      * GET: pedidos do cliente logado, do mais novo para o mais antigo, com os itens.
@@ -148,13 +160,7 @@ class ControllerPedido extends ControllerFrete {
             return;
         }
         $validate = new Validate();
-        $situacao = $this->lerSituacaoFiltro($validate);
-        $de = $this->lerDataFiltro("de", $validate);
-        $ate = $this->lerDataFiltro("ate", $validate);
-        $comDevolucao = $this->getQueryTexto("devolucao") === "1";
-        if ($de !== null && $ate !== null && $de > $ate) {
-            $validate->addError("ate", self::MENSAGEM_PERIODO);
-        }
+        $this->lerFiltros($validate);
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
             return;
@@ -163,7 +169,7 @@ class ControllerPedido extends ControllerFrete {
         // Sem tarefa agendada: abrir a lista grava como expirados os aguardando vencidos (e-mails depois da resposta).
         $this->expirarVencidos();
         $persistencia = new PersistenciaPedido();
-        $pedidos = $persistencia->carregarDevolucoes($persistencia->carregarItens($persistencia->getPagina($situacao, $de, $ate, $comDevolucao, $pagina)));
+        $pedidos = $persistencia->carregarDevolucoes($persistencia->carregarItens($persistencia->getPagina($this->filtroSituacao, $this->filtroDe, $this->filtroAte, $this->filtroDevolucao, $pagina)));
         if ($pedidos === null) {
             $this->responderErroInterno();
             $this->enviarNotificacoes();
@@ -174,6 +180,103 @@ class ControllerPedido extends ControllerFrete {
         }
         $this->responderPagina($pedidos, $pagina);
         $this->enviarNotificacoes();
+    }
+
+    /**
+     * Painel, GET: exporta em CSV (baixa o arquivo "pedidos-AAAAMMDD-HHMM.csv") os pedidos dos mesmos filtros e da mesma ordem da
+     * lista, sem paginação: número, data, situações, comprador (sem CPF), entrega, itens, valores, rastreio e nota. Passou de
+     * LIMITE_CSV pedidos responde 422 pedindo para filtrar o período. A exportação fica na auditoria (só os filtros usados).
+     */
+    public function exportarCsv() {
+        $pagina = $this->lerPagina(PersistenciaPedido::ORDENS);
+        if ($pagina === null) {
+            return;
+        }
+        $validate = new Validate();
+        $this->lerFiltros($validate);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaPedido();
+        $total = $persistencia->contarFiltrados($this->filtroSituacao, $this->filtroDe, $this->filtroAte, $this->filtroDevolucao, $pagina->getBusca());
+        if ($total === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        if ($total > self::LIMITE_CSV) {
+            $this->responderErro(self::MENSAGEM_LIMITE_CSV, HttpStatus::UNPROCESSABLE_ENTITY);
+            return;
+        }
+        $pedidos = $persistencia->carregarItens($persistencia->getFiltrados($this->filtroSituacao, $this->filtroDe, $this->filtroAte, $this->filtroDevolucao, $pagina));
+        if ($pedidos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+
+        $recorte = ModelPedido::getRecorteExportacao($this->filtroSituacao, $this->filtroDe, $this->filtroAte, $this->filtroDevolucao, $pagina->getBusca(), count($pedidos));
+        if (!$this->auditar(ModelAuditoria::PEDIDO_EXPORTAR, ModelAuditoria::ENTIDADE_PEDIDO, null, null, $recorte)) {
+            $this->responderErroInterno();
+            return;
+        }
+
+        $csv = new Csv();
+        $csv->adicionarLinha(self::COLUNAS_CSV);
+        foreach ($pedidos as $pedido) {
+            $csv->adicionarLinha($this->getLinhaCsv($pedido));
+        }
+        $csv->enviar("pedidos-" . date("Ymd-Hi") . ".csv");
+    }
+
+    /**
+     * Células de um pedido no CSV, na ordem de COLUNAS_CSV. Valores em reais como número, datas como dd/mm/aaaa hh:mm; o CPF
+     * e o endereço completo ficam de fora.
+     */
+    private function getLinhaCsv($pedido) {
+        $local = "Retirada";
+        if (!$pedido->isRetirada()) {
+            $local = $pedido->getCidade() . "/" . $pedido->getUf();
+        }
+        return [
+            (int) $pedido->getId(),
+            Csv::formatarDataHora($pedido->getCriadoEm()),
+            $pedido->getSituacaoDescricao(),
+            $pedido->getPagamentoSituacaoDescricao(),
+            $pedido->getEnvioSituacaoDescricao(),
+            $pedido->getNome(),
+            $pedido->getEmail(),
+            $pedido->getTelefoneFormatado(),
+            $local,
+            $pedido->getQuantidadeItens(),
+            $this->getValorCsv($pedido->getSubtotalBruto()),
+            $this->getValorCsv($pedido->getDesconto()),
+            $this->getValorCsv($pedido->getFrete()),
+            $this->getValorCsv($pedido->getTotal()),
+            $pedido->getRastreio(),
+            $pedido->getNotaNumero()
+        ];
+    }
+
+    /**
+     * Valor decimal do banco ("123.45") em reais como float (o Csv escreve sempre com duas casas e vírgula, até "0,00").
+     */
+    private function getValorCsv($valor) {
+        return (float) Dinheiro::paraDecimal(Dinheiro::paraCentavos($valor));
+    }
+
+    /**
+     * Lê da query string os filtros da lista do painel (situacao, de, ate e devolucao=1) para as propriedades filtro*; o que for
+     * inválido vira erro no Validate.
+     */
+    private function lerFiltros($validate) {
+        $this->filtroSituacao = $this->lerSituacaoFiltro($validate);
+        $this->filtroDe = $this->lerDataFiltro("de", $validate);
+        $this->filtroAte = $this->lerDataFiltro("ate", $validate);
+        $this->filtroDevolucao = $this->getQueryTexto("devolucao") === "1";
+        if ($this->filtroDe !== null && $this->filtroAte !== null && $this->filtroDe > $this->filtroAte) {
+            $validate->addError("ate", self::MENSAGEM_PERIODO);
+        }
     }
 
     /**

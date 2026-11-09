@@ -14,6 +14,7 @@
     'luci.produto-celula',
     'luci.acao-rapida',
     'luci.alerta-estoque',
+    'luci.alertas-pedidos',
     'luci.pilula',
     'luci.paginacao',
     'luci.painel-sidebar',

@@ -144,3 +144,68 @@ app-modal-pedido .modal-body {
   color: var(--rose-d);
   border-color: var(--rose-d);
 }
+
+/* Impressão (botão "Imprimir"): só o pedido sai no papel, com os dados legais da loja; sem painel, ações, linha do tempo e e-mails. */
+@media print {
+  body.imprimindo-pedido app-painel > *:not(.painel-main),
+  body.imprimindo-pedido .painel-main > *:not(.painel-content),
+  body.imprimindo-pedido .painel-content > *:not(app-secao-pedidos),
+  body.imprimindo-pedido app-secao-pedidos > section > *:not(app-modal-pedido),
+  body.imprimindo-pedido .modal-backdrop,
+  body.imprimindo-pedido app-modal-pedido .modal-header .btn-close,
+  body.imprimindo-pedido app-modal-pedido .modal-descricao,
+  body.imprimindo-pedido app-modal-pedido .modal-footer,
+  body.imprimindo-pedido app-modal-pedido .pedido-modal-sem-impressao {
+    display: none !important;
+  }
+
+  body.imprimindo-pedido .painel-main {
+    display: block;
+    margin-left: 0;
+    min-height: 0;
+  }
+
+  body.imprimindo-pedido .painel-content {
+    max-width: none;
+    padding: 0;
+  }
+
+  body.imprimindo-pedido app-modal-pedido .modal {
+    position: static;
+    display: block;
+    overflow: visible;
+  }
+
+  body.imprimindo-pedido app-modal-pedido .modal-dialog {
+    max-width: none;
+    height: auto;
+    margin: 0;
+    transform: none;
+  }
+
+  body.imprimindo-pedido app-modal-pedido .modal-content {
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  body.imprimindo-pedido app-modal-pedido .modal-header {
+    padding: 0 0 .75rem;
+    background: transparent;
+  }
+
+  body.imprimindo-pedido app-modal-pedido .modal-body {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background: transparent;
+  }
+
+  body.imprimindo-pedido .pedido-modal-cartao {
+    break-inside: avoid;
+    background: transparent;
+  }
+}

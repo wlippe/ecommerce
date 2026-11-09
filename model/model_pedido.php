@@ -76,6 +76,8 @@ class ModelPedido implements JsonSerializable {
     const TAMANHO_RASTREIO = 40;
     const TAMANHO_CHAVE_NOTA = 44;
     const MINUTOS_RESERVA = 120;
+    // Alerta do painel: pago com o envio ainda aguardando ou separando há mais de 2 dias úteis (segunda a sexta, sem feriados).
+    const DIAS_UTEIS_PARADO = 2;
     const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI",
         "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
     const TAMANHO_NOME = 100;
@@ -928,6 +930,17 @@ class ModelPedido implements JsonSerializable {
     }
 
     /**
+     * Telefone para exibir: "(47) 99999-9999" (11 dígitos) ou "(47) 3333-4444" (10); outro tamanho volta como está.
+     */
+    public function getTelefoneFormatado() {
+        $telefone = (string) $this->telefone;
+        if (preg_match("/^(\d{2})(\d{4,5})(\d{4})$/", $telefone, $partes) !== 1) {
+            return $telefone;
+        }
+        return "(" . $partes[1] . ") " . $partes[2] . "-" . $partes[3];
+    }
+
+    /**
      * Soma das quantidades dos itens carregados (a lista do painel mostra o total de peças).
      */
     public function getQuantidadeItens() {
@@ -955,6 +968,31 @@ class ModelPedido implements JsonSerializable {
             "pagamento" => $this->getPagamentoSituacaoDescricao(),
             "envio" => $this->getEnvioSituacaoDescricao()
         ];
+    }
+
+    /**
+     * Recorte da auditoria da exportação em CSV (mapa campo => valor): só os filtros usados e o total de pedidos. O texto da
+     * busca não vai (pode ser nome ou e-mail do comprador): só se houve busca. Nada do comprador.
+     */
+    public static function getRecorteExportacao($situacao, $de, $ate, $devolucao, $busca, $linhas) {
+        $recorte = [];
+        if ($situacao !== null) {
+            $recorte["situacao"] = self::SITUACOES[(int) $situacao];
+        }
+        if ($de !== null) {
+            $recorte["de"] = $de;
+        }
+        if ($ate !== null) {
+            $recorte["ate"] = $ate;
+        }
+        if ($devolucao) {
+            $recorte["devolucao"] = "Sim";
+        }
+        if ($busca !== null) {
+            $recorte["busca"] = "Informada";
+        }
+        $recorte["linhas"] = (int) $linhas;
+        return $recorte;
     }
 
     /**
@@ -1070,6 +1108,7 @@ class ModelPedido implements JsonSerializable {
             "nome" => $this->nome,
             "email" => $this->email,
             "quantidadeItens" => $this->getQuantidadeItens(),
+            "pagoEm" => $this->pagoEm,
             "devolucaoSituacao" => $devolucaoSituacao,
             "total" => Dinheiro::paraDecimal(Dinheiro::paraCentavos($this->total)),
             "expiraEm" => $this->expiraEm,

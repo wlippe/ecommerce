@@ -56,6 +56,7 @@
       this.variacoes = [];
       this.resumo = {};
       this.alertas = { total: 0, itens: [] };
+      this.pedidoParaAbrir = null;
 
       this.tamanhos = [];
       this.cores = [];
@@ -148,6 +149,12 @@
       this.$location.path('/' + (SECOES[id] ? id : 'dashboard'));
       this.lerSecao();
       this.$window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Alerta da Visão geral: vai para Pedidos e abre o pedido (objeto novo a cada pedido, para o $onChanges da seção disparar).
+    abrirPedido(id) {
+      this.pedidoParaAbrir = { id: id };
+      this.ir('pedidos');
     }
 
     alternarMenu() {

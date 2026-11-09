@@ -195,8 +195,77 @@ class PersistenciaPedido extends PersistenciaPadrao {
      */
     public function getPagina($situacao, $de, $ate, $devolucao, $pagina) {
         $pagina->setTotal(0);
-        $condicoes = [];
         $parametros = [];
+        $where = $this->getSqlFiltros($situacao, $de, $ate, $devolucao, $pagina->getBusca(), $parametros);
+
+        $query = new Query();
+        $linha = $query->fetch("SELECT COUNT(*) AS total FROM pedido" . $where, $parametros);
+        if ($linha === null) {
+            return null;
+        }
+        $pagina->setTotal($linha["total"]);
+
+        $sql = "SELECT * FROM pedido" . $where
+            . $this->getSqlOrdem($pagina, self::ORDENS, "criado_em DESC, id DESC", "id DESC")
+            . $this->getSqlLimite();
+        return $this->getModelsBySql($sql, $parametros + $this->getParametrosLimite($pagina));
+    }
+
+    /**
+     * Quantos pedidos os mesmos filtros da lista do painel encontram (para limitar a exportação); null se deu erro.
+     */
+    public function contarFiltrados($situacao, $de, $ate, $devolucao, $busca) {
+        $parametros = [];
+        $where = $this->getSqlFiltros($situacao, $de, $ate, $devolucao, $busca, $parametros);
+        $query = new Query();
+        $linha = $query->fetch("SELECT COUNT(*) AS total FROM pedido" . $where, $parametros);
+        if ($linha === null) {
+            return null;
+        }
+        return (int) $linha["total"];
+    }
+
+    /**
+     * Todos os pedidos dos filtros da lista do painel, sem paginação, na ordem da Pagina (só ordem, busca e direção valem);
+     * [] se nenhum, null se deu erro. Quem chama confere o tamanho antes com contarFiltrados.
+     */
+    public function getFiltrados($situacao, $de, $ate, $devolucao, $pagina) {
+        $parametros = [];
+        $where = $this->getSqlFiltros($situacao, $de, $ate, $devolucao, $pagina->getBusca(), $parametros);
+        $sql = "SELECT * FROM pedido" . $where . $this->getSqlOrdem($pagina, self::ORDENS, "criado_em DESC, id DESC", "id DESC");
+        return $this->getModelsBySql($sql, $parametros);
+    }
+
+    /**
+     * Pedidos pagos que seguem com o envio aguardando ou separando e foram pagos antes do dia $limite ("Y-m-d" às 00:00; ver
+     * DateUtils::getDiaUtilAtras), do pago há mais tempo para o mais recente; null se deu erro.
+     */
+    public function getPagosParados($limite) {
+        $sql = "SELECT * FROM pedido WHERE situacao = :situacao AND pagamento_situacao = :pagamento"
+            . " AND envio_situacao IN (:aguardando, :separando) AND pago_em IS NOT NULL AND pago_em < :limite"
+            . " ORDER BY pago_em, id";
+        return $this->getModelsBySql($sql, [
+            ":situacao" => ModelPedido::SITUACAO_PAGO,
+            ":pagamento" => ModelPedido::PAGAMENTO_APROVADO,
+            ":aguardando" => ModelPedido::ENVIO_AGUARDANDO,
+            ":separando" => ModelPedido::ENVIO_SEPARANDO,
+            ":limite" => $limite
+        ]);
+    }
+
+    /**
+     * Pedidos com o estorno pendente (a devolver ao cliente), do mais antigo para o mais recente; null se deu erro.
+     */
+    public function getEstornosPendentes() {
+        $sql = "SELECT * FROM pedido WHERE pagamento_situacao = :pagamento ORDER BY atualizado_em, id";
+        return $this->getModelsBySql($sql, [":pagamento" => ModelPedido::PAGAMENTO_ESTORNO_PENDENTE]);
+    }
+
+    /**
+     * Cláusula WHERE da lista do painel (vazia sem filtro) e, por referência, os parâmetros dela; no SQL só entram constantes.
+     */
+    private function getSqlFiltros($situacao, $de, $ate, $devolucao, $busca, &$parametros) {
+        $condicoes = [];
         if ($situacao !== null) {
             $condicoes[] = $this->getSqlSituacao($situacao);
             $parametros[":situacao"] = (int) $situacao;
@@ -214,33 +283,21 @@ class PersistenciaPedido extends PersistenciaPadrao {
             $parametros[":devolucao_solicitada"] = ModelDevolucao::SITUACAO_SOLICITADA;
             $parametros[":devolucao_recebida"] = ModelDevolucao::SITUACAO_RECEBIDA;
         }
-        if ($pagina->getBusca() !== null) {
+        if ($busca !== null) {
             $condicoes[] = "(nome LIKE :busca1 OR email LIKE :busca2 OR id = :idPedido)";
-            $termo = $this->getTermoLike($pagina->getBusca());
+            $termo = $this->getTermoLike($busca);
             $parametros[":busca1"] = $termo;
             $parametros[":busca2"] = $termo;
             $idPedido = null;
-            if (ctype_digit($pagina->getBusca()) && strlen($pagina->getBusca()) <= 9) {
-                $idPedido = (int) $pagina->getBusca();
+            if (ctype_digit($busca) && strlen($busca) <= 9) {
+                $idPedido = (int) $busca;
             }
             $parametros[":idPedido"] = $idPedido;
         }
-        $where = "";
-        if (!empty($condicoes)) {
-            $where = " WHERE " . implode(" AND ", $condicoes);
+        if (empty($condicoes)) {
+            return "";
         }
-
-        $query = new Query();
-        $linha = $query->fetch("SELECT COUNT(*) AS total FROM pedido" . $where, $parametros);
-        if ($linha === null) {
-            return null;
-        }
-        $pagina->setTotal($linha["total"]);
-
-        $sql = "SELECT * FROM pedido" . $where
-            . $this->getSqlOrdem($pagina, self::ORDENS, "criado_em DESC, id DESC", "id DESC")
-            . $this->getSqlLimite();
-        return $this->getModelsBySql($sql, $parametros + $this->getParametrosLimite($pagina));
+        return " WHERE " . implode(" AND ", $condicoes);
     }
 
     /**

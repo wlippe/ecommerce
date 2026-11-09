@@ -9,8 +9,11 @@
         resumo: '<',
         produtos: '<',
         alertas: '<',
+        ativa: '<',
         onIr: '&',
-        onNovoProduto: '&'
+        onNovoProduto: '&',
+        onAbrirPedido: '&',
+        onAviso: '&'
       }
     });
 })();

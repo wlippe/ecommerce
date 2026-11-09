@@ -1,10 +1,11 @@
 (() => {
   'use strict';
 
-  // <app-secao-pedidos ativa="secao === 'pedidos'" on-aviso="fn(texto, tipo)" on-confirmar="fn(confirmacao)">: seção com estado e
+  // <app-secao-pedidos ativa="secao === 'pedidos'" abrir="{id}" on-aviso="fn(texto, tipo)" on-confirmar="fn(confirmacao)">: seção com estado e
   // carga próprios (convenção das seções novas do painel). Lista paginada, buscada, filtrada (situação e período) e ordenada no
   // servidor; recarrega ao abrir a seção. O olho abre o <app-modal-pedido> com o detalhe e as ações, que passam pelo
-  // <app-modal-confirm> do container (on-confirmar); depois de cada ação, toast e recarga do detalhe e da lista.
+  // <app-modal-confirm> do container (on-confirmar); depois de cada ação, toast e recarga do detalhe e da lista. "Exportar CSV" baixa
+  // os pedidos com os filtros atuais (GET /api/pedidos/painel/csv); abrir (objeto novo com o id) abre esse pedido, vindo dos alertas.
   const COLUNAS = [
     { campo: 'numero', rotulo: 'Pedido' },
     { campo: 'data', rotulo: 'Data' },
@@ -26,6 +27,8 @@
   ];
 
   const ATRASO_BUSCA = 400;
+  // Igual ao LIMITE_CSV do servidor: acima disso a exportação é recusada, então a tela já pede para filtrar.
+  const LIMITE_CSV = 20000;
 
   angular
     .module('luci.secao-pedidos', ['luci.core', 'luci.status', 'luci.modal-pedido'])
@@ -33,6 +36,7 @@
       templateUrl: '/public/components/secao-pedidos/secao-pedidos.html',
       bindings: {
         ativa: '<',
+        abrir: '<',
         onAviso: '&',
         onConfirmar: '&'
       },
@@ -42,11 +46,12 @@
   class SecaoPedidosController {
 
     static get $inject() {
-      return ['$q', 'ApiService', 'EstoqueService', 'PedidoService', 'PAINEL_CONFIG'];
+      return ['$q', '$window', 'ApiService', 'EstoqueService', 'PedidoService', 'PAINEL_CONFIG'];
     }
 
-    constructor($q, ApiService, EstoqueService, PedidoService, PAINEL_CONFIG) {
+    constructor($q, $window, ApiService, EstoqueService, PedidoService, PAINEL_CONFIG) {
       this.$q = $q;
+      this.$window = $window;
       this.api = ApiService;
       this.estoqueService = EstoqueService;
       this.pedidoService = PedidoService;
@@ -75,6 +80,37 @@
       if (mudancas.ativa && this.ativa) {
         this.carregar();
       }
+      if (mudancas.abrir && this.abrir && this.abrir.id) {
+        this.ver(this.abrir);
+      }
+    }
+
+    // Filtros e ordem atuais na forma da query string (a lista e o CSV usam os mesmos).
+    lerFiltros() {
+      const comDevolucao = this.situacao === 'devolucao';
+      return {
+        situacao: comDevolucao ? null : this.situacao,
+        devolucao: comDevolucao ? 1 : null,
+        de: this.formatarDia(this.de),
+        ate: this.formatarDia(this.ate),
+        busca: this.filtro.termo,
+        ordem: this.ordem ? this.ordem.campo : null,
+        direcao: this.ordem ? (this.ordem.crescente ? 'asc' : 'desc') : null
+      };
+    }
+
+    // Baixa o CSV com os filtros atuais: o navegador abre o endereço e o servidor responde com o arquivo (a sessão vai pelo cookie).
+    // Sem resultado ou acima do limite o toast avisa antes, para o navegador não abrir uma resposta de erro.
+    exportar() {
+      if (!this.total) {
+        this.onAviso({ texto: 'Nenhum pedido para exportar.', tipo: 'erro' });
+        return;
+      }
+      if (this.total > LIMITE_CSV) {
+        this.onAviso({ texto: 'Há mais de 20.000 pedidos neste filtro. Reduza o período para exportar.', tipo: 'erro' });
+        return;
+      }
+      this.$window.location.assign(this.pedidoService.urlCsv(this.lerFiltros()));
     }
 
     filtrar(filtro) {
@@ -122,18 +158,10 @@
     carregar() {
       const numero = ++this.requisicao;
       this.carregando = true;
-      const comDevolucao = this.situacao === 'devolucao';
-      return this.pedidoService.listarPainel({
-        situacao: comDevolucao ? null : this.situacao,
-        devolucao: comDevolucao ? 1 : null,
-        de: this.formatarDia(this.de),
-        ate: this.formatarDia(this.ate),
+      return this.pedidoService.listarPainel(Object.assign(this.lerFiltros(), {
         pagina: this.pagina,
-        por_pagina: this.porPagina,
-        busca: this.filtro.termo,
-        ordem: this.ordem ? this.ordem.campo : null,
-        direcao: this.ordem ? (this.ordem.crescente ? 'asc' : 'desc') : null
-      }).then((resultado) => {
+        por_pagina: this.porPagina
+      })).then((resultado) => {
         if (numero !== this.requisicao) {
           return null;
         }

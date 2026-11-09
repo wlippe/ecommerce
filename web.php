@@ -77,6 +77,7 @@ $rotas->post("/api/pedidos/arrependimento", "Controller\ControllerPedido", "arre
 // Pedidos no painel: lista paginada (busca, situação, período) e detalhe com a linha do tempo e os e-mails, só do administrador
 $rotas->get("/api/pedidos/painel", "Controller\ControllerPedido", "listarPainel")->admin();
 $rotas->get("/api/pedidos/painel/detalhe", "Controller\ControllerPedido", "detalharPainel")->admin();
+$rotas->get("/api/pedidos/painel/csv", "Controller\ControllerPedido", "exportarCsv")->admin();
 
 // Ações do painel sobre o pedido: cada uma é uma transição condicional da máquina de estados (ModelPedido::getAcoes)
 $rotas->post("/api/pedidos/painel/confirmar", "Controller\ControllerPedido", "confirmar")->admin();
@@ -158,6 +159,8 @@ $rotas->post("/api/estoque/remover", "Controller\ControllerEstoque", "remover")-
 
 $rotas->get("/api/painel/resumo", "Controller\ControllerDashboard", "resumo")->admin();
 $rotas->get("/api/painel/alertas", "Controller\ControllerDashboard", "alertas")->admin();
+$rotas->get("/api/painel/pedidos-parados", "Controller\ControllerDashboard", "pedidosParados")->admin();
+$rotas->get("/api/painel/estornos", "Controller\ControllerDashboard", "estornosPendentes")->admin();
 $rotas->get("/api/painel/recentes", "Controller\ControllerDashboard", "recentes")->admin();
 
 // Usuários

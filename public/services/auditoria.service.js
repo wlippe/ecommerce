@@ -21,6 +21,7 @@
     { valor: 'pedido.confirmar', rotulo: 'Pagamento do pedido confirmado' },
     { valor: 'pedido.cancelar', rotulo: 'Pedido cancelado' },
     { valor: 'pedido.estornar', rotulo: 'Estorno do pedido feito' },
+    { valor: 'pedido.exportar', rotulo: 'Pedidos exportados em CSV' },
     { valor: 'devolucao.avaliar', rotulo: 'Devolução avaliada' }
   ];
 
@@ -53,6 +54,11 @@
     situacao: 'Situação',
     pagamento: 'Pagamento',
     envio: 'Envio',
+    de: 'Período: de',
+    ate: 'Período: até',
+    devolucao: 'Só com devolução',
+    busca: 'Busca',
+    linhas: 'Pedidos exportados',
     observacao: 'Observação',
     preco: 'Preço',
     precoPromocional: 'Preço promocional',

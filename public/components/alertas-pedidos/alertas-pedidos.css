@@ -1,0 +1,67 @@
+app-alertas-pedidos {
+  display: block;
+}
+
+app-alertas-pedidos .alerta-pedido {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+app-alertas-pedidos .alerta-pedido:hover strong {
+  color: var(--orange-d);
+}
+
+app-alertas-pedidos .alerta-pedido-simbolo {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  flex: 0 0 auto;
+}
+
+app-alertas-pedidos .alerta-pedido-simbolo.warn {
+  background: var(--peach);
+  color: var(--peach-d);
+}
+
+app-alertas-pedidos .alerta-pedido-simbolo.danger {
+  background: var(--rose);
+  color: var(--rose-d);
+}
+
+app-alertas-pedidos .alerta-pedido-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+app-alertas-pedidos .alerta-pedido-texto strong {
+  display: block;
+  font-size: .7813rem;
+  font-weight: 700;
+}
+
+app-alertas-pedidos .alerta-pedido-texto span {
+  color: var(--muted);
+  font-size: .6875rem;
+}
+
+app-alertas-pedidos .alerta-pedido-valor {
+  font-size: .7813rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+app-alertas-pedidos .alerta-pedido-vazio {
+  font-size: .75rem;
+  padding-top: .75rem;
+}
