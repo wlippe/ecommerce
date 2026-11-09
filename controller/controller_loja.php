@@ -21,11 +21,55 @@ use const DIR_ROOT;
 class ControllerLoja extends ControllerPadrao {
 
     /**
-     * GET: os dados da loja (nome e cor padrão se ainda não foram cadastrados).
+     * GET público: os dados da loja (nome e cor padrão se ainda não foram cadastrados), sem os dados legais ocultos.
      */
     public function obter() {
         $persistencia = new PersistenciaLoja();
+        $this->responderSucesso($persistencia->getPublicaOuPadrao());
+    }
+
+    /**
+     * GET do painel: os dados completos da loja, inclusive os dados legais ocultos (o painel precisa deles para editar).
+     */
+    public function obterCompleta() {
+        $persistencia = new PersistenciaLoja();
         $this->responderSucesso($persistencia->getAtualOuPadrao());
+    }
+
+    /**
+     * POST (ativo: sim/não): liga ou desliga todas as páginas institucionais de uma vez (some do rodapé; as telas respondem 404).
+     * Cada página mantém o próprio liga/desliga. Cria o registro se não existe.
+     */
+    public function salvarPaginas() {
+        $validate = new Validate();
+        $paginas = $this->getLigado("ativo", $validate);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaLoja();
+        $loja = $persistencia->getAtual();
+        if ($loja === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
+        $novo = $loja === null;
+        if ($novo) {
+            $loja = new ModelLoja();
+        }
+        $loja->setPaginas($paginas);
+
+        if ($novo) {
+            $gravou = $persistencia->insere($loja) !== null;
+        } else {
+            $gravou = $persistencia->altera($loja);
+        }
+        if (!$gravou) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($loja);
     }
 
     /**
@@ -226,7 +270,8 @@ class ControllerLoja extends ControllerPadrao {
 
     /**
      * POST (razao_social, documento, cep, logradouro, numero, complemento, bairro, cidade, uf, email_contato, telefone_contato):
-     * dados legais da loja, todos opcionais. documento é o CPF ou o CNPJ (só dígitos, conferido pelo tipo) e exige a razão social;
+     * legais, legais_razao_social, legais_documento, legais_endereco, legais_email, legais_telefone: sim/não de exibição (o geral e cada
+     * item; ocultar não apaga o dado), dados legais da loja, todos opcionais. documento é o CPF ou o CNPJ (só dígitos, conferido pelo tipo) e exige a razão social;
      * o telefone vem com DDI e DDD. Cria o registro se não existe.
      */
     public function salvarLegais() {
@@ -246,6 +291,12 @@ class ControllerLoja extends ControllerPadrao {
         $telefoneContato = Sanitizacao::digitos($this->getTexto("telefone_contato"));
 
         $validate = new Validate();
+        $legais = $this->getLigado("legais", $validate);
+        $legaisRazaoSocial = $this->getLigado("legais_razao_social", $validate);
+        $legaisDocumento = $this->getLigado("legais_documento", $validate);
+        $legaisEndereco = $this->getLigado("legais_endereco", $validate);
+        $legaisEmail = $this->getLigado("legais_email", $validate);
+        $legaisTelefone = $this->getLigado("legais_telefone", $validate);
         $validate->max("razao_social", $razaoSocial, ModelLoja::TAMANHO_RAZAO_SOCIAL);
         $validate->documento("documento", $documento);
         if ($documento !== null) {
@@ -290,6 +341,12 @@ class ControllerLoja extends ControllerPadrao {
         $loja->setUf($uf);
         $loja->setEmailContato($emailContato);
         $loja->setTelefoneContato($telefoneContato);
+        $loja->setLegais($legais);
+        $loja->setLegaisRazaoSocial($legaisRazaoSocial);
+        $loja->setLegaisDocumento($legaisDocumento);
+        $loja->setLegaisEndereco($legaisEndereco);
+        $loja->setLegaisEmail($legaisEmail);
+        $loja->setLegaisTelefone($legaisTelefone);
 
         if ($novo) {
             $gravou = $persistencia->insere($loja) !== null;

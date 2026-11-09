@@ -104,6 +104,8 @@ $rotas->post("/api/banner/salvar", "Controller\ControllerBanner", "salvar")->adm
 
 // Dados da loja (nome, localização, logo, cor principal, filtros, redes sociais, dados legais, card e modal do produto): leitura pública, edição só do administrador
 $rotas->get("/api/loja", "Controller\ControllerLoja", "obter");
+$rotas->get("/api/loja/completa", "Controller\ControllerLoja", "obterCompleta")->admin();
+$rotas->post("/api/loja/paginas", "Controller\ControllerLoja", "salvarPaginas")->admin();
 $rotas->post("/api/loja/salvar", "Controller\ControllerLoja", "salvar")->admin();
 $rotas->post("/api/loja/filtros", "Controller\ControllerLoja", "salvarFiltros")->admin();
 $rotas->post("/api/loja/redes", "Controller\ControllerLoja", "salvarRedes")->admin();
@@ -113,7 +115,9 @@ $rotas->post("/api/loja/modal", "Controller\ControllerLoja", "salvarModal")->adm
 
 // Páginas institucionais (termos, privacidade, trocas, entrega e contato): leitura pública por slug da lista fixa, edição do texto só do administrador
 $rotas->get("/api/paginas", "Controller\ControllerPagina", "obter");
+$rotas->get("/api/paginas/todas", "Controller\ControllerPagina", "listar")->admin();
 $rotas->post("/api/paginas/salvar", "Controller\ControllerPagina", "salvar")->admin();
+$rotas->post("/api/paginas/ativar", "Controller\ControllerPagina", "ativar")->admin();
 
 // Opções: leitura pública (filtros da vitrine), escrita só do administrador
 $rotas->get("/api/tamanhos", "Controller\ControllerTamanho", "listar");

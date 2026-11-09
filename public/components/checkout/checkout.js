@@ -22,7 +22,12 @@
   const ROTA_SACOLA = '/sacola';
   const ROTA_ENTRAR = '/conta/entrar?voltar=' + encodeURIComponent('/checkout');
   const MENSAGEM_SEM_PAGAMENTO = 'Pagamento indisponível no momento.';
-  const MENSAGEM_ACEITE = 'Aceite os termos de uso e a política de privacidade para finalizar a compra.';
+  // O aceite depende das páginas de termos e de privacidade que estão ativas (a meta "loja" traz os slugs visíveis).
+  const MENSAGENS_ACEITE = {
+    ambos: 'Aceite os termos de uso e a política de privacidade para finalizar a compra.',
+    termos: 'Aceite os termos de uso para finalizar a compra.',
+    privacidade: 'Aceite a política de privacidade para finalizar a compra.'
+  };
   const MENSAGEM_REDE = 'Não foi possível falar com a loja. Confira sua conexão e tente de novo.';
 
   angular
@@ -36,10 +41,11 @@
   class CheckoutController {
 
     static get $inject() {
-      return ['$q', '$window', 'ApiService', 'SacolaService', 'ClienteService', 'FreteService', 'PagamentoService', 'PedidoService'];
+      return ['$q', '$window', 'ApiService', 'SacolaService', 'ClienteService', 'FreteService', 'PagamentoService', 'PedidoService', 'LOJA'];
     }
 
-    constructor($q, $window, ApiService, SacolaService, ClienteService, FreteService, PagamentoService, PedidoService) {
+    constructor($q, $window, ApiService, SacolaService, ClienteService, FreteService, PagamentoService, PedidoService, LOJA) {
+      this.loja = LOJA;
       this.$q = $q;
       this.$window = $window;
       this.api = ApiService;
@@ -173,6 +179,22 @@
 
     alterarDados(dados) {
       this.dados = dados;
+    }
+
+    // Mensagem do aceite exigido; vazia se nem termos nem privacidade estão ativos (sem checkbox e sem exigência).
+    mensagemAceite() {
+      const termos = this.loja.paginas.indexOf('termos') > -1;
+      const privacidade = this.loja.paginas.indexOf('privacidade') > -1;
+      if (termos && privacidade) {
+        return MENSAGENS_ACEITE.ambos;
+      }
+      if (termos) {
+        return MENSAGENS_ACEITE.termos;
+      }
+      if (privacidade) {
+        return MENSAGENS_ACEITE.privacidade;
+      }
+      return '';
     }
 
     alterarAceite(aceite) {
@@ -374,8 +396,9 @@
           return;
         }
       }
-      if (!this.aceite) {
-        this.avisar(MENSAGEM_ACEITE, 'erro');
+      const mensagemAceite = this.mensagemAceite();
+      if (mensagemAceite && !this.aceite) {
+        this.avisar(mensagemAceite, 'erro');
         return;
       }
       const dados = this.montarPedido();

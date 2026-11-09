@@ -48,7 +48,9 @@ class ControllerPedido extends ControllerFrete {
     const MENSAGEM_FRETE = "Calcule o frete novamente.";
     const MENSAGEM_SACOLA_VAZIA = "Sua sacola está vazia.";
     const MENSAGEM_ERRO_PEDIDO = "Não foi possível finalizar o pedido. Tente novamente.";
-    const MENSAGEM_ACEITE = "Aceite os termos de uso e a política de privacidade para finalizar a compra.";
+    const MENSAGEM_ACEITE_TERMOS = "Aceite os termos de uso para finalizar a compra.";
+    const MENSAGEM_ACEITE_PRIVACIDADE = "Aceite a política de privacidade para finalizar a compra.";
+    const MENSAGEM_ACEITE_AMBOS = "Aceite os termos de uso e a política de privacidade para finalizar a compra.";
     const MENSAGEM_RECEBIMENTO = "Esta forma de pagamento não está mais disponível. Escolha outra.";
     const MENSAGEM_PEDIDO_NAO_ENCONTRADO = "Pedido não encontrado.";
     const MENSAGEM_PERIODO = "A data final não pode ser anterior à inicial.";
@@ -73,6 +75,7 @@ class ControllerPedido extends ControllerFrete {
 
     // A última gravação bateu na chave única (id_usuario, chave): outra requisição com a mesma chave criou o pedido.
     private $duplicado = false;
+    private $aceitou = false;
 
     // E-mail "pedido recebido" gravado na transação do pedido; só é enviado depois do commit.
     private $notificacao = null;
@@ -364,8 +367,10 @@ class ControllerPedido extends ControllerFrete {
             $validate->addError("telefone", "Informe o telefone com DDD, só números (10 ou 11 dígitos).");
         }
         $validate->required("cpf", $cpf)->cpf("cpf", $cpf);
-        if ($this->getBooleano("aceite") !== true) {
-            $validate->addError("aceite", self::MENSAGEM_ACEITE);
+        $this->aceitou = $this->getBooleano("aceite") === true;
+        $mensagemAceite = $this->getMensagemAceite();
+        if ($mensagemAceite !== null && !$this->aceitou) {
+            $validate->addError("aceite", $mensagemAceite);
         }
         if ($idRecebimento === null) {
             $validate->addError("recebimento", "Escolha a forma de pagamento.");
@@ -637,19 +642,54 @@ class ControllerPedido extends ControllerFrete {
     }
 
     /**
-     * Grava no pedido as versões dos termos de uso e da política de privacidade que valem agora, lidas do banco dentro da
-     * transação da compra. false se as páginas não existem ou deu erro (o pedido não é gravado sem o registro do aceite).
+     * Mensagem do aceite exigido na compra, conforme as páginas de termos e de privacidade ativas (e o liga/desliga geral);
+     * null se nenhuma está ativa (sem exigência). Erro no banco exige as duas, por segurança.
+     */
+    private function getMensagemAceite() {
+        $persistenciaPagina = new PersistenciaPagina();
+        $slugs = $persistenciaPagina->getSlugsAtivos();
+        if ($slugs === null) {
+            return self::MENSAGEM_ACEITE_AMBOS;
+        }
+        $termos = in_array(ModelPagina::SLUG_TERMOS, $slugs, true);
+        $privacidade = in_array(ModelPagina::SLUG_PRIVACIDADE, $slugs, true);
+        if ($termos && $privacidade) {
+            return self::MENSAGEM_ACEITE_AMBOS;
+        }
+        if ($termos) {
+            return self::MENSAGEM_ACEITE_TERMOS;
+        }
+        if ($privacidade) {
+            return self::MENSAGEM_ACEITE_PRIVACIDADE;
+        }
+        return null;
+    }
+
+    /**
+     * Grava no pedido as versões das páginas de termos de uso e de privacidade ativas agora, lidas do banco dentro da
+     * transação da compra (a página desativada fica NULL). false se a página ativa não existe, deu erro ou o aceite exigido não
+     * veio (o pedido não é gravado sem o registro do aceite).
      */
     private function aplicarAceite($pedido) {
         $persistenciaPagina = new PersistenciaPagina();
-        $termos = $persistenciaPagina->getBySlug(ModelPagina::SLUG_TERMOS);
-        $privacidade = $persistenciaPagina->getBySlug(ModelPagina::SLUG_PRIVACIDADE);
-        if ($termos === null || $privacidade === null) {
-            Log::erro("Páginas de termos ou de privacidade ausentes: não foi possível registrar o aceite do pedido.");
+        $ativas = $persistenciaPagina->getAtivas();
+        if ($ativas === null) {
+            Log::erro("Não foi possível ler as páginas ativas para registrar o aceite do pedido.");
             return false;
         }
-        $pedido->setTermosVersao((int) $termos->getVersao());
-        $pedido->setPrivacidadeVersao((int) $privacidade->getVersao());
+        foreach ($ativas as $pagina) {
+            if ($pagina->getSlug() !== ModelPagina::SLUG_TERMOS && $pagina->getSlug() !== ModelPagina::SLUG_PRIVACIDADE) {
+                continue;
+            }
+            if (!$this->aceitou) {
+                return false;
+            }
+            if ($pagina->getSlug() === ModelPagina::SLUG_TERMOS) {
+                $pedido->setTermosVersao((int) $pagina->getVersao());
+            } else {
+                $pedido->setPrivacidadeVersao((int) $pagina->getVersao());
+            }
+        }
         return true;
     }
 

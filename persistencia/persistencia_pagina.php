@@ -13,6 +13,8 @@ use Utils\Query;
  */
 class PersistenciaPagina extends PersistenciaPadrao {
 
+    const SQL_GERAL_LIGADO = "COALESCE((SELECT paginas FROM loja ORDER BY id LIMIT 1), 1) = 1";
+
     public function getModelClass() {
         return ModelPagina::class;
     }
@@ -27,6 +29,7 @@ class PersistenciaPagina extends PersistenciaPadrao {
         $this->addColuna("titulo")->notNull();
         $this->addColuna("conteudo")->notNull();
         $this->addColuna("versao")->notNull();
+        $this->addColuna("ativo")->notNull();
         $this->addColuna("atualizado_em", "atualizadoEm")->somenteLeitura();
     }
 
@@ -37,6 +40,38 @@ class PersistenciaPagina extends PersistenciaPadrao {
         return $this->getModelsBySql("SELECT * FROM pagina ORDER BY FIELD(slug, 'termos', 'privacidade', 'trocas', 'entrega', 'contato'), id");
     }
 
+    /**
+     * Páginas visíveis ao público, na ordem da lista fixa: só as ligadas, e nenhuma se o liga/desliga geral da loja está desligado
+     * (sem registro de loja vale ligado); null se deu erro.
+     */
+    public function getAtivas() {
+        return $this->getModelsBySql("SELECT * FROM pagina WHERE ativo = 1 AND " . self::SQL_GERAL_LIGADO
+            . " ORDER BY FIELD(slug, 'termos', 'privacidade', 'trocas', 'entrega', 'contato'), id");
+    }
+
+    /**
+     * Slugs das páginas visíveis ao público (mesma regra de getAtivas); null se deu erro.
+     */
+    public function getSlugsAtivos() {
+        $paginas = $this->getAtivas();
+        if ($paginas === null) {
+            return null;
+        }
+        $slugs = [];
+        foreach ($paginas as $pagina) {
+            $slugs[] = $pagina->getSlug();
+        }
+        return $slugs;
+    }
+
+    /**
+     * Liga ou desliga uma página (só a coluna ativo; texto e versão não mudam). Devolve as linhas encontradas (0 = id inexistente)
+     * ou null se deu erro.
+     */
+    public function alterarAtivo($id, $ativo) {
+        $query = new Query();
+        return $query->executeUpdate("UPDATE pagina SET ativo = :ativo WHERE id = :id", [":ativo" => (int) $ativo, ":id" => (int) $id]);
+    }
     /**
      * A página do slug; null se não existe (confira isErro). O slug é conferido pelo chamador contra ModelPagina::SLUGS.
      */

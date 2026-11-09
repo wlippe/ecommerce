@@ -27,6 +27,11 @@
       this.simples = false;
     }
 
+    // Só as páginas ativas aparecem (a meta "loja" traz os slugs visíveis; o liga/desliga geral esvazia a lista).
+    mostra(slug) {
+      return this.loja.paginas.indexOf(slug) > -1;
+    }
+
     $onChanges(mudancas) {
       if (mudancas.modo) {
         this.simples = this.modo === 'simples';

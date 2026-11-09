@@ -27,9 +27,19 @@
       return this.api.get('/api/paginas?slug=' + encodeURIComponent(slug));
     }
 
-    // Todas, na ordem fixa (painel).
+    // Só as visíveis ao público (ligadas, com o geral ligado), na ordem fixa.
     listar() {
       return this.api.get('/api/paginas');
+    }
+
+    // Painel (admin): todas, ligadas ou não, na ordem fixa.
+    listarTodas() {
+      return this.api.get('/api/paginas/todas');
+    }
+
+    // Liga ou desliga a página da linha (grava na hora; texto e versão não mudam).
+    ativar(pagina, ativo) {
+      return this.api.post('/api/paginas/ativar', { id: pagina.id, ativo: ativo === true });
     }
 
     // pagina: {id, titulo, conteudo, versao (a lida)}; edita a própria página e sobe a versão. 409 se outra pessoa gravou antes.

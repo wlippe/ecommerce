@@ -89,7 +89,7 @@
       this.bannerService.obter().then((banner) => {
         this.banner = banner;
       }).catch((resposta) => this.avisarErro(resposta));
-      this.lojaService.obter().then((loja) => {
+      this.lojaService.obterCompleta().then((loja) => {
         this.loja = loja;
       }).catch((resposta) => this.avisarErro(resposta));
       this.painelService.usuarioAtual().then((usuario) => {

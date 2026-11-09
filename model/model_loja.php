@@ -129,6 +129,14 @@ class ModelLoja implements JsonSerializable {
     private $uf;
     private $emailContato;
     private $telefoneContato;
+    // Exibição: paginas liga todas as páginas institucionais; legais liga os dados legais e cada legaisXxx, o item (só some das telas, o dado continua salvo).
+    private $paginas = 1;
+    private $legais = 1;
+    private $legaisRazaoSocial = 1;
+    private $legaisDocumento = 1;
+    private $legaisEndereco = 1;
+    private $legaisEmail = 1;
+    private $legaisTelefone = 1;
     private $mensagemFlutuante = self::MENSAGEM_FLUTUANTE_PADRAO;
     private $mensagemProduto = self::MENSAGEM_PRODUTO_PADRAO;
     private $modalImagens = 1;
@@ -504,6 +512,126 @@ class ModelLoja implements JsonSerializable {
     public function setTelefoneContato($telefoneContato) {
         $this->telefoneContato = $telefoneContato;
         return $this;
+    }
+
+    public function getPaginas() {
+        return $this->paginas;
+    }
+
+    public function setPaginas($paginas) {
+        $this->paginas = $paginas;
+        return $this;
+    }
+
+    public function getLegais() {
+        return $this->legais;
+    }
+
+    public function setLegais($legais) {
+        $this->legais = $legais;
+        return $this;
+    }
+
+    public function getLegaisRazaoSocial() {
+        return $this->legaisRazaoSocial;
+    }
+
+    public function setLegaisRazaoSocial($legaisRazaoSocial) {
+        $this->legaisRazaoSocial = $legaisRazaoSocial;
+        return $this;
+    }
+
+    public function getLegaisDocumento() {
+        return $this->legaisDocumento;
+    }
+
+    public function setLegaisDocumento($legaisDocumento) {
+        $this->legaisDocumento = $legaisDocumento;
+        return $this;
+    }
+
+    public function getLegaisEndereco() {
+        return $this->legaisEndereco;
+    }
+
+    public function setLegaisEndereco($legaisEndereco) {
+        $this->legaisEndereco = $legaisEndereco;
+        return $this;
+    }
+
+    public function getLegaisEmail() {
+        return $this->legaisEmail;
+    }
+
+    public function setLegaisEmail($legaisEmail) {
+        $this->legaisEmail = $legaisEmail;
+        return $this;
+    }
+
+    public function getLegaisTelefone() {
+        return $this->legaisTelefone;
+    }
+
+    public function setLegaisTelefone($legaisTelefone) {
+        $this->legaisTelefone = $legaisTelefone;
+        return $this;
+    }
+
+    public function isPaginas() {
+        return $this->isLigado($this->paginas);
+    }
+
+    /**
+     * Indica se o item aparece: o liga/desliga geral dos dados legais e o do próprio item precisam estar ligados.
+     */
+    public function isExibirRazaoSocial() {
+        return $this->isLigado($this->legais) && $this->isLigado($this->legaisRazaoSocial);
+    }
+
+    public function isExibirDocumento() {
+        return $this->isLigado($this->legais) && $this->isLigado($this->legaisDocumento);
+    }
+
+    public function isExibirEndereco() {
+        return $this->isLigado($this->legais) && $this->isLigado($this->legaisEndereco);
+    }
+
+    public function isExibirEmail() {
+        return $this->isLigado($this->legais) && $this->isLigado($this->legaisEmail);
+    }
+
+    public function isExibirTelefone() {
+        return $this->isLigado($this->legais) && $this->isLigado($this->legaisTelefone);
+    }
+
+    /**
+     * Cópia para o público (telas, meta das views, GET /api/loja, e-mails): os dados legais ocultos saem vazios. Nunca é gravada;
+     * o painel usa o model completo.
+     */
+    public function paraPublico() {
+        $publica = clone $this;
+        if (!$this->isExibirRazaoSocial()) {
+            $publica->razaoSocial = null;
+        }
+        if (!$this->isExibirDocumento()) {
+            $publica->documento = null;
+        }
+        if (!$this->isExibirEndereco()) {
+            $publica->cep = null;
+            $publica->logradouro = null;
+            $publica->numero = null;
+            $publica->complemento = null;
+            $publica->bairro = null;
+            $publica->cidade = null;
+            $publica->uf = null;
+        }
+        if (!$this->isExibirEmail()) {
+            $publica->emailContato = null;
+        }
+        if (!$this->isExibirTelefone()) {
+            $publica->telefoneContato = null;
+        }
+        return $publica;
     }
 
     /**
@@ -1047,6 +1175,13 @@ class ModelLoja implements JsonSerializable {
             "emailContato" => $this->emailContato,
             "telefoneContato" => $this->telefoneContato,
             "telefoneContatoFormatado" => $this->getTelefoneContatoFormatado(),
+            "paginas" => $this->isPaginas(),
+            "legais" => $this->isLigado($this->legais),
+            "legaisRazaoSocial" => $this->isLigado($this->legaisRazaoSocial),
+            "legaisDocumento" => $this->isLigado($this->legaisDocumento),
+            "legaisEndereco" => $this->isLigado($this->legaisEndereco),
+            "legaisEmail" => $this->isLigado($this->legaisEmail),
+            "legaisTelefone" => $this->isLigado($this->legaisTelefone),
             "mensagemFlutuante" => $this->mensagemFlutuante,
             "mensagemProduto" => $this->mensagemProduto,
             "modalImagens" => $this->isLigado($this->modalImagens),

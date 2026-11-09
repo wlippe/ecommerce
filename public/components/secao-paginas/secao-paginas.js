@@ -3,7 +3,8 @@
 
   // <app-secao-paginas ativa="secao === 'paginas'" on-aviso="fn(texto, tipo)">: seção com estado e carga próprios (convenção das
   // seções novas do painel). Lista fixa das páginas institucionais (título, versão e data); o lápis abre o modal de edição, que
-  // grava o texto e sobe a versão. Recarrega ao abrir a seção e depois de cada gravação. O toast é do container.
+  // grava o texto e sobe a versão. O interruptor geral (loja) e o de cada linha gravam na hora, com toast. Recarrega ao abrir a seção e
+  // depois de cada gravação. O toast é do container.
   const STATUS_CONFLITO = 409;
 
   angular
@@ -20,10 +21,14 @@
   class SecaoPaginasController {
 
     static get $inject() {
-      return ['ApiService', 'PaginaService', 'PedidoService'];
+      return ['$q', 'ApiService', 'PaginaService', 'PedidoService', 'LojaService'];
     }
 
-    constructor(ApiService, PaginaService, PedidoService) {
+    constructor($q, ApiService, PaginaService, PedidoService, LojaService) {
+      this.$q = $q;
+      this.lojaService = LojaService;
+      this.geral = null;
+      this.gravando = false;
       this.api = ApiService;
       this.paginaService = PaginaService;
       this.pedidoService = PedidoService;
@@ -45,11 +50,13 @@
     carregar() {
       const numero = ++this.requisicao;
       this.carregando = true;
-      return this.paginaService.listar()
-        .then((paginas) => {
+      return this.$q.all([this.paginaService.listarTodas(), this.lojaService.obterCompleta()])
+        .then((respostas) => {
           if (numero !== this.requisicao) {
             return;
           }
+          const paginas = respostas[0];
+          this.geral = respostas[1].paginas === true;
           this.linhas = (paginas || []).map((pagina) => Object.assign({}, pagina, {
             data: this.pedidoService.formatarData(pagina.atualizadoEm, true),
             caminho: '/' + pagina.slug
@@ -65,6 +72,53 @@
             this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
           }
         });
+    }
+
+    // Liga ou desliga todas as páginas (loja.paginas); as ligadas continuam ligadas quando o geral volta.
+    alternarGeral() {
+      if (this.gravando || this.geral === null) {
+        return;
+      }
+      const ativo = !this.geral;
+      this.gravando = true;
+      this.lojaService.salvarPaginas(ativo)
+        .then(() => {
+          this.geral = ativo;
+          this.onAviso({ texto: ativo ? 'Páginas da loja ativadas.' : 'Páginas da loja desativadas.', tipo: 'sucesso' });
+        })
+        .catch((resposta) => this.avisarErro(resposta))
+        .finally(() => {
+          this.gravando = false;
+        });
+    }
+
+    // Liga ou desliga a página da linha; em erro o interruptor volta ao que estava (a lista só muda no sucesso).
+    alternar(pagina) {
+      if (this.gravando) {
+        return;
+      }
+      const ativo = !pagina.ativo;
+      this.gravando = true;
+      this.paginaService.ativar(pagina, ativo)
+        .then((salva) => {
+          this.linhas = this.linhas.map((linha) => {
+            if (linha.id === salva.id) {
+              return Object.assign({}, linha, { ativo: salva.ativo });
+            }
+            return linha;
+          });
+          this.onAviso({ texto: ativo ? 'Página ativada.' : 'Página desativada.', tipo: 'sucesso' });
+        })
+        .catch((resposta) => this.avisarErro(resposta))
+        .finally(() => {
+          this.gravando = false;
+        });
+    }
+
+    avisarErro(resposta) {
+      if (!resposta || resposta.status !== 401) {
+        this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
+      }
     }
 
     // Edita o próprio registro da linha (o modal recebe uma cópia nova a cada abertura).

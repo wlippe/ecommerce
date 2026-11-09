@@ -119,8 +119,19 @@
       this.variaveisMensagem = VARIAVEIS_MENSAGEM;
     }
 
+    // Público: sem os dados legais ocultos.
     obter() {
       return this.api.get('/api/loja');
+    }
+
+    // Painel (admin): os dados completos, inclusive os ocultos, para editar; traz também o liga/desliga geral das páginas.
+    obterCompleta() {
+      return this.api.get('/api/loja/completa');
+    }
+
+    // Liga ou desliga todas as páginas institucionais de uma vez; devolve a loja completa.
+    salvarPaginas(ativo) {
+      return this.api.post('/api/loja/paginas', { ativo: ativo === true });
     }
 
     // dados: {nome, sigla (vazia = automática), textoRodape, corPrincipal, fonte, tamanhoFonte, logo (File ou null), removerLogo}.
@@ -156,7 +167,7 @@
     }
 
     // dados: {razaoSocial, documento (só dígitos), cep, logradouro, numero, complemento, bairro, cidade, uf, emailContato,
-    // telefoneContato (só dígitos); vazio vira nulo no servidor}.
+    // telefoneContato (só dígitos); vazio vira nulo no servidor; legais e legaisXxx: sim/não de exibição (o geral e cada item)}.
     salvarLegais(dados) {
       return this.api.post('/api/loja/legais', {
         razao_social: dados.razaoSocial || '',
@@ -169,7 +180,13 @@
         cidade: dados.cidade || '',
         uf: dados.uf || '',
         email_contato: dados.emailContato || '',
-        telefone_contato: dados.telefoneContato || ''
+        telefone_contato: dados.telefoneContato || '',
+        legais: dados.legais,
+        legais_razao_social: dados.legaisRazaoSocial,
+        legais_documento: dados.legaisDocumento,
+        legais_endereco: dados.legaisEndereco,
+        legais_email: dados.legaisEmail,
+        legais_telefone: dados.legaisTelefone
       });
     }
 

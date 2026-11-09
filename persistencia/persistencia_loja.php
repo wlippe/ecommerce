@@ -51,6 +51,13 @@ class PersistenciaLoja extends PersistenciaPadrao {
         $this->addColuna("uf");
         $this->addColuna("email_contato", "emailContato");
         $this->addColuna("telefone_contato", "telefoneContato");
+        $this->addColuna("paginas")->notNull();
+        $this->addColuna("legais")->notNull();
+        $this->addColuna("legais_razao_social", "legaisRazaoSocial")->notNull();
+        $this->addColuna("legais_documento", "legaisDocumento")->notNull();
+        $this->addColuna("legais_endereco", "legaisEndereco")->notNull();
+        $this->addColuna("legais_email", "legaisEmail")->notNull();
+        $this->addColuna("legais_telefone", "legaisTelefone")->notNull();
         $this->addColuna("mensagem_flutuante", "mensagemFlutuante")->notNull();
         $this->addColuna("mensagem_produto", "mensagemProduto")->notNull();
         $this->addColuna("modal_imagens", "modalImagens")->notNull();
@@ -100,6 +107,14 @@ class PersistenciaLoja extends PersistenciaPadrao {
             return new ModelLoja();
         }
         return $loja;
+    }
+
+    /**
+     * Loja para o público (telas, e-mails e GET /api/loja): igual a getAtualOuPadrao, sem os dados legais ocultos.
+     */
+    public function getPublicaOuPadrao() {
+        $loja = $this->getAtualOuPadrao();
+        return $loja->paraPublico();
     }
 
 }

@@ -98,6 +98,16 @@
   const APARENCIA = ['corInicial', 'corFinal', 'seguirInicial', 'percentualInicial', 'seguirFinal', 'percentualFinal', 'altura', 'tamanhoEtiqueta', 'tamanhoTitulo', 'tamanhoTexto',
     'negritoEtiqueta', 'negritoTitulo', 'negritoTexto', 'italicoEtiqueta', 'italicoTitulo', 'italicoTexto'];
 
+  // Exibição dos dados legais: o geral e um sim/não por item (o endereço é um item só).
+  const ITENS_LEGAIS = [
+    { campo: 'legaisRazaoSocial', rotulo: 'Razão social' },
+    { campo: 'legaisDocumento', rotulo: 'CPF/CNPJ' },
+    { campo: 'legaisEndereco', rotulo: 'Endereço' },
+    { campo: 'legaisEmail', rotulo: 'E-mail' },
+    { campo: 'legaisTelefone', rotulo: 'Telefone' }
+  ];
+  const CAMPOS_EXIBICAO = ['legais'].concat(ITENS_LEGAIS.map((item) => item.campo));
+
   const CAMPOS = ['etiqueta', 'titulo', 'texto', 'exibir'].concat(APARENCIA);
 
   angular
@@ -157,6 +167,7 @@
       this.salvandoFiltros = false;
       this.salvandoRedes = false;
       this.salvandoLegais = false;
+      this.itensLegais = ITENS_LEGAIS;
       this.buscandoCep = false;
       this.ufs = FreteService.ufs;
       this.salvandoModal = false;
@@ -557,6 +568,10 @@
         emailContato: loja.emailContato || '',
         telefoneContato: loja.telefoneContato || null
       };
+      // Exibição (sim/não): sem a loja carregada, tudo ligado, como no padrão.
+      CAMPOS_EXIBICAO.forEach((campo) => {
+        this.dadosLegais[campo] = loja[campo] !== false;
+      });
     }
 
     isLegaisAlterado() {
@@ -566,7 +581,8 @@
       const dados = this.dadosLegais;
       const loja = this.loja;
       return ['razaoSocial', 'documento', 'cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'emailContato', 'telefoneContato']
-        .some((campo) => (dados[campo] || '') !== (loja[campo] || ''));
+        .some((campo) => (dados[campo] || '') !== (loja[campo] || ''))
+        || CAMPOS_EXIBICAO.some((campo) => dados[campo] !== (loja[campo] !== false));
     }
 
     // Preenche rua, bairro, cidade e UF pelo CEP (ViaCEP, pelo servidor); número e complemento continuam com quem digita.
@@ -607,6 +623,9 @@
       dados.cep = this.dadosLegais.cep || '';
       dados.uf = this.dadosLegais.uf || '';
       dados.telefoneContato = this.dadosLegais.telefoneContato || '';
+      CAMPOS_EXIBICAO.forEach((campo) => {
+        dados[campo] = this.dadosLegais[campo] === true;
+      });
       if (dados.documento && dados.documento.length !== 11 && dados.documento.length !== 14) {
         this.onAviso({ tipo: 'erro', texto: 'Informe o CPF com 11 números ou o CNPJ com 14.' });
         return;

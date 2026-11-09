@@ -19,13 +19,14 @@ class ControllerPagina extends ControllerPadrao {
     const MENSAGEM_MUDOU = "A página foi alterada por outra pessoa. Feche, abra de novo e repita a edição.";
 
     /**
-     * GET ?slug=: a página do slug (404 se não é um dos da lista fixa). Sem slug, todas as páginas, na ordem da lista.
+     * GET ?slug=: a página do slug (404 se não é da lista fixa, está desativada ou o liga/desliga geral está desligado). Sem slug, as
+     * páginas visíveis, na ordem da lista.
      */
     public function obter() {
         $persistencia = new PersistenciaPagina();
         $slug = $this->getQueryTexto("slug");
         if ($slug === null) {
-            $paginas = $persistencia->getAllModels();
+            $paginas = $persistencia->getAtivas();
             if ($paginas === null) {
                 $this->responderErroInterno();
                 return;
@@ -34,6 +35,15 @@ class ControllerPagina extends ControllerPadrao {
             return;
         }
         if (!ModelPagina::isSlugValido($slug)) {
+            $this->responderNaoEncontrado(self::MENSAGEM_NAO_ENCONTRADA);
+            return;
+        }
+        $slugsAtivos = $persistencia->getSlugsAtivos();
+        if ($slugsAtivos === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        if (!in_array($slug, $slugsAtivos, true)) {
             $this->responderNaoEncontrado(self::MENSAGEM_NAO_ENCONTRADA);
             return;
         }
@@ -47,6 +57,57 @@ class ControllerPagina extends ControllerPadrao {
             return;
         }
         $this->responderSucesso($pagina);
+    }
+
+    /**
+     * Painel, GET: todas as páginas, ligadas ou não, na ordem da lista fixa.
+     */
+    public function listar() {
+        $persistencia = new PersistenciaPagina();
+        $paginas = $persistencia->getAllModels();
+        if ($paginas === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($paginas);
+    }
+
+    /**
+     * POST (id, ativo: sim/não): liga ou desliga a página aberta na linha (nunca cria); texto e versão não mudam.
+     */
+    public function ativar() {
+        $id = $this->getInteiro("id");
+        $ativo = $this->getBooleano("ativo");
+        $validate = new Validate();
+        $validate->required("id", $id);
+        if ($ativo === null) {
+            $validate->addError("ativo", "Valor inválido.");
+        }
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaPagina();
+        $pagina = $persistencia->getById($id);
+        if ($pagina === null && $persistencia->isErro()) {
+            $this->responderErroInterno();
+            return;
+        }
+        if ($pagina === null) {
+            $this->responderNaoEncontrado(self::MENSAGEM_NAO_ENCONTRADA);
+            return;
+        }
+        if ($persistencia->alterarAtivo($id, $ativo) === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $atual = $persistencia->getById($id);
+        if ($atual === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($atual);
     }
 
     /**

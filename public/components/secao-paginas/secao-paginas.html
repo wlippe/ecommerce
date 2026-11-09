@@ -3,6 +3,13 @@
                         subtitulo="Termos de uso, privacidade, trocas, entrega e contato, mostrados no rodapé da loja. Os textos são modelos em rascunho: revise com advogado e contador antes de publicar."></app-cabecalho-pagina>
 
   <app-card-painel titulo="Páginas da loja" subtitulo="Lista fixa; cada gravação sobe a versão (os pedidos guardam a versão dos termos e da privacidade aceita)">
+    <div class="form-check form-switch mb-1">
+      <input class="form-check-input" type="checkbox" role="switch" id="paginasGeral"
+             ng-checked="$ctrl.geral" ng-click="$ctrl.alternarGeral()" ng-disabled="$ctrl.gravando || $ctrl.geral === null">
+      <label class="form-check-label" for="paginasGeral">Exibir páginas da loja</label>
+    </div>
+    <div class="form-text">Desligado, todas as páginas somem do rodapé e as telas respondem página não encontrada. Cada página mantém o próprio liga/desliga.</div>
+    <div class="form-text mb-3">A lei (Decreto 7.962/2013) exige que a loja on-line mostre nome, CPF/CNPJ, endereço e contato. Confira com seu contador antes de ocultar.</div>
     <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
       <table class="table">
         <thead>
@@ -10,6 +17,7 @@
             <th>Página</th>
             <th>Versão</th>
             <th>Atualizada em</th>
+            <th>Exibir</th>
             <th></th>
           </tr>
         </thead>
@@ -22,6 +30,13 @@
             <td>{{ p.versao }}</td>
             <td>{{ p.data }}</td>
             <td>
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="paginaAtiva{{ p.id }}"
+                       ng-checked="p.ativo" ng-click="$ctrl.alternar(p)" ng-disabled="$ctrl.gravando"
+                       aria-label="Exibir {{ p.titulo }}">
+              </div>
+            </td>
+            <td>
               <div class="d-flex gap-2 justify-content-end">
                 <a class="icon-btn" ng-href="{{ p.caminho }}" target="_blank" rel="noopener"
                    aria-label="Ver {{ p.titulo }} no site" title="Ver no site"><i class="bi bi-eye"></i></a>
@@ -31,7 +46,7 @@
             </td>
           </tr>
           <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
-            <td colspan="4" class="text-center text-secondary py-4">Nenhuma página encontrada.</td>
+            <td colspan="5" class="text-center text-secondary py-4">Nenhuma página encontrada.</td>
           </tr>
         </tbody>
       </table>

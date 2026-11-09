@@ -416,6 +416,25 @@
       </div>
       <div class="secao-conteudo" id="secaoLegais" ng-show="$ctrl.secoes.legais">
 
+      <div class="banner-grupo-titulo">Exibição</div>
+      <div class="banner-grupo filtro-opcao mb-3" ng-class="{ 'filtro-opcao-ativa': $ctrl.dadosLegais.legais }">
+        <div class="form-check form-switch m-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="legalExibir" ng-model="$ctrl.dadosLegais.legais">
+          <label class="form-check-label" for="legalExibir">Exibir dados legais</label>
+        </div>
+        <div class="form-text mt-1">Ocultar tira o dado do rodapé, da revisão do checkout, da página de contato, da impressão e do e-mail do pedido. Os dados continuam salvos.</div>
+        <div class="form-text">A lei (Decreto 7.962/2013) exige que a loja on-line mostre nome, CPF/CNPJ, endereço e contato. Confira com seu contador antes de ocultar.</div>
+        <div class="row g-2 mt-1">
+          <div class="col-sm-6 col-xl" ng-repeat="item in $ctrl.itensLegais track by item.campo">
+            <div class="form-check form-switch m-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="legalExibir{{ item.campo }}"
+                     ng-model="$ctrl.dadosLegais[item.campo]" ng-disabled="!$ctrl.dadosLegais.legais">
+              <label class="form-check-label" for="legalExibir{{ item.campo }}">{{ item.rotulo }}</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="row g-3">
         <div class="col-lg-6">
           <div class="banner-grupo">

@@ -4,9 +4,11 @@ namespace Controller;
 
 use Model\ModelConta;
 use Model\ModelNotificacao;
+use Model\ModelPagina;
 use Model\ModelPedido;
 use Persistencia\PersistenciaLoja;
 use Persistencia\PersistenciaNotificacao;
+use Persistencia\PersistenciaPagina;
 use Throwable;
 use Utils\DateUtils;
 use Utils\Dinheiro;
@@ -118,7 +120,7 @@ class ControllerNotificacao extends ControllerPadrao {
             return null;
         }
         $persistenciaLoja = new PersistenciaLoja();
-        $loja = $persistenciaLoja->getAtualOuPadrao();
+        $loja = $persistenciaLoja->getPublicaOuPadrao();
         $nomeLoja = $loja->getNome();
         $numero = (int) $pedido->getId();
 
@@ -220,15 +222,26 @@ class ControllerNotificacao extends ControllerPadrao {
 
         $texto->append("Acompanhe o pedido em:" . self::QUEBRA . URL_SITE . self::ROTA_PEDIDO . (int) $pedido->getId() . self::QUEBRA);
         if ($evento === ModelNotificacao::EVENTO_RECEBIDO) {
-            $texto->append(self::QUEBRA . "Trocas e devoluções:" . self::QUEBRA . URL_SITE . self::ROTA_TROCAS . self::QUEBRA);
+            if ($this->isTrocasAtiva()) {
+                $texto->append(self::QUEBRA . "Trocas e devoluções:" . self::QUEBRA . URL_SITE . self::ROTA_TROCAS . self::QUEBRA);
+            }
             $this->montarDadosLegais($texto, $loja);
         }
         return $texto->toString();
     }
 
     /**
+     * A página de trocas e devoluções está visível na loja (ligada e com o liga/desliga geral ligado); só então o e-mail a cita.
+     */
+    private function isTrocasAtiva() {
+        $persistenciaPagina = new PersistenciaPagina();
+        $slugs = $persistenciaPagina->getSlugsAtivos();
+        return $slugs !== null && in_array(ModelPagina::SLUG_TROCAS, $slugs, true);
+    }
+
+    /**
      * Rodapé do e-mail de pedido recebido com os dados legais da loja (razão social, CPF ou CNPJ, endereço e contato), só o
-     * que estiver preenchido.
+     * que estiver preenchido e não oculto (a loja recebida já vem sem os ocultos).
      */
     private function montarDadosLegais($texto, $loja) {
         $linhas = StringBuilder::newInstance();

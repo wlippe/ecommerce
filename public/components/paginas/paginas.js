@@ -26,7 +26,7 @@
       this.paginaService = PaginaService;
       this.pedidoService = PedidoService;
       this.loja = LOJA;
-      this.links = PaginaService.paginas;
+      this.links = PaginaService.paginas.filter((link) => LOJA.paginas.indexOf(link.slug) > -1);
       this.slug = '';
       this.pagina = null;
       this.blocos = [];
@@ -41,6 +41,11 @@
     $onInit() {
       const caminho = this.$window.location.pathname.replace(/\/+$/, '');
       const atual = this.links.find((link) => link.caminho === caminho) || this.links[0];
+      if (!atual) {
+        this.carregando = false;
+        this.falhou = true;
+        return;
+      }
       this.slug = atual.slug;
       this.$window.document.title = atual.rotulo + ' · ' + this.loja.nome;
       if (this.loja.whatsapp) {

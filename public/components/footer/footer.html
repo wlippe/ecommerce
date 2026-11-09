@@ -22,12 +22,12 @@
         </ul>
       </div>
       <div class="col-md-6 text-md-end">
-        <nav class="footer-paginas" aria-label="Informações da loja">
-          <a class="footer-link" href="/termos">Termos de uso</a>
-          <a class="footer-link" href="/privacidade">Privacidade</a>
-          <a class="footer-link" href="/trocas">Trocas e devoluções</a>
-          <a class="footer-link" href="/entrega">Entrega</a>
-          <a class="footer-link" href="/contato">Contato</a>
+        <nav class="footer-paginas" aria-label="Informações da loja" ng-if="$ctrl.loja.paginas.length">
+          <a class="footer-link" href="/termos" ng-if="$ctrl.mostra('termos')">Termos de uso</a>
+          <a class="footer-link" href="/privacidade" ng-if="$ctrl.mostra('privacidade')">Privacidade</a>
+          <a class="footer-link" href="/trocas" ng-if="$ctrl.mostra('trocas')">Trocas e devoluções</a>
+          <a class="footer-link" href="/entrega" ng-if="$ctrl.mostra('entrega')">Entrega</a>
+          <a class="footer-link" href="/contato" ng-if="$ctrl.mostra('contato')">Contato</a>
         </nav>
         <div class="small text-secondary mt-2">© {{ $ctrl.ano }} {{ $ctrl.loja.nome }}</div>
         <a ng-href="{{ $ctrl.adminHref || '/admin/dashboard' }}" class="footer-link d-inline-block mt-1" aria-label="Acesso administrativo">Acesso administrativo</a>

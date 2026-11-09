@@ -3,7 +3,7 @@
 
   // <app-checkout-revisao itens dados endereco frete recebimento aceite on-aceite="fn(aceite)" on-ir="fn(etapa)">: etapa 4 do checkout
   // (o resumo antes de fechar). Itens (com o preço normal riscado e a economia), dados, entrega e pagamento, cada um com "Alterar"
-  // para voltar à etapa, os dados legais da loja e o aceite obrigatório dos termos e da privacidade (o estado fica no container).
+  // para voltar à etapa, os dados legais da loja (só os não ocultos) e o aceite dos termos e da privacidade, só das páginas ativas (o estado fica no container).
   angular
     .module('luci.checkout-revisao', ['luci.core'])
     .component('appCheckoutRevisao', {
@@ -32,6 +32,8 @@
       this.pagamentoService = PagamentoService;
       this.loja = LOJA;
       this.marcado = false;
+      this.termos = LOJA.paginas.indexOf('termos') > -1;
+      this.privacidade = LOJA.paginas.indexOf('privacidade') > -1;
     }
 
     $onChanges() {

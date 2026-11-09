@@ -30,6 +30,7 @@ class ModelPagina implements JsonSerializable {
     private $titulo;
     private $conteudo;
     private $versao = 1;
+    private $ativo = 1;
     private $atualizadoEm;
 
     public function getId() {
@@ -77,6 +78,22 @@ class ModelPagina implements JsonSerializable {
         return $this;
     }
 
+    public function getAtivo() {
+        return $this->ativo;
+    }
+
+    public function setAtivo($ativo) {
+        $this->ativo = $ativo;
+        return $this;
+    }
+
+    /**
+     * Página ligada no painel (não considera o liga/desliga geral da loja).
+     */
+    public function isAtivo() {
+        return (int) $this->ativo === 1;
+    }
+
     public function getAtualizadoEm() {
         return $this->atualizadoEm;
     }
@@ -104,6 +121,7 @@ class ModelPagina implements JsonSerializable {
             "titulo" => $this->titulo,
             "conteudo" => $this->conteudo,
             "versao" => (int) $this->versao,
+            "ativo" => $this->isAtivo(),
             "atualizadoEm" => $this->atualizadoEm
         ];
     }

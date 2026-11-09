@@ -183,7 +183,7 @@ CREATE TABLE recebimento (
 -- local_retirada, o endereço e o horário da retirada). chave é a idempotência (UUID gerado pela tela a cada tentativa),
 -- única por cliente. Na retirada o endereço fica NULL.
 -- subtotal_bruto soma os preços normais; desconto é a economia das promoções; total = subtotal_bruto - desconto + frete.
--- termos_versao e privacidade_versao: versões das páginas aceitas na compra (NULL só nos pedidos anteriores ao aceite)
+-- termos_versao e privacidade_versao: versões das páginas aceitas na compra (NULL nos pedidos anteriores ao aceite e quando a página estava desativada)
 -- rastreio, nota_numero/nota_chave (NF-e de 44 dígitos) e as datas pago_em, postado_em, entregue_em e cancelado_em são do painel
 
 CREATE TABLE pedido (
@@ -248,7 +248,7 @@ CREATE TABLE pedido (
     CONSTRAINT ck_pedido_pix_tipo CHECK (pix_tipo IS NULL OR pix_tipo IN (1, 2, 3, 4, 5)),
     CONSTRAINT ck_pedido_pix CHECK (pagamento <> 1 OR (pix_titular IS NOT NULL AND pix_tipo IS NOT NULL AND pix_chave IS NOT NULL)),
     CONSTRAINT ck_pedido_retirada CHECK (retirada IN (0, 1)),
-    CONSTRAINT ck_pedido_aceite CHECK ((termos_versao IS NULL AND privacidade_versao IS NULL) OR (termos_versao >= 1 AND privacidade_versao >= 1)),
+    CONSTRAINT ck_pedido_aceite CHECK ((termos_versao IS NULL OR termos_versao >= 1) AND (privacidade_versao IS NULL OR privacidade_versao >= 1)),
     CONSTRAINT ck_pedido_cpf CHECK (cpf REGEXP '^[0-9]{11}$'),
     CONSTRAINT ck_pedido_telefone CHECK (telefone REGEXP '^[0-9]{10,11}$'),
     CONSTRAINT ck_pedido_cep CHECK (cep IS NULL OR cep REGEXP '^[0-9]{8}$'),
@@ -473,6 +473,14 @@ CREATE TABLE loja (
     uf CHAR(2) NULL,
     email_contato VARCHAR(150) NULL,
     telefone_contato VARCHAR(13) NULL,
+    -- Exibição: paginas liga/desliga todas as páginas institucionais; legais liga/desliga os dados legais e legais_* cada item (o endereço é um item só). Desligado = só some das telas e e-mails; o dado continua salvo
+    paginas TINYINT NOT NULL DEFAULT 1,
+    legais TINYINT NOT NULL DEFAULT 1,
+    legais_razao_social TINYINT NOT NULL DEFAULT 1,
+    legais_documento TINYINT NOT NULL DEFAULT 1,
+    legais_endereco TINYINT NOT NULL DEFAULT 1,
+    legais_email TINYINT NOT NULL DEFAULT 1,
+    legais_telefone TINYINT NOT NULL DEFAULT 1,
     mensagem_flutuante VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho uma dúvida sobre as camisetas.',
     mensagem_produto VARCHAR(200) NOT NULL DEFAULT 'Olá! Tenho interesse no produto {produto}, cor {cor}, tamanho {tamanho}.',
     modal_imagens TINYINT NOT NULL DEFAULT 1,
@@ -520,8 +528,10 @@ CREATE TABLE pagina (
     titulo VARCHAR(100) NOT NULL,
     conteudo TEXT NOT NULL,
     versao INT NOT NULL DEFAULT 1,
+    ativo TINYINT NOT NULL DEFAULT 1,
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_pagina_slug UNIQUE (slug),
     CONSTRAINT ck_pagina_slug CHECK (slug IN ('termos', 'privacidade', 'trocas', 'entrega', 'contato')),
-    CONSTRAINT ck_pagina_versao CHECK (versao >= 1)
+    CONSTRAINT ck_pagina_versao CHECK (versao >= 1),
+    CONSTRAINT ck_pagina_ativo CHECK (ativo IN (0, 1))
 ) ENGINE=InnoDB;

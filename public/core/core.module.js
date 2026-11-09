@@ -27,6 +27,11 @@
     if (typeof dados.card === 'string') {
       card = dados.card.split(',');
     }
+    // Páginas institucionais visíveis (slugs); sem a meta, nenhuma (o rodapé não mostra link que daria 404).
+    let paginas = [];
+    if (typeof dados.paginas === 'string' && dados.paginas !== '') {
+      paginas = dados.paginas.split(',');
+    }
     return {
       nome: dados.nome || 'Incantum',
       sigla: dados.sigla || 'In.',
@@ -39,6 +44,7 @@
       endereco: dados.endereco || '',
       emailContato: dados.emailContato || '',
       telefoneContato: dados.telefoneContato || '',
+      paginas: paginas,
       mensagemFlutuante: dados.mensagemFlutuante || 'Olá! Tenho uma dúvida sobre as camisetas.',
       card: {
         ligados: card,
