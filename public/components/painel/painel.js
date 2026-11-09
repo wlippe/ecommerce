@@ -33,10 +33,10 @@
   class PainelController {
 
     static get $inject() {
-      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService', 'FreteService', 'PagamentoService'];
+      return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService', 'FreteService', 'PagamentoService', 'PedidoService'];
     }
 
-    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService, FreteService, PagamentoService) {
+    constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService, FreteService, PagamentoService, PedidoService) {
       this.$location = $location;
       this.$window = $window;
       this.$q = $q;
@@ -49,6 +49,7 @@
       this.lojaService = LojaService;
       this.freteService = FreteService;
       this.pagamentoService = PagamentoService;
+      this.pedidoService = PedidoService;
 
       this.produtos = [];
       this.produtosRecentes = [];
@@ -401,6 +402,34 @@
 
     salvarSenha(senhas) {
       return this.executar(this.painelService.alterarSenha(senhas), 'Senha alterada.');
+    }
+
+    iniciarDuasEtapas() {
+      return this.executar(this.painelService.iniciarDuasEtapas());
+    }
+
+    // Ativar ou desativar troca a assinatura da sessão: o usuário é relido para o selo e o aviso do painel.
+    ativarDuasEtapas(codigo) {
+      return this.executar(this.painelService.ativarDuasEtapas(codigo), 'Verificação em duas etapas ativada.').then((codigos) => {
+        this.usuario = Object.assign({}, this.usuario, { duasEtapas: true });
+        return codigos;
+      });
+    }
+
+    gerarCodigos(codigo) {
+      return this.executar(this.painelService.gerarCodigos(codigo), 'Novos códigos de recuperação gerados.');
+    }
+
+    desativarDuasEtapas(dados) {
+      return this.executar(this.painelService.desativarDuasEtapas(dados), 'Verificação em duas etapas desativada.').then((usuario) => {
+        this.usuario = usuario;
+      });
+    }
+
+    copiar(texto) {
+      this.pedidoService.copiar(texto)
+        .then(() => this.avisar('Códigos copiados.', 'sucesso'))
+        .catch(() => this.avisar('Não foi possível copiar. Selecione e copie os códigos.', 'erro'));
     }
 
     sair() {

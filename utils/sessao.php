@@ -17,6 +17,13 @@ class Sessao {
     const CHAVE_ASSINATURA = "assinatura";
     const CHAVE_ULTIMO_ACESSO = "ultimo_acesso";
     const CHAVE_TOKEN_CSRF = "token_csrf";
+    const CHAVE_PENDENTE_ID = "pendente_id";
+    const CHAVE_PENDENTE_ASSINATURA = "pendente_assinatura";
+    const CHAVE_PENDENTE_EXPIRA = "pendente_expira";
+    const CHAVE_PENDENTE_ERROS = "pendente_erros";
+    const CHAVE_PENDENTE_CONECTADO = "pendente_conectado";
+    const CHAVE_TOTP_PROVISORIO = "totp_provisorio";
+    const TEMPO_PENDENTE = 300;
 
     /**
      * Retoma a sessão se o navegador enviou o cookie dela; não cria sessão nova.
@@ -87,6 +94,8 @@ class Sessao {
     public static function iniciarUsuario($idUsuario, $assinatura) {
         self::iniciar();
         session_regenerate_id(true);
+        self::removerPendente();
+        self::remover(self::CHAVE_TOTP_PROVISORIO);
         self::set(self::CHAVE_ID_USUARIO, (int) $idUsuario);
         self::set(self::CHAVE_ASSINATURA, $assinatura);
         self::set(self::CHAVE_TOKEN_CSRF, Criptografia::gerarToken());
@@ -99,6 +108,60 @@ class Sessao {
         self::iniciar();
         session_regenerate_id(true);
         self::set(self::CHAVE_ASSINATURA, $assinatura);
+    }
+
+    /**
+     * Senha conferida de quem usa as duas etapas: troca o id da sessão e guarda só o login "pendente" (usuário, assinatura,
+     * prazo de 5 minutos, erros de código e "Manter conectado"), sem abrir a sessão do usuário.
+     */
+    public static function iniciarPendente($idUsuario, $assinatura, $conectado) {
+        self::iniciar();
+        session_regenerate_id(true);
+        self::remover(self::CHAVE_ID_USUARIO);
+        self::remover(self::CHAVE_ASSINATURA);
+        self::remover(self::CHAVE_TOTP_PROVISORIO);
+        self::set(self::CHAVE_PENDENTE_ID, (int) $idUsuario);
+        self::set(self::CHAVE_PENDENTE_ASSINATURA, $assinatura);
+        self::set(self::CHAVE_PENDENTE_EXPIRA, time() + self::TEMPO_PENDENTE);
+        self::set(self::CHAVE_PENDENTE_ERROS, 0);
+        self::set(self::CHAVE_PENDENTE_CONECTADO, $conectado === true);
+    }
+
+    /**
+     * Id do usuário do login pendente dentro do prazo, ou null (sem pendente ou vencido).
+     */
+    public static function getIdPendente() {
+        $id = self::get(self::CHAVE_PENDENTE_ID);
+        $expira = self::get(self::CHAVE_PENDENTE_EXPIRA);
+        if ($id === null || $expira === null || time() > $expira) {
+            return null;
+        }
+        return $id;
+    }
+
+    public static function getAssinaturaPendente() {
+        return self::get(self::CHAVE_PENDENTE_ASSINATURA);
+    }
+
+    public static function isConectadoPendente() {
+        return self::get(self::CHAVE_PENDENTE_CONECTADO) === true;
+    }
+
+    /**
+     * Conta mais um código errado no login pendente e devolve o total.
+     */
+    public static function registrarErroPendente() {
+        $erros = (int) self::get(self::CHAVE_PENDENTE_ERROS) + 1;
+        self::set(self::CHAVE_PENDENTE_ERROS, $erros);
+        return $erros;
+    }
+
+    public static function removerPendente() {
+        self::remover(self::CHAVE_PENDENTE_ID);
+        self::remover(self::CHAVE_PENDENTE_ASSINATURA);
+        self::remover(self::CHAVE_PENDENTE_EXPIRA);
+        self::remover(self::CHAVE_PENDENTE_ERROS);
+        self::remover(self::CHAVE_PENDENTE_CONECTADO);
     }
 
     /**

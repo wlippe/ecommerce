@@ -1,5 +1,5 @@
 <app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.aoFechar()" tamanho="lg"
-           eyebrow="Configurações" titulo="Minha conta" descricao="Altere o nome exibido no painel e a sua senha de acesso.">
+           eyebrow="Configurações" titulo="Minha conta" descricao="Altere o nome exibido no painel, a senha e a verificação em duas etapas.">
 
   <div class="row g-3">
     <div class="col-lg-6">
@@ -67,6 +67,112 @@
           <div class="d-flex justify-content-end">
             <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.senhas.atual || !$ctrl.isSenhasIguais() || $ctrl.salvandoSenha">
               <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoSenha ? 'Salvando…' : 'Salvar' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="form-section mb-0">
+        <h3 class="form-section-title">
+          <i class="bi bi-shield-check me-2 icone-conta"></i>Verificação em duas etapas
+          <span class="badge rounded-pill ms-2 align-middle" ng-class="$ctrl.usuario.duasEtapas ? 'text-bg-success' : 'text-bg-secondary'">
+            {{ $ctrl.usuario.duasEtapas ? 'Ativa' : 'Desativada' }}
+          </span>
+        </h3>
+        <p class="form-section-help mb-3">Além da senha, o login pede um código do aplicativo autenticador do celular (Google Authenticator, Microsoft Authenticator, Authy...)</p>
+
+        <div ng-if="!$ctrl.etapa">
+          <div ng-if="!$ctrl.usuario.duasEtapas" class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="text-secondary small">Recomendado: protege o painel mesmo se a senha vazar.</span>
+            <button type="button" class="btn btn-accent" ng-click="$ctrl.iniciarAtivacao()" ng-disabled="$ctrl.processando">
+              <i class="bi bi-shield-check me-2"></i>{{ $ctrl.processando ? 'Preparando…' : 'Ativar' }}
+            </button>
+          </div>
+          <div ng-if="$ctrl.usuario.duasEtapas" class="d-flex flex-wrap justify-content-end gap-2">
+            <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.abrir('gerar')">
+              <i class="bi bi-arrow-repeat me-2"></i>Gerar novos códigos de recuperação
+            </button>
+            <button type="button" class="btn btn-outline-soft text-danger" ng-click="$ctrl.abrir('desativar')">
+              <i class="bi bi-shield-x me-2"></i>Desativar
+            </button>
+          </div>
+        </div>
+
+        <form ng-if="$ctrl.etapa === 'ativar'" ng-submit="$ctrl.ativar()" autocomplete="off">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-auto text-center">
+              <app-qr-codigo texto="$ctrl.autenticador.uri" rotulo="QR Code para cadastrar a loja no aplicativo autenticador"></app-qr-codigo>
+            </div>
+            <div class="col-md">
+              <ol class="passos-duas-etapas small mb-3">
+                <li>No aplicativo autenticador, adicione uma conta lendo o QR Code.</li>
+                <li>Sem câmera? Digite a chave abaixo (tipo "baseada em tempo").</li>
+                <li>Digite o código de 6 dígitos que aparecer no aplicativo.</li>
+              </ol>
+              <label class="form-label" for="contaSegredo">Chave para digitar</label>
+              <input id="contaSegredo" class="form-control font-monospace segredo-duas-etapas mb-3" readonly value="{{ $ctrl.autenticador.segredo }}">
+              <label class="form-label" for="contaCodigoAtivar">Código do aplicativo *</label>
+              <input id="contaCodigoAtivar" class="form-control campo-codigo-conta" inputmode="numeric" autocomplete="one-time-code"
+                     maxlength="7" placeholder="000000" required ng-model="$ctrl.duasEtapas.codigo">
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.cancelar()">Cancelar</button>
+            <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isCodigoPreenchido() || $ctrl.processando">
+              <i class="bi bi-check-lg me-2"></i>{{ $ctrl.processando ? 'Salvando…' : 'Salvar' }}
+            </button>
+          </div>
+        </form>
+
+        <div ng-if="$ctrl.etapa === 'codigos'">
+          <p class="small mb-2"><i class="bi bi-exclamation-triangle me-1 icone-conta"></i><strong>Guarde estes códigos agora, num lugar seguro fora do celular.</strong>
+            Eles não aparecem de novo. Cada um permite entrar uma vez sem o aplicativo (por exemplo, se perder o celular).</p>
+          <ul class="codigos-recuperacao list-unstyled mb-3">
+            <li ng-repeat="codigo in $ctrl.codigos track by $index"><code>{{ codigo }}</code></li>
+          </ul>
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.copiarCodigos()">
+              <i class="bi bi-clipboard me-2"></i>Copiar
+            </button>
+            <button type="button" class="btn btn-accent" ng-click="$ctrl.cancelar()">
+              <i class="bi bi-check-lg me-2"></i>Já guardei
+            </button>
+          </div>
+        </div>
+
+        <form ng-if="$ctrl.etapa === 'gerar'" ng-submit="$ctrl.gerarCodigos()" autocomplete="off">
+          <p class="small text-secondary">Os códigos de recuperação atuais deixam de valer.</p>
+          <label class="form-label" for="contaCodigoGerar">Código do aplicativo *</label>
+          <input id="contaCodigoGerar" class="form-control campo-codigo-conta" inputmode="numeric" autocomplete="one-time-code"
+                 maxlength="7" placeholder="000000" required ng-model="$ctrl.duasEtapas.codigo">
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.cancelar()">Cancelar</button>
+            <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.isCodigoPreenchido() || $ctrl.processando">
+              <i class="bi bi-check-lg me-2"></i>{{ $ctrl.processando ? 'Salvando…' : 'Salvar' }}
+            </button>
+          </div>
+        </form>
+
+        <form ng-if="$ctrl.etapa === 'desativar'" ng-submit="$ctrl.desativar()" autocomplete="off">
+          <p class="small text-secondary">Sem as duas etapas, só a senha protege o painel. Os navegadores com "Manter conectado" serão desconectados.</p>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="contaSenhaDesativar">Senha atual *</label>
+              <input id="contaSenhaDesativar" class="form-control" type="password" autocomplete="current-password" maxlength="72"
+                     required ng-model="$ctrl.duasEtapas.senha">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="contaCodigoDesativar">Código do aplicativo ou de recuperação *</label>
+              <input id="contaCodigoDesativar" class="form-control campo-codigo-conta" autocomplete="one-time-code"
+                     maxlength="13" placeholder="000000" required ng-model="$ctrl.duasEtapas.codigo">
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.cancelar()">Cancelar</button>
+            <button type="submit" class="btn btn-accent" ng-disabled="!$ctrl.duasEtapas.senha || !$ctrl.isCodigoPreenchido() || $ctrl.processando">
+              <i class="bi bi-check-lg me-2"></i>{{ $ctrl.processando ? 'Salvando…' : 'Salvar' }}
             </button>
           </div>
         </form>

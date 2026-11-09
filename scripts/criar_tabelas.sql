@@ -27,6 +27,9 @@ CREATE TABLE cor (
 ) ENGINE=InnoDB;
 
 -- Usuários (tipo: 0 admin, 1 cliente). verificado_em: quando o e-mail foi confirmado (NULL = não confirmado)
+-- Duas etapas do administrador (E17): totp_segredo é o segredo TOTP cifrado (sodium_crypto_secretbox com a CHAVE_TOTP do
+-- config.php, base64 de nonce + cifra); totp_ativo_em, quando foi ativado (NULL = desativado); totp_passo, o último passo de
+-- 30 s aceito (o mesmo código não vale duas vezes). As três ficam NULL juntas.
 
 CREATE TABLE usuario (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -35,8 +38,12 @@ CREATE TABLE usuario (
     senha VARCHAR(255) NOT NULL,
     tipo TINYINT NOT NULL DEFAULT 1,
     verificado_em DATETIME NULL,
+    totp_segredo VARCHAR(255) NULL,
+    totp_ativo_em DATETIME NULL,
+    totp_passo BIGINT NULL,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_usuario_email UNIQUE (email)
+    CONSTRAINT uq_usuario_email UNIQUE (email),
+    CONSTRAINT ck_usuario_totp CHECK ((totp_segredo IS NULL AND totp_ativo_em IS NULL) OR (totp_segredo IS NOT NULL AND totp_ativo_em IS NOT NULL))
 ) ENGINE=InnoDB;
 
 -- Produto (status: 0 rascunho, 1 publicado, 2 arquivado: fora da loja, mas mantém pedidos e histórico). Peso em kg e
@@ -422,6 +429,18 @@ CREATE TABLE token (
     CONSTRAINT ck_token_tipo CHECK (tipo IN (1, 2, 3)),
     INDEX ix_token_usuario_tipo (id_usuario, tipo, criado_em),
     INDEX ix_token_expira_em (expira_em)
+) ENGINE=InnoDB;
+
+-- Códigos de recuperação das duas etapas (E17): 10 por usuário, de uso único (entrar sem o celular). Guarda só o hash SHA-256
+-- do código normalizado; usar apaga a linha. Gerar novos apaga os anteriores; desativar as duas etapas apaga todos.
+
+CREATE TABLE recuperacao (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    codigo CHAR(64) NOT NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_recuperacao_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
+    INDEX ix_recuperacao_usuario (id_usuario, codigo)
 ) ENGINE=InnoDB;
 
 -- Banner da vitrine (registro único editado no painel; exibir: 0 oculto, 1 visível)

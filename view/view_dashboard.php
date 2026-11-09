@@ -53,6 +53,7 @@
   <link rel="stylesheet" href="/public/components/secao-visual/secao-visual.css">
   <link rel="stylesheet" href="/public/components/produto-card/produto-card.css">
   <link rel="stylesheet" href="/public/components/produto-modal/produto-modal.css">
+  <link rel="stylesheet" href="/public/components/qr-codigo/qr-codigo.css">
   <link rel="stylesheet" href="/public/components/secao-conta/secao-conta.css">
 
   <link rel="stylesheet" href="/public/components/galeria-upload/galeria-upload.css">
@@ -69,6 +70,7 @@
 
   <script src="/public/lib/angular.min.js"></script>
   <script src="/public/lib/bootstrap.bundle.min.js"></script>
+  <script src="/public/lib/qrcode.min.js"></script>
 
   <script src="/public/core/core.module.js"></script>
   <script src="/public/core/csrf.service.js"></script>
@@ -121,6 +123,7 @@
   <script src="/public/components/produto-card/produto-card.js"></script>
   <script src="/public/components/produto-modal/produto-modal.js"></script>
   <script src="/public/components/secao-visual/secao-visual.js"></script>
+  <script src="/public/components/qr-codigo/qr-codigo.js"></script>
   <script src="/public/components/secao-conta/secao-conta.js"></script>
 
   <script src="/public/components/galeria-upload/galeria-upload.js"></script>

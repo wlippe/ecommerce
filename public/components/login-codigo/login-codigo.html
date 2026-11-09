@@ -1,0 +1,32 @@
+<section class="form-panel" aria-labelledby="codigoTitulo">
+  <div class="eyebrow mb-2">Verificação em duas etapas</div>
+  <h2 id="codigoTitulo" class="form-title">Digite o código</h2>
+  <p class="form-subtitle" ng-if="!$ctrl.recuperacao">Abra o aplicativo autenticador do celular e digite o código de 6 dígitos da loja.</p>
+  <p class="form-subtitle" ng-if="$ctrl.recuperacao">Digite um dos códigos de recuperação que você guardou. Cada código vale uma vez só.</p>
+
+  <form class="login-form" action="/admin/login/codigo" method="post" autocomplete="off">
+    <app-campo-csrf></app-campo-csrf>
+    <div class="mb-4">
+      <label class="form-label" for="codigo">{{ $ctrl.recuperacao ? 'Código de recuperação' : 'Código do aplicativo' }}</label>
+      <div class="field-wrap">
+        <i class="bi" ng-class="$ctrl.recuperacao ? 'bi-life-preserver' : 'bi-phone'"></i>
+        <input ng-if="!$ctrl.recuperacao" class="form-control campo-codigo" type="text" id="codigo" name="codigo"
+               inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="000000" required autofocus>
+        <input ng-if="$ctrl.recuperacao" class="form-control campo-codigo" type="text" id="codigo" name="codigo"
+               autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="13" placeholder="XXXXX-XXXXX" required autofocus>
+      </div>
+    </div>
+
+    <button class="btn login-btn w-100" type="submit">
+      Entrar <i class="bi bi-arrow-right ms-1"></i>
+    </button>
+    <p class="text-center mt-4 mb-2">
+      <button type="button" class="btn btn-link forgot-link p-0" ng-click="$ctrl.alternarRecuperacao()">
+        {{ $ctrl.recuperacao ? 'Usar o código do aplicativo' : 'Perdeu o celular? Usar um código de recuperação' }}
+      </button>
+    </p>
+    <p class="text-center mb-0">
+      <a class="forgot-link" href="/admin/login"><i class="bi bi-arrow-left me-1"></i>Voltar para o login</a>
+    </p>
+  </form>
+</section>

@@ -31,6 +31,23 @@
       });
     }
 
+    // Duas etapas: iniciar devolve {segredo, uri} (provisório, só na sessão); ativar e gerar devolvem os códigos de recuperação.
+    iniciarDuasEtapas() {
+      return this.api.post('/api/usuarios/duas-etapas/iniciar', {});
+    }
+
+    ativarDuasEtapas(codigo) {
+      return this.api.post('/api/usuarios/duas-etapas/ativar', { codigo: codigo });
+    }
+
+    gerarCodigos(codigo) {
+      return this.api.post('/api/usuarios/duas-etapas/codigos', { codigo: codigo });
+    }
+
+    desativarDuasEtapas(dados) {
+      return this.api.post('/api/usuarios/duas-etapas/desativar', { senha_atual: dados.senhaAtual, codigo: dados.codigo });
+    }
+
     sair() {
       return this.api.post('/admin/sair', {});
     }

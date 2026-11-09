@@ -8,6 +8,7 @@
     'luci.footer',
     'luci.login-intro',
     'luci.login-form',
+    'luci.login-codigo',
     'luci.recuperar-senha',
     'luci.redefinir-senha',
     'luci.toast',

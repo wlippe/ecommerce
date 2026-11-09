@@ -1,0 +1,9 @@
+app-login-codigo {
+  display: flex;
+  min-width: 0;
+}
+
+app-login-codigo .campo-codigo {
+  letter-spacing: .2em;
+  font-weight: 700;
+}

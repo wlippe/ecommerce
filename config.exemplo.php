@@ -39,3 +39,9 @@ const MELHOR_ENVIO_TOKEN = "";
 const MELHOR_ENVIO_SANDBOX = true;
 // E-mail de contato técnico enviado no User-Agent, exigido pela API.
 const MELHOR_ENVIO_EMAIL = "contato@seudominio.com.br";
+
+// Chave da verificação em duas etapas do painel: cifra o segredo TOTP de cada administrador no banco (extensão sodium).
+// 32 bytes em hexadecimal (64 caracteres), uma por ambiente, gerada com: php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+// Guarde uma cópia fora do servidor: trocar ou perder a chave invalida as duas etapas já ativadas (cada administrador
+// precisa desativar no banco e ativar de novo). Vazia = as duas etapas não podem ser ativadas.
+const CHAVE_TOTP = "";

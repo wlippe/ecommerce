@@ -33,6 +33,7 @@
     'luci.produto-card',
     'luci.produto-modal',
     'luci.secao-visual',
+    'luci.qr-codigo',
     'luci.secao-conta',
     'luci.galeria-upload',
     'luci.modal-produto',

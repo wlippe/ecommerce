@@ -1,0 +1,11 @@
+app-qr-codigo {
+  display: inline-block;
+  line-height: 0;
+}
+
+.qr-codigo-canvas {
+  width: 12rem;
+  height: 12rem;
+  image-rendering: pixelated;
+  border-radius: 8px;
+}

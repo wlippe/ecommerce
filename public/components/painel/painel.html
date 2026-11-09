@@ -6,6 +6,10 @@
                      on-conta="$ctrl.abrirModal('conta')"></app-painel-topbar>
 
   <div class="painel-content">
+    <div class="aviso-duas-etapas d-flex flex-wrap align-items-center justify-content-between gap-2" ng-if="$ctrl.usuario && !$ctrl.usuario.duasEtapas">
+      <span><i class="bi bi-shield-exclamation me-2"></i>Ative a verificação em duas etapas: o painel mostra dados de clientes e hoje só a senha protege o seu acesso.</span>
+      <button type="button" class="btn btn-sm btn-outline-soft" ng-click="$ctrl.abrirModal('conta')">Ativar em Minha conta</button>
+    </div>
     <app-secao-dashboard ng-show="$ctrl.secao === 'dashboard'"
                          resumo="$ctrl.resumo" produtos="$ctrl.produtosRecentes" alertas="$ctrl.alertas"
                          on-ir="$ctrl.ir(secao)" on-novo-produto="$ctrl.novoProduto()"></app-secao-dashboard>
@@ -78,7 +82,10 @@
                      on-concluir="$ctrl.concluirOpcoes(tipo)" on-aviso="$ctrl.avisar(texto, tipo)"></app-modal-atributos>
 
 <app-secao-conta aberto="$ctrl.modais.conta" usuario="$ctrl.usuario" on-fechar="$ctrl.fecharModal('conta')"
-                 on-salvar-nome="$ctrl.salvarNome(nome)" on-salvar-senha="$ctrl.salvarSenha(senhas)"></app-secao-conta>
+                 on-salvar-nome="$ctrl.salvarNome(nome)" on-salvar-senha="$ctrl.salvarSenha(senhas)"
+                 on-iniciar-duas-etapas="$ctrl.iniciarDuasEtapas()" on-ativar-duas-etapas="$ctrl.ativarDuasEtapas(codigo)"
+                 on-gerar-codigos="$ctrl.gerarCodigos(codigo)" on-desativar-duas-etapas="$ctrl.desativarDuasEtapas(dados)"
+                 on-copiar="$ctrl.copiar(texto)"></app-secao-conta>
 
 <app-modal-confirm aberto="$ctrl.modais.confirmar" dados="$ctrl.confirmacao" on-confirmar="$ctrl.confirmar()"
                    on-fechar="$ctrl.fecharModal('confirmar')"></app-modal-confirm>

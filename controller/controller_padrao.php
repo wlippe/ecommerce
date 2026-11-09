@@ -4,9 +4,11 @@ namespace Controller;
 
 use Model\ModelAuditoria;
 use Model\ModelLogin;
+use Model\ModelRecuperacao;
 use Model\ModelToken;
 use Persistencia\PersistenciaAuditoria;
 use Persistencia\PersistenciaLogin;
+use Persistencia\PersistenciaRecuperacao;
 use Persistencia\PersistenciaToken;
 use Persistencia\PersistenciaUsuario;
 use Throwable;
@@ -20,6 +22,7 @@ use Utils\Log;
 use Utils\Pagina;
 use Utils\Sanitizacao;
 use Utils\Sessao;
+use Utils\Totp;
 
 /**
  * Base dos controllers da API: leitura sanitizada dos parâmetros e respostas JSON padrão.
@@ -316,6 +319,49 @@ abstract class ControllerPadrao {
     }
 
     /**
+     * Confere o segundo fator do usuário: código de 6 dígitos do aplicativo (gasta o passo: o mesmo código não vale de novo)
+     * ou, se $aceitaRecuperacao, um código de recuperação (apagado numa transação). true confere, false não, null erro (no Log).
+     */
+    protected function conferirSegundoFator($usuario, $codigo, $aceitaRecuperacao) {
+        $codigo = preg_replace("/\\s+/", "", (string) $codigo);
+        if (Totp::isFormatoCodigo($codigo)) {
+            $segredo = Totp::decifrar($usuario->getTotpSegredo());
+            if ($segredo === null) {
+                Log::erro("Duas etapas: segredo do usuário " . (int) $usuario->getId() . " não pôde ser decifrado (CHAVE_TOTP ausente ou diferente).");
+                return null;
+            }
+            $passo = Totp::conferirCodigo($segredo, $codigo, $usuario->getTotpPasso());
+            if ($passo === null) {
+                return false;
+            }
+            $persistencia = new PersistenciaUsuario();
+            $gravados = $persistencia->registrarPassoTotp($usuario->getId(), $passo);
+            if ($gravados === null) {
+                return null;
+            }
+            $usuario->setTotpPasso($passo);
+            return $gravados === 1;
+        }
+        if (!$aceitaRecuperacao || ModelRecuperacao::normalizar($codigo) === null) {
+            return false;
+        }
+
+        $persistenciaRecuperacao = new PersistenciaRecuperacao();
+        $apagados = null;
+        $gastou = $this->emTransacao(function () use ($persistenciaRecuperacao, $usuario, $codigo, &$apagados) {
+            $apagados = $persistenciaRecuperacao->gastar($usuario->getId(), $codigo);
+            return $apagados === 1;
+        });
+        if ($gastou) {
+            return true;
+        }
+        if ($apagados === null) {
+            return null;
+        }
+        return false;
+    }
+
+    /**
      * Cria o token "Manter conectado" e grava o cookie com ele, válido por 30 dias.
      */
     protected static function manterConectado($usuario) {
@@ -389,6 +435,14 @@ abstract class ControllerPadrao {
         }
         if ($usuario === null || (!$usuario->isAdmin() && !$usuario->isCliente())) {
             Cookie::remover(self::COOKIE_CONECTADO);
+            return null;
+        }
+        if ($usuario->isAdmin() && $usuario->isTotpAtivo()) {
+            // Com duas etapas, o cookie sozinho não abre o painel: vira um login pendente e a tela pede o código.
+            // O pendente que já existe para o mesmo usuário é mantido, com a contagem de erros.
+            if ((int) Sessao::getIdPendente() !== (int) $usuario->getId()) {
+                Sessao::iniciarPendente($usuario->getId(), $usuario->getAssinaturaSessao(), true);
+            }
             return null;
         }
 

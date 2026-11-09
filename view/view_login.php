@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/public/components/campo-csrf/campo-csrf.css">
   <link rel="stylesheet" href="/public/components/login-intro/login-intro.css">
   <link rel="stylesheet" href="/public/components/login-form/login-form.css">
+  <link rel="stylesheet" href="/public/components/login-codigo/login-codigo.css">
   <link rel="stylesheet" href="/public/components/recuperar-senha/recuperar-senha.css">
   <link rel="stylesheet" href="/public/components/redefinir-senha/redefinir-senha.css">
   <link rel="stylesheet" href="/public/components/toast/toast.css">
@@ -45,6 +46,7 @@
   <script src="/public/components/campo-csrf/campo-csrf.js"></script>
   <script src="/public/components/login-intro/login-intro.js"></script>
   <script src="/public/components/login-form/login-form.js"></script>
+  <script src="/public/components/login-codigo/login-codigo.js"></script>
   <script src="/public/components/recuperar-senha/recuperar-senha.js"></script>
   <script src="/public/components/redefinir-senha/redefinir-senha.js"></script>
   <script src="/public/components/toast/toast.js"></script>

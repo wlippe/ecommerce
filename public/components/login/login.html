@@ -4,6 +4,7 @@
   <div class="login-layout">
     <app-login-intro></app-login-intro>
     <app-login-form ng-if="$ctrl.pagina === 'login'"></app-login-form>
+    <app-login-codigo ng-if="$ctrl.pagina === 'codigo'"></app-login-codigo>
     <app-recuperar-senha ng-if="$ctrl.pagina === 'recuperar'"></app-recuperar-senha>
     <app-redefinir-senha ng-if="$ctrl.pagina === 'redefinir'" token="{{ $ctrl.token }}"></app-redefinir-senha>
   </div>

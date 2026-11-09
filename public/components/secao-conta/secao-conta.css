@@ -2,6 +2,38 @@ app-secao-conta {
   display: block;
 }
 
+/* Altura fixa: ativar, mostrar os códigos ou desativar as duas etapas não muda o tamanho do modal; o conteúdo rola. */
+app-secao-conta .modal-body {
+  height: 40rem;
+  max-height: calc(100vh - 180px);
+}
+
+app-secao-conta .passos-duas-etapas {
+  padding-left: 1.1rem;
+  color: var(--muted);
+}
+
+app-secao-conta .segredo-duas-etapas,
+app-secao-conta .codigos-recuperacao code {
+  letter-spacing: .08em;
+}
+
+app-secao-conta .campo-codigo-conta {
+  letter-spacing: .2em;
+  font-weight: 700;
+}
+
+app-secao-conta .codigos-recuperacao {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem 1rem;
+}
+
+app-secao-conta .codigos-recuperacao code {
+  color: var(--ink);
+  font-size: .95rem;
+}
+
 .icone-conta {
   color: var(--orange-d);
 }

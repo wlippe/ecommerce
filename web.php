@@ -23,6 +23,9 @@ $rotas->view("/admin/dashboard", "view/view_dashboard.php")->admin();
 
 // Login (formulário nativo) e sessão
 $rotas->post("/admin/login", "Controller\ControllerLogin", "autenticar");
+// Segunda etapa do administrador com duas etapas ativas (mesma tela do login): código do aplicativo ou de recuperação
+$rotas->view("/admin/login/codigo", "view/view_login.php");
+$rotas->post("/admin/login/codigo", "Controller\ControllerLogin", "conferirCodigo");
 $rotas->post("/admin/sair", "Controller\ControllerLogin", "sair");
 $rotas->get("/api/sessao/token", "Controller\ControllerLogin", "token");
 
@@ -162,6 +165,10 @@ $rotas->get("/api/usuarios/atual", "Controller\ControllerUsuario", "atual")->adm
 $rotas->post("/api/usuarios/cadastrar", "Controller\ControllerUsuario", "cadastrar")->admin();
 $rotas->post("/api/usuarios/alterar-nome", "Controller\ControllerUsuario", "alterarNome")->admin();
 $rotas->post("/api/usuarios/alterar-senha", "Controller\ControllerUsuario", "alterarSenha")->admin();
+$rotas->post("/api/usuarios/duas-etapas/iniciar", "Controller\ControllerUsuario", "iniciarDuasEtapas")->admin();
+$rotas->post("/api/usuarios/duas-etapas/ativar", "Controller\ControllerUsuario", "ativarDuasEtapas")->admin();
+$rotas->post("/api/usuarios/duas-etapas/codigos", "Controller\ControllerUsuario", "gerarCodigos")->admin();
+$rotas->post("/api/usuarios/duas-etapas/desativar", "Controller\ControllerUsuario", "desativarDuasEtapas")->admin();
 
 $rotas->fallback("view/view_404.php");
 

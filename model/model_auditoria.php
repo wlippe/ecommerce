@@ -21,6 +21,9 @@ class ModelAuditoria implements JsonSerializable {
     const USUARIO_CADASTRO = "usuario.cadastro";
     const USUARIO_NOME = "usuario.nome";
     const USUARIO_SENHA = "usuario.senha";
+    const USUARIO_2FA_ATIVAR = "usuario.2fa_ativar";
+    const USUARIO_2FA_DESATIVAR = "usuario.2fa_desativar";
+    const USUARIO_2FA_CODIGOS = "usuario.2fa_codigos";
     const CONTA_SALVAR = "conta.salvar";
     const CONTA_REMOVER = "conta.remover";
     const RECEBIMENTO_SALVAR = "recebimento.salvar";
@@ -37,6 +40,9 @@ class ModelAuditoria implements JsonSerializable {
         self::USUARIO_CADASTRO => "Usuário cadastrado",
         self::USUARIO_NOME => "Nome do usuário alterado",
         self::USUARIO_SENHA => "Senha do usuário alterada",
+        self::USUARIO_2FA_ATIVAR => "Duas etapas ativadas",
+        self::USUARIO_2FA_DESATIVAR => "Duas etapas desativadas",
+        self::USUARIO_2FA_CODIGOS => "Códigos de recuperação gerados",
         self::CONTA_SALVAR => "Conta bancária salva",
         self::CONTA_REMOVER => "Conta bancária excluída",
         self::RECEBIMENTO_SALVAR => "Meio de pagamento salvo",

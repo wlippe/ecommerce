@@ -21,6 +21,7 @@ class ControllerRoute {
 
     const ROTA_LOGIN = "/admin/login";
     const ROTA_LOGIN_SESSAO_EXPIRADA = "/admin/login?erro=sessao";
+    const ROTA_LOGIN_CODIGO = "/admin/login/codigo";
     const PREFIXO_CONTA = "/conta";
     const ROTA_CONTA_ENTRAR = "/conta/entrar";
     const ROTA_CONTA_SESSAO_EXPIRADA = "/conta/entrar?erro=sessao";
@@ -257,6 +258,11 @@ class ControllerRoute {
     private function processNaoAutorizado($route) {
         if ($route->getType() === Route::TYPE_VIEW && $route->isCliente()) {
             header("Location: " . self::ROTA_CONTA_ENTRAR . "?voltar=" . rawurlencode($this->request->getCaminhoComQuery()), true, 302);
+            return;
+        }
+        // Senha (ou "Manter conectado") conferida, falta o código das duas etapas: a tela do painel vai pedir o código.
+        if ($route->getType() === Route::TYPE_VIEW && $route->isAdmin() && Sessao::getIdPendente() !== null) {
+            header("Location: " . self::ROTA_LOGIN_CODIGO, true, 302);
             return;
         }
         if ($route->getType() === Route::TYPE_VIEW) {

@@ -1,11 +1,12 @@
 (() => {
   'use strict';
 
-  // <app-login>: tela de acesso. O caminho escolhe o formulário (entrar, recuperar ou redefinir a senha)
+  // <app-login>: tela de acesso. O caminho escolhe o formulário (entrar, código das duas etapas, recuperar ou redefinir a senha)
   // e a query string (?erro=..., ?enviado=1, ?senha=redefinida) vira o aviso exibido no toast.
   const PAGINAS = {
     '/admin/recuperar-senha': { id: 'recuperar', titulo: 'Recuperar senha · Administração' },
-    '/admin/redefinir-senha': { id: 'redefinir', titulo: 'Nova senha · Administração' }
+    '/admin/redefinir-senha': { id: 'redefinir', titulo: 'Nova senha · Administração' },
+    '/admin/login/codigo': { id: 'codigo', titulo: 'Verificação · Administração' }
   };
   const PAGINA_LOGIN = { id: 'login', titulo: 'Entrar · Administração' };
 
@@ -17,7 +18,14 @@
       'erro=sessao': { tipo: 'erro', texto: 'Sua sessão expirou. Tente entrar novamente.' },
       'erro=bloqueado': { tipo: 'erro', texto: 'Muitas tentativas sem sucesso. Aguarde 15 minutos e tente novamente.' },
       'erro=interno': AVISO_ERRO_INTERNO,
+      'erro=expirado': { tipo: 'erro', texto: 'O tempo para digitar o código terminou. Entre novamente.' },
+      'erro=tentativas': { tipo: 'erro', texto: 'Muitos códigos incorretos. Entre novamente.' },
       'senha=redefinida': { tipo: 'sucesso', texto: 'Senha redefinida. Entre com a nova senha.' }
+    },
+    codigo: {
+      'erro=1': { tipo: 'erro', texto: 'Código incorreto. Confira o horário do celular e use um código novo.' },
+      'erro=bloqueado': { tipo: 'erro', texto: 'Muitas tentativas sem sucesso. Aguarde 15 minutos e tente novamente.' },
+      'erro=interno': AVISO_ERRO_INTERNO
     },
     recuperar: {
       'enviado=1': { tipo: 'sucesso', texto: 'Se o e-mail estiver cadastrado, você vai receber em instantes um link para criar uma nova senha.' },
@@ -32,7 +40,7 @@
   const AVISO_SEM_TOKEN = { tipo: 'erro', texto: 'Link de redefinição incompleto. Peça um novo link.' };
 
   angular
-    .module('luci.login', ['luci.navbar', 'luci.footer', 'luci.login-intro', 'luci.login-form', 'luci.recuperar-senha', 'luci.redefinir-senha', 'luci.toast'])
+    .module('luci.login', ['luci.navbar', 'luci.footer', 'luci.login-intro', 'luci.login-form', 'luci.login-codigo', 'luci.recuperar-senha', 'luci.redefinir-senha', 'luci.toast'])
     .component('appLogin', {
       templateUrl: '/public/components/login/login.html',
       controller: 'LoginController'
