@@ -12,8 +12,6 @@ use Utils\Ambiente;
 use Utils\Sessao;
 // Classe que captura avisos, exceções e erros fatais.
 use Utils\TratamentoErro;
-// Classe que grava e entrega as imagens enviadas.
-use Utils\Upload;
 
 // Carrega as constantes de configuração do site (banco, fuso, e-mail...).
 require_once "config.php";
@@ -27,12 +25,6 @@ Autoloader::registrar();
 if (Ambiente::isArquivoPublico()) {
     // Encerra o script sem resposta da aplicação: o servidor embutido entrega o arquivo pedido.
     return false;
-}
-
-// Entrega as imagens enviadas (/uploads/...: produtos e logo), guardadas em DIR_UPLOADS, fora da pasta do Git.
-if (Upload::entregar()) {
-    // Encerra o script: a imagem já foi enviada.
-    return;
 }
 
 // Liga o buffer de saída e define o fuso horário.

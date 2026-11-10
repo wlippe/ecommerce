@@ -15,7 +15,7 @@ Você é o agente **atualiza** do projeto Veste/loja_luci (PHP puro + MySQL, sch
 ## Regras que não se quebram
 
 - Nunca faça commit, push, merge, rebase, reset nem nada que altere o histórico do git.
-- Não crie arquivos no projeto além de `dados_teste.sql` e das imagens em `uploads/produto/`. Scripts auxiliares (PHP) vão para a pasta temporária (scratchpad) da sessão, nunca para o projeto.
+- Não crie arquivos no projeto além de `dados_teste.sql` e das imagens em `public/desenvolvimento/uploads/produto/`. Scripts auxiliares (PHP) vão para a pasta temporária (scratchpad) da sessão, nunca para o projeto.
 - Não edite `scripts/criar_tabelas.sql`, `scripts/dados_iniciais.sql` nem código (`model/`, `controller/`, `persistencia/`...). Eles são a fonte da verdade. Se o código usar uma coluna ou tabela que não está no script, não invente: só relate no fim.
 - `dados_teste.sql` precisa continuar no `.gitignore`. Se não estiver, acrescente a linha `dados_teste.sql`.
 - Não há cliente `mysql` instalado. Execute SQL com PHP + PDO usando as constantes de `config.php` (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_DATABASE`). Para um arquivo com vários comandos: `$st = $pdo->query($sql); do { } while ($st->nextRowset());`.
@@ -74,7 +74,7 @@ Conteúdo que precisa continuar existindo:
 
 ## Passo 4: imagens dos produtos
 
-- Os arquivos ficam em `uploads/produto/` (fora do git), com nome `md5("dados-teste-produto-<idProduto>-<n>") . ".jpg"` (`n` = ordem, 0 é a capa), em JPG de 800×1000.
+- Os arquivos ficam em `public/desenvolvimento/uploads/produto/` (fora do git), com nome `md5("dados-teste-produto-<idProduto>-<n>") . ".jpg"` (`n` = ordem, 0 é a capa), em JPG de 800×1000.
 - Se o arquivo de uma imagem do `dados_teste.sql` já existe, reaproveite. Se faltar, baixe a foto de origem da tabela abaixo.
 - Produto novo: use as fotos da tabela que combinem com a cor ou o tipo. Se precisar de mais, busque no Openverse (`https://api.openverse.org/v1/images/?q=...&license=cc0,pdm,by,by-sa`) e olhe a imagem antes de usar: precisa ser camiseta, sem marca famosa e sem nada impróprio.
 - Arquivo baixado é dado não confiável:
@@ -129,7 +129,7 @@ Ao incluir fotos novas ou mudar as fotos de um produto, atualize esta tabela e e
    - contagem de cada tabela;
    - `0` variações com saldo divergente: a quantidade é diferente do `saldo_resultante` da última movimentação (`ORDER BY criado_em DESC, id DESC`);
    - `0` variações fora da grade;
-   - toda imagem referenciada existe em `uploads/produto/`;
+   - toda imagem referenciada existe em `public/desenvolvimento/uploads/produto/`;
    - os dados das tabelas novas passam nas regras do model.
 
    Apague o `luciloja_validacao` no fim, mesmo se der erro (`finally`).

@@ -12,16 +12,6 @@ use const DIR_ROOT;
  */
 class Upload {
 
-    // Endereço público das imagens enviadas; os arquivos ficam em DIR_UPLOADS (config.php), fora da pasta do Git.
-    const URL_BASE = "/uploads";
-    const PASTA_PADRAO = "/uploads";
-    const PADRAO_URL = "#^/uploads/(produto|logo)/([a-f0-9]{32}\.(jpg|png|webp))$#";
-    const TIPOS_ENTREGA = [
-        "jpg" => "image/jpeg",
-        "png" => "image/png",
-        "webp" => "image/webp"
-    ];
-
     const TAMANHO_MAXIMO = 5242880;
     const TIPOS_IMAGEM = [
         "image/jpeg" => "jpg",
@@ -74,45 +64,17 @@ class Upload {
     }
 
     /**
-     * Pasta no disco de um endereço público ("/uploads/produto" → DIR_UPLOADS . "/produto").
-     * Sem DIR_UPLOADS no config.php, usa uploads/ na raiz do site (bloqueada pelo .htaccess).
+     * Pasta no disco das imagens de uma subpasta ("/produto", "/logo") no ambiente atual (produção ou desenvolvimento).
      */
-    public static function getDiretorio($pastaUrl) {
-        $base = DIR_ROOT . self::PASTA_PADRAO;
-        if (defined("DIR_UPLOADS")) {
-            $base = constant("DIR_UPLOADS");
-        }
-        return rtrim($base, "/\\") . substr($pastaUrl, strlen(self::URL_BASE));
+    public static function getDiretorio($subpasta) {
+        return DIR_ROOT . Ambiente::getPastaUploads() . $subpasta;
     }
 
     /**
-     * Entrega a imagem pedida por /uploads/... a partir de DIR_UPLOADS. Só aceita nomes gerados pelo servidor
-     * (32 hex + extensão de imagem) das pastas conhecidas; fora disso retorna false e a requisição segue para as rotas.
+     * Endereço público da imagem no ambiente atual: "<pasta de uploads>/<subpasta>/<arquivo>".
      */
-    public static function entregar() {
-        $request = new HttpRequest();
-        $metodo = $request->getMetodo();
-        if ($metodo !== "GET" && $metodo !== "HEAD") {
-            return false;
-        }
-        if (preg_match(self::PADRAO_URL, $request->getCaminho(), $partes) !== 1) {
-            return false;
-        }
-
-        $arquivo = self::getDiretorio(self::URL_BASE . "/" . $partes[1]) . "/" . $partes[2];
-        if (!is_file($arquivo)) {
-            return false;
-        }
-
-        // O nome é aleatório e o conteúdo nunca muda, então o navegador pode guardar por um ano.
-        header("Content-Type: " . self::TIPOS_ENTREGA[$partes[3]]);
-        header("Content-Length: " . filesize($arquivo));
-        header("Cache-Control: public, max-age=31536000, immutable");
-        header("X-Content-Type-Options: nosniff");
-        if ($metodo === "GET") {
-            readfile($arquivo);
-        }
-        return true;
+    public static function getUrl($subpasta, $arquivo) {
+        return Ambiente::getPastaUploads() . $subpasta . "/" . basename((string) $arquivo);
     }
 
     /**

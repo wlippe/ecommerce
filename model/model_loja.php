@@ -5,6 +5,7 @@ namespace Model;
 use JsonSerializable;
 use ReturnTypeWillChange;
 use Utils\CorUtils;
+use Utils\Upload;
 
 /**
  * Dados da loja (registro único): nome, texto do rodapé, logo, cor principal, filtros exibidos no catálogo, WhatsApp
@@ -22,7 +23,7 @@ class ModelLoja implements JsonSerializable {
     const PERCENTUAL_CARDS_PADRAO = 3;
     const PERCENTUAL_MINIMO = 0;
     const PERCENTUAL_MAXIMO = 100;
-    const PASTA_LOGO = "/uploads/logo";
+    const PASTA_LOGO = "/logo";
     // Camiseta sem fundo do ícone da aba, pintada com a cor principal ({cor}); public/favicon.svg é a mesma na cor padrão.
     const FAVICON_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M22 8 11 13 2 23l8 9 6-4v28h32V28l6 4 8-9-9-10-11-5c-2 5-6 8-10 8s-8-3-10-8z\" fill=\"{cor}\"/></svg>";
     const MENSAGEM_FLUTUANTE_PADRAO = "Olá! Tenho uma dúvida sobre as camisetas.";
@@ -703,13 +704,13 @@ class ModelLoja implements JsonSerializable {
     }
 
     /**
-     * Endereço público da logo ("/uploads/logo/<arquivo>"), ou null sem logo.
+     * Endereço público da logo, na pasta de uploads do ambiente, ou null sem logo.
      */
     public function getUrlLogo() {
         if ($this->logo === null || $this->logo === "") {
             return null;
         }
-        return self::PASTA_LOGO . "/" . basename($this->logo);
+        return Upload::getUrl(self::PASTA_LOGO, $this->logo);
     }
 
     /**

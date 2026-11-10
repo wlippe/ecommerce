@@ -1,9 +1,5 @@
-# Imagens enviadas (produtos e logo da loja)
-/uploads/
-
-# Logs da aplicação
-logs/*
-!logs/.htaccess
+# Imagens enviadas e logs do ambiente de desenvolvimento (os de produção, em public/producao/, são versionados)
+/public/desenvolvimento/
 
 # Configuração local com credenciais (modelo em config.exemplo.php)
 config.php
