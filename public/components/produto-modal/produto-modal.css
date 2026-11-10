@@ -46,10 +46,11 @@ app-produto-modal .modal-header {
   height: 100%;
 }
 
+/* Foto inteira, na proporção original, sem cortar nem ampliar. */
 .detail-img img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 /* No desktop a imagem ocupa a altura toda e só a coluna de informações rola. */
