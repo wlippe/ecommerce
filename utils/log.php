@@ -11,7 +11,8 @@ use const DIR_ROOT;
  */
 class Log {
 
-    const ARQUIVO_ERRO = "/logs/error_log.txt";
+    const PASTA_PADRAO = "/logs";
+    const ARQUIVO_ERRO = "/error_log.txt";
     const TAMANHO_MAXIMO = 5242880;
 
     /**
@@ -22,7 +23,17 @@ class Log {
         if ($ex !== null) {
             $linha .= ": " . $ex->getMessage() . " (" . $ex->getFile() . ":" . $ex->getLine() . ")";
         }
-        self::gravar(DIR_ROOT . self::ARQUIVO_ERRO, $linha);
+        self::gravar(self::getDiretorio() . self::ARQUIVO_ERRO, $linha);
+    }
+
+    /**
+     * Pasta dos logs: DIR_LOGS do config.php (em produção, fora da pasta atualizada pelo Git); sem ela, logs/ do site.
+     */
+    public static function getDiretorio() {
+        if (defined("DIR_LOGS")) {
+            return rtrim(constant("DIR_LOGS"), "/\\");
+        }
+        return DIR_ROOT . self::PASTA_PADRAO;
     }
 
     /**

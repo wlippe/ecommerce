@@ -7,6 +7,13 @@
  */
 
 const DIR_ROOT = __DIR__;
+// Pasta das imagens enviadas (produtos e logo), sem barra no final. Em produção, deixe FORA da pasta atualizada
+// pelo Git, senão uma implantação pode apagar as imagens. Ex.: dirname(__DIR__) . "/uploads".
+const DIR_UPLOADS = __DIR__ . "/uploads";
+
+// Pasta dos logs de erro, sem barra no final. Em produção, também FORA da pasta do Git. Ex.: dirname(__DIR__) . "/logs".
+const DIR_LOGS = __DIR__ . "/logs";
+
 const TIMEZONE = "America/Sao_Paulo";
 
 // true só em desenvolvimento: mostra os erros do PHP na tela.

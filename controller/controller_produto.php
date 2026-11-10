@@ -18,8 +18,6 @@ use Utils\Log;
 use Utils\Upload;
 use Utils\Validate;
 
-use const DIR_ROOT;
-
 /**
  * API de produtos do painel: listar, cadastrar e alterar (com imagens e grade de tamanhos numa transação) e remover.
  * O estoque não entra aqui: é lançado por movimentação no ControllerEstoque, que cria as variações.
@@ -535,7 +533,7 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     private function getDiretorioImagens() {
-        return DIR_ROOT . ModelImagem::PASTA;
+        return Upload::getDiretorio(ModelImagem::PASTA);
     }
 
 }

@@ -1,6 +1,5 @@
 # Imagens enviadas (produtos e logo da loja)
-public/uploads/produto/
-public/uploads/logo/
+/uploads/
 
 # Logs da aplicação
 logs/*

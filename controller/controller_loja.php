@@ -8,8 +8,6 @@ use Utils\Sanitizacao;
 use Utils\Upload;
 use Utils\Validate;
 
-use const DIR_ROOT;
-
 /**
  * API dos dados da loja (nome, texto do rodapé, logo, cor principal, filtros, WhatsApp e modal do produto): leitura pública
  * e edição pelo administrador.
@@ -352,7 +350,7 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     private function getDiretorioLogo() {
-        return DIR_ROOT . ModelLoja::PASTA_LOGO;
+        return Upload::getDiretorio(ModelLoja::PASTA_LOGO);
     }
 
 }

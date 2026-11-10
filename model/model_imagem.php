@@ -10,7 +10,7 @@ namespace Model;
 class ModelImagem {
 
     const ORDEM_CAPA = 0;
-    const PASTA = "/public/uploads/produto";
+    const PASTA = "/uploads/produto";
 
     private $id;
     private $idProduto;
@@ -58,7 +58,7 @@ class ModelImagem {
     }
 
     /**
-     * Endereço público da imagem: "/public/uploads/produto/<arquivo>".
+     * Endereço público da imagem: "/uploads/produto/<arquivo>".
      */
     public function getUrl() {
         return self::PASTA . "/" . $this->arquivo;
