@@ -5,13 +5,13 @@ namespace Utils;
 use const DIR_ROOT;
 
 /**
- * Grava os registros de erro da aplicação em arquivo, fora do acesso público.
+ * Grava os registros de erro da aplicação em arquivo, na pasta de logs do ambiente (bloqueada para acesso direto).
  * @author Walter Felipe Bachmann
  * @since 02/11/2026
  */
 class Log {
 
-    const ARQUIVO_ERRO = "/logs/error_log.txt";
+    const ARQUIVO_ERRO = "/error_log.txt";
     const TAMANHO_MAXIMO = 5242880;
 
     /**
@@ -22,7 +22,7 @@ class Log {
         if ($ex !== null) {
             $linha .= ": " . $ex->getMessage() . " (" . $ex->getFile() . ":" . $ex->getLine() . ")";
         }
-        self::gravar(DIR_ROOT . self::ARQUIVO_ERRO, $linha);
+        self::gravar(DIR_ROOT . Ambiente::getPastaLogs() . self::ARQUIVO_ERRO, $linha);
     }
 
     /**

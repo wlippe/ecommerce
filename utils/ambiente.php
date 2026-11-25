@@ -4,6 +4,11 @@ namespace Utils;
 
 use const DIR_ROOT;
 use const FORCAR_HTTPS;
+use const PASTA_LOGS_DESENVOLVIMENTO;
+use const PASTA_LOGS_PRODUCAO;
+use const PASTA_UPLOADS_DESENVOLVIMENTO;
+use const PASTA_UPLOADS_PRODUCAO;
+use const PRODUCAO;
 use const TIMEZONE;
 use const URL_SITE;
 
@@ -77,6 +82,33 @@ class Ambiente {
 
         header("Location: " . rtrim(URL_SITE, "/") . $request->getCaminhoComQuery(), true, 301);
         return true;
+    }
+
+    /**
+     * Indica se o site roda no servidor de produção (PRODUCAO do config.php).
+     */
+    public static function isProducao() {
+        return PRODUCAO === true;
+    }
+
+    /**
+     * Pasta das imagens enviadas do ambiente atual, a partir da raiz do site; também é o endereço público delas.
+     */
+    public static function getPastaUploads() {
+        if (self::isProducao()) {
+            return PASTA_UPLOADS_PRODUCAO;
+        }
+        return PASTA_UPLOADS_DESENVOLVIMENTO;
+    }
+
+    /**
+     * Pasta dos logs de erro do ambiente atual, a partir da raiz do site.
+     */
+    public static function getPastaLogs() {
+        if (self::isProducao()) {
+            return PASTA_LOGS_PRODUCAO;
+        }
+        return PASTA_LOGS_DESENVOLVIMENTO;
     }
 
     /**

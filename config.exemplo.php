@@ -7,6 +7,16 @@
  */
 
 const DIR_ROOT = __DIR__;
+// true no servidor de produção, false em desenvolvimento: escolhe as pastas de imagens e logs abaixo.
+const PRODUCAO = false;
+
+// Pastas a partir da raiz do site, sem barra no final. As de imagens também são o endereço público delas.
+// A de produção é versionada no git; a de desenvolvimento fica fora dele.
+const PASTA_UPLOADS_PRODUCAO = "/public/producao/uploads";
+const PASTA_LOGS_PRODUCAO = "/public/producao/logs";
+const PASTA_UPLOADS_DESENVOLVIMENTO = "/public/desenvolvimento/uploads";
+const PASTA_LOGS_DESENVOLVIMENTO = "/public/desenvolvimento/logs";
+
 const TIMEZONE = "America/Sao_Paulo";
 
 // true só em desenvolvimento: mostra os erros do PHP na tela.

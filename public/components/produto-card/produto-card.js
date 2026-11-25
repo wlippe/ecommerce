@@ -31,6 +31,8 @@
       this.lojaService = LojaService;
       this.opcoes = LojaService.cardPadrao;
       this.opcoesTamanho = [];
+      this.indiceImagem = 0;
+      this.navegar = false;
     }
 
     $onChanges(mudancas) {
@@ -60,9 +62,10 @@
           this.textoSelo = this.opcoes.textoOferta + ' −' + percentual + '%';
         }
       }
-      this.segundaImagem = null;
-      if (this.opcoes.segundaImagem && produto.imagens && produto.imagens.length > 1) {
-        this.segundaImagem = produto.imagens[1];
+      // A opção "segundaImagem" de Personalizar site liga as setas para passar as fotos do card.
+      this.navegar = !!this.opcoes.segundaImagem && !!produto.imagens && produto.imagens.length > 1;
+      if (!this.navegar || !this.indiceImagem || this.indiceImagem >= produto.imagens.length) {
+        this.indiceImagem = 0;
       }
       // Últimas unidades pelo disponível (as cores já vêm sem o reservado), não pelo físico.
       const disponivel = this.catalogoService.estoqueTotal(produto);
@@ -80,11 +83,21 @@
       }));
     }
 
+    // As setas não abrem o modal: o clique para no botão.
+    passarImagem(evento, passo) {
+      evento.stopPropagation();
+      const total = this.produto.imagens.length;
+      this.indiceImagem = (this.indiceImagem + passo + total) % total;
+    }
+
     abrir() {
       this.onAbrir({ produto: this.produto });
     }
 
     teclar(evento) {
+      if (evento.target !== evento.currentTarget) {
+        return;
+      }
       if (evento.key === 'Enter' || evento.key === ' ') {
         evento.preventDefault();
         this.abrir();

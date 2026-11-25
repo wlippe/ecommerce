@@ -2,8 +2,15 @@
          aria-label="Ver detalhes de {{ $ctrl.produto.nome }}"
          ng-click="$ctrl.abrir()" ng-keydown="$ctrl.teclar($event)">
   <div class="product-image-wrap">
-    <img class="product-image" ng-src="{{ $ctrl.produto.imagens[0] }}" alt="{{ $ctrl.produto.nome }}" loading="lazy" img-fallback>
-    <img class="product-image product-image-alt" ng-if="$ctrl.segundaImagem" ng-src="{{ $ctrl.segundaImagem }}" alt="" aria-hidden="true" loading="lazy">
+    <img class="product-image" ng-src="{{ $ctrl.produto.imagens[$ctrl.indiceImagem] }}" alt="{{ $ctrl.produto.nome }}" loading="lazy" img-fallback>
+    <button class="carousel-control-prev" type="button" aria-label="Imagem anterior"
+            ng-if="$ctrl.navegar" ng-click="$ctrl.passarImagem($event, -1)">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </button>
+    <button class="carousel-control-next" type="button" aria-label="Próxima imagem"
+            ng-if="$ctrl.navegar" ng-click="$ctrl.passarImagem($event, 1)">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </button>
     <span class="badge-offer" ng-class="$ctrl.classeOferta" ng-if="$ctrl.promo && $ctrl.opcoes.desconto && $ctrl.opcoes.selo">{{ $ctrl.textoSelo }}</span>
   </div>
 

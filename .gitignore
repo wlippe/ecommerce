@@ -1,10 +1,9 @@
-# Imagens enviadas (produtos e logo da loja)
-public/uploads/produto/
-public/uploads/logo/
+# Imagens enviadas e logs do ambiente de desenvolvimento (as imagens de produção, em public/producao/, são versionadas)
+/public/desenvolvimento/
 
-# Logs da aplicação
-logs/*
-!logs/.htaccess
+# Os arquivos de log de produção ficam fora do git (só a pasta e o .htaccess são versionados)
+/public/producao/logs/*
+!/public/producao/logs/.htaccess
 
 # Configuração local com credenciais (modelo em config.exemplo.php)
 config.php

@@ -5,6 +5,7 @@ namespace Model;
 use JsonSerializable;
 use ReturnTypeWillChange;
 use Utils\Dinheiro;
+use Utils\Upload;
 
 /**
  * Item do pedido: fotografia do produto, da cor, do tamanho e dos preços na hora da compra. id_variacao e id_produto
@@ -162,7 +163,7 @@ class ModelItem implements JsonSerializable {
         if ($this->capa === null || $this->capa === "") {
             return null;
         }
-        return ModelImagem::PASTA . "/" . $this->capa;
+        return Upload::getUrl(ModelImagem::PASTA, $this->capa);
     }
 
     /**

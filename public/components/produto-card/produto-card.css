@@ -23,33 +23,32 @@ app-produto-card {
 .product-image-wrap {
   position: relative;
   aspect-ratio: 4 / 4.6;
-  background: var(--orange);
+  background: var(--bg);
   overflow: hidden;
   margin: 8px;
   border-radius: 15px;
 }
 
+/* Mostra a foto inteira, na proporção original, sem cortar nem ampliar. */
 .product-image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform .5s ease;
+  object-fit: contain;
 }
 
-.product-card:hover .product-image {
-  transform: scale(1.05);
+.product-image-wrap .carousel-control-prev,
+.product-image-wrap .carousel-control-next {
+  width: 3rem;
 }
 
-/* Segunda imagem: aparece por cima da capa ao passar o mouse. */
-.product-image-alt {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity .35s ease, transform .5s ease;
-}
-
-.product-card:hover .product-image-alt {
-  opacity: 1;
+/* Círculo escuro atrás da seta: a foto não cobre o fundo todo (contain) e a seta branca sumiria em fundo claro. */
+.product-image-wrap .carousel-control-prev-icon,
+.product-image-wrap .carousel-control-next-icon {
+  background-color: rgba(47, 42, 54, .55);
+  border-radius: 50%;
+  background-size: 50%;
+  width: 1.8rem;
+  height: 1.8rem;
 }
 
 /* O selo fica no canto escolhido em Personalizar site. */

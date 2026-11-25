@@ -2,6 +2,8 @@
 
 namespace Model;
 
+use Utils\Upload;
+
 /**
  * Imagem do produto; o arquivo é o nome gerado no upload e a ordem 0 é a capa.
  * @author Walter Felipe Bachmann
@@ -10,7 +12,7 @@ namespace Model;
 class ModelImagem {
 
     const ORDEM_CAPA = 0;
-    const PASTA = "/public/uploads/produto";
+    const PASTA = "/produto";
 
     private $id;
     private $idProduto;
@@ -58,10 +60,10 @@ class ModelImagem {
     }
 
     /**
-     * Endereço público da imagem: "/public/uploads/produto/<arquivo>".
+     * Endereço público da imagem, na pasta de uploads do ambiente (produção ou desenvolvimento).
      */
     public function getUrl() {
-        return self::PASTA . "/" . $this->arquivo;
+        return Upload::getUrl(self::PASTA, $this->arquivo);
     }
 
 }

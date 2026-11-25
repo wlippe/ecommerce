@@ -2,6 +2,8 @@
 
 namespace Utils;
 
+use const DIR_ROOT;
+
 /**
  * Validação e gravação de imagens enviadas: confere o tipo real do conteúdo, o tamanho
  * e grava com nome gerado pelo servidor (o nome original nunca é usado).
@@ -59,6 +61,20 @@ class Upload {
         }
         chmod($diretorio . "/" . $nome, 0644);
         return $nome;
+    }
+
+    /**
+     * Pasta no disco das imagens de uma subpasta ("/produto", "/logo") no ambiente atual (produção ou desenvolvimento).
+     */
+    public static function getDiretorio($subpasta) {
+        return DIR_ROOT . Ambiente::getPastaUploads() . $subpasta;
+    }
+
+    /**
+     * Endereço público da imagem no ambiente atual: "<pasta de uploads>/<subpasta>/<arquivo>".
+     */
+    public static function getUrl($subpasta, $arquivo) {
+        return Ambiente::getPastaUploads() . $subpasta . "/" . basename((string) $arquivo);
     }
 
     /**

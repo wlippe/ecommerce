@@ -61,7 +61,7 @@
     { campo: 'sku', rotulo: 'SKU', icone: 'bi-upc', ajuda: 'Código abaixo do nome' },
     { campo: 'descricao', rotulo: 'Descrição', icone: 'bi-text-paragraph', ajuda: 'Duas linhas do texto do cadastro' },
     { campo: 'oferta', rotulo: 'Oferta', icone: 'bi-percent', ajuda: 'Percentual no selo de oferta' },
-    { campo: 'segundaImagem', rotulo: 'Segunda imagem', icone: 'bi-images', ajuda: 'Troca a foto ao passar o mouse' },
+    { campo: 'segundaImagem', rotulo: 'Mais imagens', icone: 'bi-images', ajuda: 'Setas para passar as fotos' },
     { campo: 'ultimas', rotulo: 'Últimas unidades', icone: 'bi-hourglass-split', ajuda: 'Aviso com 5 peças ou menos' }
   ];
 
