@@ -27,10 +27,12 @@
 
   class SecaoProdutosController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['EstoqueService', 'PAINEL_CONFIG'];
     }
 
+    // Guarda o serviço de listas e inicia busca, ordem e paginação da tabela.
     constructor(EstoqueService, PAINEL_CONFIG) {
       this.estoqueService = EstoqueService;
       this.porPagina = PAINEL_CONFIG.porPagina;
@@ -42,37 +44,44 @@
       this.linhas = [];
     }
 
+    // Reaplica busca, ordem e página quando a lista de produtos muda.
     $onChanges(mudancas) {
       if (mudancas.produtos) {
         this.aplicar();
       }
     }
 
+    // Guarda o termo da busca e volta para a primeira página.
     filtrar(filtro) {
       this.filtro = filtro;
       this.pagina = 1;
       this.aplicar();
     }
 
+    // Alterna a ordenação pela coluna e volta para a primeira página.
     ordenarPor(campo) {
       this.ordem = this.estoqueService.alternarOrdem(this.ordem, campo);
       this.pagina = 1;
       this.aplicar();
     }
 
+    // Vai para a página pedida.
     irParaPagina(pagina) {
       this.pagina = pagina;
       this.aplicar();
     }
 
+    // Ícone do cabeçalho conforme o sentido da ordenação da coluna.
     iconeOrdem(campo) {
       return this.estoqueService.iconeOrdem(this.ordem, campo);
     }
 
+    // Valor de aria-sort do cabeçalho da coluna.
     ariaOrdem(campo) {
       return this.estoqueService.ariaOrdem(this.ordem, campo);
     }
 
+    // Filtra, ordena e pagina a lista de produtos.
     aplicar() {
       let lista = this.estoqueService.filtrar(this.produtos || [], this.filtro);
       if (this.ordem) {

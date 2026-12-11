@@ -1,0 +1,30 @@
+app-secao-funcionalidades {
+  display: block;
+}
+
+app-secao-funcionalidades .funcionalidades-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+app-secao-funcionalidades .funcionalidades-item:last-child {
+  border-bottom: 0;
+}
+
+app-secao-funcionalidades .funcionalidades-texto {
+  max-width: 40rem;
+}
+
+app-secao-funcionalidades .funcionalidades-selo {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--aviso);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+app-secao-funcionalidades .form-switch .form-check-input {
+  cursor: pointer;
+}

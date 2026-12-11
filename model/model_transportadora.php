@@ -4,6 +4,7 @@ namespace Model;
 
 use JsonSerializable;
 use ReturnTypeWillChange;
+use Utils\MelhorEnvio;
 
 /**
  * Transportadora da loja: Melhor Envio (cotação pela API a partir do CEP de origem), manual (reservado para o cadastro futuro
@@ -31,86 +32,120 @@ class ModelTransportadora implements JsonSerializable {
     private $servicos;
     private $descricao;
 
+    /** Id da transportadora. */
     public function getId() {
         return $this->id;
     }
 
+    /** Define o id da transportadora. */
     public function setId($id) {
         $this->id = $id;
         return $this;
     }
 
+    /** Nome da transportadora. */
     public function getNome() {
         return $this->nome;
     }
 
+    /** Define o nome da transportadora. */
     public function setNome($nome) {
         $this->nome = $nome;
         return $this;
     }
 
+    /** Tipo da transportadora (TIPO_*). */
     public function getTipo() {
         return $this->tipo;
     }
 
+    /** Define o tipo da transportadora (TIPO_*). */
     public function setTipo($tipo) {
         $this->tipo = $tipo;
         return $this;
     }
 
+    /** Indica se a transportadora é oferecida na sacola (1) ou não (0). */
     public function getAtivo() {
         return $this->ativo;
     }
 
+    /** Define se a transportadora é oferecida na sacola (1) ou não (0). */
     public function setAtivo($ativo) {
         $this->ativo = $ativo;
         return $this;
     }
 
+    /** Dias de separação somados ao prazo da cotação. */
     public function getPrazoExtra() {
         return $this->prazoExtra;
     }
 
+    /** Define os dias de separação somados ao prazo da cotação. */
     public function setPrazoExtra($prazoExtra) {
         $this->prazoExtra = $prazoExtra;
         return $this;
     }
 
+    /** CEP de origem do envio (8 dígitos; null na retirada). */
     public function getCep() {
         return $this->cep;
     }
 
+    /** Define o CEP de origem do envio (8 dígitos; null na retirada). */
     public function setCep($cep) {
         $this->cep = $cep;
         return $this;
     }
 
+    /** Ids dos serviços aceitos do Melhor Envio, separados por vírgula (null: todos). */
     public function getServicos() {
         return $this->servicos;
     }
 
+    /** Define os ids dos serviços aceitos do Melhor Envio, separados por vírgula (null: todos). */
     public function setServicos($servicos) {
         $this->servicos = $servicos;
         return $this;
     }
 
+    /** Endereço e o horário da retirada. */
     public function getDescricao() {
         return $this->descricao;
     }
 
+    /** Define o endereço e o horário da retirada. */
     public function setDescricao($descricao) {
         $this->descricao = $descricao;
         return $this;
     }
 
+    /** Transportadora oferecida na sacola (ativo = 1). */
     public function isAtivo() {
         return (int) $this->ativo === 1;
     }
 
+    /** Transportadora cotada pela API do Melhor Envio. */
     public function isMelhorEnvio() {
         return (int) $this->tipo === self::TIPO_MELHOR_ENVIO;
     }
 
+    /**
+     * Diz se a cotação poderia oferecer a forma de entrega com o mapa chave => ligada (F03): a funcionalidade dela efetiva e, no
+     * Melhor Envio, o CEP de origem e o token. Não olha o ativo (a manual ainda não cota).
+     */
+    public function isLigadaNoMapa($mapa) {
+        $chave = ModelFuncionalidade::getChaveEntrega($this->tipo);
+        if ($chave === null || !ModelFuncionalidade::isEfetivaNoMapa($chave, $mapa)) {
+            return false;
+        }
+        if ($this->isMelhorEnvio() && ($this->cep === null || !MelhorEnvio::isConfigurado())) {
+            return false;
+        }
+        return true;
+    }
+
+    /** Retirada na loja (linha única, grátis). */
     public function isRetirada() {
         return (int) $this->tipo === self::TIPO_RETIRADA;
     }
@@ -161,6 +196,7 @@ class ModelTransportadora implements JsonSerializable {
         return $ids;
     }
 
+    /** O serviço do Melhor Envio é aceito (lista vazia aceita todos). */
     public function isServicoAceito($idServico) {
         $ids = $this->getListaServicos();
         return count($ids) === 0 || in_array((int) $idServico, $ids, true);

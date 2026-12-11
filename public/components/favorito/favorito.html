@@ -1,0 +1,5 @@
+<button type="button" class="favorito-botao" ng-class="{ ativo: $ctrl.isFavorito() }" ng-click="$ctrl.alternar($event)" ng-disabled="$ctrl.enviando"
+        aria-pressed="{{ $ctrl.isFavorito() }}" title="{{ $ctrl.isFavorito() ? 'Remover dos favoritos' : 'Adicionar aos favoritos' }}"
+        aria-label="{{ $ctrl.isFavorito() ? 'Remover dos favoritos' : 'Adicionar aos favoritos' }}">
+  <i class="bi" ng-class="$ctrl.isFavorito() ? 'bi-heart-fill' : 'bi-heart'" aria-hidden="true"></i>
+</button>

@@ -102,3 +102,26 @@ app-modal-atributos .modal-body {
 .btn-icon-sucesso {
   color: var(--bs-success);
 }
+
+/* Modelagem em edição: o guia de medidas (textarea) entra abaixo do nome, e o item deixa de ser pílula. */
+.management-item-guia {
+  display: flex;
+  border-radius: 18px;
+  padding: .5rem .5rem .5rem .85rem;
+  width: 100%;
+}
+
+.management-item-guia .management-item-conteudo {
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.management-item-guia-campo {
+  order: 3;
+  flex: 1 0 100%;
+}
+
+.management-item-guia-campo textarea {
+  height: 8rem;
+  resize: none;
+}

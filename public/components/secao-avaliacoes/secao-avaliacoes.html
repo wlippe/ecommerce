@@ -1,0 +1,59 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Catálogo" titulo="Avaliações"
+                        subtitulo="Avaliações enviadas por clientes que receberam o produto. Só as aprovadas aparecem na loja; recusar tira da loja."></app-cabecalho-pagina>
+
+  <app-card-painel titulo="Avaliações" subtitulo="As mais antigas primeiro, para a fila andar" quebrar="true">
+    <card-acao>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select class="form-select form-select-sm avaliacoes-filtro" aria-label="Filtrar avaliações pela situação"
+                ng-model="$ctrl.situacao" ng-change="$ctrl.mudarFiltro()"
+                ng-options="f.valor as f.rotulo for f in $ctrl.filtros"></select>
+        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar avaliação por produto, nome ou e-mail do cliente"
+                           atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="a in $ctrl.linhas track by a.id">
+            <td>{{ a.data }}</td>
+            <td class="avaliacoes-produto">
+              <div class="fw-semibold">{{ a.produto }}</div>
+              <div class="text-secondary small">{{ a.cor }} · {{ a.tamanho }}</div>
+            </td>
+            <td class="avaliacoes-cliente">
+              <div>{{ a.cliente }}</div>
+              <div class="text-secondary small">{{ a.email }}</div>
+            </td>
+            <td><span class="estrelas" role="img" aria-label="Nota {{ a.nota }} de 5"><i class="bi" ng-repeat="e in a.estrelas track by $index" ng-class="e"></i></span></td>
+            <td><app-status tipo="{{ a.classe }}">{{ a.situacaoDescricao }}</app-status></td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" title="Ver avaliação" aria-label="Ver avaliação de {{ a.cliente }} sobre {{ a.produto }}" ng-click="$ctrl.ver(a)"><i class="bi bi-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="6" class="text-center text-secondary py-4">Nenhuma avaliação encontrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação das avaliações" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-moderacao aberto="$ctrl.modalAberto" avaliacao="$ctrl.avaliacao" carregando="$ctrl.carregandoDetalhe" processando="$ctrl.processando"
+                       on-fechar="$ctrl.fechar()" on-moderar="$ctrl.moderar(acao, motivo)" on-responder="$ctrl.responder(resposta)"
+                       on-abrir-pedido="$ctrl.abrirPedido(id)" on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-modal-moderacao>
+</section>

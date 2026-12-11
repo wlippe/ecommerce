@@ -1,10 +1,12 @@
+<?php /* Painel: carrega a loja completa (a pública só para os dados legais da impressão) e escreve a meta da loja no <head>. */ ?>
 <?php $persistenciaLoja = new \Persistencia\PersistenciaLoja(); $loja = $persistenciaLoja->getAtualOuPadrao(); $lojaPublica = $persistenciaLoja->getPublicaOuPadrao(); ?>
 <!doctype html>
 <html lang="pt-BR" ng-app="luci.app.painel" ng-csp="no-unsafe-eval">
 <head ng-non-bindable>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="loja" data-nome="<?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?>" data-sigla="<?php echo htmlspecialchars($loja->getSigla(), ENT_QUOTES, "UTF-8"); ?>" data-logo="<?php echo htmlspecialchars((string) $loja->getUrlLogo(), ENT_QUOTES, "UTF-8"); ?>" data-texto-rodape="<?php echo htmlspecialchars((string) $loja->getTextoRodape(), ENT_QUOTES, "UTF-8"); ?>" data-filtros="<?php echo htmlspecialchars($loja->getFiltrosVisiveis(), ENT_QUOTES, "UTF-8"); ?>"
+  <meta name="loja" data-nome="<?php echo htmlspecialchars($loja->getNome(), ENT_QUOTES, "UTF-8"); ?>" data-sigla="<?php echo htmlspecialchars($loja->getSigla(), ENT_QUOTES, "UTF-8"); ?>" data-logo="<?php echo htmlspecialchars((string) $loja->getUrlLogo(), ENT_QUOTES, "UTF-8"); ?>" data-texto-rodape="<?php echo htmlspecialchars((string) $loja->getTextoRodape(), ENT_QUOTES, "UTF-8"); ?>" data-filtros="<?php echo htmlspecialchars($loja->getFiltrosVisiveis(), ENT_QUOTES, "UTF-8"); ?>" data-funcionalidades="<?php $persistenciaFuncionalidade = new \Persistencia\PersistenciaFuncionalidade(); echo htmlspecialchars(implode(",", $persistenciaFuncionalidade->getChavesAtivas()), ENT_QUOTES, "UTF-8"); ?>"
         data-razao-social="<?php echo htmlspecialchars((string) $lojaPublica->getRazaoSocial(), ENT_QUOTES, "UTF-8"); ?>"
         data-documento="<?php echo htmlspecialchars((string) $lojaPublica->getDocumentoFormatado(), ENT_QUOTES, "UTF-8"); ?>"
         data-endereco="<?php echo htmlspecialchars((string) $lojaPublica->getEnderecoLegal(), ENT_QUOTES, "UTF-8"); ?>"
@@ -47,16 +49,45 @@
   <link rel="stylesheet" href="/public/components/secao-atributos/secao-atributos.css">
   <link rel="stylesheet" href="/public/components/secao-transportadoras/secao-transportadoras.css">
   <link rel="stylesheet" href="/public/components/secao-pagamentos/secao-pagamentos.css">
+  <link rel="stylesheet" href="/public/components/historico-pagamentos/historico-pagamentos.css">
   <link rel="stylesheet" href="/public/components/secao-pedidos/secao-pedidos.css">
+  <link rel="stylesheet" href="/public/components/modal-cliente/modal-cliente.css">
+  <link rel="stylesheet" href="/public/components/secao-clientes/secao-clientes.css">
+  <link rel="stylesheet" href="/public/components/modal-cupom/modal-cupom.css">
+  <link rel="stylesheet" href="/public/components/secao-cupons/secao-cupons.css">
+  <link rel="stylesheet" href="/public/components/modal-promocao/modal-promocao.css">
+  <link rel="stylesheet" href="/public/components/secao-promocoes/secao-promocoes.css">
   <link rel="stylesheet" href="/public/components/secao-notificacoes/secao-notificacoes.css">
+  <link rel="stylesheet" href="/public/components/grafico/grafico.css">
+  <link rel="stylesheet" href="/public/components/secao-relatorios/secao-relatorios.css">
   <link rel="stylesheet" href="/public/components/modal-auditoria/modal-auditoria.css">
   <link rel="stylesheet" href="/public/components/secao-auditoria/secao-auditoria.css">
+  <link rel="stylesheet" href="/public/components/modal-incidente/modal-incidente.css">
+  <link rel="stylesheet" href="/public/components/secao-incidentes/secao-incidentes.css">
+  <link rel="stylesheet" href="/public/components/modal-usuario/modal-usuario.css">
+  <link rel="stylesheet" href="/public/components/secao-usuarios/secao-usuarios.css">
   <link rel="stylesheet" href="/public/components/modal-pagina/modal-pagina.css">
   <link rel="stylesheet" href="/public/components/secao-paginas/secao-paginas.css">
+  <link rel="stylesheet" href="/public/components/modal-pergunta/modal-pergunta.css">
+  <link rel="stylesheet" href="/public/components/secao-perguntas/secao-perguntas.css">
+  <link rel="stylesheet" href="/public/components/secao-funcionalidades/secao-funcionalidades.css">
+  <link rel="stylesheet" href="/public/components/modal-moderacao/modal-moderacao.css">
+  <link rel="stylesheet" href="/public/components/secao-avaliacoes/secao-avaliacoes.css">
+  <link rel="stylesheet" href="/public/components/secao-atendimento/secao-atendimento.css">
+  <link rel="stylesheet" href="/public/components/modal-duvida/modal-duvida.css">
+  <link rel="stylesheet" href="/public/components/secao-duvidas/secao-duvidas.css">
+  <link rel="stylesheet" href="/public/components/modal-chamado-painel/modal-chamado-painel.css">
+  <link rel="stylesheet" href="/public/components/alertas-atendimento/alertas-atendimento.css">
+  <link rel="stylesheet" href="/public/components/secao-newsletter/secao-newsletter.css">
+  <link rel="stylesheet" href="/public/components/secao-campanhas/secao-campanhas.css">
+  <link rel="stylesheet" href="/public/components/modal-campanha/modal-campanha.css">
+  <link rel="stylesheet" href="/public/components/modal-secao/modal-secao.css">
+  <link rel="stylesheet" href="/public/components/secao-home/secao-home.css">
   <link rel="stylesheet" href="/public/components/modal-pedido/modal-pedido.css">
   <link rel="stylesheet" href="/public/components/hero/hero.css">
   <link rel="stylesheet" href="/public/components/filtros/filtros.css">
   <link rel="stylesheet" href="/public/components/secao-visual/secao-visual.css">
+  <link rel="stylesheet" href="/public/components/favorito/favorito.css">
   <link rel="stylesheet" href="/public/components/produto-card/produto-card.css">
   <link rel="stylesheet" href="/public/components/produto-modal/produto-modal.css">
   <link rel="stylesheet" href="/public/components/qr-codigo/qr-codigo.css">
@@ -72,7 +103,7 @@
 </head>
 <body>
 
-  <app-painel></app-painel>
+  <app-painel cobrar-duas-etapas="<?php if (\Utils\Ambiente::isProducao()) { echo "true"; } else { echo "false"; } ?>"></app-painel>
 
   <script src="/public/lib/angular.min.js"></script>
   <script src="/public/lib/bootstrap.bundle.min.js"></script>
@@ -88,10 +119,15 @@
   <script src="/public/services/banner.service.js"></script>
   <script src="/public/services/loja.service.js"></script>
   <script src="/public/services/catalogo.service.js"></script>
+  <script src="/public/services/favorito.service.js"></script>
+  <script src="/public/services/avaliacao.service.js"></script>
   <script src="/public/services/frete.service.js"></script>
   <script src="/public/services/pagamento.service.js"></script>
   <script src="/public/services/notificacao.service.js"></script>
   <script src="/public/services/auditoria.service.js"></script>
+  <script src="/public/services/incidente.service.js"></script>
+  <script src="/public/services/relatorio.service.js"></script>
+  <script src="/public/services/cliente.service.js"></script>
   <script src="/public/services/pedido.service.js"></script>
   <script src="/public/services/pagina.service.js"></script>
 
@@ -119,14 +155,43 @@
   <script src="/public/components/secao-atributos/secao-atributos.js"></script>
   <script src="/public/components/secao-transportadoras/secao-transportadoras.js"></script>
   <script src="/public/components/secao-pagamentos/secao-pagamentos.js"></script>
+  <script src="/public/components/historico-pagamentos/historico-pagamentos.js"></script>
   <script src="/public/components/modal-pedido/modal-pedido.js"></script>
   <script src="/public/components/secao-pedidos/secao-pedidos.js"></script>
+  <script src="/public/components/modal-cliente/modal-cliente.js"></script>
+  <script src="/public/components/secao-clientes/secao-clientes.js"></script>
+  <script src="/public/components/modal-cupom/modal-cupom.js"></script>
+  <script src="/public/components/secao-cupons/secao-cupons.js"></script>
+  <script src="/public/components/modal-promocao/modal-promocao.js"></script>
+  <script src="/public/components/secao-promocoes/secao-promocoes.js"></script>
   <script src="/public/components/secao-notificacoes/secao-notificacoes.js"></script>
+  <script src="/public/components/grafico/grafico.js"></script>
+  <script src="/public/components/secao-relatorios/secao-relatorios.js"></script>
   <script src="/public/components/modal-auditoria/modal-auditoria.js"></script>
   <script src="/public/components/secao-auditoria/secao-auditoria.js"></script>
+  <script src="/public/components/modal-incidente/modal-incidente.js"></script>
+  <script src="/public/components/secao-incidentes/secao-incidentes.js"></script>
+  <script src="/public/components/modal-usuario/modal-usuario.js"></script>
+  <script src="/public/components/secao-usuarios/secao-usuarios.js"></script>
   <script src="/public/components/modal-pagina/modal-pagina.js"></script>
   <script src="/public/components/secao-paginas/secao-paginas.js"></script>
+  <script src="/public/components/modal-pergunta/modal-pergunta.js"></script>
+  <script src="/public/components/secao-perguntas/secao-perguntas.js"></script>
+  <script src="/public/components/secao-funcionalidades/secao-funcionalidades.js"></script>
+  <script src="/public/components/modal-moderacao/modal-moderacao.js"></script>
+  <script src="/public/components/alertas-atendimento/alertas-atendimento.js"></script>
+  <script src="/public/components/modal-chamado-painel/modal-chamado-painel.js"></script>
+  <script src="/public/components/secao-atendimento/secao-atendimento.js"></script>
+  <script src="/public/components/modal-duvida/modal-duvida.js"></script>
+  <script src="/public/components/secao-duvidas/secao-duvidas.js"></script>
+  <script src="/public/components/secao-avaliacoes/secao-avaliacoes.js"></script>
+  <script src="/public/components/secao-newsletter/secao-newsletter.js"></script>
+  <script src="/public/components/modal-campanha/modal-campanha.js"></script>
+  <script src="/public/components/secao-campanhas/secao-campanhas.js"></script>
+  <script src="/public/components/modal-secao/modal-secao.js"></script>
+  <script src="/public/components/secao-home/secao-home.js"></script>
   <script src="/public/components/filtros/filtros.js"></script>
+  <script src="/public/components/favorito/favorito.js"></script>
   <script src="/public/components/produto-card/produto-card.js"></script>
   <script src="/public/components/produto-modal/produto-modal.js"></script>
   <script src="/public/components/secao-visual/secao-visual.js"></script>

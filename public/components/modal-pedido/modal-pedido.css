@@ -209,3 +209,17 @@ app-modal-pedido .modal-body {
     background: transparent;
   }
 }
+
+.pedido-modal-fotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: .25rem 0;
+}
+
+.pedido-modal-foto {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border-radius: var(--radius);
+}

@@ -1,0 +1,23 @@
+app-modal-endereco {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho com o conteúdo; o excesso rola por dentro. */
+app-modal-endereco .modal-body {
+  height: 30rem;
+}
+
+app-modal-endereco .modal-endereco-cep {
+  display: flex;
+  gap: .5rem;
+}
+
+app-modal-endereco .modal-endereco-cep .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+app-modal-endereco .modal-endereco-cep .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

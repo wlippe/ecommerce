@@ -19,23 +19,28 @@
 
   class QrCodigoController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$element', '$window'];
     }
 
+    // Guarda o elemento e a janela, de onde vem a biblioteca qrcode.
     constructor($element, $window) {
       this.$element = $element;
       this.$window = $window;
     }
 
+    // Desenha o QR Code quando o canvas já existe.
     $postLink() {
       this.desenhar();
     }
 
+    // Redesenha o QR Code quando o texto muda.
     $onChanges() {
       this.desenhar();
     }
 
+    // Desenha o texto como QR Code no canvas (preto no branco); sem texto ou sem a biblioteca, só limpa.
     desenhar() {
       const canvas = this.$element[0].querySelector('canvas');
       if (!canvas) {

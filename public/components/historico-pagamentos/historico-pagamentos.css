@@ -1,0 +1,9 @@
+app-historico-pagamentos {
+  display: block;
+  margin-top: 1.25rem;
+}
+
+.historico-pagamentos-situacao {
+  width: auto;
+  min-width: 10rem;
+}

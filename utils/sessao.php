@@ -69,6 +69,7 @@ class Sessao {
         $_SESSION[self::CHAVE_ULTIMO_ACESSO] = time();
     }
 
+    /** Lê um valor da sessão, ou null; só retoma se já houver cookie. */
     public static function get($chave) {
         self::retomar();
         if (session_status() !== PHP_SESSION_ACTIVE || !isset($_SESSION[$chave])) {
@@ -77,11 +78,13 @@ class Sessao {
         return $_SESSION[$chave];
     }
 
+    /** Grava um valor na sessão, criando-a se preciso. */
     public static function set($chave, $valor) {
         self::iniciar();
         $_SESSION[$chave] = $valor;
     }
 
+    /** Apaga um valor da sessão. */
     public static function remover($chave) {
         self::retomar();
         unset($_SESSION[$chave]);
@@ -139,10 +142,12 @@ class Sessao {
         return $id;
     }
 
+    /** Assinatura do usuário no login pendente das duas etapas. */
     public static function getAssinaturaPendente() {
         return self::get(self::CHAVE_PENDENTE_ASSINATURA);
     }
 
+    /** Indica se o login pendente pediu "Manter conectado". */
     public static function isConectadoPendente() {
         return self::get(self::CHAVE_PENDENTE_CONECTADO) === true;
     }
@@ -156,6 +161,7 @@ class Sessao {
         return $erros;
     }
 
+    /** Descarta todos os dados do login pendente. */
     public static function removerPendente() {
         self::remover(self::CHAVE_PENDENTE_ID);
         self::remover(self::CHAVE_PENDENTE_ASSINATURA);
@@ -171,10 +177,12 @@ class Sessao {
         return self::get(self::CHAVE_ID_USUARIO);
     }
 
+    /** Assinatura (senha e e-mail) do usuário da sessão. */
     public static function getAssinatura() {
         return self::get(self::CHAVE_ASSINATURA);
     }
 
+    /** Indica se há usuário logado na sessão. */
     public static function isLogado() {
         return self::getIdUsuario() !== null;
     }

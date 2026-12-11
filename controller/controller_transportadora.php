@@ -3,9 +3,13 @@
 namespace Controller;
 
 use Model\ModelAuditoria;
+use Model\ModelFuncionalidade;
 use Model\ModelTransportadora;
+use Persistencia\PersistenciaFuncionalidade;
 use Persistencia\PersistenciaTransportadora;
+use Utils\MelhorEnvio;
 use Utils\Validate;
+use stdClass;
 
 /**
  * API do painel para as transportadoras: listar, salvar (sem id cadastra; com id altera o próprio registro) e remover.
@@ -14,6 +18,8 @@ use Utils\Validate;
  * @since 08/11/2026
  */
 class ControllerTransportadora extends ControllerPadrao {
+
+    const MENSAGEM_ULTIMA = "A loja ficaria sem nenhuma forma de entrega utilizável. Ative outra transportadora ou a retirada antes.";
 
     /**
      * GET: todas as transportadoras, inclusive as desativadas.
@@ -84,6 +90,11 @@ class ControllerTransportadora extends ControllerPadrao {
                 $validate->addError("ativo", "A transportadora manual ainda não calcula frete; deixe-a desativada.");
             }
         }
+        // F03: ativar uma forma de entrega cuja funcionalidade está desligada é recusado
+        $funcionalidade = new PersistenciaFuncionalidade();
+        if ($ativo && ($id === null || !$transportadora->isAtivo()) && !$funcionalidade->isEntregaAtiva($tipo)) {
+            $validate->addError("ativo", "Ligue a funcionalidade \"" . ModelFuncionalidade::NOMES[ModelFuncionalidade::getChaveEntrega($tipo)] . "\" em Funcionalidades antes de ativar esta forma de entrega.");
+        }
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
             return;
@@ -101,7 +112,18 @@ class ControllerTransportadora extends ControllerPadrao {
         $transportadora->setServicos($servicos);
         $transportadora->setDescricao($descricao);
 
-        $gravou = $this->emTransacao(function () use ($persistencia, $transportadora, $id, $antes) {
+        $recusado = false;
+        $gravou = $this->emTransacao(function () use ($persistencia, $transportadora, $id, $antes, &$recusado) {
+            if ($id !== null) {
+                $pode = $this->conferirUltima($id, $transportadora);
+                if ($pode === null) {
+                    return false;
+                }
+                if (!$pode) {
+                    $recusado = true;
+                    return false;
+                }
+            }
             if ($id === null) {
                 return $persistencia->insere($transportadora) !== null
                     && $this->auditar(ModelAuditoria::TRANSPORTADORA_SALVAR, ModelAuditoria::ENTIDADE_TRANSPORTADORA, $transportadora->getId(), null, $transportadora->getRecorteAuditoria());
@@ -109,6 +131,11 @@ class ControllerTransportadora extends ControllerPadrao {
             return $persistencia->altera($transportadora)
                 && $this->auditarAlteracao(ModelAuditoria::TRANSPORTADORA_SALVAR, ModelAuditoria::ENTIDADE_TRANSPORTADORA, $transportadora->getId(), $antes, $transportadora->getRecorteAuditoria());
         });
+        if ($recusado) {
+            $validate->addError("ativo", self::MENSAGEM_ULTIMA);
+            $this->responderErroValidacao($validate);
+            return;
+        }
         if (!$gravou) {
             $this->responderErroInterno();
             return;
@@ -148,15 +175,107 @@ class ControllerTransportadora extends ControllerPadrao {
             return;
         }
         $antes = $transportadora->getRecorteAuditoria();
-        $gravou = $this->emTransacao(function () use ($persistencia, $transportadora, $antes) {
+        $recusado = false;
+        $gravou = $this->emTransacao(function () use ($persistencia, $transportadora, $antes, &$recusado) {
+            $pode = $this->conferirUltima($transportadora->getId(), null);
+            if ($pode === null) {
+                return false;
+            }
+            if (!$pode) {
+                $recusado = true;
+                return false;
+            }
             return $persistencia->delete($transportadora)
                 && $this->auditar(ModelAuditoria::TRANSPORTADORA_REMOVER, ModelAuditoria::ENTIDADE_TRANSPORTADORA, $transportadora->getId(), $antes, null);
         });
+        if ($recusado) {
+            $validate->addError("id", self::MENSAGEM_ULTIMA);
+            $this->responderErroValidacao($validate);
+            return;
+        }
         if (!$gravou) {
             $this->responderErroInterno();
             return;
         }
         $this->responderSemConteudo();
+    }
+
+    /**
+     * Proteção de venda (F03, na transação): trava as funcionalidades e confere que desativar, trocar ou remover a forma de entrega ($depois; null se removida) não deixa a loja sem nenhuma utilizável.
+     * Devolve true (pode), false (recusar) ou null (erro no banco).
+     */
+    private function conferirUltima($idOriginal, $depois) {
+        $funcionalidade = new PersistenciaFuncionalidade();
+        $mapa = $funcionalidade->bloquearMapa();
+        $persistencia = new PersistenciaTransportadora();
+        $ativas = $persistencia->getAtivas();
+        if ($mapa === null || $ativas === null) {
+            return null;
+        }
+        $outras = 0;
+        $eraUtilizavel = false;
+        foreach ($ativas as $ativa) {
+            if (!$ativa->isLigadaNoMapa($mapa)) {
+                continue;
+            }
+            if ((int) $ativa->getId() === (int) $idOriginal) {
+                $eraUtilizavel = true;
+            } else {
+                $outras++;
+            }
+        }
+        if ($outras > 0 || !$eraUtilizavel) {
+            return true;
+        }
+        return $depois !== null && $depois->isAtivo() && $depois->isLigadaNoMapa($mapa);
+    }
+
+    /**
+     * GET (E28): situação do token do Melhor Envio no painel (configurado, sandbox, venceEm, diasParaVencer, aviso; nunca o token).
+     */
+    public function situacaoMelhorEnvio() {
+        $melhorEnvio = new MelhorEnvio();
+        $this->responderSucesso($melhorEnvio);
+    }
+
+    /**
+     * POST (E28): teste de conexão com uma cotação mínima a partir do CEP de origem da primeira transportadora Melhor Envio
+     * que tem CEP. Responde {resultado: ok | recusado | indisponivel, mensagem}; 422 sem token ou sem CEP de origem.
+     */
+    public function testarMelhorEnvio() {
+        $validate = new Validate();
+        if (!MelhorEnvio::isConfigurado()) {
+            $validate->addError("token", "O token do Melhor Envio não está configurado no config.php.");
+            $this->responderErroValidacao($validate);
+            return;
+        }
+        $persistencia = new PersistenciaTransportadora();
+        $transportadoras = $persistencia->getAllModels();
+        if ($transportadoras === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $cep = null;
+        foreach ($transportadoras as $transportadora) {
+            if ($cep === null && (int) $transportadora->getTipo() === ModelTransportadora::TIPO_MELHOR_ENVIO && $transportadora->getCep() !== null) {
+                $cep = $transportadora->getCep();
+            }
+        }
+        if ($cep === null) {
+            $validate->addError("cep", "Cadastre uma transportadora Melhor Envio com o CEP de origem para testar.");
+            $this->responderErroValidacao($validate);
+            return;
+        }
+        $melhorEnvio = new MelhorEnvio();
+        $resultado = new stdClass();
+        $resultado->resultado = $melhorEnvio->testar($cep);
+        $resultado->mensagem = "Conexão com o Melhor Envio funcionando.";
+        if ($resultado->resultado === MelhorEnvio::RESULTADO_RECUSADO) {
+            $resultado->mensagem = "O Melhor Envio recusou o token. Gere outro e atualize o config.php.";
+        } else if ($resultado->resultado === MelhorEnvio::RESULTADO_INDISPONIVEL) {
+            $resultado->mensagem = "Não foi possível falar com o Melhor Envio agora. Tente novamente mais tarde.";
+        }
+        $this->responderSucesso($resultado);
     }
 
     /**

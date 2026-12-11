@@ -19,7 +19,6 @@ class HttpStatus {
     const METHOD_NOT_ALLOWED = 405;
     const CONFLICT = 409;
     const PAYLOAD_TOO_LARGE = 413;
-    const UNSUPPORTED_MEDIA_TYPE = 415;
     const UNPROCESSABLE_ENTITY = 422;
     const TOO_MANY_REQUESTS = 429;
     const INTERNAL_SERVER_ERROR = 500;

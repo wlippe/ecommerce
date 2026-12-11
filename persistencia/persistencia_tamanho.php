@@ -12,14 +12,17 @@ use Utils\Query;
  */
 class PersistenciaTamanho extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelTamanho::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "tamanho";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("nome")->notNull();

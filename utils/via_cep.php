@@ -27,22 +27,27 @@ class ViaCep implements JsonSerializable {
     private $cidade;
     private $uf;
 
+    /** CEP da consulta. */
     public function getCep() {
         return $this->cep;
     }
 
+    /** Logradouro encontrado. */
     public function getLogradouro() {
         return $this->logradouro;
     }
 
+    /** Bairro encontrado. */
     public function getBairro() {
         return $this->bairro;
     }
 
+    /** Cidade encontrada. */
     public function getCidade() {
         return $this->cidade;
     }
 
+    /** UF encontrada. */
     public function getUf() {
         return $this->uf;
     }

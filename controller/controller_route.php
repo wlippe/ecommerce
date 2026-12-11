@@ -2,6 +2,8 @@
 
 namespace Controller;
 
+use Model\ModelFuncionalidade;
+use Persistencia\PersistenciaFuncionalidade;
 use Utils\HttpRequest;
 use Utils\HttpResponse;
 use Utils\HttpStatus;
@@ -22,6 +24,7 @@ class ControllerRoute {
     const ROTA_LOGIN = "/admin/login";
     const ROTA_LOGIN_SESSAO_EXPIRADA = "/admin/login?erro=sessao";
     const ROTA_LOGIN_CODIGO = "/admin/login/codigo";
+    const ROTA_PAINEL = "/admin/dashboard";
     const PREFIXO_CONTA = "/conta";
     const ROTA_CONTA_ENTRAR = "/conta/entrar";
     const ROTA_CONTA_SESSAO_EXPIRADA = "/conta/entrar?erro=sessao";
@@ -34,6 +37,7 @@ class ControllerRoute {
     private $fallback = null;
     private $request;
 
+    /** Cria o roteador com a requisição atual. */
     public function __construct() {
         $this->request = new HttpRequest();
     }
@@ -68,6 +72,20 @@ class ControllerRoute {
     }
 
     /**
+     * Registra uma tela de prefixo: atende todo caminho debaixo do prefixo ("/produto/"); uma rota de caminho exato tem prioridade.
+     * A view lê o caminho pedido, confere o resto e responde 404 ou redirecionamento por conta própria.
+     */
+    public function viewPrefixo($prefixo, $view) {
+        $route = new Route();
+        $route->setType(Route::TYPE_VIEW);
+        $route->setRoute("/" . trim($prefixo, "/") . "/");
+        $route->setView($view);
+        $route->prefixo();
+        $this->routes[] = $route;
+        return $route;
+    }
+
+    /**
      * Define a tela de página não encontrada (404).
      */
     public function fallback($view) {
@@ -96,6 +114,20 @@ class ControllerRoute {
             return;
         }
 
+        // Funcionalidade desligada (F03): 404 antes do login, da permissão e do CSRF, para não revelar que a rota existe.
+        if ($route->getFuncionalidade() !== null) {
+            if (!ModelFuncionalidade::isChaveValida($route->getFuncionalidade())) {
+                Log::erro("Rota " . $route->getRoute() . ": funcionalidade " . $route->getFuncionalidade() . " desconhecida.");
+                $this->responderErro(HttpResponse::MENSAGEM_ERRO_INTERNO, HttpStatus::INTERNAL_SERVER_ERROR);
+                return;
+            }
+            $persistencia = new PersistenciaFuncionalidade();
+            if (!$persistencia->isAtiva($route->getFuncionalidade())) {
+                $this->processNaoEncontrado();
+                return;
+            }
+        }
+
         if ($route->isAdmin() || $route->isCliente()) {
             $usuario = ControllerPadrao::getUsuarioLogado();
             if ($usuario === null && ControllerPadrao::isErroUsuarioLogado()) {
@@ -110,6 +142,10 @@ class ControllerRoute {
                 $this->processAcessoNegado($route);
                 return;
             }
+            if ($route->getPermissao() !== null && !$usuario->temPermissao($route->getPermissao())) {
+                $this->processPermissaoNegada($route);
+                return;
+            }
         }
 
         if ($route->getType() === Route::TYPE_POST && $this->request->isCorpoExcedido()) {
@@ -117,7 +153,8 @@ class ControllerRoute {
             return;
         }
 
-        if ($route->getType() === Route::TYPE_POST && !$this->isTokenCsrfValido()) {
+        // Webhook (->semCsrf()): sem sessão nem token; a assinatura do provedor é conferida no próprio controller.
+        if ($route->getType() === Route::TYPE_POST && !$route->isSemCsrf() && !$this->isTokenCsrfValido()) {
             $this->processTokenCsrfInvalido();
             return;
         }
@@ -145,7 +182,7 @@ class ControllerRoute {
     }
 
     /**
-     * Retorna a rota com o caminho e o método pedidos, ou null.
+     * Retorna a rota com o caminho e o método pedidos (o caminho exato antes do prefixo), ou null.
      */
     private function getRoute($caminho, $metodo) {
         foreach ($this->routes as $route) {
@@ -153,19 +190,36 @@ class ControllerRoute {
                 return $route;
             }
         }
+        foreach ($this->routes as $route) {
+            if ($route->isCaminhoDoPrefixo($caminho) && $route->isMetodoAceito($metodo)) {
+                return $route;
+            }
+        }
         return null;
     }
 
     /**
-     * Indica se o caminho existe para algum método (para responder 405 em vez de 404).
+     * Indica se o caminho existe para algum método (para responder 405 em vez de 404); rota de funcionalidade desligada não conta.
      */
     private function existeCaminho($caminho) {
         foreach ($this->routes as $route) {
-            if ($route->getRoute() === $caminho) {
+            if ($route->getRoute() === $caminho && $this->isFuncionalidadeLigada($route)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * Diz se a rota não depende de funcionalidade ou se a dela está ligada (chave desconhecida conta como ligada aqui; o process
+     * responde 500 quando a rota é chamada).
+     */
+    private function isFuncionalidadeLigada($route) {
+        if ($route->getFuncionalidade() === null || !ModelFuncionalidade::isChaveValida($route->getFuncionalidade())) {
+            return true;
+        }
+        $persistencia = new PersistenciaFuncionalidade();
+        return $persistencia->isAtiva($route->getFuncionalidade());
     }
 
     /**
@@ -285,6 +339,17 @@ class ControllerRoute {
             return;
         }
         $this->responderErro("Acesso restrito ao administrador.", HttpStatus::FORBIDDEN);
+    }
+
+    /**
+     * Administrador sem a permissão da área (papel Operador numa área só do Dono): tela volta para o painel, API responde 403.
+     */
+    private function processPermissaoNegada($route) {
+        if ($route->getType() === Route::TYPE_VIEW) {
+            header("Location: " . self::ROTA_PAINEL, true, 302);
+            return;
+        }
+        $this->responderErro("Você não tem permissão para esta área.", HttpStatus::FORBIDDEN);
     }
 
     /**

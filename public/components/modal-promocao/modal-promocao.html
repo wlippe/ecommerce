@@ -1,0 +1,89 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg"
+           eyebrow="Promoções" titulo="{{ $ctrl.promocao ? 'Editar promoção' : 'Adicionar promoção' }}"
+           descricao="Vale sem código, direto no carrinho. Para cada item vale o menor preço entre o promocional do produto e o da promoção; promoções não acumulam entre si por item.">
+
+  <form id="formPromocao" ng-submit="$ctrl.salvar()" novalidate>
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label" for="promocaoNome">Nome *</label>
+        <input id="promocaoNome" class="form-control" maxlength="60" autocomplete="off" ng-model="$ctrl.form.nome">
+        <div class="form-text">Aparece no carrinho e no pedido do cliente.</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="promocaoOrdem">Prioridade</label>
+        <input id="promocaoOrdem" class="form-control" inputmode="numeric" mascara-inteiro ng-model="$ctrl.form.ordem">
+        <div class="form-text">Menor vale primeiro no empate.</div>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="promocaoTipo">Tipo *</label>
+        <select id="promocaoTipo" class="form-select" ng-model="$ctrl.form.tipo" ng-options="t.id as t.rotulo for t in $ctrl.tipos"></select>
+      </div>
+
+      <!-- Leve N pague M -->
+      <div class="col-md-4" ng-if="$ctrl.tipo() === 1">
+        <label class="form-label" for="promocaoCompre">Leve (2 a 10) *</label>
+        <input id="promocaoCompre" class="form-control" inputmode="numeric" mascara-inteiro ng-model="$ctrl.form.compre">
+      </div>
+      <div class="col-md-4" ng-if="$ctrl.tipo() === 1">
+        <label class="form-label" for="promocaoPague">Pague *</label>
+        <input id="promocaoPague" class="form-control" inputmode="numeric" mascara-inteiro ng-model="$ctrl.form.pague">
+      </div>
+      <div class="col-md-4" ng-if="$ctrl.tipo() === 1">
+        <label class="form-label" for="promocaoEscopo">Categoria</label>
+        <select id="promocaoEscopo" class="form-select" ng-model="$ctrl.form.idCategoria" ng-options="c.id as c.nome for c in $ctrl.categorias">
+          <option value="">Todos os produtos</option>
+        </select>
+      </div>
+      <div class="col-12" ng-if="$ctrl.tipo() === 1">
+        <div class="form-text">As unidades mais baratas saem grátis: a cada grupo de N unidades, as (N − M) de menor preço.</div>
+      </div>
+
+      <!-- Percentual por categoria e combo -->
+      <div class="col-md-6" ng-if="$ctrl.tipo() === 2 || $ctrl.tipo() === 4">
+        <label class="form-label" for="promocaoCategoria">{{ $ctrl.tipo() === 4 ? 'Primeira categoria *' : 'Categoria *' }}</label>
+        <select id="promocaoCategoria" class="form-select" ng-model="$ctrl.form.idCategoria" ng-options="c.id as c.nome for c in $ctrl.categorias">
+          <option value="">Escolha</option>
+        </select>
+      </div>
+      <div class="col-md-6" ng-if="$ctrl.tipo() === 4">
+        <label class="form-label" for="promocaoCombo">Segunda categoria *</label>
+        <select id="promocaoCombo" class="form-select" ng-model="$ctrl.form.idCombo" ng-options="c.id as c.nome for c in $ctrl.categorias">
+          <option value="">Escolha</option>
+        </select>
+      </div>
+      <div class="col-md-6" ng-if="$ctrl.tipo() === 2 || $ctrl.tipo() === 4">
+        <label class="form-label" for="promocaoPercentual">Percentual (até 90%) *</label>
+        <input id="promocaoPercentual" class="form-control" inputmode="numeric" mascara-moeda ng-model="$ctrl.form.percentual">
+        <div class="form-text" ng-if="$ctrl.tipo() === 4">Vale em todas as unidades das duas categorias, só se o carrinho tiver as duas.</div>
+      </div>
+
+      <!-- Frete grátis -->
+      <div class="col-md-6" ng-if="$ctrl.tipo() === 3">
+        <label class="form-label" for="promocaoMinimo">Compra mínima (R$) *</label>
+        <input id="promocaoMinimo" class="form-control" inputmode="numeric" mascara-moeda ng-model="$ctrl.form.minimo">
+        <div class="form-text">Soma dos produtos já com os descontos, sem o frete. Zera só as transportadoras.</div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="promocaoInicio">Válida a partir de</label>
+        <input id="promocaoInicio" type="date" class="form-control" ng-model="$ctrl.form.inicio">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="promocaoFim">Válida até (inclusive)</label>
+        <input id="promocaoFim" type="date" class="form-control" ng-model="$ctrl.form.fim">
+      </div>
+    </div>
+
+    <div class="form-check form-switch mt-3">
+      <input class="form-check-input" type="checkbox" role="switch" id="promocaoAtivo" ng-model="$ctrl.form.ativo">
+      <label class="form-check-label" for="promocaoAtivo">Ativa</label>
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.salvando">Cancelar</button>
+    <button type="submit" form="formPromocao" class="btn btn-accent" ng-disabled="!$ctrl.isValido() || $ctrl.salvando">
+      <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </modal-rodape>
+</app-modal>

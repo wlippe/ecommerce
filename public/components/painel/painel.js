@@ -9,33 +9,60 @@
     transportadoras: 'Transportadoras',
     pagamentos: 'Pagamentos',
     pedidos: 'Pedidos',
+    clientes: 'Clientes',
+    cupons: 'Cupons',
+    promocoes: 'Promoções',
+    newsletter: 'Newsletter',
+    campanhas: 'Campanhas',
+    atendimento: 'Atendimento',
+    duvidas: 'Dúvidas dos produtos',
     emails: 'E-mails',
     visual: 'Personalizar site',
+    home: 'Home da loja',
     paginas: 'Páginas',
-    auditoria: 'Auditoria'
+    perguntas: 'Perguntas frequentes',
+    avaliacoes: 'Avaliações',
+    auditoria: 'Auditoria',
+    incidentes: 'Incidentes',
+    usuarios: 'Usuários',
+    relatorios: 'Relatórios',
+    funcionalidades: 'Funcionalidades'
   };
 
-  const OPCOES = ['tamanhos', 'cores', 'modelagens'];
+  // Seção que usa a área de outra (as perguntas seguem a permissão das Páginas; a home, a do Personalizar site).
+  // F03: seção de funcionalidade opcional => chave (a mesma do item do menu); desligada, a seção não abre e seus dados não são pedidos.
+  const FUNCIONALIDADE_DA_SECAO = {
+    cupons: 'cupons', promocoes: 'promocoes', newsletter: 'newsletter', campanhas: 'campanhas',
+    home: 'home', paginas: 'paginas', perguntas: 'perguntas', avaliacoes: 'avaliacoes', duvidas: 'duvidas', atendimento: 'atendimento',
+    clientes: 'clientes', relatorios: 'relatorios', incidentes: 'incidentes'
+  };
+  const AREA_DA_SECAO = { perguntas: 'paginas', home: 'visual', duvidas: 'atendimento' };
+
+  const OPCOES = ['tamanhos', 'cores', 'modelagens', 'categorias'];
 
   const MENSAGENS_OPCAO = {
     tamanhos: 'Tamanhos salvos.',
     cores: 'Cores salvas.',
-    modelagens: 'Modelagens salvas.'
+    modelagens: 'Modelagens salvas.',
+    categorias: 'Categorias salvas.'
   };
 
   angular
     .module('luci.painel-view', ['luci.core'])
     .component('appPainel', {
       templateUrl: '/public/components/painel/painel.html',
+      bindings: { cobrarDuasEtapas: '<' },
       controller: 'PainelController'
     });
 
   class PainelController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$scope', '$location', '$window', '$q', 'ApiService', 'PainelService', 'ProdutoService', 'EstoqueService', 'AtributoService', 'BannerService', 'LojaService', 'FreteService', 'PagamentoService', 'PedidoService'];
     }
 
+    // Guarda os serviços e o estado inicial do painel.
     constructor($scope, $location, $window, $q, ApiService, PainelService, ProdutoService, EstoqueService, AtributoService, BannerService, LojaService, FreteService, PagamentoService, PedidoService) {
       this.$location = $location;
       this.$window = $window;
@@ -57,15 +84,18 @@
       this.resumo = {};
       this.alertas = { total: 0, itens: [] };
       this.pedidoParaAbrir = null;
+      this.chamadoParaAbrir = null;
 
       this.tamanhos = [];
       this.cores = [];
       this.modelagens = [];
+      this.categorias = [];
       this.banner = null;
       this.loja = null;
       this.transportadoras = [];
       this.contas = [];
       this.recebimentos = [];
+      this.mercadoPago = null;
 
       this.usuario = null;
       this.iniciais = 'AD';
@@ -73,7 +103,7 @@
       this.secao = 'dashboard';
       this.titulo = SECOES.dashboard;
       this.menuAberto = false;
-      this.modais = { produto: false, estoque: false, tamanhos: false, modelagens: false, cores: false, conta: false, confirmar: false };
+      this.modais = { produto: false, estoque: false, tamanhos: false, modelagens: false, categorias: false, cores: false, conta: false, confirmar: false };
       // Pedido de confirmação aberto no <app-modal-confirm>: {titulo, mensagem, detalhe, botao?, icone?, perigo?, executar()}.
       this.confirmacao = null;
       this.produtoEmEdicao = null;
@@ -83,22 +113,68 @@
       $scope.$on('$locationChangeSuccess', () => this.lerSecao());
     }
 
+    // Lê a seção do endereço e carrega os dados do painel.
     $onInit() {
       this.lerSecao();
       this.carregarDados();
-      OPCOES.forEach((tipo) => this.carregarOpcao(tipo));
-      this.carregarTransportadoras();
-      this.carregarPagamentos();
-      this.bannerService.obter().then((banner) => {
-        this.banner = banner;
-      }).catch((resposta) => this.avisarErro(resposta));
-      this.lojaService.obterCompleta().then((loja) => {
-        this.loja = loja;
-      }).catch((resposta) => this.avisarErro(resposta));
+      // F03: as categorias só são pedidas com a funcionalidade ligada (a lista de funcionalidades chega com o usuário, logo abaixo).
+      OPCOES.filter((tipo) => tipo !== 'categorias').forEach((tipo) => this.carregarOpcao(tipo));
       this.painelService.usuarioAtual().then((usuario) => {
         this.usuario = usuario;
         this.iniciais = this.painelService.iniciais(usuario && usuario.nome);
+        this.lerSecao();
+        this.carregarCategorias();
+        this.carregarAreasDoDono();
       }).catch(angular.noop);
+    }
+
+    // Gancho da F03.2: depois de ligar ou desligar uma funcionalidade, o usuário é relido (usuario.funcionalidades) para o painel esconder o que sumiu.
+    recarregarFuncionalidades() {
+      this.painelService.usuarioAtual().then((usuario) => {
+        this.usuario = usuario;
+        this.carregarCategorias();
+      }).catch(angular.noop);
+    }
+
+    // Categorias só com a funcionalidade ligada; ao religar, a lista é lida de novo.
+    carregarCategorias() {
+      if (this.funcionalidadeLigada('categorias')) {
+        this.carregarOpcao('categorias');
+      }
+    }
+
+    // Só o que o papel acessa é pedido: o servidor recusa (403) as áreas do Dono para o Operador, e o toast de erro não deve aparecer.
+    carregarAreasDoDono() {
+      if (this.podeAcessar('transportadoras')) {
+        this.carregarTransportadoras();
+      }
+      if (this.podeAcessar('pagamentos')) {
+        this.carregarPagamentos();
+      }
+      if (this.podeAcessar('visual')) {
+        this.bannerService.obter().then((banner) => {
+          this.banner = banner;
+        }).catch((resposta) => this.avisarErro(resposta));
+        this.lojaService.obterCompleta().then((loja) => {
+          this.loja = loja;
+        }).catch((resposta) => this.avisarErro(resposta));
+      }
+    }
+
+    // Só exibição (o servidor confere em toda rota): antes de o usuário chegar, só a Visão geral abre (a seção certa vem em seguida).
+    podeAcessar(id) {
+      if (!this.usuario) {
+        return id === 'dashboard';
+      }
+      return (this.usuario.areas || []).indexOf(AREA_DA_SECAO[id] || id) >= 0 && this.funcionalidadeLigada(FUNCIONALIDADE_DA_SECAO[id]);
+    }
+
+    // F03: sem chave (seção do núcleo) ou sem a lista no usuário, vale; senão a chave precisa estar em usuario.funcionalidades.
+    funcionalidadeLigada(chave) {
+      if (!chave || !this.usuario || !this.usuario.funcionalidades) {
+        return true;
+      }
+      return this.usuario.funcionalidades.indexOf(chave) >= 0;
     }
 
     // Produtos, estoque, resumo e alertas mudam juntos a cada cadastro ou movimentação.
@@ -118,12 +194,14 @@
       }).catch((resposta) => this.avisarErro(resposta));
     }
 
+    // Recarrega a lista de um tipo de opção (tamanhos, cores, modelagens, categorias).
     carregarOpcao(tipo) {
       return this.atributoService.listar(tipo).then((lista) => {
         this[tipo] = lista;
       }).catch((resposta) => this.avisarErro(resposta));
     }
 
+    // Recarrega a lista de transportadoras.
     carregarTransportadoras() {
       return this.freteService.listarTransportadoras().then((lista) => {
         this.transportadoras = lista;
@@ -134,19 +212,22 @@
     carregarPagamentos() {
       return this.$q.all([this.pagamentoService.listarContas(), this.pagamentoService.listarRecebimentos()]).then((respostas) => {
         this.contas = respostas[0];
-        this.recebimentos = respostas[1];
+        this.recebimentos = respostas[1].itens;
+        this.mercadoPago = respostas[1].mercadoPago;
       }).catch((resposta) => this.avisarErro(resposta));
     }
 
+    // Define a seção aberta pelo endereço, caindo na visão geral se o papel não a acessa.
     lerSecao() {
       const id = (this.$location.path() || '').replace('/', '');
-      this.secao = SECOES[id] ? id : 'dashboard';
+      this.secao = SECOES[id] && this.podeAcessar(id) ? id : 'dashboard';
       this.titulo = SECOES[this.secao];
     }
 
+    // Navega para a seção, respeitando a permissão do papel.
     ir(id) {
       this.menuAberto = false;
-      this.$location.path('/' + (SECOES[id] ? id : 'dashboard'));
+      this.$location.path('/' + (SECOES[id] && this.podeAcessar(id) ? id : 'dashboard'));
       this.lerSecao();
       this.$window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -157,14 +238,23 @@
       this.ir('pedidos');
     }
 
+    // Alerta de atendimento da Visão geral: vai para Atendimento e abre o chamado (objeto novo a cada chamado).
+    abrirChamado(id) {
+      this.chamadoParaAbrir = { id: id };
+      this.ir('atendimento');
+    }
+
+    // Abre ou fecha o menu lateral no celular.
     alternarMenu() {
       this.menuAberto = !this.menuAberto;
     }
 
+    // Abre o modal pelo nome.
     abrirModal(nome) {
       this.modais[nome] = true;
     }
 
+    // Fecha o modal pelo nome e limpa o que ele editava.
     fecharModal(nome) {
       this.modais[nome] = false;
       if (nome === 'produto') {
@@ -195,6 +285,7 @@
       });
     }
 
+    // Pede a confirmação para excluir o produto.
     excluirProduto(produto) {
       this.pedirConfirmacao({
         titulo: 'Excluir produto',
@@ -205,6 +296,7 @@
       });
     }
 
+    // Pede a confirmação para excluir o estoque da variação.
     excluirVariacao(variacao) {
       this.pedirConfirmacao({
         titulo: 'Excluir estoque',
@@ -215,6 +307,7 @@
       });
     }
 
+    // Pede a confirmação para excluir a transportadora.
     excluirTransportadora(transportadora) {
       this.pedirConfirmacao({
         titulo: 'Excluir transportadora',
@@ -225,6 +318,7 @@
       });
     }
 
+    // Pede a confirmação para excluir a conta bancária.
     excluirConta(conta) {
       this.pedirConfirmacao({
         titulo: 'Excluir conta bancária',
@@ -235,6 +329,7 @@
       });
     }
 
+    // Pede a confirmação para excluir o meio de pagamento.
     excluirRecebimento(recebimento) {
       this.pedirConfirmacao({
         titulo: 'Excluir meio de pagamento',
@@ -245,11 +340,13 @@
       });
     }
 
+    // Abre o modal para cadastrar um produto.
     novoProduto() {
       this.produtoEmEdicao = null;
       this.abrirModal('produto');
     }
 
+    // Abre o modal para editar o produto.
     editarProduto(produto) {
       this.produtoEmEdicao = produto;
       this.abrirModal('produto');
@@ -301,6 +398,7 @@
       });
     }
 
+    // Grava a movimentação de estoque, fecha o modal e recarrega os dados.
     registrarMovimentacao(movimentacao) {
       return this.executar(this.estoqueService.movimentar(movimentacao), 'Movimentação registrada.').then(() => {
         this.modais.estoque = false;
@@ -316,6 +414,7 @@
       });
     }
 
+    // Remove uma opção de produto; em erro, recarrega a lista e repassa a falha.
     removerOpcao(tipo, item) {
       return this.executar(this.atributoService.remover(tipo, item)).catch((resposta) => {
         this.atualizarOpcao(tipo);
@@ -323,6 +422,7 @@
       });
     }
 
+    // Fecha o modal das opções, avisa e recarrega a lista.
     concluirOpcoes(tipo) {
       this.modais[tipo] = false;
       this.avisar(MENSAGENS_OPCAO[tipo], 'sucesso');
@@ -347,11 +447,13 @@
       return this.executar(this.pagamentoService.salvarConta(conta), mensagem).then(() => this.carregarPagamentos());
     }
 
+    // Grava o meio de pagamento e recarrega a lista.
     salvarRecebimento(recebimento) {
       const mensagem = recebimento.id ? 'Meio de pagamento atualizado.' : 'Meio de pagamento adicionado.';
       return this.executar(this.pagamentoService.salvarRecebimento(recebimento), mensagem).then(() => this.carregarPagamentos());
     }
 
+    // Grava o banner e guarda o resultado.
     salvarBanner(banner) {
       return this.executar(this.bannerService.salvar(banner), 'Banner salvo.').then((salvo) => {
         this.banner = salvo;
@@ -366,6 +468,7 @@
       });
     }
 
+    // Grava os filtros do catálogo e aplica na loja.
     salvarFiltros(filtros) {
       return this.executar(this.lojaService.salvarFiltros(filtros), 'Filtros do catálogo salvos.').then((loja) => {
         this.loja = loja;
@@ -373,6 +476,7 @@
       });
     }
 
+    // Grava as redes sociais e aplica na loja.
     salvarRedes(dados) {
       return this.executar(this.lojaService.salvarRedes(dados), 'Redes sociais salvas.').then((loja) => {
         this.loja = loja;
@@ -388,18 +492,21 @@
       });
     }
 
+    // Grava o card do produto no catálogo.
     salvarCard(card) {
       return this.executar(this.lojaService.salvarCard(card), 'Card do produto salvo.').then((loja) => {
         this.loja = loja;
       });
     }
 
+    // Grava a página de detalhes do produto.
     salvarModal(modal) {
       return this.executar(this.lojaService.salvarModal(modal), 'Detalhes do produto salvos.').then((loja) => {
         this.loja = loja;
       });
     }
 
+    // Altera o nome do usuário logado e refaz as iniciais.
     salvarNome(nome) {
       return this.executar(this.painelService.alterarNome(nome), 'Nome atualizado.').then((usuario) => {
         this.usuario = usuario;
@@ -407,10 +514,12 @@
       });
     }
 
+    // Altera a senha do usuário logado.
     salvarSenha(senhas) {
       return this.executar(this.painelService.alterarSenha(senhas), 'Senha alterada.');
     }
 
+    // Começa a ativação das duas etapas e devolve o segredo e o QR Code.
     iniciarDuasEtapas() {
       return this.executar(this.painelService.iniciarDuasEtapas());
     }
@@ -423,22 +532,26 @@
       });
     }
 
+    // Gera novos códigos de recuperação das duas etapas.
     gerarCodigos(codigo) {
       return this.executar(this.painelService.gerarCodigos(codigo), 'Novos códigos de recuperação gerados.');
     }
 
+    // Desativa as duas etapas e guarda o usuário atualizado.
     desativarDuasEtapas(dados) {
       return this.executar(this.painelService.desativarDuasEtapas(dados), 'Verificação em duas etapas desativada.').then((usuario) => {
         this.usuario = usuario;
       });
     }
 
+    // Copia o texto para a área de transferência e avisa o resultado.
     copiar(texto) {
       this.pedidoService.copiar(texto)
         .then(() => this.avisar('Códigos copiados.', 'sucesso'))
         .catch(() => this.avisar('Não foi possível copiar. Selecione e copie os códigos.', 'erro'));
     }
 
+    // Encerra a sessão e volta para o login.
     sair() {
       this.painelService.sair()
         .then(() => {

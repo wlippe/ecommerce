@@ -102,6 +102,7 @@ class Query {
         }
     }
 
+    /** Marca o erro, detecta chave duplicada e deadlock e grava no Log. */
     private function registrarErro($mensagem, $ex) {
         $this->erro = true;
         $this->duplicidade = is_array($ex->errorInfo) && isset($ex->errorInfo[1]) && (int) $ex->errorInfo[1] === self::CODIGO_DUPLICIDADE;

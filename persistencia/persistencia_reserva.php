@@ -13,14 +13,17 @@ use Utils\Query;
  */
 class PersistenciaReserva extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelReserva::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "reserva";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_pedido", "idPedido")->notNull()->foreignKey();
@@ -33,29 +36,41 @@ class PersistenciaReserva extends PersistenciaPadrao {
     /**
      * Unidades reservadas agora por variação (id da variação => soma), numa consulta agregada: só reservas não vencidas
      * (expira_em > NOW() do banco) de pedidos ainda aguardando pagamento. Variação sem reserva fica fora do mapa; null se
-     * deu erro. Leitura sem trava: quem decide estoque chama depois de travar as variações (FOR UPDATE). $idPedidoIgnorado
-     * deixa de fora as reservas desse pedido (o pagamento confere o disponível para ele mesmo).
+     * deu erro. $idPedidoIgnorado deixa de fora as reservas desse pedido. Com $travar (dentro de transação, depois de travar
+     * as variações) é leitura travada (LOCK IN SHARE MODE) do dado mais recente, sem o retrato antigo do REPEATABLE READ; as
+     * reservas de pedido que saiu do aguardando já foram apagadas, então a trava dispensa o JOIN e não prende o pedido.
      */
-    public function getReservadoPorVariacao($idsVariacao, $idPedidoIgnorado = null) {
+    public function getReservadoPorVariacao($idsVariacao, $idPedidoIgnorado = null, $travar = false) {
         $mapa = [];
         if (empty($idsVariacao)) {
             return $mapa;
         }
         $parametros = $this->getParametrosIds($idsVariacao);
-        $sql = "SELECT r.id_variacao, SUM(r.quantidade) AS reservado FROM reserva r"
-            . " INNER JOIN pedido p ON p.id = r.id_pedido"
-            . " WHERE r.id_variacao IN (" . implode(", ", array_keys($parametros)) . ")"
-            . " AND r.expira_em > NOW() AND p.situacao = :situacao AND r.id_pedido <> :ignorado"
-            . " GROUP BY r.id_variacao";
-        $parametros[":situacao"] = ModelPedido::SITUACAO_AGUARDANDO;
+        $lista = implode(", ", array_keys($parametros));
         $parametros[":ignorado"] = (int) $idPedidoIgnorado;
+        if ($travar) {
+            $sql = "SELECT r.id_variacao, r.quantidade FROM reserva r"
+                . " WHERE r.id_variacao IN (" . $lista . ")"
+                . " AND r.expira_em > NOW() AND r.id_pedido <> :ignorado LOCK IN SHARE MODE";
+        } else {
+            $sql = "SELECT r.id_variacao, SUM(r.quantidade) AS quantidade FROM reserva r"
+                . " INNER JOIN pedido p ON p.id = r.id_pedido"
+                . " WHERE r.id_variacao IN (" . $lista . ")"
+                . " AND r.expira_em > NOW() AND p.situacao = :situacao AND r.id_pedido <> :ignorado"
+                . " GROUP BY r.id_variacao";
+            $parametros[":situacao"] = ModelPedido::SITUACAO_AGUARDANDO;
+        }
         $query = new Query();
         $linhas = $query->fetchAll($sql, $parametros);
         if ($linhas === null) {
             return null;
         }
         foreach ($linhas as $linha) {
-            $mapa[(int) $linha["id_variacao"]] = (int) $linha["reservado"];
+            $id = (int) $linha["id_variacao"];
+            if (!isset($mapa[$id])) {
+                $mapa[$id] = 0;
+            }
+            $mapa[$id] += (int) $linha["quantidade"];
         }
         return $mapa;
     }
@@ -89,6 +104,7 @@ class PersistenciaReserva extends PersistenciaPadrao {
         return $this->contar($sql, [":id_variacao" => (int) $idVariacao]);
     }
 
+    /** Executa um COUNT(*) e devolve o total, ou null se deu erro. */
     private function contar($sql, $parametros) {
         $query = new Query();
         $linha = $query->fetch($sql, $parametros);

@@ -8,6 +8,10 @@
     <button type="button" class="btn btn-outline-soft btn-sm pedido-detalhe-imprimir" ng-click="$ctrl.imprimir()">
       <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
     </button>
+    <!-- Atendimento (E58) -->
+    <a class="btn btn-outline-soft btn-sm pedido-detalhe-imprimir" ng-if="$ctrl.loja.temFuncionalidade('atendimento')" ng-href="/conta/atendimento?novo=1&pedido={{ $ctrl.pedido.id }}">
+      <i class="bi bi-chat-dots me-2" aria-hidden="true"></i>Preciso de ajuda com este pedido
+    </a>
   </div>
 </div>
 
@@ -15,10 +19,43 @@
   <div class="col-lg-7">
     <section class="pedido-detalhe-cartao pedido-detalhe-pagar" ng-if="$ctrl.aguardando" aria-labelledby="pedidoPagarTitulo">
       <h2 class="pedido-detalhe-secao" id="pedidoPagarTitulo">
-        <i class="bi bi-qr-code me-2" aria-hidden="true"></i>Pague com {{ $ctrl.pedido.pagamento }}
+        <i class="bi me-2" ng-class="$ctrl.cartao ? 'bi-credit-card' : 'bi-qr-code'" aria-hidden="true"></i>Pague com {{ $ctrl.pedido.pagamento }}
       </h2>
       <p class="pedido-detalhe-prazo">Pague até <strong>{{ $ctrl.expiraEm }}</strong>. Depois disso, a reserva dos itens é liberada.</p>
       <p class="pedido-detalhe-instrucoes" ng-if="$ctrl.pedido.instrucoes">{{ $ctrl.pedido.instrucoes }}</p>
+
+      <div class="pedido-detalhe-pix-automatico" ng-if="$ctrl.pixAutomatico">
+        <div class="pedido-detalhe-qr" ng-if="$ctrl.pixPronto">
+          <app-qr-codigo texto="$ctrl.pagamento.copiaCola" rotulo="QR Code do PIX do pedido"></app-qr-codigo>
+          <div class="pedido-detalhe-qr-info">
+            <div class="pedido-detalhe-rotulo">PIX copia e cola</div>
+            <textarea class="form-control pedido-detalhe-copia-cola" rows="3" readonly aria-label="Código PIX copia e cola">{{ $ctrl.pagamento.copiaCola }}</textarea>
+            <button type="button" class="btn btn-accent btn-sm" ng-click="$ctrl.onCopiarCodigo({ texto: $ctrl.pagamento.copiaCola })">
+              <i class="bi bi-copy me-2" aria-hidden="true"></i>Copiar código
+            </button>
+            <p class="pedido-detalhe-ajuda" aria-live="polite">Valor: <strong>{{ $ctrl.pedido.total | brl }}</strong>. Esta página se atualiza sozinha quando o pagamento for confirmado.</p>
+          </div>
+        </div>
+        <div class="pedido-detalhe-pix-falha" ng-if="!$ctrl.pixPronto">
+          <p class="mb-2" aria-live="polite">{{ $ctrl.pixRegeravel ? 'Não conseguimos gerar o PIX agora.' : 'Carregando o PIX…' }}</p>
+          <button type="button" class="btn btn-accent btn-sm" ng-if="$ctrl.pixRegeravel && $ctrl.loja.temFuncionalidade('pix_automatico')" ng-disabled="$ctrl.gerandoPix" ng-click="$ctrl.onGerarPix()">
+            <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>{{ $ctrl.gerandoPix ? 'Gerando…' : 'Gerar PIX novamente' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Cartão (E25): situação da cobrança (sem dado do cartão além da bandeira e do final) e "Tentar outro cartão" -->
+      <div class="pedido-detalhe-cartao-pagamento" ng-if="$ctrl.cartao">
+        <div class="pedido-detalhe-selos" ng-if="$ctrl.pagamento">
+          <app-status tipo="{{ $ctrl.classeCobranca }}">{{ $ctrl.pagamento.situacaoDescricao }}</app-status>
+          <span class="pedido-detalhe-ajuda" ng-if="$ctrl.resumoCartao">{{ $ctrl.resumoCartao }}</span>
+        </div>
+        <p class="pedido-detalhe-ajuda" ng-if="$ctrl.cartaoRecusado" aria-live="polite">{{ $ctrl.pagamento.mensagem }}</p>
+        <p class="pedido-detalhe-ajuda" ng-if="$ctrl.cartaoAguardando" aria-live="polite">O Mercado Pago está confirmando o pagamento. Esta página se atualiza sozinha.</p>
+        <a class="btn btn-accent btn-sm" ng-if="($ctrl.cartaoRecusado || !$ctrl.pagamento) && $ctrl.loja.temFuncionalidade('cartao')" ng-href="/checkout?pedido={{ $ctrl.pedido.id }}">
+          <i class="bi bi-credit-card me-2" aria-hidden="true"></i>Tentar outro cartão
+        </a>
+      </div>
 
       <div class="pedido-detalhe-pix" ng-if="$ctrl.pedido.pixChave">
         <div class="pedido-detalhe-rotulo">Chave PIX ({{ $ctrl.pedido.pixTipoDescricao }})</div>
@@ -44,30 +81,62 @@
       </div>
       <ul class="pedido-detalhe-andamento list-unstyled mb-0">
         <li ng-if="$ctrl.pagoEm"><i class="bi bi-check-circle me-2" aria-hidden="true"></i>Pagamento confirmado em {{ $ctrl.pagoEm }}</li>
+        <li ng-if="$ctrl.cartao && $ctrl.resumoCartao"><i class="bi bi-credit-card me-2" aria-hidden="true"></i>Cartão: {{ $ctrl.resumoCartao }}</li>
         <li ng-if="$ctrl.postadoEm"><i class="bi bi-truck me-2" aria-hidden="true"></i>{{ $ctrl.pedido.retirada ? 'Pronto para retirada desde' : 'Postado em' }} {{ $ctrl.postadoEm }}</li>
         <li ng-if="$ctrl.pedido.rastreio"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Código de rastreio: <strong class="pedido-detalhe-rastreio">{{ $ctrl.pedido.rastreio }}</strong></li>
         <li ng-if="$ctrl.entregueEm"><i class="bi bi-house-check me-2" aria-hidden="true"></i>{{ $ctrl.pedido.retirada ? 'Retirado em' : 'Entregue em' }} {{ $ctrl.entregueEm }}</li>
         <li ng-if="$ctrl.pedido.notaNumero"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Nota fiscal nº {{ $ctrl.pedido.notaNumero }}</li>
         <li ng-if="$ctrl.pedido.situacao === 5"><i class="bi bi-hourglass-split me-2" aria-hidden="true"></i>Recebemos o pagamento depois do prazo e estamos conferindo o estoque. A loja vai entrar em contato.</li>
-        <li ng-if="$ctrl.pedido.pagamentoSituacao === 3"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>O valor pago será devolvido pela loja.</li>
+        <li ng-if="$ctrl.pedido.pagamentoSituacao === 3"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Estorno em andamento: o valor pago será devolvido pelo mesmo meio de pagamento.</li>
+        <li ng-if="$ctrl.pedido.pagamentoSituacao === 4"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Valor estornado: o valor pago foi devolvido pelo mesmo meio de pagamento.</li>
       </ul>
+      <!-- Rastreio do Melhor Envio (E29): os eventos da etiqueta, do mais recente ao mais antigo -->
+      <div class="pedido-detalhe-rastreamento" ng-if="$ctrl.eventosRastreio.length">
+        <h3 class="pedido-detalhe-rotulo mt-3 mb-2">Rastreamento</h3>
+        <ol class="list-unstyled mb-0">
+          <li class="pedido-detalhe-evento" ng-repeat="e in $ctrl.eventosRastreio track by e.id">
+            <div class="fw-semibold">{{ e.descricao }}</div>
+            <div class="text-secondary small">{{ e.data }}<span ng-if="e.localidade"> · {{ e.localidade }}</span></div>
+          </li>
+        </ol>
+      </div>
     </section>
 
-    <section class="pedido-detalhe-cartao" ng-if="$ctrl.pedido.arrependimento" aria-labelledby="pedidoArrependimentoTitulo">
+    <section class="pedido-detalhe-cartao" ng-if="$ctrl.pedido.solicitacao" aria-labelledby="pedidoArrependimentoTitulo">
       <h2 class="pedido-detalhe-secao" id="pedidoArrependimentoTitulo">
+        <i class="bi bi-arrow-return-left me-2" aria-hidden="true"></i>Devolução ou troca
+      </h2>
+      <p class="pedido-detalhe-texto mb-3">
+        Você pode desistir da compra em até 7 dias corridos depois de receber o pedido, sem precisar explicar o motivo (CDC, art. 49)<span ng-if="$ctrl.arrependimentoAte"> (até {{ $ctrl.arrependimentoAte }})</span>.
+        Em caso de defeito, o prazo é de 90 dias corridos depois da entrega (CDC, art. 26)<span ng-if="$ctrl.solicitacaoAte"> (até {{ $ctrl.solicitacaoAte }})</span>.
+        Troca por tamanho ou outro motivo: 7 dias.
+      </p>
+      <button type="button" class="btn btn-outline-soft pedido-detalhe-desistir" ng-click="$ctrl.onSolicitar()">
+        <i class="bi bi-arrow-return-left me-2" aria-hidden="true"></i>Solicitar devolução ou troca
+      </button>
+    </section>
+
+    <!-- Arrependimento do CDC (art. 49): fica sempre; só aparece sozinho quando a funcionalidade "trocas" está desligada -->
+    <section class="pedido-detalhe-cartao" ng-if="!$ctrl.pedido.solicitacao && $ctrl.pedido.arrependimento" aria-labelledby="pedidoDesistirTitulo">
+      <h2 class="pedido-detalhe-secao" id="pedidoDesistirTitulo">
         <i class="bi bi-arrow-return-left me-2" aria-hidden="true"></i>Direito de arrependimento
       </h2>
       <p class="pedido-detalhe-texto mb-3">
-        Você pode desistir da compra em até 7 dias corridos depois de receber o pedido, sem precisar explicar o motivo<span ng-if="$ctrl.arrependimentoAte"> (até {{ $ctrl.arrependimentoAte }})</span>.
+        Você pode desistir da compra em até 7 dias corridos depois de receber o pedido, sem precisar explicar o motivo (CDC, art. 49)<span ng-if="$ctrl.arrependimentoAte"> (até {{ $ctrl.arrependimentoAte }})</span>.
       </p>
       <button type="button" class="btn btn-outline-soft pedido-detalhe-desistir" ng-click="$ctrl.onDesistir()">
         <i class="bi bi-arrow-return-left me-2" aria-hidden="true"></i>Desistir da compra
       </button>
     </section>
 
+    <section class="pedido-detalhe-cartao" ng-if="$ctrl.pedido.idOriginal" role="note">
+      <i class="bi bi-arrow-left-right me-2" aria-hidden="true"></i>Pedido de troca do pedido nº {{ $ctrl.pedido.idOriginal }},
+      sem cobrança pelo produto. <a ng-href="/conta/pedido?id={{ $ctrl.pedido.idOriginal }}">Ver o pedido original</a>.
+    </section>
+
     <section class="pedido-detalhe-cartao" ng-if="$ctrl.pedido.devolucao" aria-labelledby="pedidoDevolucaoTitulo">
       <h2 class="pedido-detalhe-secao" id="pedidoDevolucaoTitulo">
-        <i class="bi bi-arrow-return-left me-2" aria-hidden="true"></i>Desistência da compra
+        <i class="bi bi-arrow-return-left me-2" aria-hidden="true"></i>{{ $ctrl.pedido.devolucao.solicitacoes.length ? $ctrl.pedido.devolucao.tipoDescricao + ' · ' + $ctrl.pedido.devolucao.categoriaDescricao : 'Desistência da compra' }}
       </h2>
       <div class="pedido-detalhe-selos">
         <app-status tipo="{{ $ctrl.classeDevolucao }}">{{ $ctrl.pedido.devolucao.situacaoDescricao }}</app-status>
@@ -80,7 +149,22 @@
         <dt>Solicitada em</dt><dd>{{ $ctrl.devolucaoEm }}</dd>
         <dt ng-if="$ctrl.pedido.devolucao.motivo">Motivo</dt><dd ng-if="$ctrl.pedido.devolucao.motivo">{{ $ctrl.pedido.devolucao.motivo }}</dd>
         <dt ng-if="$ctrl.pedido.devolucao.observacao">Justificativa da loja</dt><dd ng-if="$ctrl.pedido.devolucao.observacao">{{ $ctrl.pedido.devolucao.observacao }}</dd>
+        <dt ng-if="$ctrl.pedido.devolucao.valorEstornar !== null && $ctrl.pedido.devolucao.solicitacoes.length">Valor a devolver</dt>
+        <dd ng-if="$ctrl.pedido.devolucao.valorEstornar !== null && $ctrl.pedido.devolucao.solicitacoes.length">{{ $ctrl.pedido.devolucao.valorEstornar | brl }}<span ng-if="$ctrl.pedido.devolucao.estorno === 2"> (estornado)</span></dd>
+        <dt ng-if="$ctrl.pedido.devolucao.idTroca">Pedido de troca</dt>
+        <dd ng-if="$ctrl.pedido.devolucao.idTroca"><a ng-href="/conta/pedido?id={{ $ctrl.pedido.devolucao.idTroca }}">Pedido nº {{ $ctrl.pedido.devolucao.idTroca }}</a></dd>
       </dl>
+      <ul class="list-unstyled pedido-detalhe-texto mb-3" ng-if="$ctrl.pedido.devolucao.solicitacoes.length">
+        <li ng-repeat="s in $ctrl.pedido.devolucao.solicitacoes track by s.id">
+          {{ s.quantidade }} × {{ s.produto }} ({{ s.cor }}, {{ s.tamanho }})<span ng-if="s.desejada"> por {{ s.desejada.cor }}, {{ s.desejada.tamanho }}</span>
+          <span class="text-secondary" ng-if="s.aceita !== null"> — aceitas: {{ s.aceita }}</span>
+        </li>
+      </ul>
+      <div class="pedido-detalhe-fotos pedido-detalhe-sem-impressao" ng-if="$ctrl.pedido.devolucao.fotos.length">
+        <a ng-repeat="f in $ctrl.pedido.devolucao.fotos track by f.id" ng-href="{{ f.url }}" target="_blank" rel="noopener">
+          <img class="pedido-detalhe-foto" ng-src="{{ f.url }}" alt="Foto {{ $index + 1 }} enviada na solicitação">
+        </a>
+      </div>
       <p class="pedido-detalhe-texto">{{ $ctrl.proximosPassos }}</p>
     </section>
 
@@ -103,6 +187,20 @@
               <s class="pedido-detalhe-antigo" ng-if="item.precoNormal > item.preco">{{ item.precoNormal | brl }}</s>
               {{ item.preco | brl }} <span>× {{ item.quantidade }}</span>
             </div>
+            <!-- Avaliação do item (E54) -->
+            <div class="pedido-detalhe-avaliacao d-print-none" ng-if="item.avaliavel">
+              <button type="button" class="btn btn-outline-soft btn-sm" ng-if="!item.avaliacao" ng-click="$ctrl.onAvaliar({ item: item })">
+                <i class="bi bi-star me-2" aria-hidden="true"></i>Avaliar
+              </button>
+              <div class="pedido-detalhe-avaliacao-dados" ng-if="item.avaliacao">
+                <span class="estrelas" role="img" aria-label="Sua nota: {{ item.avaliacao.nota }} de 5"><i class="bi" ng-repeat="e in $ctrl.avaliacaoService.estrelas(item.avaliacao.nota) track by $index" ng-class="e"></i></span>
+                <app-status tipo="{{ $ctrl.avaliacaoService.classeSituacao(item.avaliacao.situacao) }}">{{ item.avaliacao.situacaoDescricao }}</app-status>
+                <button type="button" class="btn btn-outline-soft btn-sm" title="Editar" aria-label="Editar avaliação de {{ item.produto }}"
+                        ng-if="item.avaliacao.situacao !== 2" ng-click="$ctrl.onAvaliar({ item: item })"><i class="bi bi-pencil"></i></button>
+              </div>
+              <div class="pedido-detalhe-avaliacao-nota" ng-if="item.avaliacao.motivo">Motivo da recusa: {{ item.avaliacao.motivo }}</div>
+              <div class="pedido-detalhe-avaliacao-nota" ng-if="item.avaliacao.resposta">Resposta da loja: {{ item.avaliacao.resposta }}</div>
+            </div>
           </div>
           <div class="pedido-detalhe-subtotal">{{ item.subtotal | brl }}</div>
         </li>
@@ -120,10 +218,21 @@
         <span>Descontos</span><span>− {{ $ctrl.pedido.desconto | brl }}</span>
       </div>
       <div class="pedido-detalhe-linha"><span>Subtotal</span><span>{{ $ctrl.pedido.subtotal | brl }}</span></div>
+      <!-- Promoções automáticas (E53) -->
+      <div class="pedido-detalhe-linha pedido-detalhe-desconto" ng-if="$ctrl.pedido.promocaoDesconto > 0">
+        <span>Promoção {{ $ctrl.pedido.promocaoNome }}</span><span>− {{ $ctrl.pedido.promocaoDesconto | brl }}</span>
+      </div>
+      <!-- Cupom (E52) -->
+      <div class="pedido-detalhe-linha pedido-detalhe-desconto" ng-if="$ctrl.pedido.cupomDesconto > 0">
+        <span>Cupom {{ $ctrl.pedido.cupom }}</span><span>− {{ $ctrl.pedido.cupomDesconto | brl }}</span>
+      </div>
+      <div class="pedido-detalhe-linha pedido-detalhe-desconto" ng-if="$ctrl.pedido.descontoPagamento > 0">
+        <span>Desconto no pagamento</span><span>− {{ $ctrl.pedido.descontoPagamento | brl }}</span>
+      </div>
       <div class="pedido-detalhe-linha">
         <span>Frete</span>
         <span ng-if="$ctrl.pedido.frete > 0">{{ $ctrl.pedido.frete | brl }}</span>
-        <span class="fw-bold" ng-if="$ctrl.pedido.frete <= 0">Grátis</span>
+        <span class="fw-bold" ng-if="$ctrl.pedido.frete <= 0">Grátis<span ng-if="$ctrl.pedido.cupomFrete"> (cupom {{ $ctrl.pedido.cupom }})</span><span ng-if="$ctrl.pedido.promocaoFrete && !$ctrl.pedido.cupomFrete"> (promoção)</span></span>
       </div>
       <div class="pedido-detalhe-total"><span>Total</span><strong>{{ $ctrl.pedido.total | brl }}</strong></div>
     </section>

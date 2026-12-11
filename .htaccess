@@ -30,6 +30,8 @@ RewriteEngine On
 # Só arquivos existentes em public/ e de tipos estáticos (mesma lista do Ambiente::EXTENSOES_PUBLICAS) são servidos direto;
 # todo o resto (PHP, .sql, logs, views...) passa pelo index.php
 RewriteRule ^index\.php$ - [END]
+# Arquivos privados (fotos das devolucoes): nunca servidos direto; so pela rota do PHP que confere o dono
+RewriteRule ^arquivos(/|$) - [F]
 RewriteCond %{REQUEST_URI} ^/public/
 RewriteCond %{REQUEST_URI} \.(css|js|html|svg|png|jpe?g|webp|gif|ico|woff2?)$ [NC]
 RewriteCond %{REQUEST_FILENAME} -f

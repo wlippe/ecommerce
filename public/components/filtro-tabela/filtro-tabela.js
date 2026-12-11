@@ -20,20 +20,24 @@
 
   class FiltroTabelaController {
 
+    // Dependências injetadas pelo Angular.
     static get $inject() {
       return ['$timeout'];
     }
 
+    // Inicia o termo de busca e a espera pendente.
     constructor($timeout) {
       this.$timeout = $timeout;
       this.termo = '';
       this.espera = null;
     }
 
+    // Cancela a espera pendente ao sair da tela.
     $onDestroy() {
       this.cancelarEspera();
     }
 
+    // Cancela o atraso agendado da busca, se houver.
     cancelarEspera() {
       if (this.espera) {
         this.$timeout.cancel(this.espera);
@@ -41,12 +45,14 @@
       }
     }
 
+    // Copia o termo do filtro recebido para o campo.
     $onChanges(mudancas) {
       if (mudancas.filtro && this.filtro) {
         this.termo = this.filtro.termo || '';
       }
     }
 
+    // Avisa o termo digitado, na hora ou depois do atraso configurado.
     alterou() {
       this.cancelarEspera();
       const atraso = parseInt(this.atraso, 10);

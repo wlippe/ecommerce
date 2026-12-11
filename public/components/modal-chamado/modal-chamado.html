@@ -1,0 +1,34 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="md" eyebrow="Atendimento" titulo="Novo chamado">
+
+  <form class="row g-3" id="formChamado" novalidate ng-submit="$ctrl.salvar()">
+    <div class="col-12">
+      <label class="form-label" for="chamadoAssunto">Assunto *</label>
+      <input id="chamadoAssunto" class="form-control" maxlength="{{ $ctrl.tamanhoAssunto }}" autocomplete="off" ng-model="$ctrl.form.assunto">
+      <div class="modal-chamado-contador">{{ $ctrl.form.assunto.length || 0 }}/{{ $ctrl.tamanhoAssunto }}</div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="chamadoCategoria">Categoria *</label>
+      <select id="chamadoCategoria" class="form-select" ng-model="$ctrl.form.categoria" ng-options="c.id as c.nome for c in $ctrl.categorias">
+        <option value=""></option>
+      </select>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="chamadoPedido">Pedido (opcional)</label>
+      <select id="chamadoPedido" class="form-select" ng-model="$ctrl.form.pedido" ng-options="o.id as o.rotulo for o in $ctrl.opcoes">
+        <option value="">Nenhum</option>
+      </select>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="chamadoTexto">Mensagem *</label>
+      <textarea id="chamadoTexto" class="form-control" rows="5" maxlength="{{ $ctrl.tamanhoTexto }}" ng-model="$ctrl.form.texto"></textarea>
+      <div class="modal-chamado-contador">{{ $ctrl.form.texto.length || 0 }}/{{ $ctrl.tamanhoTexto }}</div>
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.enviando">Cancelar</button>
+    <button type="submit" form="formChamado" class="btn btn-accent" ng-disabled="$ctrl.enviando">
+      <i class="bi bi-check-lg me-2"></i>{{ $ctrl.enviando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </modal-rodape>
+</app-modal>

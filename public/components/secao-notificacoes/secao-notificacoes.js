@@ -33,10 +33,12 @@
 
   class SecaoNotificacoesController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['ApiService', 'EstoqueService', 'NotificacaoService', 'PAINEL_CONFIG'];
     }
 
+    // Guarda os serviços e inicia filtros, ordem e paginação da lista de e-mails.
     constructor(ApiService, EstoqueService, NotificacaoService, PAINEL_CONFIG) {
       this.api = ApiService;
       this.estoqueService = EstoqueService;
@@ -57,38 +59,45 @@
       this.requisicao = 0;
     }
 
+    // Carrega a lista quando a seção passa a ficar ativa.
     $onChanges(mudancas) {
       if (mudancas.ativa && this.ativa) {
         this.carregar();
       }
     }
 
+    // Guarda o termo da busca e volta para a primeira página.
     filtrar(filtro) {
       this.filtro = filtro;
       this.pagina = 1;
       this.carregar();
     }
 
+    // Recarrega a lista a partir da primeira página ao trocar a situação filtrada.
     mudarSituacao() {
       this.pagina = 1;
       this.carregar();
     }
 
+    // Alterna a ordenação pela coluna e volta para a primeira página.
     ordenarPor(campo) {
       this.ordem = this.estoqueService.alternarOrdem(this.ordem, campo);
       this.pagina = 1;
       this.carregar();
     }
 
+    // Vai para a página pedida.
     irParaPagina(pagina) {
       this.pagina = pagina;
       this.carregar();
     }
 
+    // Ícone do cabeçalho conforme o sentido da ordenação da coluna.
     iconeOrdem(campo) {
       return this.estoqueService.iconeOrdem(this.ordem, campo);
     }
 
+    // Valor de aria-sort do cabeçalho da coluna.
     ariaOrdem(campo) {
       return this.estoqueService.ariaOrdem(this.ordem, campo);
     }

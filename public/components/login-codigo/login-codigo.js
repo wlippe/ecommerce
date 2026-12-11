@@ -13,10 +13,12 @@
 
   class LoginCodigoController {
 
+    // Começa pedindo o código do aplicativo.
     constructor() {
       this.recuperacao = false;
     }
 
+    // Troca entre código do aplicativo e código de recuperação.
     alternarRecuperacao() {
       this.recuperacao = !this.recuperacao;
     }

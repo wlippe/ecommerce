@@ -1,0 +1,283 @@
+<app-navbar termo="$ctrl.termo" on-enviar="$ctrl.buscar(termo)" carrinho="$ctrl.quantidadeCarrinho" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+
+<main class="container pp-pagina">
+  <a class="pp-voltar" href="/"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Voltar ao catálogo</a>
+
+  <div class="pp-estado" ng-if="$ctrl.carregando" aria-live="polite">Carregando…</div>
+
+  <div class="pp-estado" ng-if="!$ctrl.carregando && !$ctrl.produto">
+    <p class="mb-3">{{ $ctrl.erro ? 'Não foi possível carregar o produto. Recarregue a página.' : 'Este produto não está mais disponível.' }}</p>
+    <a class="btn btn-accent rounded-pill px-4" href="/">Ver o catálogo</a>
+  </div>
+
+  <article class="row g-4 g-lg-5" ng-if="$ctrl.produto">
+    <div class="col-lg-6" ng-if="$ctrl.opcoes.imagens">
+      <div class="pp-galeria">
+        <div class="pp-imagem">
+          <!-- Ampliar imagem (E41) -->
+          <button type="button" class="pp-ampliar" aria-label="Ampliar imagem" title="Ampliar" ng-click="$ctrl.abrirZoom()">
+            <img ng-src="{{ $ctrl.produto.imagens[$ctrl.indiceImagem] }}" alt="{{ $ctrl.produto.nome }} — imagem {{ $ctrl.indiceImagem + 1 }}" img-fallback>
+          </button>
+          <button type="button" class="pp-seta pp-seta-anterior" aria-label="Imagem anterior"
+                  ng-if="$ctrl.produto.imagens.length > 1" ng-click="$ctrl.passarImagem(-1)">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="pp-seta pp-seta-proxima" aria-label="Próxima imagem"
+                  ng-if="$ctrl.produto.imagens.length > 1" ng-click="$ctrl.passarImagem(1)">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="pp-miniaturas" ng-if="$ctrl.produto.imagens.length > 1">
+          <button type="button" class="pp-miniatura" ng-repeat="src in $ctrl.produto.imagens track by $index"
+                  ng-class="{ ativa: $ctrl.indiceImagem === $index }" aria-label="Ver imagem {{ $index + 1 }}"
+                  ng-click="$ctrl.indiceImagem = $index">
+            <img ng-src="{{ src }}" alt="" loading="lazy" img-fallback>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div ng-class="$ctrl.opcoes.imagens ? 'col-lg-6' : 'col-12'">
+      <div class="pp-info">
+        <span class="eyebrow" ng-if="$ctrl.opcoes.etiqueta">{{ $ctrl.opcoes.textoEtiqueta }}</span>
+        <div class="pp-titulo-linha">
+          <h1 class="h2 fw-bold mb-2 pp-titulo">{{ $ctrl.produto.nome }}</h1>
+          <!-- Favoritar (E51) -->
+          <app-favorito class="pp-favorito" ng-if="$ctrl.loja.temFuncionalidade('favoritos')" id-produto="$ctrl.produto.id" on-aviso="$ctrl.avisar(texto, tipo)"></app-favorito>
+        </div>
+
+        <div class="pp-dados small text-secondary mb-3" ng-if="($ctrl.opcoes.sku && $ctrl.produto.sku) || ($ctrl.opcoes.modelagem && $ctrl.produto.modelagem)">
+          <span ng-if="$ctrl.opcoes.sku && $ctrl.produto.sku">SKU {{ $ctrl.produto.sku }}</span>
+          <span ng-if="$ctrl.opcoes.modelagem && $ctrl.produto.modelagem">Modelagem {{ $ctrl.produto.modelagem }}</span>
+        </div>
+
+        <!-- Avaliações (E54): média e total perto do preço -->
+        <a class="pp-avaliacao-resumo" href="#avaliacoes" ng-if="$ctrl.temAvaliacoes()" ng-click="$ctrl.irParaAvaliacoes($event)"
+           aria-label="Nota {{ $ctrl.mediaTexto() }} de 5, {{ $ctrl.totalTexto() }}. Ver avaliações">
+          <span class="estrelas" aria-hidden="true"><i class="bi" ng-repeat="e in $ctrl.estrelasMedia() track by $index" ng-class="e"></i></span>
+          <strong>{{ $ctrl.mediaTexto() }}</strong><span class="text-secondary">({{ $ctrl.totalTexto() }})</span>
+        </a>
+
+        <div class="mb-4" ng-if="$ctrl.opcoes.preco">
+          <span class="h4 fw-bold">{{ ($ctrl.promo ? $ctrl.produto.precoPromocional : $ctrl.produto.preco) | brl }}</span>
+          <span class="text-secondary text-decoration-line-through ms-2" ng-if="$ctrl.promo && $ctrl.opcoes.oferta">{{ $ctrl.produto.preco | brl }}</span>
+          <span class="tag tag-oferta ms-2" ng-if="$ctrl.promo && $ctrl.opcoes.oferta">{{ $ctrl.opcoes.textoOferta }}</span>
+          <!-- Parcelamento (E25): só com o cartão ativo na loja -->
+          <div class="pp-parcelamento" ng-if="$ctrl.parcelamento">
+            <i class="bi bi-credit-card me-1" aria-hidden="true"></i>em até {{ $ctrl.parcelamento.parcelas }}x de {{ $ctrl.parcelamento.valor | brl }} sem juros no cartão
+          </div>
+        </div>
+
+        <p class="pp-descricao mb-4" ng-if="$ctrl.opcoes.descricao && $ctrl.produto.descricao">{{ $ctrl.produto.descricao }}</p>
+
+        <div class="mb-4" ng-if="$ctrl.opcoes.cores">
+          <div class="filter-label">Cor</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="opt-btn" ng-repeat="cor in $ctrl.produto.cores track by $index"
+                    ng-class="{selected: $ctrl.corSelecionada.nome === cor.nome, esgotado: $ctrl.estoqueCor(cor) <= 0}"
+                    ng-disabled="$ctrl.estoqueCor(cor) <= 0 && !$ctrl.permiteAviso"
+                    ng-click="$ctrl.selecionarCor(cor)">
+              <span class="dot me-2" ng-style="{background: cor.hex}"></span>{{ cor.nome }}
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-3" ng-if="$ctrl.opcoes.tamanhos">
+          <div class="filter-label">Tamanho</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="opt-btn" ng-repeat="tam in $ctrl.grade track by tam"
+                    ng-class="{selected: $ctrl.tamanhoSelecionado === tam, esgotado: $ctrl.qtd(tam) <= 0}"
+                    ng-disabled="$ctrl.qtd(tam) <= 0 && !$ctrl.permiteAviso"
+                    ng-click="$ctrl.selecionarTamanho(tam)">{{ tam }}</button>
+          </div>
+        </div>
+
+        <!-- Guia de tamanhos (E41) -->
+        <button type="button" class="pp-link mb-3" ng-if="$ctrl.opcoes.tamanhos && $ctrl.temGuia()" ng-click="$ctrl.guiaAberto = true">
+          <i class="bi bi-rulers me-1" aria-hidden="true"></i>Guia de tamanhos
+        </button>
+
+        <div class="pp-disponivel small mb-3" aria-live="polite">{{ $ctrl.textoDisponivel() }}</div>
+
+        <div class="info-box mb-4" ng-if="$ctrl.opcoes.informativo"><i class="bi bi-info-circle"></i><div>{{ $ctrl.opcoes.textoInformativo }}</div></div>
+
+        <!-- Avise-me quando chegar (E51): no lugar do botão de compra quando a cor e o tamanho escolhidos estão sem disponível -->
+        <button type="button" class="btn btn-accent btn-carrinho w-100 mb-2" ng-if="$ctrl.mostrarAviso()" ng-click="$ctrl.pedirAviso()"
+                ng-disabled="$ctrl.avisando || $ctrl.jaAvisado()">
+          <i class="bi me-2" ng-class="$ctrl.jaAvisado() ? 'bi-bell-fill' : 'bi-bell'"></i>{{ $ctrl.textoAviso() }}
+        </button>
+
+        <button type="button" class="btn btn-accent btn-carrinho w-100 mb-2" ng-if="!$ctrl.mostrarAviso()" ng-click="$ctrl.adicionarAoCarrinho()"
+                ng-disabled="$ctrl.adicionando || $ctrl.esgotadoSelecionado()">
+          <i class="bi bi-cart-plus me-2"></i>{{ $ctrl.adicionando ? 'Adicionando…' : 'Adicionar ao carrinho' }}
+        </button>
+
+        <a class="btn btn-whats w-100" ng-if="$ctrl.opcoes.botao && $ctrl.loja.temFuncionalidade('whatsapp')" ng-href="{{ $ctrl.link }}" target="_blank" rel="noopener noreferrer"
+           ng-click="$ctrl.consultar($event)">
+          <i class="bi bi-whatsapp me-2"></i>{{ $ctrl.opcoes.textoBotao }}
+        </a>
+
+        <!-- Calcular frete (E41) -->
+        <section class="pp-frete" aria-label="Calcular frete">
+          <label class="form-label" for="ppCep">Calcular frete</label>
+          <form class="pp-frete-form" ng-submit="$ctrl.calcularFrete()" novalidate>
+            <input id="ppCep" class="form-control" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" mascara-cep ng-model="$ctrl.cep">
+            <button type="submit" class="btn btn-outline-soft" ng-disabled="$ctrl.cotando">
+              <i class="bi bi-truck me-2" aria-hidden="true"></i>{{ $ctrl.cotando ? 'Calculando…' : 'Calcular' }}
+            </button>
+          </form>
+          <a class="pp-frete-ajuda" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>
+          <ul class="pp-frete-lista" ng-if="$ctrl.opcoesFrete.length">
+            <li class="pp-frete-opcao" ng-repeat="o in $ctrl.opcoesFrete track by o.codigo">
+              <span class="pp-frete-info">
+                <span class="pp-frete-nome">{{ o.retirada ? 'Retirar na loja' : o.transportadora + ' · ' + o.servico }}</span>
+                <span class="pp-frete-prazo">{{ o.retirada ? 'Pronto para retirar' : 'Entrega' }} {{ $ctrl.rotuloPrazo(o.prazo) }}</span>
+                <span class="pp-frete-retirada" ng-if="o.retirada && o.descricao">{{ o.descricao }}</span>
+              </span>
+              <span class="pp-frete-valor"><span ng-if="o.valor > 0">{{ o.valor | brl }}</span><span ng-if="o.valor <= 0">Grátis</span></span>
+            </li>
+          </ul>
+          <p class="pp-frete-nota" ng-if="$ctrl.consultouFrete && !$ctrl.opcoesFrete.length">Nenhuma opção de entrega para este CEP.</p>
+        </section>
+
+        <!-- Compartilhar (E41) -->
+        <div class="pp-compartilhar">
+          <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.compartilhar()">
+            <i class="bi bi-share me-2" aria-hidden="true"></i>Compartilhar
+          </button>
+          <a class="btn btn-outline-soft" ng-href="{{ $ctrl.linkWhatsapp() }}" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Enviar por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Avaliações (E54) -->
+  <section class="pp-avaliacoes" id="avaliacoes" ng-if="$ctrl.produto && $ctrl.loja.temFuncionalidade('avaliacoes')" aria-labelledby="ppAvaliacoesTitulo">
+    <h2 class="h5 fw-bold mb-3" id="ppAvaliacoesTitulo">Avaliações</h2>
+    <div class="pp-avaliacoes-media" ng-if="$ctrl.temAvaliacoes()">
+      <span class="pp-avaliacoes-nota">{{ $ctrl.mediaTexto() }}</span>
+      <span class="estrelas" aria-hidden="true"><i class="bi" ng-repeat="e in $ctrl.estrelasMedia() track by $index" ng-class="e"></i></span>
+      <span class="text-secondary">{{ $ctrl.totalTexto() }}</span>
+    </div>
+    <p class="text-secondary" ng-if="!$ctrl.temAvaliacoes() && !$ctrl.avaliacoesCarregando && !$ctrl.avaliacoesErro">Este produto ainda não tem avaliações.</p>
+    <p class="text-secondary" ng-if="$ctrl.avaliacoesErro">Não foi possível carregar as avaliações.</p>
+    <ul class="pp-avaliacoes-lista list-unstyled" ng-if="$ctrl.avaliacoes.length">
+      <li class="pp-avaliacao" ng-repeat="a in $ctrl.avaliacoes track by a.id">
+        <div class="pp-avaliacao-topo">
+          <span class="estrelas" role="img" aria-label="Nota {{ a.nota }} de 5"><i class="bi" ng-repeat="e in a.estrelas track by $index" ng-class="e"></i></span>
+          <strong>{{ a.autor }}</strong>
+          <span class="text-secondary small">{{ a.data }}</span>
+        </div>
+        <p class="pp-avaliacao-texto" ng-if="a.comentario">{{ a.comentario }}</p>
+        <div class="pp-avaliacao-fotos" ng-if="a.fotos.length">
+          <button type="button" class="pp-avaliacao-foto" ng-repeat="f in a.fotos track by f.id" aria-label="Ampliar foto da avaliação de {{ a.autor }}"
+                  ng-click="$ctrl.fotoAvaliacao = f.url">
+            <img ng-src="{{ f.url }}" alt="" loading="lazy" img-fallback>
+          </button>
+        </div>
+        <div class="pp-avaliacao-resposta" ng-if="a.resposta">
+          <div class="pp-avaliacao-resposta-titulo"><i class="bi bi-reply me-1" aria-hidden="true"></i>Resposta da loja <span class="text-secondary" ng-if="a.dataResposta">· {{ a.dataResposta }}</span></div>
+          <p class="mb-0">{{ a.resposta }}</p>
+        </div>
+      </li>
+    </ul>
+    <div class="text-center" ng-if="$ctrl.temMaisAvaliacoes()">
+      <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.carregarAvaliacoes()" ng-disabled="$ctrl.avaliacoesCarregando">
+        {{ $ctrl.avaliacoesCarregando ? 'Carregando…' : 'Ver mais' }}
+      </button>
+    </div>
+  </section>
+
+  <!-- Perguntas sobre o produto (E58) -->
+  <section class="pp-duvidas" id="perguntas" ng-if="$ctrl.produto && $ctrl.loja.temFuncionalidade('duvidas')" aria-labelledby="ppDuvidasTitulo">
+    <h2 class="h5 fw-bold mb-3" id="ppDuvidasTitulo">Perguntas sobre o produto</h2>
+    <p class="text-secondary" ng-if="!$ctrl.duvidas.length && !$ctrl.minhasDuvidas.length && !$ctrl.duvidasCarregando && !$ctrl.duvidasErro">Ainda não há perguntas sobre este produto.</p>
+    <p class="text-secondary" ng-if="$ctrl.duvidasErro">Não foi possível carregar as perguntas.</p>
+    <ul class="pp-duvidas-lista list-unstyled" ng-if="$ctrl.minhasDuvidas.length || $ctrl.duvidas.length">
+      <li class="pp-duvida" ng-repeat="m in $ctrl.minhasDuvidas track by m.id">
+        <p class="pp-duvida-pergunta">{{ m.pergunta }}</p>
+        <span class="badge text-bg-warning">Aguardando resposta</span>
+      </li>
+      <li class="pp-duvida" ng-repeat="d in $ctrl.duvidas track by d.id">
+        <p class="pp-duvida-pergunta">{{ d.pergunta }}</p>
+        <div class="text-secondary small">{{ d.autor }} · {{ d.data }}</div>
+        <div class="pp-avaliacao-resposta mt-2">
+          <div class="pp-avaliacao-resposta-titulo"><i class="bi bi-reply me-1" aria-hidden="true"></i>Resposta da loja <span class="text-secondary" ng-if="d.dataResposta">· {{ d.dataResposta }}</span></div>
+          <p class="mb-0">{{ d.resposta }}</p>
+        </div>
+      </li>
+    </ul>
+    <div class="text-center mb-3" ng-if="$ctrl.temMaisDuvidas()">
+      <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.carregarDuvidas()" ng-disabled="$ctrl.duvidasCarregando">
+        {{ $ctrl.duvidasCarregando ? 'Carregando…' : 'Ver mais' }}
+      </button>
+    </div>
+    <form class="pp-duvida-form" ng-if="$ctrl.logado" ng-submit="$ctrl.perguntar()" novalidate>
+      <label class="form-label fw-semibold" for="ppPergunta">Faça uma pergunta</label>
+      <textarea class="form-control" id="ppPergunta" rows="3" maxlength="{{ $ctrl.limitePergunta }}" ng-model="$ctrl.pergunta"
+                placeholder="Escreva sua dúvida sobre este produto"></textarea>
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <span class="text-secondary small">{{ ($ctrl.pergunta || '').length }}/{{ $ctrl.limitePergunta }}</span>
+        <button type="submit" class="btn btn-accent" ng-disabled="$ctrl.perguntando">
+          <i class="bi bi-send me-2" aria-hidden="true"></i>{{ $ctrl.perguntando ? 'Enviando…' : 'Enviar' }}
+        </button>
+      </div>
+    </form>
+    <p class="mb-0" ng-if="!$ctrl.logado"><a ng-href="{{ $ctrl.urlEntrar() }}">Entre para perguntar</a></p>
+  </section>
+
+  <!-- Relacionados (E41) -->
+  <section class="pp-relacionados" ng-if="$ctrl.produto && $ctrl.relacionados.length" aria-label="Produtos relacionados">
+    <h2 class="h5 fw-bold mb-3">Você também pode gostar</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+      <div class="col" ng-repeat="rel in $ctrl.relacionados track by rel.id">
+        <app-produto-card produto="rel" tamanhos="$ctrl.tamanhosCard" filtros="$ctrl.filtrosCard" exibir="$ctrl.exibirCard"
+                         com-favorito="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-produto-card>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Ampliar imagem (E41) -->
+<app-modal class="pp-zoom" aberto="$ctrl.zoomAberto" on-fechar="$ctrl.fecharZoom()" tamanho="xl" eyebrow="Imagem" titulo="{{ $ctrl.produto.nome }}">
+  <div class="pp-zoom-palco">
+    <img ng-src="{{ $ctrl.produto.imagens[$ctrl.indiceImagem] }}" alt="{{ $ctrl.produto.nome }} — imagem {{ $ctrl.indiceImagem + 1 }}" img-fallback>
+    <button type="button" class="pp-seta pp-seta-anterior" aria-label="Imagem anterior" ng-if="$ctrl.produto.imagens.length > 1" ng-click="$ctrl.passarImagem(-1)">
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="pp-seta pp-seta-proxima" aria-label="Próxima imagem" ng-if="$ctrl.produto.imagens.length > 1" ng-click="$ctrl.passarImagem(1)">
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>
+
+<!-- Foto de avaliação ampliada (E54) -->
+<app-modal class="pp-zoom" aberto="!!$ctrl.fotoAvaliacao" on-fechar="$ctrl.fotoAvaliacao = null" tamanho="xl" eyebrow="Avaliações" titulo="Foto da avaliação">
+  <div class="pp-zoom-palco">
+    <img ng-src="{{ $ctrl.fotoAvaliacao }}" alt="Foto enviada por um cliente na avaliação" img-fallback>
+  </div>
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>
+
+<!-- Guia de tamanhos (E41) -->
+<app-modal class="pp-guia" aberto="$ctrl.guiaAberto" on-fechar="$ctrl.guiaAberto = false" tamanho="lg" eyebrow="{{ $ctrl.produto.modelagem }}" titulo="Guia de tamanhos">
+  <div class="pp-guia-texto">
+    <p ng-repeat="bloco in $ctrl.blocosGuia() track by $index">{{ bloco }}</p>
+  </div>
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>
+
+<app-footer on-aviso="$ctrl.avisar(texto, tipo)"></app-footer>
+
+<app-whatsapp-float ng-if="$ctrl.loja.temFuncionalidade('whatsapp')" on-aviso="$ctrl.avisar(texto, tipo)"></app-whatsapp-float>
+
+<app-toast notificacao="$ctrl.notificacao"></app-toast>

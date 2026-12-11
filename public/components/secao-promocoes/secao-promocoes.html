@@ -1,0 +1,54 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Vendas" titulo="Promoções"
+                        subtitulo="Descontos automáticos no carrinho, sem código. Com um cupom que não acumula, vale o maior desconto no total da compra.">
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.novo()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+  </app-cabecalho-pagina>
+
+  <app-card-painel titulo="Promoções cadastradas" subtitulo="O pedido guarda o nome e o valor da promoção: excluir não muda pedidos antigos" quebrar="true">
+    <card-acao>
+      <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar pelo nome da promoção"
+                         atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem($ctrl.ordem, c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem($ctrl.ordem, c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="p in $ctrl.linhas track by p.id">
+            <td class="fw-semibold">{{ p.nome }}</td>
+            <td>
+              <div>{{ p.tipoDescricao }}</div>
+              <div class="text-secondary small">{{ p.regra }}</div>
+            </td>
+            <td>{{ p.validade }}</td>
+            <td>{{ p.ordem }}</td>
+            <td><app-status tipo="{{ p.classe }}">{{ p.situacaoDescricao }}</app-status></td>
+            <td>{{ p.data }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" title="Editar" aria-label="Editar {{ p.nome }}" ng-click="$ctrl.editar(p)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn icon-btn-perigo" title="Excluir" aria-label="Excluir {{ p.nome }}" ng-click="$ctrl.excluir(p)"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="7" class="text-center text-secondary py-4">Nenhuma promoção encontrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação das promoções" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-promocao aberto="$ctrl.modalAberto" promocao="$ctrl.promocaoAberta" categorias="$ctrl.categorias" salvando="$ctrl.salvando"
+                      on-fechar="$ctrl.fechar()" on-salvar="$ctrl.salvar(promocao)"></app-modal-promocao>
+</section>

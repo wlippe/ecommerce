@@ -1,8 +1,10 @@
 (() => {
   'use strict';
 
-  // <app-modal-atributos tipo="tamanhos|modelagens|cores" aberto itens on-fechar on-salvar="fn(tipo, item)" on-remover="fn(tipo, item)" on-concluir="fn(tipo)" on-aviso>:
+  // <app-modal-atributos tipo="tamanhos|modelagens|categorias|cores" aberto itens on-fechar on-salvar="fn(tipo, item)" on-remover="fn(tipo, item)" on-concluir="fn(tipo)" on-aviso>:
   // cadastro de um tipo de opção de produto. As mudanças ficam num rascunho e só vão à API no "Salvar" do rodapé.
+
+  const LIMITE_GUIA = 3000;
 
   const TIPOS = {
     tamanhos: {
@@ -19,6 +21,14 @@
       placeholder: 'Nova modelagem (ex.: Oversize)',
       rotulo: 'modelagem',
       vazio: 'Nenhuma modelagem cadastrada.',
+      maximo: 30
+    },
+    categorias: {
+      titulo: 'Gerenciar categorias',
+      descricao: 'Agrupam os produtos no filtro da vitrine. Categoria inativa some do filtro e dos cadastros novos.',
+      placeholder: 'Nova categoria (ex.: Básicas)',
+      rotulo: 'categoria',
+      vazio: 'Nenhuma categoria cadastrada.',
       maximo: 30
     },
     cores: {
@@ -50,18 +60,22 @@
 
   class ModalAtributosController {
 
+    // Dependências injetadas pelo Angular.
     static get $inject() {
       return ['$q', 'LojaService'];
     }
 
+    // Guarda os serviços e inicia o rascunho vazio.
     constructor($q, LojaService) {
       this.$q = $q;
       this.lojaService = LojaService;
       this.itens = [];
       this.salvando = false;
+      this.limiteGuia = LIMITE_GUIA;
       this.iniciarRascunho();
     }
 
+    // Escolhe a configuração do tipo (tamanhos, cores, modelagens ou categorias).
     $onInit() {
       this.config = TIPOS[this.tipo] || TIPOS.tamanhos;
     }
@@ -73,6 +87,7 @@
       }
     }
 
+    // Copia a lista do servidor para o rascunho e zera edição e exclusões.
     iniciarRascunho() {
       this.rascunho = (this.itens || []).map((item) => this.montarItem(item, item.id));
       this.originais = {};
@@ -89,29 +104,40 @@
       return this.lojaService.corAtual();
     }
 
+    // Zera o formulário de novo item.
     limparNovo() {
-      this.novo = { nome: '', hex: this.corInicial() };
+      this.novo = { nome: '', hex: this.corInicial(), ordem: null, ativo: true, guia: '' };
     }
 
+    // Descarta a edição em curso e fecha o modal.
     aoFechar() {
       this.cancelarEdicao();
       this.onFechar();
     }
 
-    // Só a cor guarda o hex.
+    // Só a cor guarda o hex; só a categoria guarda a ordem (vazia = fim da lista) e se está ativa.
     montarItem(dados, id) {
       const item = { id: id || null, nome: (dados.nome || '').trim() };
       if (this.tipo === 'cores') {
         item.hex = (dados.hex || this.corInicial()).toLowerCase();
       }
+      if (this.tipo === 'modelagens') {
+        item.guia = (dados.guia || '').trim();
+      }
+      if (this.tipo === 'categorias') {
+        item.ordem = Number.isInteger(dados.ordem) ? dados.ordem : null;
+        item.ativo = dados.ativo !== false;
+      }
       return item;
     }
 
+    // Diz se outro item do rascunho já tem esse nome (sem diferenciar maiúsculas).
     isNomeRepetido(nome, indiceIgnorado) {
       const procurado = nome.toLowerCase();
       return this.rascunho.some((item, indice) => indice !== indiceIgnorado && item.nome.toLowerCase() === procurado);
     }
 
+    // Exige nome e recusa nome repetido, avisando por toast.
     validar(item, indiceIgnorado) {
       if (!item.nome) {
         return false;
@@ -123,6 +149,7 @@
       return true;
     }
 
+    // Inclui o novo item no rascunho.
     adicionar() {
       const item = this.montarItem(this.novo);
       if (!this.validar(item, -1)) {
@@ -132,12 +159,14 @@
       this.limparNovo();
     }
 
+    // Abre a edição em linha do item.
     iniciarEdicao(indice) {
       const item = this.rascunho[indice];
       this.emEdicao = indice;
-      this.editado = { nome: item.nome, hex: item.hex || this.corInicial() };
+      this.editado = { nome: item.nome, hex: item.hex || this.corInicial(), ordem: item.ordem, ativo: item.ativo !== false, guia: item.guia || '' };
     }
 
+    // Aplica a edição em linha ao rascunho.
     salvarEdicao(indice) {
       const item = this.montarItem(this.editado, this.rascunho[indice].id);
       if (!this.validar(item, indice)) {
@@ -147,11 +176,13 @@
       this.cancelarEdicao();
     }
 
+    // Fecha a edição em linha e limpa o formulário.
     cancelarEdicao() {
       this.emEdicao = null;
-      this.editado = { nome: '', hex: this.corInicial() };
+      this.editado = { nome: '', hex: this.corInicial(), ordem: null, ativo: true, guia: '' };
     }
 
+    // Tira o item do rascunho e marca para exclusão se já existia.
     remover(indice) {
       const item = this.rascunho[indice];
       if (item.id) {
@@ -161,14 +192,16 @@
       this.cancelarEdicao();
     }
 
+    // Diz se o item é novo ou difere do original.
     isItemAlterado(item) {
       const original = this.originais[item.id];
       if (!item.id || !original) {
         return true;
       }
-      return item.nome !== original.nome || item.hex !== original.hex;
+      return item.nome !== original.nome || item.hex !== original.hex || item.ordem !== original.ordem || item.guia !== original.guia || item.ativo !== original.ativo;
     }
 
+    // Diz se há exclusão ou item alterado a salvar.
     isAlterado() {
       return this.removidos.length > 0 || this.rascunho.some((item) => this.isItemAlterado(item));
     }

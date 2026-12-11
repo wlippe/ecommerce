@@ -1,0 +1,35 @@
+app-favorito {
+  display: inline-block;
+}
+
+.favorito-botao {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.favorito-botao:hover:not(:disabled) {
+  color: var(--orange-d);
+  border-color: var(--orange);
+  transform: scale(1.06);
+}
+
+.favorito-botao.ativo {
+  color: var(--orange-d);
+  border-color: var(--orange);
+}
+
+.favorito-botao:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}

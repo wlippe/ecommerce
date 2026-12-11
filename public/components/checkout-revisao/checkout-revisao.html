@@ -47,6 +47,9 @@
       <button type="button" class="btn btn-link p-0" ng-click="$ctrl.onIr({ etapa: 3 })">Alterar</button>
     </div>
     <p>{{ $ctrl.recebimento.nome }}</p>
+    <p class="checkout-revisao-economia" ng-if="$ctrl.totais.promocao > 0">Promoções automáticas: − {{ $ctrl.totais.promocao | brl }}</p>
+    <p class="checkout-revisao-economia" ng-if="$ctrl.cupom">Cupom {{ $ctrl.cupom.codigo }}: {{ $ctrl.cupom.freteGratis ? 'frete grátis' : '− ' + ($ctrl.totais.cupom | brl) }}</p>
+    <p class="checkout-revisao-economia" ng-if="$ctrl.descontoPagamento > 0">Desconto no pagamento: − {{ $ctrl.descontoPagamento | brl }}</p>
   </div>
 </div>
 
@@ -66,4 +69,4 @@
     <span ng-if="$ctrl.termos">os <a href="/termos" target="_blank" rel="noopener">termos de uso</a></span><span ng-if="$ctrl.termos && $ctrl.privacidade"> e </span><span ng-if="$ctrl.privacidade">a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a></span> *</label>
 </div>
 
-<p class="checkout-revisao-nota">Ao finalizar, os itens ficam reservados por 2 horas enquanto aguardamos o pagamento.</p>
+<p class="checkout-revisao-nota">Ao finalizar, os itens ficam reservados por {{ $ctrl.reserva }} enquanto aguardamos o pagamento.</p>

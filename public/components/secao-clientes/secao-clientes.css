@@ -1,0 +1,12 @@
+app-secao-clientes {
+  display: block;
+}
+
+app-secao-clientes .clientes-filtro {
+  width: auto;
+}
+
+app-secao-clientes .clientes-email {
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}

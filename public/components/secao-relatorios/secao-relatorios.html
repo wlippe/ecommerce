@@ -1,0 +1,246 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Gestão" titulo="Relatórios"
+                        subtitulo="Vendas, comparativo, produtos mais vendidos, estoque, financeiro, clientes, devoluções e vendas por categoria, cor e tamanho. Pedido pago é o de pagamento aprovado (pago, em revisão ou concluído), contado pela data do pagamento."></app-cabecalho-pagina>
+
+  <app-card-painel class="relatorio-sem-impressao mb-4" titulo="Período" subtitulo="Vale para todos os blocos, menos o estoque (o de agora)" quebrar="true">
+    <card-acao>
+      <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.imprimir()">
+        <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
+      </button>
+    </card-acao>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <button type="button" class="btn btn-sm" ng-class="a.id === $ctrl.atalho ? 'btn-accent' : 'btn-outline-soft'"
+              ng-repeat="a in $ctrl.atalhos track by a.id" ng-click="$ctrl.escolherAtalho(a.id)">{{ a.rotulo }}</button>
+      <label class="text-secondary relatorio-rotulo-data" for="relatorioDe">De</label>
+      <input type="date" id="relatorioDe" class="form-control form-control-sm relatorio-data" aria-label="Data inicial do período"
+             ng-model="$ctrl.de" ng-change="$ctrl.mudarPeriodo()">
+      <label class="text-secondary relatorio-rotulo-data" for="relatorioAte">até</label>
+      <input type="date" id="relatorioAte" class="form-control form-control-sm relatorio-data" aria-label="Data final do período"
+             ng-model="$ctrl.ate" ng-change="$ctrl.mudarPeriodo()">
+    </div>
+  </app-card-painel>
+
+  <p class="d-none d-print-block mb-3">Período: {{ $ctrl.textoPeriodo() }}</p>
+
+  <app-card-painel class="mb-4" titulo="Vendas" subtitulo="Pedidos pagos por dia" quebrar="true">
+    <card-acao>
+      <button type="button" class="btn btn-outline-soft btn-sm relatorio-sem-impressao" ng-click="$ctrl.exportar('vendas')">
+        <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+      </button>
+    </card-acao>
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="orange" icone="bi-receipt" rotulo="Pedidos pagos" valor="$ctrl.vendas.pedidos" nota="No período"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="pink" icone="bi-cash-coin" rotulo="Faturamento" valor="$ctrl.moeda($ctrl.vendas.faturamento)" nota="Soma do total dos pedidos"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="peach" icone="bi-graph-up" rotulo="Ticket médio" valor="$ctrl.moeda($ctrl.vendas.ticketMedio)" nota="Faturamento por pedido"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="rose" icone="bi-cart3" rotulo="Peças vendidas" valor="$ctrl.vendas.pecas" nota="Soma das quantidades"></app-card-estatistica></div>
+    </div>
+    <app-grafico pontos="$ctrl.pontosVendas" formato="moeda" legenda="Faturamento"
+                 rotulo="Faturamento por dia, de {{ $ctrl.textoPeriodo() }}"></app-grafico>
+  </app-card-painel>
+
+  <app-card-painel class="mb-4" titulo="Mais vendidos" subtitulo="Os 20 produtos com mais peças no período" quebrar="true">
+    <card-acao>
+      <button type="button" class="btn btn-outline-soft btn-sm relatorio-sem-impressao" ng-click="$ctrl.exportar('mais-vendidos')">
+        <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+      </button>
+    </card-acao>
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead><tr><th>#</th><th>Produto</th><th class="text-end">Peças</th><th class="text-end">Receita</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="r in $ctrl.ranking track by $index">
+            <td>{{ $index + 1 }}</td>
+            <td>{{ r.produto }}</td>
+            <td class="text-end">{{ r.pecas }}</td>
+            <td class="text-end">{{ r.receita | brl }}</td>
+          </tr>
+          <tr ng-if="!$ctrl.ranking.length"><td colspan="4" class="text-center text-secondary py-4">Nenhuma venda no período.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </app-card-painel>
+
+  <app-card-painel class="mb-4" titulo="Estoque" subtitulo="Produtos não arquivados, na situação de agora" quebrar="true">
+    <card-acao>
+      <button type="button" class="btn btn-outline-soft btn-sm relatorio-sem-impressao" ng-click="$ctrl.exportar('estoque')">
+        <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+      </button>
+    </card-acao>
+    <div class="row g-3">
+      <div class="col-6 col-xl-4"><app-card-estatistica tom="orange" icone="bi-boxes" rotulo="Peças físicas" valor="$ctrl.estoque.fisico" nota="No estoque"></app-card-estatistica></div>
+      <div class="col-6 col-xl-4"><app-card-estatistica tom="pink" icone="bi-lock" rotulo="Reservadas" valor="$ctrl.estoque.reservado" nota="Em pedidos aguardando pagamento"></app-card-estatistica></div>
+      <div class="col-6 col-xl-4"><app-card-estatistica tom="peach" icone="bi-cart-check" rotulo="Disponíveis" valor="$ctrl.estoque.disponivel" nota="Físicas menos reservadas"></app-card-estatistica></div>
+      <div class="col-6 col-xl-6"><app-card-estatistica tom="rose" icone="bi-currency-dollar" rotulo="Valor a custo" valor="$ctrl.moeda($ctrl.estoque.valorCusto)" nota="{{ $ctrl.notaCustoEstoque() }}"></app-card-estatistica></div>
+      <div class="col-6 col-xl-6"><app-card-estatistica tom="orange" icone="bi-tag" rotulo="Valor a preço de venda" valor="$ctrl.moeda($ctrl.estoque.valorVenda)" nota="Preço cobrado hoje (promocional, se houver)"></app-card-estatistica></div>
+    </div>
+  </app-card-painel>
+
+  <app-card-painel class="mb-4" titulo="Financeiro" subtitulo="Pedidos pagos no período" quebrar="true">
+    <card-acao>
+      <button type="button" class="btn btn-outline-soft btn-sm relatorio-sem-impressao" ng-click="$ctrl.exportar('financeiro')">
+        <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+      </button>
+    </card-acao>
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="orange" icone="bi-cash-stack" rotulo="Recebido" valor="$ctrl.moeda($ctrl.financeiro.recebido)" nota="{{ $ctrl.financeiro.pedidos }} pedidos pagos"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="pink" icone="bi-percent" rotulo="Desconto de promoção" valor="$ctrl.moeda($ctrl.financeiro.descontoPromocao)" nota="Preço normal menos o cobrado"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3" ng-if="$ctrl.financeiro.descontoAutomatico > 0"><app-card-estatistica tom="pink" icone="bi-stars" rotulo="Promoções automáticas" valor="$ctrl.moeda($ctrl.financeiro.descontoAutomatico)" nota="Desconto das promoções automáticas"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="orange" icone="bi-ticket-perforated" rotulo="Desconto de cupom" valor="$ctrl.moeda($ctrl.financeiro.descontoCupom)" nota="Desconto dos cupons nos produtos"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="peach" icone="bi-credit-card" rotulo="Desconto do meio" valor="$ctrl.moeda($ctrl.financeiro.descontoMeio)" nota="Desconto do meio de pagamento"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="rose" icone="bi-truck" rotulo="Frete cobrado" valor="$ctrl.moeda($ctrl.financeiro.frete)" nota="Já incluído no recebido"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="rose" icone="bi-arrow-return-left" rotulo="Estornos pendentes" valor="$ctrl.moeda($ctrl.financeiro.valorEstornosPendentes)" nota="{{ $ctrl.financeiro.estornosPendentes }} pedidos a devolver"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="peach" icone="bi-check2-circle" rotulo="Estornos concluídos" valor="$ctrl.moeda($ctrl.financeiro.valorEstornados)" nota="{{ $ctrl.financeiro.estornados }} pedidos devolvidos"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="pink" icone="bi-graph-up-arrow" rotulo="Margem bruta" valor="$ctrl.textoMargem()" nota="{{ $ctrl.notaMargem() }}"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="orange" icone="bi-pie-chart" rotulo="Cobertura de custo" valor="$ctrl.percentual($ctrl.financeiro.cobertura)" nota="Das peças vendidas tinham custo"></app-card-estatistica></div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Recebido por meio de pagamento</th><th class="text-end">Pedidos</th><th class="text-end">Valor</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="m in $ctrl.financeiro.meios track by $index">
+            <td>{{ m.nome }}</td>
+            <td class="text-end">{{ m.pedidos }}</td>
+            <td class="text-end">{{ m.valor | brl }}</td>
+          </tr>
+          <tr ng-if="!$ctrl.financeiro.meios.length"><td colspan="3" class="text-center text-secondary py-4">Nenhum recebimento no período.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-secondary small mb-0 mt-2">
+      A margem bruta considera só os itens com custo (receita deles menos o custo), antes do desconto do meio de pagamento e do frete.
+      Os estornos são os pedidos com estorno pendente ou concluído cuja data de cancelamento (ou da última atualização, na devolução) cai no período.
+    </p>
+  </app-card-painel>
+  <!-- E49: comparativo com o período anterior (bloco isolado; some tirando este card, a rota /api/relatorios/comparativo e o service) -->
+  <app-card-painel class="mb-4" titulo="Comparativo" subtitulo="O período contra o anterior de mesmo tamanho ({{ $ctrl.textoPeriodoAnterior() }})" quebrar="true">
+    <card-acao>
+      <button type="button" class="btn btn-outline-soft btn-sm relatorio-sem-impressao" ng-click="$ctrl.exportar('comparativo')">
+        <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+      </button>
+    </card-acao>
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead><tr><th>Indicador</th><th class="text-end">Período</th><th class="text-end">Anterior</th><th class="text-end">Variação</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="i in $ctrl.comparativo.indicadores track by i.id">
+            <td>{{ $ctrl.rotuloIndicador(i.id) }}</td>
+            <td class="text-end">{{ $ctrl.valorIndicador(i, i.atual) }}</td>
+            <td class="text-end">{{ $ctrl.valorIndicador(i, i.anterior) }}</td>
+            <td class="text-end">{{ $ctrl.variacao(i) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-secondary small mb-0 mt-2">A variação é em relação ao período anterior; sem movimento no anterior aparece um traço.</p>
+  </app-card-painel>
+
+  <!-- E49: clientes (bloco isolado: /api/relatorios/clientes) -->
+  <app-card-painel class="mb-4" titulo="Clientes" subtitulo="Cadastros e compras no período" quebrar="true">
+    <card-acao>
+      <button type="button" class="btn btn-outline-soft btn-sm relatorio-sem-impressao" ng-click="$ctrl.exportar('clientes')">
+        <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+      </button>
+    </card-acao>
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="orange" icone="bi-person-plus" rotulo="Clientes novos" valor="$ctrl.publico.novos" nota="Cadastros no período"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="pink" icone="bi-people" rotulo="Compradores" valor="$ctrl.publico.compradores" nota="Com pedido pago no período"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="peach" icone="bi-arrow-repeat" rotulo="Recorrentes" valor="$ctrl.publico.recorrentes" nota="Compradores que já tinham comprado antes"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="rose" icone="bi-person-dash" rotulo="Inativos" valor="$ctrl.publico.inativos" nota="Já compraram, mas não nos últimos {{ $ctrl.publico.dias }} dias"></app-card-estatistica></div>
+    </div>
+    <div class="d-flex align-items-center gap-2 mb-3 relatorio-sem-impressao">
+      <label class="text-secondary relatorio-rotulo-data" for="relatorioDias">Inativo = sem comprar há</label>
+      <select id="relatorioDias" class="form-select form-select-sm relatorio-data" ng-model="$ctrl.diasInativos"
+              ng-options="d as (d + ' dias') for d in $ctrl.opcoesDias" ng-change="$ctrl.carregar()"></select>
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>#</th><th>Cliente</th><th>E-mail</th><th class="text-end">Pedidos</th><th class="text-end">Valor pago</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="c in $ctrl.publico.top track by $index">
+            <td>{{ $index + 1 }}</td>
+            <td>{{ c.nome }}</td>
+            <td>{{ c.email }}</td>
+            <td class="text-end">{{ c.pedidos }}</td>
+            <td class="text-end">{{ c.valor | brl }}</td>
+          </tr>
+          <tr ng-if="!$ctrl.publico.top.length"><td colspan="5" class="text-center text-secondary py-4">Nenhum pedido pago no período.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-secondary small mb-0 mt-2">Os 10 clientes que mais pagaram no período (pedidos pagos, contados pela data do pagamento).</p>
+  </app-card-painel>
+
+  <!-- E49: devoluções (bloco isolado: /api/relatorios/devolucoes) -->
+  <app-card-painel class="mb-4" titulo="Devoluções" subtitulo="Desistências abertas no período" quebrar="true">
+    <card-acao>
+      <button type="button" class="btn btn-outline-soft btn-sm relatorio-sem-impressao" ng-click="$ctrl.exportar('devolucoes')">
+        <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+      </button>
+    </card-acao>
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="orange" icone="bi-box-arrow-in-left" rotulo="Devoluções" valor="$ctrl.retorno.abertas" nota="Abertas no período"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="pink" icone="bi-percent" rotulo="Taxa de devolução" valor="$ctrl.textoTaxa()" nota="Sobre {{ $ctrl.retorno.pedidosPagos }} pedidos pagos no período"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="peach" icone="bi-arrow-counterclockwise" rotulo="Voltaram ao estoque" valor="$ctrl.retorno.voltaram" nota="Peças, das {{ $ctrl.retorno.avaliadas }} devoluções concluídas"></app-card-estatistica></div>
+      <div class="col-6 col-xl-3"><app-card-estatistica tom="rose" icone="bi-exclamation-triangle" rotulo="Avariadas" valor="$ctrl.retorno.avariadas" nota="De {{ $ctrl.retorno.comprado }} peças compradas nelas"></app-card-estatistica></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-12 col-lg-4">
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Situação</th><th class="text-end">Devoluções</th></tr></thead>
+            <tbody>
+              <tr ng-repeat="s in $ctrl.retorno.situacoes track by $index"><td>{{ s.nome }}</td><td class="text-end">{{ s.quantidade }}</td></tr>
+              <tr ng-if="!$ctrl.retorno.situacoes.length"><td colspan="2" class="text-center text-secondary py-4">Nenhuma devolução.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col-12 col-lg-8">
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Data</th><th>Situação</th><th>Motivo (mais recentes)</th></tr></thead>
+            <tbody>
+              <tr ng-repeat="m in $ctrl.retorno.motivos track by $index">
+                <td class="text-nowrap">{{ $ctrl.dataMotivo(m.data) }}</td>
+                <td>{{ m.situacaoDescricao }}</td>
+                <td class="relatorio-motivo">{{ m.texto }}</td>
+              </tr>
+              <tr ng-if="!$ctrl.retorno.motivos.length"><td colspan="3" class="text-center text-secondary py-4">Nenhum motivo informado.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-secondary small mb-0" ng-if="$ctrl.retorno.semMotivo">{{ $ctrl.retorno.semMotivo }} devolução(ões) sem motivo informado.</p>
+      </div>
+    </div>
+    <p class="text-secondary small mb-0 mt-2">
+      Só as devoluções concluídas entram em voltaram e avariadas: voltaram são as peças com entrada no estoque ligada ao pedido; avariadas são
+      as compradas no pedido menos as que voltaram.
+    </p>
+  </app-card-painel>
+
+  <!-- E49: categoria, cor e tamanho (bloco isolado: /api/relatorios/segmentos) -->
+  <app-card-painel class="mb-4" titulo="Por categoria, cor e tamanho" subtitulo="Peças e receita dos pedidos pagos no período" quebrar="true">
+    <card-acao>
+      <button type="button" class="btn btn-outline-soft btn-sm relatorio-sem-impressao" ng-click="$ctrl.exportar('segmentos')">
+        <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+      </button>
+    </card-acao>
+    <div class="row g-3">
+      <div class="col-12" ng-class="$ctrl.gruposSegmentos.length > 2 ? 'col-lg-4' : 'col-lg-6'" ng-repeat="grupo in $ctrl.gruposSegmentos track by grupo.titulo">
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>{{ grupo.titulo }}</th><th class="text-end">Peças</th><th class="text-end">Receita</th></tr></thead>
+            <tbody>
+              <tr ng-repeat="g in grupo.lista track by $index"><td>{{ g.nome }}</td><td class="text-end">{{ g.quantidade }}</td><td class="text-end">{{ g.valor | brl }}</td></tr>
+              <tr ng-if="!grupo.lista.length"><td colspan="3" class="text-center text-secondary py-4">Nenhuma venda no período.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="text-secondary small mb-0 mt-2">
+      A categoria é a do produto hoje (sem categoria, ou "Produto removido" se ele foi excluído); a cor e o tamanho são os gravados no pedido.
+    </p>
+  </app-card-painel>
+</section>

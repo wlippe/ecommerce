@@ -99,10 +99,12 @@
 
   class LojaService {
 
+    // Dependências injetadas pelo AngularJS.
     static get $inject() {
       return ['$document', '$window', 'ApiService', 'LOJA'];
     }
 
+    // Guarda o $document, o $window, o ApiService e a constante LOJA.
     constructor($document, $window, ApiService, LOJA) {
       this.$window = $window;
       this.documento = $document[0];
@@ -295,7 +297,7 @@
       });
     }
 
-    // filtros: {busca, tamanho, modelagem, cor} (booleanos).
+    // filtros: {busca, tamanho, modelagem, categoria, cor, ordem, preco} (booleanos).
     salvarFiltros(filtros) {
       return this.api.post('/api/loja/filtros', filtros);
     }
@@ -326,7 +328,7 @@
         emailContato: loja.emailContato || '',
         telefoneContato: loja.telefoneContatoFormatado || '',
         mensagemFlutuante: loja.mensagemFlutuante,
-        filtros: { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelagem: loja.filtroModelagem, cor: loja.filtroCor }
+        filtros: { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelagem: loja.filtroModelagem, categoria: loja.filtroCategoria, cor: loja.filtroCor, ordem: loja.filtroOrdem, preco: loja.filtroPreco }
       });
     }
 
@@ -378,8 +380,36 @@
       return cor;
     }
 
+    // Converte #rrggbb em [r, g, b].
     rgb(cor) {
       return [1, 3, 5].map((inicio) => parseInt(cor.substr(inicio, 2), 16));
+    }
+
+    // Home configurável (E42), painel: todas as seções (com idsProdutos), cadastro/edição, exclusão e troca de posição.
+    listarSecoes() {
+      return this.api.get('/api/secoes/todas');
+    }
+
+    // Sem id cadastra no fim da lista; com id altera a própria seção. produtos (ids em ordem) só vai no tipo manual.
+    salvarSecao(secao) {
+      const dados = { titulo: secao.titulo, tipo: secao.tipo, limite: secao.limite, ativo: secao.ativo === true };
+      if (secao.id) {
+        dados.id = secao.id;
+      }
+      if (secao.tipo === 4) {
+        dados.produtos = secao.produtos;
+      }
+      return this.api.post('/api/secoes/salvar', dados);
+    }
+
+    // Exclui a seção da home.
+    removerSecao(secao) {
+      return this.api.post('/api/secoes/remover', { id: secao.id });
+    }
+
+    // direcao: subir ou descer.
+    moverSecao(secao, direcao) {
+      return this.api.post('/api/secoes/ordem', { id: secao.id, direcao: direcao });
     }
 
     // Cor clara demais deixa o texto branco dos botões ilegível (contraste WCAG menor que 3 com o branco).

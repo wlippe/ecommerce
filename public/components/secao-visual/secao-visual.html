@@ -310,9 +310,10 @@
           <input type="search" class="form-control campo-busca-input" placeholder="Pesquisar" aria-label="Prévia da busca" tabindex="-1" readonly>
         </div>
         <app-filtros ng-if="$ctrl.temFiltroVisivel()" exibir="$ctrl.filtros"
-                     tamanhos="$ctrl.previewOpcoes.tamanhos" modelagens="$ctrl.previewOpcoes.modelagens" cores="$ctrl.previewOpcoes.cores"
-                     filtros="$ctrl.previewSelecao" on-tamanho="$ctrl.previewTamanho(tamanho)"
-                     on-modelagem="$ctrl.previewModelagem(modelagem)" on-cor="$ctrl.previewCor(nome)"></app-filtros>
+                     tamanhos="$ctrl.previewOpcoes.tamanhos" modelagens="$ctrl.previewOpcoes.modelagens" categorias="$ctrl.previewOpcoes.categorias" cores="$ctrl.previewOpcoes.cores"
+                     filtros="$ctrl.previewSelecao" ordens="$ctrl.ordensPrevia" faixa-preco="$ctrl.faixaPrevia"
+                     on-ordem="$ctrl.previewOrdem(ordem)" on-preco="$ctrl.previewPreco(max)" on-tamanho="$ctrl.previewTamanho(tamanho)"
+                     on-modelagem="$ctrl.previewModelagem(modelagem)" on-categoria="$ctrl.previewCategoria(categoria)" on-cor="$ctrl.previewCor(nome)"></app-filtros>
         <p class="text-secondary small mb-0" ng-if="!$ctrl.filtros.busca && !$ctrl.temFiltroVisivel()">
           Nenhum filtro visível: o catálogo mostra só os produtos.
         </p>
@@ -624,7 +625,7 @@
               <i class="bi bi-chevron-down secao-seta" ng-class="{ 'secao-seta-aberta': $ctrl.secoes.modal }" aria-hidden="true"></i>Detalhes do produto
             </button>
           </h2>
-          <div class="section-subtitle">O que aparece no modal aberto ao clicar num produto do catálogo. O nome do produto sempre aparece.</div>
+          <div class="section-subtitle">O que aparece na página do produto, aberta ao clicar num produto do catálogo. O nome do produto sempre aparece.</div>
         </div>
       </div>
       <div class="secao-conteudo" id="secaoModal" ng-show="$ctrl.secoes.modal">
@@ -667,11 +668,11 @@
       <div class="small text-secondary mt-3"><i class="bi bi-whatsapp me-1"></i>A mensagem do botão do WhatsApp é configurada em Redes sociais.</div>
 
       <div class="filtros-preview modal-previa mt-4">
-        <div class="filtros-preview-rotulo">Prévia no catálogo</div>
+        <div class="filtros-preview-rotulo">Prévia da página do produto</div>
         <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.verPreviaModal()">
-          <i class="bi bi-eye me-2"></i>Abrir prévia do modal
+          <i class="bi bi-eye me-2"></i>Abrir prévia
         </button>
-        <div class="small text-secondary mt-2">Abre o modal do catálogo com um produto de exemplo e as opções acima, mesmo antes de salvar.</div>
+        <div class="small text-secondary mt-2">Abre uma prévia dos detalhes com um produto de exemplo e as opções acima, mesmo antes de salvar.</div>
       </div>
 
       <div class="banner-acoes">

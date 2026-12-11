@@ -1,0 +1,9 @@
+<section class="vitrine-secao" aria-label="{{ $ctrl.secao.titulo }}">
+  <h2 class="results-title vitrine-secao-titulo">{{ $ctrl.secao.titulo }}</h2>
+  <div class="vitrine-secao-faixa">
+    <div class="vitrine-secao-item" ng-repeat="produto in $ctrl.secao.produtos track by produto.id">
+      <app-produto-card produto="produto" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" exibir="$ctrl.exibir"
+                         com-favorito="true" on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-produto-card>
+    </div>
+  </div>
+</section>

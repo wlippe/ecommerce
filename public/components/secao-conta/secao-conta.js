@@ -25,10 +25,12 @@
 
   class SecaoContaController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$q'];
     }
 
+    // Guarda o $q e deixa o nome, as senhas e as duas etapas no estado inicial.
     constructor($q) {
       this.$q = $q;
       this.nome = '';
@@ -38,6 +40,7 @@
       this.limparDuasEtapas();
     }
 
+    // Copia o nome do usuário para o campo quando o usuário chega ou muda.
     $onChanges(mudancas) {
       if (mudancas.usuario) {
         this.nome = (this.usuario && this.usuario.nome) || '';
@@ -52,6 +55,7 @@
       this.onFechar();
     }
 
+    // Esvazia os campos de senha e esconde o texto digitado.
     limparSenhas() {
       this.senhas = { atual: '', nova: '', confirmacao: '' };
       this.mostrar = { atual: false, nova: false, confirmacao: false };
@@ -66,23 +70,28 @@
       this.processando = false;
     }
 
+    // Mostra ou esconde o texto de um campo de senha.
     alternar(campo) {
       this.mostrar = Object.assign({}, this.mostrar, { [campo]: !this.mostrar[campo] });
     }
 
+    // O nome digitado é novo e não está vazio.
     isNomeAlterado() {
       const nome = this.nome.trim();
       return !!nome && !!this.usuario && nome !== this.usuario.nome;
     }
 
+    // A nova senha foi digitada e é igual à confirmação.
     isSenhasIguais() {
       return !!this.senhas.nova && this.senhas.nova === this.senhas.confirmacao;
     }
 
+    // O código tem pelo menos 6 caracteres, sem contar espaços.
     isCodigoPreenchido() {
       return this.duasEtapas.codigo.replace(/\s+/g, '').length >= 6;
     }
 
+    // Envia o novo nome ao container; só libera o botão de novo quando a promessa termina.
     salvarNome() {
       if (!this.isNomeAlterado() || this.salvandoNome) {
         return;
@@ -95,6 +104,7 @@
         });
     }
 
+    // Envia a senha atual e a nova ao container; limpa os campos só no sucesso.
     salvarSenha() {
       if (!this.senhas.atual || !this.isSenhasIguais() || this.salvandoSenha) {
         return;
@@ -108,6 +118,7 @@
         });
     }
 
+    // Pede o segredo das duas etapas e mostra o QR Code para o usuário ativar.
     iniciarAtivacao() {
       if (this.processando) {
         return;
@@ -125,19 +136,23 @@
         });
     }
 
+    // Abre uma etapa das duas etapas (gerar ou desativar) com os campos limpos.
     abrir(etapa) {
       this.duasEtapas = { codigo: '', senha: '' };
       this.etapa = etapa;
     }
 
+    // Cancela o que está em andamento nas duas etapas e volta ao resumo.
     cancelar() {
       this.limparDuasEtapas();
     }
 
+    // Confirma a ativação das duas etapas com o código do aplicativo.
     ativar() {
       this.enviarCodigo(() => this.onAtivarDuasEtapas({ codigo: this.duasEtapas.codigo }));
     }
 
+    // Gera novos códigos de recuperação com o código do aplicativo.
     gerarCodigos() {
       this.enviarCodigo(() => this.onGerarCodigos({ codigo: this.duasEtapas.codigo }));
     }
@@ -161,6 +176,7 @@
         });
     }
 
+    // Desativa as duas etapas com a senha atual e o código (do aplicativo ou de recuperação).
     desativar() {
       if (!this.duasEtapas.senha || !this.isCodigoPreenchido() || this.processando) {
         return;
@@ -174,6 +190,7 @@
         });
     }
 
+    // Pede ao container para copiar os códigos de recuperação, um por linha.
     copiarCodigos() {
       this.onCopiar({ texto: this.codigos.join('\n') });
     }

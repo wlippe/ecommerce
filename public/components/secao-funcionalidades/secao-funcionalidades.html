@@ -1,0 +1,20 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Loja" titulo="Funcionalidades"
+                        subtitulo="Desligar esconde a funcionalidade de toda a loja e do painel; nenhum dado é apagado e religar traz tudo de volta. O essencial da loja (catálogo, carrinho, checkout, pedidos, produtos, estoque, usuários e auditoria) não aparece aqui."></app-cabecalho-pagina>
+
+  <app-card-painel ng-repeat="g in $ctrl.grupos track by g.nome" titulo="{{ g.nome }}" quebrar="true">
+    <ul class="list-unstyled mb-0 funcionalidades-lista" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <li class="funcionalidades-item d-flex align-items-start justify-content-between gap-3" ng-repeat="f in g.itens track by f.chave">
+        <div class="funcionalidades-texto">
+          <label class="fw-semibold" for="func-{{ f.chave }}">{{ f.nome }}</label>
+          <span class="funcionalidades-selo" ng-if="$ctrl.dependenciaDesligada(f)">Desligada por depender de {{ $ctrl.dependenciaDesligada(f) }}</span>
+          <div class="text-secondary small">{{ f.descricao }}</div>
+        </div>
+        <div class="form-check form-switch m-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="func-{{ f.chave }}" aria-label="{{ f.nome }}"
+                 ng-model="$ctrl.estado(f)" ng-model-options="{ getterSetter: true }" ng-disabled="$ctrl.isDesabilitado()">
+        </div>
+      </li>
+    </ul>
+  </app-card-painel>
+</section>

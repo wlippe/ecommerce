@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // <app-modal-produto aberto="..." produto="..." modelagens="..." tamanhos="..." on-fechar on-salvar="fn(produto)" on-aviso="fn(tipo, texto)">:
+  // <app-modal-produto aberto="..." produto="..." modelagens="..." categorias="..." tamanhos="..." on-fechar on-salvar="fn(produto)" on-aviso="fn(tipo, texto)">:
   // cadastro e edição do produto, com peso e medidas para o frete, a grade de tamanhos (quais o produto tem) e a galeria de
   // imagens (a primeira é a capa). O peso é digitado em gramas; o ProdutoService envia em kg.
   const MEDIDAS_PADRAO = { pesoGramas: 300, altura: 2, largura: 20, comprimento: 30 };
@@ -15,6 +15,8 @@
         aberto: '<',
         produto: '<',
         modelagens: '<',
+        categorias: '<',
+        comCategorias: '<',
         tamanhos: '<',
         onFechar: '&',
         onSalvar: '&',
@@ -25,20 +27,27 @@
 
   class ModalProdutoController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$q'];
     }
 
+    // Começa com o formulário de cadastro em branco.
     constructor($q) {
       this.$q = $q;
       this.imagens = [];
       this.salvando = false;
+      this.opcoesCategoria = [];
       this.reiniciar();
     }
 
+    // Preenche o formulário na edição e atualiza categorias e grade quando as listas mudam.
     $onChanges(mudancas) {
       if (mudancas.produto && this.produto) {
         this.preencher(this.produto);
+      }
+      if (mudancas.categorias || mudancas.produto) {
+        this.montarCategorias();
       }
       // Cadastro novo começa com todos os tamanhos marcados.
       if (mudancas.tamanhos && !this.form.id && !this.gradeAlterada) {
@@ -46,6 +55,7 @@
       }
     }
 
+    // Descarta as prévias de imagem e volta o formulário ao cadastro em branco.
     reiniciar() {
       this.imagens.filter((imagem) => imagem.file).forEach((imagem) => URL.revokeObjectURL(imagem.url));
       this.form = {
@@ -53,8 +63,10 @@
         nome: '',
         sku: '',
         modelagem: null,
+        categoria: null,
         preco: null,
         precoPromocional: null,
+        custo: null,
         status: 'ativo',
         descricao: '',
         pesoGramas: MEDIDAS_PADRAO.pesoGramas,
@@ -67,10 +79,18 @@
       this.imagens = [];
     }
 
+    // Categorias do select: as ativas e, na edição, a que o produto já tem mesmo inativa.
+    montarCategorias() {
+      const atual = this.form.categoria;
+      this.opcoesCategoria = (this.categorias || []).filter((categoria) => categoria.ativo || categoria.nome === atual);
+    }
+
+    // Nomes de todos os tamanhos cadastrados, na ordem.
     todosTamanhos() {
       return (this.tamanhos || []).map((tamanho) => tamanho.nome);
     }
 
+    // Diz se o tamanho está marcado na grade do produto.
     isNaGrade(nome) {
       return this.form.tamanhos.indexOf(nome) > -1;
     }
@@ -88,6 +108,7 @@
       this.form = Object.assign({}, this.form, { tamanhos: novos });
     }
 
+    // Marca ou desmarca todos os tamanhos da grade.
     marcarTodos(marcar) {
       this.gradeAlterada = true;
       this.form = Object.assign({}, this.form, { tamanhos: marcar ? this.todosTamanhos() : [] });
@@ -101,8 +122,10 @@
         nome: produto.nome,
         sku: produto.sku || '',
         modelagem: produto.modelagem,
+        categoria: produto.categoria,
         preco: produto.preco,
         precoPromocional: produto.precoPromocional,
+        custo: produto.custo,
         status: produto.status,
         descricao: produto.descricao || '',
         pesoGramas: produto.peso ? Math.round(produto.peso * 1000) : MEDIDAS_PADRAO.pesoGramas,
@@ -132,11 +155,13 @@
       return null;
     }
 
+    // Limpa o formulário e avisa o container que o modal fechou.
     aoFechar() {
       this.reiniciar();
       this.onFechar();
     }
 
+    // Recebe a galeria editada pelo componente de imagens.
     atualizarImagens(imagens) {
       this.imagens = imagens;
     }

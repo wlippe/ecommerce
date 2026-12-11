@@ -1,0 +1,14 @@
+app-secao-perguntas {
+  display: block;
+}
+
+app-secao-perguntas .perguntas-texto {
+  max-width: 32rem;
+}
+
+/* Resumo da resposta em uma linha: o texto longo é cortado com reticências. */
+app-secao-perguntas .perguntas-resumo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

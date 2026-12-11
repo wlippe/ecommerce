@@ -14,15 +14,18 @@
 
   class HeroController {
 
+    // Dependências injetadas pelo Angular.
     static get $inject() {
       return ['BannerService'];
     }
 
+    // Calcula o estilo inicial do banner sem dados.
     constructor(BannerService) {
       this.bannerService = BannerService;
       this.estilos = BannerService.estilos(null);
     }
 
+    // Recalcula o estilo quando o banner muda.
     $onChanges() {
       this.estilos = this.bannerService.estilos(this.banner);
     }

@@ -61,6 +61,7 @@ class HttpCliente {
         return !$this->erro && $this->status >= 200 && $this->status < 300;
     }
 
+    /** GET em $url; retorna isSucesso(). */
     public function getJson($url, $cabecalhos = []) {
         return $this->enviar(self::METODO_GET, $url, null, $cabecalhos);
     }
@@ -78,6 +79,13 @@ class HttpCliente {
             return false;
         }
         return $this->enviar(self::METODO_POST, $url, $corpo, $cabecalhos);
+    }
+
+    /**
+     * POST sem corpo (APIs que pedem a requisição vazia, como o estorno total do Mercado Pago). Retorna isSucesso().
+     */
+    public function postSemCorpo($url, $cabecalhos = []) {
+        return $this->enviar(self::METODO_POST, $url, null, $cabecalhos);
     }
 
     /**
@@ -128,12 +136,14 @@ class HttpCliente {
         return $this->isSucesso();
     }
 
+    /** Zera o resultado da chamada anterior. */
     private function limpar() {
         $this->status = 0;
         $this->corpo = null;
         $this->erro = false;
     }
 
+    /** No Windows sem curl.cainfo configurado, o cURL precisa usar os certificados do sistema. */
     private function isUsarCertificadosDoSistema() {
         $caminho = ini_get("curl.cainfo");
         return PHP_OS_FAMILY === "Windows" && defined("CURLSSLOPT_NATIVE_CA") && ($caminho === false || $caminho === "");

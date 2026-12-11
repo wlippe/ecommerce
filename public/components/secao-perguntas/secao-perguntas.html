@@ -1,0 +1,56 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Perguntas frequentes"
+                        subtitulo="Perguntas e respostas mostradas na página /perguntas da loja, na ordem abaixo. Os textos iniciais são modelos desativados: revise antes de ativar.">
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.novo()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+  </app-cabecalho-pagina>
+
+  <app-card-painel titulo="Perguntas cadastradas" subtitulo="Só as ativas aparecem na loja; a página e o link do rodapé só existem com pelo menos uma ativa" quebrar="true">
+    <card-acao>
+      <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar na pergunta ou na resposta"
+                         atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="p in $ctrl.linhas track by p.id">
+            <td>{{ p.ordem }}</td>
+            <td class="perguntas-texto">
+              <div class="fw-semibold">{{ p.pergunta }}</div>
+              <div class="text-secondary small perguntas-resumo">{{ p.resposta }}</div>
+            </td>
+            <td><app-status tipo="{{ p.ativo ? 'orange' : 'out' }}">{{ p.ativo ? 'Ativa' : 'Desativada' }}</app-status></td>
+            <td>{{ p.data }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" title="Subir" aria-label="Subir {{ p.pergunta }}"
+                        ng-disabled="!$ctrl.podeSubir($index)" ng-click="$ctrl.mover(p, 'subir')"><i class="bi bi-arrow-up"></i></button>
+                <button type="button" class="icon-btn" title="Descer" aria-label="Descer {{ p.pergunta }}"
+                        ng-disabled="!$ctrl.podeDescer($index)" ng-click="$ctrl.mover(p, 'descer')"><i class="bi bi-arrow-down"></i></button>
+                <button type="button" class="icon-btn" title="Editar" aria-label="Editar {{ p.pergunta }}" ng-click="$ctrl.editar(p)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn icon-btn-perigo" title="Excluir" aria-label="Excluir {{ p.pergunta }}" ng-click="$ctrl.excluir(p)"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="5" class="text-center text-secondary py-4">Nenhuma pergunta encontrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação das perguntas" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-pergunta aberto="$ctrl.modalAberto" pergunta="$ctrl.perguntaAberta" salvando="$ctrl.salvando"
+                      on-fechar="$ctrl.fechar()" on-salvar="$ctrl.salvar(pergunta)"></app-modal-pergunta>
+</section>

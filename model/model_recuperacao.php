@@ -22,37 +22,45 @@ class ModelRecuperacao {
     private $codigo;
     private $criadoEm;
 
+    /** Id do código de recuperação. */
     public function getId() {
         return $this->id;
     }
 
+    /** Define o id do código de recuperação. */
     public function setId($id) {
         $this->id = $id;
         return $this;
     }
 
+    /** Id do usuário dono do código. */
     public function getIdUsuario() {
         return $this->idUsuario;
     }
 
+    /** Define o id do usuário dono do código. */
     public function setIdUsuario($idUsuario) {
         $this->idUsuario = $idUsuario;
         return $this;
     }
 
+    /** Hash do código (SHA-256 do código normalizado; o código em si nunca é gravado). */
     public function getCodigo() {
         return $this->codigo;
     }
 
+    /** Define o hash do código (SHA-256 do código normalizado; o código em si nunca é gravado). */
     public function setCodigo($codigo) {
         $this->codigo = $codigo;
         return $this;
     }
 
+    /** Data e hora de criação do registro. */
     public function getCriadoEm() {
         return $this->criadoEm;
     }
 
+    /** Define a data e hora de criação do registro. */
     public function setCriadoEm($criadoEm) {
         $this->criadoEm = $criadoEm;
         return $this;

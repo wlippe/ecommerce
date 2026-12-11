@@ -71,6 +71,7 @@ class Totp {
         return $aceito;
     }
 
+    /** Confere se o código tem exatamente os dígitos esperados. */
     public static function isFormatoCodigo($codigo) {
         return is_string($codigo) && preg_match("/^[0-9]{" . self::DIGITOS . "}$/", $codigo) === 1;
     }
@@ -147,6 +148,7 @@ class Totp {
         return $segredo;
     }
 
+    /** Codifica bytes em Base32 sem preenchimento. */
     public static function codificarBase32($bytes) {
         $bits = "";
         foreach (str_split((string) $bytes) as $byte) {
@@ -180,6 +182,7 @@ class Totp {
         return $bytes;
     }
 
+    /** Chave binária de cifra do config.php, ou null se ausente ou inválida. */
     private static function getChave() {
         if (!self::isChaveConfigurada()) {
             return null;

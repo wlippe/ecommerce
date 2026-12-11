@@ -40,6 +40,14 @@ class Dinheiro {
     }
 
     /**
+     * Percentual sobre um valor, em centavos, arredondado para o centavo mais próximo (metade para cima), só com inteiros.
+     * O percentual vem em centésimos de ponto percentual: 10,5% = 1050 (o DECIMAL(5,2) do banco pelo paraCentavos).
+     */
+    public static function percentual($centavos, $centesimos) {
+        return intdiv((int) $centavos * (int) $centesimos + 5000, 10000);
+    }
+
+    /**
      * Soma uma lista de valores em centavos.
      */
     public static function somar($valores) {

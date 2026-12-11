@@ -16,6 +16,7 @@
 
   class RedefinirSenhaController {
 
+    // Começa com o formulário do painel (/admin) e os campos vazios.
     constructor() {
       this.senha = '';
       this.confirmacao = '';
@@ -25,6 +26,7 @@
       this.linkVoltar = '/admin/login';
     }
 
+    // Com area="conta", troca a ação e os links para os da loja.
     $onChanges(mudancas) {
       if (mudancas.area && this.area === 'conta') {
         this.acao = '/conta/redefinir-senha';
@@ -33,10 +35,12 @@
       }
     }
 
+    // Mostra ou esconde a senha digitada.
     alternarSenha() {
       this.mostrarSenha = !this.mostrarSenha;
     }
 
+    // Senha preenchida e igual à confirmação.
     isIguais() {
       return !!this.senha && this.senha === this.confirmacao;
     }

@@ -11,14 +11,17 @@ use Model\ModelTransportadora;
  */
 class PersistenciaTransportadora extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelTransportadora::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "transportadora";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("nome")->notNull();
@@ -38,7 +41,7 @@ class PersistenciaTransportadora extends PersistenciaPadrao {
     }
 
     /**
-     * Só as ativas, na mesma ordem (cotação da sacola); null se deu erro.
+     * Só as ativas, na mesma ordem (cotação do carrinho); null se deu erro.
      */
     public function getAtivas() {
         return $this->getModelsBySql("SELECT * FROM transportadora WHERE ativo = 1 ORDER BY tipo, nome, id");

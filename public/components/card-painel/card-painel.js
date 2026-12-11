@@ -17,10 +17,12 @@
 
   class CardPainelController {
 
+    // Serviços injetados no controller.
     static get $inject() {
       return ['$transclude'];
     }
 
+    // Descobre se o card recebeu conteúdo no espaço de ação.
     constructor($transclude) {
       this.temAcao = $transclude.isSlotFilled('acao');
     }

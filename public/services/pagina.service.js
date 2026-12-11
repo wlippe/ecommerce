@@ -10,19 +10,25 @@
     { slug: 'contato', rotulo: 'Contato', caminho: '/contato' }
   ];
   const PREFIXO_SUBTITULO = '## ';
+  // Perguntas frequentes (E43): fora da lista fixa acima; o link só aparece se houver pergunta ativa.
+  const LINK_PERGUNTAS = { slug: 'perguntas', rotulo: 'Perguntas frequentes', caminho: '/perguntas' };
 
   // Leitura pública de cada página, lista e edição do painel e a conversão do texto puro em blocos para exibir.
   class PaginaService {
 
+    // Dependências injetadas pelo AngularJS.
     static get $inject() {
       return ['ApiService'];
     }
 
+    // Guarda o ApiService.
     constructor(ApiService) {
       this.api = ApiService;
       this.paginas = PAGINAS;
+      this.linkPerguntas = LINK_PERGUNTAS;
     }
 
+    // Página institucional pelo slug.
     obter(slug) {
       return this.api.get('/api/paginas?slug=' + encodeURIComponent(slug));
     }
@@ -50,6 +56,40 @@
         conteudo: pagina.conteudo,
         versao: pagina.versao
       });
+    }
+
+    // Newsletter (E55): inscrição pelo rodapé (origem 1); responde 204 sempre que os dados são válidos. 422 em email ou aceite.
+    inscreverNewsletter(email) {
+      return this.api.post('/api/newsletter/inscrever', { email: email, aceite: 1, origem: 1 });
+    }
+
+    // Perguntas frequentes (E43). Público: só as ativas, por ordem ([] se não há ou se as páginas da loja estão desligadas).
+    listarPerguntas() {
+      return this.api.get('/api/perguntas');
+    }
+
+    // Painel: todas, paginado no servidor; params {pagina, por_pagina, busca, ordem, direcao}; devolve {itens, meta}.
+    listarPerguntasPagina(params) {
+      return this.api.getPagina('/api/perguntas/todas', params);
+    }
+
+    // Sem id cadastra no fim da lista; com id altera a própria pergunta.
+    salvarPergunta(pergunta) {
+      const dados = { pergunta: pergunta.pergunta, resposta: pergunta.resposta, ativo: pergunta.ativo === true };
+      if (pergunta.id) {
+        dados.id = pergunta.id;
+      }
+      return this.api.post('/api/perguntas/salvar', dados);
+    }
+
+    // Exclui a pergunta frequente.
+    removerPergunta(pergunta) {
+      return this.api.post('/api/perguntas/remover', { id: pergunta.id });
+    }
+
+    // direcao: 'subir' ou 'descer' (troca com a vizinha).
+    moverPergunta(pergunta, direcao) {
+      return this.api.post('/api/perguntas/ordem', { id: pergunta.id, direcao: direcao });
     }
 
     // Texto puro em blocos [{tipo: 'subtitulo' | 'paragrafo', texto}]: linha iniciada por "## " é subtítulo; linha em branco

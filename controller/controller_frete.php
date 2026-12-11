@@ -2,19 +2,19 @@
 
 namespace Controller;
 
-use Model\ModelSacola;
 use Model\ModelCotacao;
+use Model\ModelCarrinho;
 use Model\ModelTransportadora;
-use Persistencia\PersistenciaSacola;
+use Persistencia\PersistenciaCarrinho;
+use Persistencia\PersistenciaFuncionalidade;
 use Persistencia\PersistenciaTransportadora;
-use Utils\Cookie;
 use Utils\HttpStatus;
 use Utils\MelhorEnvio;
 use Utils\Validate;
 use Utils\ViaCep;
 
 /**
- * Cotação do frete da sacola (público, sem login): lê os itens do cookie no servidor (nunca da tela), cota em cada
+ * Cotação do frete do carrinho (público): lê os itens do carrinho (da conta do cliente logado ou do cookie) no servidor (nunca da tela), cota em cada
  * transportadora ativa do Melhor Envio e acrescenta a retirada na loja, se ativa. Os valores são só para exibição; o pedido
  * cota de novo no servidor. Também consulta o endereço pelo CEP (ViaCEP) para o checkout.
  * @author Walter Felipe Bachmann
@@ -52,11 +52,56 @@ class ControllerFrete extends ControllerPadrao {
             return;
         }
         if (count($itens) === 0) {
-            $validate->addError("sacola", "Sua sacola não tem itens disponíveis para calcular o frete.");
+            $validate->addError("carrinho", "Seu carrinho não tem itens disponíveis para calcular o frete.");
             $this->responderErroValidacao($validate);
             return;
         }
 
+        $this->responderCotacao($cep, $itens);
+    }
+
+    /**
+     * POST (página do produto): id_variacao e cep (8 dígitos; aceita o hífen). Cota UMA unidade da variação, sem mexer na
+     * carrinho; variação inexistente, de produto fora da loja ou sem disponível = 422 (id_variacao). Responde como o cotar.
+     */
+    public function cotarProduto() {
+        $validate = new Validate();
+        $idVariacao = $this->getInteiro("id_variacao");
+        $cep = $this->getTexto("cep");
+        if ($cep !== null) {
+            $cep = str_replace("-", "", $cep);
+        }
+        if (!ModelTransportadora::isCepValido($cep)) {
+            $validate->addError("cep", self::MENSAGEM_CEP_INVALIDO);
+        }
+        $validate->required("id_variacao", $idVariacao);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        // Item só em memória, no formato do carrinho, para reaproveitar a cotação; nada é gravado.
+        $item = new ModelCarrinho();
+        $item->setIdVariacao($idVariacao);
+        $item->setQuantidade(1);
+        $persistencia = new PersistenciaCarrinho();
+        $itens = $persistencia->carregarRelacionamentos([$item]);
+        if ($itens === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        if (!$itens[0]->isDisponivel()) {
+            $validate->addError("id_variacao", "Este produto não está disponível para calcular o frete.");
+            $this->responderErroValidacao($validate);
+            return;
+        }
+        $this->responderCotacao($cep, $itens);
+    }
+
+    /**
+     * Cota os itens até o CEP e responde: 200 com as opções (e o aviso em meta se o Melhor Envio falhou), 503 se não sobra nenhuma.
+     */
+    private function responderCotacao($cep, $itens) {
         $entregas = $this->cotarEntregas($cep, $itens);
         if ($entregas === null) {
             $this->responderErroInterno();
@@ -105,11 +150,8 @@ class ControllerFrete extends ControllerPadrao {
     }
 
     /**
-     * Opções de entrega dos itens até o CEP: os serviços de cada transportadora ativa do Melhor Envio (do mais barato ao
-     * mais caro) e a retirada ativa no fim; a manual ainda não cota. Sem CEP (pedido com retirada), só a retirada, sem
-     * chamar a API. Faz chamada externa: nunca dentro de transação.
-     * Devolve ModelCotacao[] ou null se deu erro no banco; depois, falhaCotacao e cotouEntrega dizem o que houve.
-     * Usado pelo cotar e pelo pedido, que cota de novo no servidor.
+     * Opções de entrega até o CEP: serviços de cada transportadora ativa do Melhor Envio (do mais barato ao mais caro) e a retirada no fim; sem CEP, só a retirada.
+     * Chamada externa: nunca dentro de transação. Devolve ModelCotacao[] ou null (erro no banco); usado pelo cotar e pelo pedido.
      */
     protected function cotarEntregas($cep, $itens) {
         $this->falhaCotacao = false;
@@ -123,7 +165,12 @@ class ControllerFrete extends ControllerPadrao {
         $entregas = [];
         $retirada = null;
         $melhorEnvio = new MelhorEnvio();
+        $funcionalidade = new PersistenciaFuncionalidade();
         foreach ($transportadoras as $transportadora) {
+            // F03: Melhor Envio e retirada desligados não entram na cotação
+            if (!$funcionalidade->isEntregaAtiva($transportadora->getTipo())) {
+                continue;
+            }
             if ($transportadora->isMelhorEnvio() && $transportadora->getCep() !== null && $cep !== null) {
                 $this->cotouEntrega = true;
                 $cotacoes = $melhorEnvio->cotar($transportadora, $cep, $itens);
@@ -147,33 +194,23 @@ class ControllerFrete extends ControllerPadrao {
     }
 
     /**
-     * Chave da sacola (hash do token do cookie), ou null sem cookie válido (sacola vazia).
+     * Todos os itens do carrinho do dono (getDonoCarrinho), com variação (e reservado), produto, cor e tamanho; [] sem dono,
+     * null se deu erro.
      */
-    protected function getChaveSacola() {
-        $token = Cookie::get(ControllerSacola::COOKIE_SACOLA);
-        if (!ModelSacola::isTokenValido($token)) {
-            return null;
-        }
-        return ModelSacola::getChavePorToken($token);
-    }
-
-    /**
-     * Todos os itens da sacola da chave, com variação (e reservado), produto, cor e tamanho; [] sem chave, null se deu erro.
-     */
-    protected function carregarSacola($chave) {
-        if ($chave === null) {
+    protected function carregarCarrinho($dono) {
+        if ($dono === null) {
             return [];
         }
-        $persistencia = new PersistenciaSacola();
-        return $persistencia->carregarRelacionamentos($persistencia->getByChave($chave));
+        $persistencia = new PersistenciaCarrinho();
+        return $persistencia->carregarRelacionamentos($persistencia->getByDono($dono));
     }
 
     /**
-     * Itens da sacola do cookie que podem ser comprados agora, com variação e produto (peso e medidas) carregados.
-     * Sem cookie válido, lista vazia; null se deu erro no banco.
+     * Itens do carrinho que podem ser comprados agora, com variação e produto (peso e medidas) carregados.
+     * Sem carrinho, lista vazia; null se deu erro no banco.
      */
     private function carregarItensDisponiveis() {
-        $itens = $this->carregarSacola($this->getChaveSacola());
+        $itens = $this->carregarCarrinho($this->getDonoCarrinho());
         if ($itens === null) {
             return null;
         }

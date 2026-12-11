@@ -18,6 +18,7 @@ abstract class PersistenciaPadrao implements Persistencia {
     private $erro = false;
     private $duplicidade = false;
 
+    /** Monta o mapeamento de colunas da persistência concreta. */
     public function __construct() {
         $this->setRelacionamento();
     }
@@ -231,6 +232,7 @@ abstract class PersistenciaPadrao implements Persistencia {
         return $query->executeSql($sql, $parametros);
     }
 
+    /** Monta e executa o INSERT a partir das colunas mapeadas, preenchendo o id gerado no model. */
     private function executarInsere($model) {
         $nomes = [];
         $placeholders = [];
@@ -272,6 +274,7 @@ abstract class PersistenciaPadrao implements Persistencia {
         return $model;
     }
 
+    /** Monta e executa o UPDATE das colunas editáveis (fora chave primária e somente leitura). */
     private function executarAltera($model) {
         $expressoes = [];
         $parametros = [];

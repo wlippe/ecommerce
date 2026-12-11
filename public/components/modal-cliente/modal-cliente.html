@@ -1,0 +1,74 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg" rolavel="true"
+           eyebrow="Clientes" titulo="{{ $ctrl.cliente.nome || 'Cliente' }}"
+           descricao="Dados da conta e pedidos do cliente. Esta consulta fica registrada na auditoria.">
+
+  <div class="cliente-modal-carregando text-secondary" ng-if="$ctrl.carregando" role="status">Carregando cliente…</div>
+
+  <div ng-if="$ctrl.cliente">
+    <dl class="row cliente-modal-dados">
+      <dt class="col-4 col-sm-3">Nome</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.cliente.nome }}</dd>
+      <dt class="col-4 col-sm-3">E-mail</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.cliente.email }}</dd>
+      <dt class="col-4 col-sm-3">Telefone</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.telefone }}</dd>
+      <dt class="col-4 col-sm-3">Confirmação</dt>
+      <dd class="col-8 col-sm-9">
+        <app-status tipo="ok" ng-if="$ctrl.cliente.verificado">Confirmado em {{ $ctrl.confirmadoEm }}</app-status>
+        <span ng-if="!$ctrl.cliente.verificado" class="d-inline-flex flex-wrap align-items-center gap-2">
+          <app-status tipo="low">Não confirmado</app-status>
+          <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.onReenviar()" ng-disabled="$ctrl.reenviando">
+            <i class="bi bi-envelope me-2" aria-hidden="true"></i>{{ $ctrl.reenviando ? 'Enviando…' : 'Reenviar confirmação' }}
+          </button>
+        </span>
+      </dd>
+      <dt class="col-4 col-sm-3">Cadastro</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.cadastro }}</dd>
+      <dt class="col-4 col-sm-3">Endereços</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.cliente.quantidadeEnderecos }} salvo(s)</dd>
+      <dt class="col-4 col-sm-3">Pedidos</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.cliente.quantidadePedidos }} · total pago {{ $ctrl.cliente.totalPago | brl }}</dd>
+    </dl>
+
+    <div class="table-responsive">
+      <table class="table cliente-modal-tabela">
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Data</th>
+            <th>Itens</th>
+            <th>Total</th>
+            <th>Situação</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="p in $ctrl.pedidos track by p.id">
+            <td>nº {{ p.id }}</td>
+            <td>{{ p.data }}</td>
+            <td>{{ p.quantidadeItens }}</td>
+            <td>{{ p.total | brl }}</td>
+            <td>
+              <div class="cliente-modal-selos">
+                <app-status tipo="{{ p.classe }}">{{ p.situacaoDescricao }}</app-status>
+                <app-status tipo="{{ p.classePagamento }}">{{ p.pagamentoSituacaoDescricao }}</app-status>
+              </div>
+            </td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" aria-label="Ver pedido {{ p.id }}" title="Ver pedido" ng-click="$ctrl.onAbrirPedido({ id: p.id })"><i class="bi bi-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.pedidos.length">
+            <td colspan="6" class="text-center text-secondary py-4">Este cliente ainda não fez pedidos.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>

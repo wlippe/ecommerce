@@ -1,0 +1,52 @@
+<div class="favoritos-topo">
+  <h1 class="favoritos-titulo">Favoritos</h1>
+  <a class="btn btn-outline-soft" href="/"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Continuar comprando</a>
+</div>
+
+<p class="favoritos-carregando" ng-if="$ctrl.carregando" aria-live="polite">Carregando…</p>
+
+<div ng-if="!$ctrl.carregando">
+  <div class="favoritos-vazio" ng-if="!$ctrl.produtos.length">
+    <i class="bi bi-heart" aria-hidden="true"></i>
+    <p class="mb-3">Você ainda não favoritou nenhum produto.</p>
+    <a class="btn btn-accent" href="/">Ver produtos</a>
+  </div>
+
+  <ul class="favoritos-lista list-unstyled mb-0" ng-if="$ctrl.produtos.length">
+    <li class="favoritos-item" ng-repeat="produto in $ctrl.produtos track by produto.id">
+      <a class="favoritos-imagem" ng-href="{{ produto.caminho }}" aria-label="Ver {{ produto.nome }}">
+        <img ng-src="{{ produto.capa }}" alt="" loading="lazy" img-fallback>
+      </a>
+      <div class="favoritos-info">
+        <a class="favoritos-nome" ng-href="{{ produto.caminho }}">{{ produto.nome }}</a>
+        <div class="favoritos-preco">
+          <strong>{{ produto.precoAtual | brl }}</strong>
+          <span class="favoritos-preco-antigo" ng-if="produto.promo">{{ produto.preco | brl }}</span>
+        </div>
+        <span class="favoritos-esgotado" ng-if="produto.esgotado">Esgotado</span>
+      </div>
+      <button type="button" class="favoritos-remover" ng-click="$ctrl.remover(produto)" ng-disabled="$ctrl.removendo === produto.id"
+              title="Remover dos favoritos" aria-label="Remover {{ produto.nome }} dos favoritos">
+        <i class="bi bi-heart-fill" aria-hidden="true"></i>
+      </button>
+    </li>
+  </ul>
+
+  <!-- Avisos de reposição (E51) -->
+  <section class="favoritos-avisos" ng-if="$ctrl.avisos.length" aria-labelledby="avisosTitulo">
+    <h2 class="favoritos-subtitulo" id="avisosTitulo"><i class="bi bi-bell me-2" aria-hidden="true"></i>Avisos de reposição</h2>
+    <p class="favoritos-nota">Avisamos por e-mail, uma vez, quando o tamanho voltar ao estoque.</p>
+    <ul class="favoritos-lista list-unstyled mb-0">
+      <li class="favoritos-aviso" ng-repeat="aviso in $ctrl.avisos track by aviso.id">
+        <div class="favoritos-info">
+          <a class="favoritos-nome" ng-href="{{ aviso.caminho }}">{{ aviso.produto }}</a>
+          <div class="favoritos-detalhe">Cor {{ aviso.cor }} · Tamanho {{ aviso.tamanho }} · pedido em {{ aviso.data }}</div>
+        </div>
+        <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.cancelar(aviso)" ng-disabled="$ctrl.cancelando === aviso.id"
+                aria-label="Cancelar o aviso de {{ aviso.produto }}">
+          {{ $ctrl.cancelando === aviso.id ? 'Cancelando…' : 'Cancelar' }}
+        </button>
+      </li>
+    </ul>
+  </section>
+</div>

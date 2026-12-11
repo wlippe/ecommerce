@@ -1,0 +1,15 @@
+app-modal-campanha {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho com a prévia nem com o texto; o excesso rola por dentro. */
+app-modal-campanha .modal-body {
+  height: 34rem;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+app-modal-campanha textarea {
+  height: 14rem;
+  resize: none;
+}

@@ -13,14 +13,17 @@ use Utils\Query;
  */
 class PersistenciaToken extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelToken::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "token";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_usuario", "idUsuario")->notNull()->foreignKey();
@@ -109,6 +112,7 @@ class PersistenciaToken extends PersistenciaPadrao {
         return $query->executeSql("DELETE FROM token WHERE id_usuario = :id_usuario", [":id_usuario" => (int) $idUsuario]);
     }
 
+    /** Apaga os tokens vencidos. */
     public function removerExpirados() {
         $query = new Query();
         return $query->executeSql("DELETE FROM token WHERE expira_em <= NOW()");

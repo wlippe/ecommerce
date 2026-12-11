@@ -1,0 +1,12 @@
+app-secao-duvidas {
+  display: block;
+}
+
+app-secao-duvidas .duvidas-filtro {
+  width: auto;
+}
+
+app-secao-duvidas .duvidas-texto {
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}

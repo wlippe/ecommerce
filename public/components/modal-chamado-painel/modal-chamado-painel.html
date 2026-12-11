@@ -1,0 +1,55 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg" rolavel="true"
+           eyebrow="Atendimento" titulo="Chamado {{ $ctrl.chamado.protocolo }}"
+           descricao="Responder avisa o cliente por e-mail, só com o link: o texto fica na conversa.">
+
+  <div class="chamado-painel-carregando text-secondary" ng-if="$ctrl.carregando" role="status">Carregando chamado…</div>
+
+  <div ng-if="$ctrl.chamado">
+    <dl class="row chamado-painel-dados">
+      <dt class="col-4 col-sm-3">Assunto</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.chamado.assunto }} <span class="text-secondary small">({{ $ctrl.chamado.categoriaDescricao }})</span></dd>
+      <dt class="col-4 col-sm-3">Cliente</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.chamado.cliente }} · {{ $ctrl.chamado.email }}</dd>
+      <dt class="col-4 col-sm-3" ng-if="$ctrl.chamado.idPedido">Pedido</dt>
+      <dd class="col-8 col-sm-9" ng-if="$ctrl.chamado.idPedido">
+        nº {{ $ctrl.chamado.idPedido }}
+        <button type="button" class="icon-btn ms-2" title="Ver pedido" aria-label="Ver pedido nº {{ $ctrl.chamado.idPedido }}"
+                ng-click="$ctrl.onAbrirPedido({ id: $ctrl.chamado.idPedido })"><i class="bi bi-eye"></i></button>
+      </dd>
+      <dt class="col-4 col-sm-3">Situação</dt>
+      <dd class="col-8 col-sm-9">
+        <app-status tipo="{{ $ctrl.chamado.classe }}">{{ $ctrl.chamado.situacaoDescricao }}</app-status>
+        <span class="chamado-painel-prazo ms-1" ng-if="$ctrl.chamado.textoPrazo" ng-class="$ctrl.chamado.classePrazo">
+          {{ $ctrl.chamado.textoPrazo }} · {{ $ctrl.chamado.prazo }}
+        </span>
+      </dd>
+    </dl>
+
+    <ul class="chamado-painel-conversa list-unstyled" aria-label="Mensagens do chamado">
+      <li class="chamado-painel-mensagem" ng-class="{ 'da-loja': m.loja }" ng-repeat="m in $ctrl.chamado.mensagens track by m.id">
+        <div class="chamado-painel-autor">{{ m.loja ? 'Loja · ' : '' }}{{ m.autor }} <span class="text-secondary">· {{ m.data }}</span></div>
+        <div class="chamado-painel-texto">{{ m.texto }}</div>
+      </li>
+    </ul>
+
+    <form class="chamado-painel-resposta" ng-if="$ctrl.chamado.situacao !== 3" ng-submit="$ctrl.enviar()" novalidate>
+      <label class="form-label" for="chamadoPainelResposta">Resposta da loja</label>
+      <textarea id="chamadoPainelResposta" class="form-control" rows="4" maxlength="{{ $ctrl.limiteTexto }}" ng-model="$ctrl.texto"
+                ng-disabled="$ctrl.processando" autocomplete="off"></textarea>
+      <div class="chamado-painel-contador text-secondary">{{ ($ctrl.texto || '').length }}/{{ $ctrl.limiteTexto }}</div>
+      <button type="submit" class="btn btn-accent" ng-disabled="$ctrl.processando">
+        <i class="bi bi-send me-2" aria-hidden="true"></i>{{ $ctrl.processando ? 'Enviando…' : 'Enviar' }}
+      </button>
+    </form>
+    <p class="chamado-painel-encerrado text-secondary" ng-if="$ctrl.chamado.situacao === 3" role="note">
+      Chamado encerrado. O cliente pode reabri-lo respondendo em até 7 dias.
+    </p>
+  </div>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft me-auto" ng-if="$ctrl.chamado && $ctrl.chamado.situacao !== 3" ng-click="$ctrl.onEncerrar()" ng-disabled="$ctrl.processando">
+      <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Encerrar
+    </button>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>

@@ -23,6 +23,7 @@ class HttpRequest {
     private $json = null;
     private $jsonLido = false;
 
+    /** Captura uma cópia dos superglobais da requisição atual. */
     public function __construct() {
         $this->server = $_SERVER;
         $this->query = $_GET;
@@ -101,6 +102,7 @@ class HttpRequest {
         return $protocolo !== null && strtolower(trim($protocolo)) === "https" && $this->isProxyConfiavel();
     }
 
+    /** IP de quem abriu a conexão com o servidor (REMOTE_ADDR), sem olhar cabeçalhos. */
     private function getIpConexao() {
         if (!isset($this->server["REMOTE_ADDR"])) {
             return "";
@@ -108,14 +110,17 @@ class HttpRequest {
         return (string) $this->server["REMOTE_ADDR"];
     }
 
+    /** Indica se quem conectou é um dos proxies de PROXIES_CONFIAVEIS. */
     private function isProxyConfiavel() {
         return in_array($this->getIpConexao(), PROXIES_CONFIAVEIS, true);
     }
 
+    /** Indica se o método da requisição é GET. */
     public function isGet() {
         return $this->getMetodo() === "GET";
     }
 
+    /** Indica se o método da requisição é POST. */
     public function isPost() {
         return $this->getMetodo() === "POST";
     }
@@ -133,8 +138,7 @@ class HttpRequest {
             return "/";
         }
 
-        $caminho = "/" . trim(rawurldecode($caminho), "/");
-        return $caminho;
+        return "/" . trim(rawurldecode($caminho), "/");
     }
 
     /**
@@ -196,10 +200,10 @@ class HttpRequest {
     public function getParametro($nome) {
         if ($this->isJson()) {
             $json = $this->getJson();
-            if (is_object($json) && property_exists($json, $nome)) {
-                return $json->$nome;
+            if (!is_object($json) || !property_exists($json, $nome)) {
+                return null;
             }
-            return null;
+            return $json->$nome;
         }
 
         if (!isset($this->post[$nome])) {
@@ -263,6 +267,7 @@ class HttpRequest {
         return $numero;
     }
 
+    /** Indica se o corpo da requisição é JSON, pelo Content-Type. */
     public function isJson() {
         return $this->getContentType() === self::CONTENT_TYPE_JSON;
     }

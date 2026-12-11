@@ -24,10 +24,12 @@
 
   class ToastController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$element', '$timeout'];
     }
 
+    // Guarda o $timeout e inicia o estado do aviso.
     constructor($element, $timeout) {
       this.$element = $element;
       this.$timeout = $timeout;
@@ -36,6 +38,7 @@
       this.urgente = false;
     }
 
+    // Mostra o aviso novo e o esconde depois do tempo de exibição.
     $onChanges(mudancas) {
       if (!mudancas.notificacao || !this.notificacao) {
         return;

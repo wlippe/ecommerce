@@ -11,14 +11,17 @@ use Model\ModelBanner;
  */
 class PersistenciaBanner extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelBanner::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "banner";
     }
 
+    /** Liga cada coluna da tabela à propriedade do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("etiqueta")->notNull();

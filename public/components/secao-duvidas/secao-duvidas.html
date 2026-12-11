@@ -1,0 +1,57 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Vendas" titulo="Dúvidas dos produtos"
+                        subtitulo="Perguntas feitas pelos clientes na página do produto. Só as respondidas aparecem na loja; recusar tira da loja."></app-cabecalho-pagina>
+
+  <app-card-painel titulo="Dúvidas" subtitulo="Pendentes primeiro, da mais antiga para a mais nova" quebrar="true">
+    <card-acao>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select class="form-select form-select-sm duvidas-filtro" aria-label="Filtrar dúvidas pela situação"
+                ng-model="$ctrl.situacao" ng-change="$ctrl.mudarFiltro()"
+                ng-options="f.valor as f.rotulo for f in $ctrl.filtros"></select>
+        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar dúvida por produto, pergunta ou nome do cliente"
+                           atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+              <span ng-if="c.semOrdem">{{ c.rotulo }}</span>
+              <button type="button" class="ordenar" ng-if="!c.semOrdem" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="d in $ctrl.linhas track by d.id">
+            <td>{{ d.data }}</td>
+            <td class="duvidas-texto fw-semibold">{{ d.produto }}</td>
+            <td class="duvidas-texto">
+              <div>{{ d.cliente }}</div>
+              <div class="text-secondary small">{{ d.email }}</div>
+            </td>
+            <td class="duvidas-texto">{{ d.resumo }}</td>
+            <td><app-status tipo="{{ d.classe }}">{{ d.situacaoDescricao }}</app-status></td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" title="Ver dúvida" aria-label="Ver dúvida de {{ d.cliente }} sobre {{ d.produto }}" ng-click="$ctrl.ver(d)"><i class="bi bi-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="6" class="text-center text-secondary py-4">Nenhuma dúvida encontrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação das dúvidas" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-duvida aberto="$ctrl.modalAberto" duvida="$ctrl.duvida" carregando="$ctrl.carregandoDetalhe" processando="$ctrl.processando"
+                    on-fechar="$ctrl.fechar()" on-responder="$ctrl.responder(resposta)" on-recusar="$ctrl.recusar()"
+                    on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-modal-duvida>
+</section>

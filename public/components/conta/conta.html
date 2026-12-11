@@ -1,4 +1,4 @@
-<app-navbar sacola="$ctrl.quantidadeSacola" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+<app-navbar carrinho="$ctrl.quantidadeCarrinho" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
 
 <main class="conta-pagina">
   <div class="conta-cartao">
@@ -6,11 +6,18 @@
     <app-conta-cadastro ng-if="$ctrl.pagina === 'cadastro'" voltar="{{ $ctrl.voltar }}"></app-conta-cadastro>
     <app-conta-verificar ng-if="$ctrl.pagina === 'verificar'" token="{{ $ctrl.token }}" situacao="{{ $ctrl.situacao }}"
                          cliente="$ctrl.cliente" reenviando="$ctrl.reenviando" on-reenviar="$ctrl.reenviar()"></app-conta-verificar>
+    <app-conta-verificar ng-if="$ctrl.pagina === 'confirmar-email'" tipo="email" token="{{ $ctrl.token }}" situacao="{{ $ctrl.situacao }}"></app-conta-verificar>
+    <!-- Descadastro dos avisos de reposição (E51) -->
+    <app-conta-verificar ng-if="$ctrl.pagina === 'aviso'" tipo="aviso" token="{{ $ctrl.token }}" situacao="{{ $ctrl.situacao }}"></app-conta-verificar>
+    <!-- Confirmação da inscrição na newsletter (E55) -->
+    <app-conta-verificar ng-if="$ctrl.pagina === 'newsletter'" tipo="newsletter" token="{{ $ctrl.token }}" situacao="{{ $ctrl.situacao }}"></app-conta-verificar>
+    <!-- Descadastro da newsletter (E55) -->
+    <app-conta-verificar ng-if="$ctrl.pagina === 'descadastro'" tipo="descadastro" token="{{ $ctrl.token }}" situacao="{{ $ctrl.situacao }}"></app-conta-verificar>
     <app-recuperar-senha ng-if="$ctrl.pagina === 'recuperar'" area="conta"></app-recuperar-senha>
     <app-redefinir-senha ng-if="$ctrl.pagina === 'redefinir'" token="{{ $ctrl.token }}" area="conta"></app-redefinir-senha>
   </div>
 </main>
 
-<app-footer></app-footer>
+<app-footer on-aviso="$ctrl.avisar(texto, tipo)"></app-footer>
 
 <app-toast notificacao="$ctrl.notificacao"></app-toast>

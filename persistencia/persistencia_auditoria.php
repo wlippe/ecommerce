@@ -23,14 +23,17 @@ class PersistenciaAuditoria extends PersistenciaPadrao {
         "ip" => "a.ip"
     ];
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelAuditoria::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "auditoria";
     }
 
+    /** Liga cada coluna da tabela à propriedade do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_usuario", "idUsuario")->foreignKey();
@@ -70,14 +73,31 @@ class PersistenciaAuditoria extends PersistenciaPadrao {
     }
 
     /**
-     * Uma página dos registros, do mais novo para o mais antigo, com os filtros: acao (uma das ModelAuditoria::ACOES), autor
-     * (id do usuário; 0 = Sistema), de e ate (datas "Y-m-d", ate inclusive) e a busca (nome do autor, IP, ação, entidade ou
-     * id do registro). Preenche o total da Pagina com um COUNT à parte; [] se nenhum, null se deu erro.
+     * Página dos registros, do mais novo ao mais antigo, filtrada por ação, autor (0 = Sistema), período (ate inclusivo) e busca.
+     * Preenche o total da Pagina com um COUNT à parte; [] se nenhum, null se deu erro.
      */
     public function getPagina($acao, $autor, $de, $ate, $pagina) {
         $pagina->setTotal(0);
-        $condicoes = [];
         $parametros = [];
+        $where = $this->montarWhere($acao, $autor, $de, $ate, $pagina, $parametros);
+        $from = " FROM auditoria a LEFT JOIN usuario u ON u.id = a.id_usuario";
+
+        $query = new Query();
+        $linha = $query->fetch("SELECT COUNT(*) AS total" . $from . $where, $parametros);
+        if ($linha === null) {
+            return null;
+        }
+        $pagina->setTotal($linha["total"]);
+
+        $sql = "SELECT a.id, a.id_usuario, a.acao, a.entidade, a.id_entidade, a.ip, a.criado_em, u.nome AS autor" . $from . $where
+            . $this->getSqlOrdem($pagina, self::ORDENS, "a.criado_em DESC, a.id DESC", "a.id DESC")
+            . $this->getSqlLimite();
+        return $this->getModelsBySql($sql, $parametros + $this->getParametrosLimite($pagina));
+    }
+
+    /** Monta o WHERE da lista a partir dos filtros e acrescenta os parâmetros nomeados em $parametros. */
+    private function montarWhere($acao, $autor, $de, $ate, $pagina, &$parametros) {
+        $condicoes = [];
         if ($acao !== null) {
             $condicoes[] = "a.acao = :acao";
             $parametros[":acao"] = $acao;
@@ -110,23 +130,10 @@ class PersistenciaAuditoria extends PersistenciaPadrao {
             }
             $parametros[":idEntidade"] = $idEntidade;
         }
-        $where = "";
-        if (!empty($condicoes)) {
-            $where = " WHERE " . implode(" AND ", $condicoes);
+        if (empty($condicoes)) {
+            return "";
         }
-        $from = " FROM auditoria a LEFT JOIN usuario u ON u.id = a.id_usuario";
-
-        $query = new Query();
-        $linha = $query->fetch("SELECT COUNT(*) AS total" . $from . $where, $parametros);
-        if ($linha === null) {
-            return null;
-        }
-        $pagina->setTotal($linha["total"]);
-
-        $sql = "SELECT a.id, a.id_usuario, a.acao, a.entidade, a.id_entidade, a.ip, a.criado_em, u.nome AS autor" . $from . $where
-            . $this->getSqlOrdem($pagina, self::ORDENS, "a.criado_em DESC, a.id DESC", "a.id DESC")
-            . $this->getSqlLimite();
-        return $this->getModelsBySql($sql, $parametros + $this->getParametrosLimite($pagina));
+        return " WHERE " . implode(" AND ", $condicoes);
     }
 
 }

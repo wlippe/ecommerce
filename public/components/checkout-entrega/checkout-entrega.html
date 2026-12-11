@@ -1,5 +1,23 @@
 <form class="row g-3" novalidate ng-submit="$event.preventDefault()">
-  <div class="col-sm-7">
+  <div class="col-12" ng-if="$ctrl.salvos.length && !$ctrl.isRetirada()">
+    <div class="checkout-entrega-opcoes checkout-entrega-salvos" role="radiogroup" aria-label="Endereços salvos">
+      <label class="checkout-entrega-opcao" ng-repeat="e in $ctrl.salvos track by e.id" ng-class="{ selecionada: $ctrl.opcaoSalvo === e.id }">
+        <input type="radio" class="form-check-input" name="checkoutEndereco" ng-value="e.id" ng-model="$ctrl.opcaoSalvo" ng-change="$ctrl.escolherSalvo()">
+        <span class="checkout-entrega-info">
+          <span class="checkout-entrega-nome">{{ e.apelido || e.logradouro }}<span ng-if="e.padrao"> · Padrão</span></span>
+          <span class="checkout-entrega-prazo">{{ $ctrl.resumo(e) }}</span>
+        </span>
+      </label>
+      <label class="checkout-entrega-opcao" ng-class="{ selecionada: $ctrl.opcaoSalvo === 'novo' }">
+        <input type="radio" class="form-check-input" name="checkoutEndereco" value="novo" ng-model="$ctrl.opcaoSalvo" ng-change="$ctrl.escolherSalvo()">
+        <span class="checkout-entrega-info">
+          <span class="checkout-entrega-nome">Outro endereço</span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="col-sm-7" ng-if="!$ctrl.usandoSalvo()">
     <label class="form-label" for="checkoutCep">CEP *</label>
     <div class="checkout-entrega-cep">
       <input id="checkoutCep" class="form-control" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"
@@ -34,7 +52,7 @@
     </div>
   </div>
 
-  <div class="col-12" ng-if="!$ctrl.isRetirada()">
+  <div class="col-12" ng-if="!$ctrl.isRetirada() && !$ctrl.usandoSalvo()">
     <div class="row g-3">
       <div class="col-12">
         <label class="form-label" for="checkoutLogradouro">Rua *</label>
@@ -64,6 +82,17 @@
           <option value=""></option>
         </select>
       </div>
+    </div>
+  </div>
+  <div class="col-12" ng-if="$ctrl.comEnderecos && !$ctrl.isRetirada() && !$ctrl.usandoSalvo()">
+    <div class="form-check">
+      <input id="checkoutSalvar" type="checkbox" class="form-check-input" ng-model="$ctrl.formSalvar.marcar" ng-change="$ctrl.alterouSalvar()" ng-disabled="$ctrl.isLimite()">
+      <label class="form-check-label" for="checkoutSalvar">Salvar este endereço</label>
+    </div>
+    <p class="checkout-entrega-nota" ng-if="$ctrl.isLimite()">Você já tem {{ $ctrl.limite }} endereços salvos. Exclua um em Minha conta para salvar outro.</p>
+    <div class="mt-2" ng-if="$ctrl.formSalvar.marcar && !$ctrl.isLimite()">
+      <label class="form-label" for="checkoutApelido">Apelido (opcional)</label>
+      <input id="checkoutApelido" class="form-control" maxlength="30" placeholder="Casa, Trabalho…" autocomplete="off" ng-model="$ctrl.formSalvar.apelido" ng-change="$ctrl.alterouSalvar()">
     </div>
   </div>
   <div class="col-12" ng-if="$ctrl.isRetirada()">

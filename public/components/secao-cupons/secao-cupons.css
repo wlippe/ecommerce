@@ -1,0 +1,8 @@
+app-secao-cupons {
+  display: block;
+}
+
+/* Linha do cupom cujos usos estão abertos abaixo. */
+app-secao-cupons .cupons-escolhido > td {
+  background: var(--orange-soft);
+}

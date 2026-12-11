@@ -4,7 +4,25 @@
     <button type="button" class="btn btn-accent" ng-click="$ctrl.novo()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
   </app-cabecalho-pagina>
 
-  <app-card-painel titulo="Transportadoras cadastradas" subtitulo="Só as ativas aparecem no cálculo do frete da sacola" quebrar="true">
+  <!-- Melhor Envio (E28): situação do token e teste de conexão; isolado, basta tirar este card e as rotas para desligar -->
+  <app-card-painel titulo="Melhor Envio" subtitulo="Token pessoal do config.php (nunca é exibido)" ng-if="$ctrl.melhorEnvio" quebrar="true">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <div>
+          <span class="fw-semibold">Token:</span>
+          <app-status tipo="{{ $ctrl.melhorEnvio.configurado ? 'ok' : 'out' }}">{{ $ctrl.melhorEnvio.configurado ? 'Configurado' : 'Não configurado' }}</app-status>
+        </div>
+        <div><span class="fw-semibold">Ambiente:</span> {{ $ctrl.melhorEnvio.sandbox ? 'Sandbox (testes)' : 'Produção' }}</div>
+        <div ng-if="$ctrl.melhorEnvio.venceEm"><span class="fw-semibold">Validade:</span> vence em {{ $ctrl.formatarVencimento($ctrl.melhorEnvio.venceEm) }}</div>
+        <div class="small text-danger mt-1" ng-if="$ctrl.melhorEnvio.aviso"><i class="bi bi-exclamation-triangle me-1"></i>{{ $ctrl.melhorEnvio.aviso }}</div>
+      </div>
+      <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.testarMelhorEnvio()" ng-disabled="$ctrl.testando || !$ctrl.melhorEnvio.configurado">
+        <i class="bi bi-plug me-2"></i>{{ $ctrl.testando ? 'Testando…' : 'Testar conexão' }}
+      </button>
+    </div>
+  </app-card-painel>
+
+  <app-card-painel titulo="Transportadoras cadastradas" subtitulo="Só as ativas aparecem no cálculo do frete do carrinho" quebrar="true">
     <card-acao>
       <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar transportadora"
                          on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
@@ -71,7 +89,7 @@
           <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" role="switch" id="transportadoraAtivo" ng-model="$ctrl.form.ativo"
                    ng-disabled="$ctrl.form.tipo === $ctrl.TIPO_MANUAL">
-            <label class="form-check-label" for="transportadoraAtivo">Ativa na sacola</label>
+            <label class="form-check-label" for="transportadoraAtivo">Ativa no carrinho</label>
           </div>
         </div>
 
@@ -85,7 +103,7 @@
         </div>
         <div class="col-12" ng-if="!$ctrl.isRetirada()">
           <div class="form-text" ng-if="$ctrl.form.tipo === $ctrl.TIPO_MELHOR_ENVIO">
-            Códigos dos serviços do Melhor Envio separados por vírgula (1 = PAC, 2 = SEDEX). O prazo da sacola soma os dias de separação.
+            Códigos dos serviços do Melhor Envio separados por vírgula (1 = PAC, 2 = SEDEX). O prazo do carrinho soma os dias de separação.
           </div>
           <div class="form-text" ng-if="$ctrl.form.tipo === $ctrl.TIPO_MANUAL">
             O cálculo por tabela própria ainda não está disponível: a transportadora manual fica desativada.

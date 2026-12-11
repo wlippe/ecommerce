@@ -1,0 +1,11 @@
+app-secao-newsletter {
+  display: block;
+}
+
+app-secao-newsletter .newsletter-filtro {
+  width: auto;
+}
+
+app-secao-newsletter .newsletter-email {
+  overflow-wrap: anywhere;
+}

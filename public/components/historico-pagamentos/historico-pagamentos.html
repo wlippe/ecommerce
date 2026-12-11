@@ -1,0 +1,45 @@
+<app-card-painel titulo="Histórico de transações" subtitulo="Cobranças do PIX automático (Mercado Pago), da mais recente para a mais antiga" quebrar="true">
+  <card-acao>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <select class="form-select form-select-sm historico-pagamentos-situacao" aria-label="Filtrar transações por situação"
+              ng-model="$ctrl.situacao" ng-change="$ctrl.mudarSituacao()"
+              ng-options="f.valor as f.rotulo for f in $ctrl.filtros"></select>
+      <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar transação por número do pedido ou comprador"
+                         atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+    </div>
+  </card-acao>
+
+  <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+    <table class="table">
+      <thead>
+        <tr>
+          <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+            <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+          </th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="t in $ctrl.linhas track by t.id">
+          <td>nº {{ t.idPedido }}</td>
+          <td>{{ t.comprador }}</td>
+          <td>{{ t.valor | brl }}</td>
+          <td><app-status tipo="{{ t.situacaoInfo.tipo }}">{{ t.situacaoDescricao }}</app-status></td>
+          <td>{{ t.criado }}</td>
+          <td>{{ t.atualizado }}</td>
+          <td>
+            <div class="d-flex gap-2 justify-content-end">
+              <button type="button" class="icon-btn" aria-label="Ver pedido {{ t.idPedido }}" title="Ver pedido" ng-click="$ctrl.onAbrirPedido({id: t.idPedido})"><i class="bi bi-eye"></i></button>
+            </div>
+          </td>
+        </tr>
+        <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+          <td colspan="7" class="text-center text-secondary py-4">Nenhuma transação encontrada.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação do histórico de transações" compacta="true"
+                 on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+</app-card-painel>

@@ -72,9 +72,8 @@ class ControllerLogin extends ControllerPadrao {
     }
 
     /**
-     * POST da segunda etapa (campo codigo: 6 dígitos do aplicativo ou um código de recuperação), com o login pendente da senha.
-     * Certo: abre a sessão e só então grava o "Manter conectado" pedido. Errado conta na tabela login; 5 erros ou o prazo
-     * de 5 minutos vencido descartam o pendente e voltam ao login.
+     * POST da segunda etapa (codigo: 6 dígitos ou de recuperação) com o login pendente: certo abre a sessão e grava o "Manter conectado" pedido.
+     * Errado conta na tabela login; 5 erros ou o prazo vencido descartam o pendente e voltam ao login.
      */
     public function conferirCodigo() {
         $idPendente = Sessao::getIdPendente();
@@ -91,7 +90,7 @@ class ControllerLogin extends ControllerPadrao {
             return;
         }
         // Senha trocada ou duas etapas desativadas/reativadas depois da senha: o pendente não vale mais.
-        if ($usuario === null || !$usuario->isAdmin() || !$usuario->isTotpAtivo()
+        if ($usuario === null || !$usuario->isAtivo() || !$usuario->isAdmin() || !$usuario->isTotpAtivo()
             || !Criptografia::compararToken($usuario->getAssinaturaSessao(), Sessao::getAssinaturaPendente())) {
             Sessao::removerPendente();
             $this->redirecionar(self::ROTA_LOGIN_EXPIRADO);
@@ -145,9 +144,8 @@ class ControllerLogin extends ControllerPadrao {
     }
 
     /**
-     * Confere os campos email e password e abre a sessão se o usuário for do $tipo (admin ou cliente); devolve um LOGIN_*.
-     * Usuário de outro tipo recebe o mesmo LOGIN_INCORRETO da senha errada, e a tentativa conta como falha.
-     * Administrador com duas etapas não entra aqui: fica um login pendente e o retorno é LOGIN_CODIGO.
+     * Confere email e password e abre a sessão se o usuário for do $tipo; devolve um LOGIN_*. Outro tipo ou desativado conta como LOGIN_INCORRETO.
+     * Administrador com duas etapas fica como login pendente (LOGIN_CODIGO).
      */
     protected function entrar($tipo) {
         $email = $this->getEmail("email");
@@ -177,13 +175,13 @@ class ControllerLogin extends ControllerPadrao {
             Criptografia::simularVerificacao($senha);
             return self::LOGIN_INCORRETO;
         }
-        if (!Criptografia::verificarSenha($senha, $usuario->getSenha()) || !$this->isTipoUsuario($usuario, $tipo)) {
+        if (!Criptografia::verificarSenha($senha, $usuario->getSenha()) || !$this->isTipoUsuario($usuario, $tipo) || !$usuario->isAtivo()) {
             return self::LOGIN_INCORRETO;
         }
 
         if (Criptografia::precisaNovoHash($usuario->getSenha())) {
             $usuario->setSenha(Criptografia::gerarHash($senha));
-            $persistencia->altera($usuario);
+            $persistencia->definirSenha($usuario->getId(), $usuario->getSenha());
         }
         if ($usuario->isAdmin() && $usuario->isTotpAtivo()) {
             if (!Totp::isChaveConfigurada()) {
@@ -202,6 +200,9 @@ class ControllerLogin extends ControllerPadrao {
         return self::LOGIN_OK;
     }
 
+    /**
+     * Confere se o usuário é do tipo pedido (administrador ou cliente).
+     */
     private function isTipoUsuario($usuario, $tipo) {
         if ($tipo === ModelUsuario::TIPO_ADMIN) {
             return $usuario->isAdmin();

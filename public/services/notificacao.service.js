@@ -12,10 +12,12 @@
   // E-mails dos pedidos no painel: lista paginada no servidor e reenvio.
   class NotificacaoService {
 
+    // Dependências injetadas pelo AngularJS.
     static get $inject() {
       return ['ApiService'];
     }
 
+    // Guarda o ApiService.
     constructor(ApiService) {
       this.api = ApiService;
     }
@@ -25,14 +27,17 @@
       return this.api.getPagina('/api/notificacoes', params);
     }
 
+    // Reenvia o e-mail pelo id.
     reenviar(notificacao) {
       return this.api.post('/api/notificacoes/reenviar', { id: notificacao.id });
     }
 
+    // Rótulo e classe da situação do e-mail.
     situacao(notificacao) {
       return SITUACOES[notificacao.situacao] || SITUACOES[0];
     }
 
+    // Só e-mail não enviado pode ser reenviado.
     isReenviavel(notificacao) {
       return notificacao.situacao !== SITUACAO_ENVIADO;
     }

@@ -43,95 +43,116 @@ class ModelConta implements JsonSerializable {
     private $chave;
     private $ativo = 1;
 
+    /** Id do registro. */
     public function getId() {
         return $this->id;
     }
 
+    /** Define o id do registro. */
     public function setId($id) {
         $this->id = $id;
         return $this;
     }
 
+    /** Titular. */
     public function getTitular() {
         return $this->titular;
     }
 
+    /** Define o titular. */
     public function setTitular($titular) {
         $this->titular = $titular;
         return $this;
     }
 
+    /** Documento (CPF ou CNPJ, só dígitos). */
     public function getDocumento() {
         return $this->documento;
     }
 
+    /** Define o documento (CPF ou CNPJ). */
     public function setDocumento($documento) {
         $this->documento = $documento;
         return $this;
     }
 
+    /** Banco. */
     public function getBanco() {
         return $this->banco;
     }
 
+    /** Define o banco. */
     public function setBanco($banco) {
         $this->banco = $banco;
         return $this;
     }
 
+    /** Agência. */
     public function getAgencia() {
         return $this->agencia;
     }
 
+    /** Define a agência. */
     public function setAgencia($agencia) {
         $this->agencia = $agencia;
         return $this;
     }
 
+    /** Número da conta. */
     public function getNumero() {
         return $this->numero;
     }
 
+    /** Define o número da conta. */
     public function setNumero($numero) {
         $this->numero = $numero;
         return $this;
     }
 
+    /** Tipo da chave PIX (CHAVE_*). */
     public function getTipoChave() {
         return $this->tipoChave;
     }
 
+    /** Define o tipo da chave PIX. */
     public function setTipoChave($tipoChave) {
         $this->tipoChave = $tipoChave;
         return $this;
     }
 
+    /** Chave PIX normalizada. */
     public function getChave() {
         return $this->chave;
     }
 
+    /** Define a chave PIX. */
     public function setChave($chave) {
         $this->chave = $chave;
         return $this;
     }
 
+    /** Indica se está ativo. */
     public function getAtivo() {
         return $this->ativo;
     }
 
+    /** Define se está ativo. */
     public function setAtivo($ativo) {
         $this->ativo = $ativo;
         return $this;
     }
 
+    /** Conta que pode receber o PIX. */
     public function isAtivo() {
         return (int) $this->ativo === 1;
     }
 
+    /** Confere se o tipo da chave PIX é conhecido. */
     public static function isTipoChaveValido($tipo) {
         return is_int($tipo) && isset(self::TIPOS_CHAVE[$tipo]);
     }
 
+    /** Texto do tipo da chave; null se desconhecido. */
     public static function getTipoChaveDescricao($tipo) {
         if (isset(self::TIPOS_CHAVE[(int) $tipo])) {
             return self::TIPOS_CHAVE[(int) $tipo];

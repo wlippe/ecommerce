@@ -7,7 +7,7 @@
       <div class="d-flex justify-content-between gap-2 mb-3">
         <div>
           <h3 class="form-section-title">Informações básicas</h3>
-          <div class="form-section-help">Nome, código, modelagem e preços exibidos na loja.</div>
+          <div class="form-section-help">Nome, código, modelagem, categoria e preços exibidos na loja.</div>
         </div>
         <span class="text-danger small">* Obrigatório</span>
       </div>
@@ -31,6 +31,12 @@
           <input id="produtoPromo" class="form-control" inputmode="numeric" name="preco_promocional"
                  placeholder="Opcional" mascara-moeda ng-model="$ctrl.form.precoPromocional">
         </div>
+        <!-- Custo (E64): só o painel vê; usado para a margem. -->
+        <div class="col-md-3">
+          <label class="form-label" for="produtoCusto">Custo (R$)</label>
+          <input id="produtoCusto" class="form-control" inputmode="numeric" name="custo"
+                 placeholder="Opcional" mascara-moeda ng-model="$ctrl.form.custo">
+        </div>
         <div class="col-md-3">
           <label class="form-label" for="produtoModelagem">Modelagem</label>
           <select id="produtoModelagem" class="form-select" name="modelagem" ng-model="$ctrl.form.modelagem"
@@ -44,6 +50,13 @@
             <option value="ativo">Publicado</option>
             <option value="rascunho">Rascunho / oculto</option>
             <option value="arquivado">Arquivado</option>
+          </select>
+        </div>
+        <div class="col-md-3" ng-if="$ctrl.comCategorias">
+          <label class="form-label" for="produtoCategoria">Categoria</label>
+          <select id="produtoCategoria" class="form-select" name="categoria" ng-model="$ctrl.form.categoria"
+                  ng-options="c.nome as (c.ativo ? c.nome : c.nome + ' (inativa)') for c in $ctrl.opcoesCategoria">
+            <option value="">Sem categoria</option>
           </select>
         </div>
         <div class="col-12">

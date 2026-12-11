@@ -1,0 +1,158 @@
+app-atendimento {
+  display: block;
+}
+
+.atendimento-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.atendimento-titulo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin: 0 0 .25rem;
+  overflow-wrap: anywhere;
+}
+
+.atendimento-acoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.atendimento-carregando,
+.atendimento-detalhe,
+.atendimento-contador {
+  color: var(--muted);
+}
+
+.atendimento-detalhe {
+  font-size: .85rem;
+}
+
+.atendimento-vazio {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.atendimento-vazio .bi {
+  display: block;
+  font-size: 2.4rem;
+  margin-bottom: .5rem;
+}
+
+.atendimento-lista {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.atendimento-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.atendimento-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}
+
+.atendimento-assunto {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.atendimento-assunto:hover {
+  color: var(--orange-d);
+}
+
+.atendimento-conversa {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.atendimento-bolha {
+  max-width: 85%;
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.atendimento-bolha-cliente {
+  align-self: flex-end;
+  background: var(--bg);
+}
+
+.atendimento-bolha-loja {
+  align-self: flex-start;
+  border-color: var(--orange);
+}
+
+.atendimento-bolha-cabecalho {
+  font-size: .78rem;
+  color: var(--muted);
+  margin-bottom: .25rem;
+}
+
+.atendimento-bolha-texto {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.atendimento-resposta {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.atendimento-resposta-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: .75rem;
+}
+
+.atendimento-contador {
+  margin-right: auto;
+  font-size: .8rem;
+}
+
+.atendimento-encerrado {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+@media (max-width: 575.98px) {
+  .atendimento-bolha {
+    max-width: 100%;
+  }
+}

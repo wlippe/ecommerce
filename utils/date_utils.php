@@ -57,8 +57,7 @@ class DateUtils {
 
     /**
      * O dia que fecha a contagem de $quantidade dias úteis (segunda a sexta, sem feriados) para trás a partir de $base (padrão:
-     * hoje), contando a própria base se for útil. Em "2026-11-09" (segunda) com 3: quinta "2026-11-05". Um instante anterior
-     * a este dia, às 00:00, já passou de $quantidade dias úteis completos até a base (sexta para segunda conta 1).
+     * hoje), contando a base se for útil: em "2026-11-09" (segunda) com 3, devolve a quinta "2026-11-05".
      */
     public static function getDiaUtilAtras($quantidade, $base = null) {
         if ($base === null) {
@@ -78,6 +77,17 @@ class DateUtils {
     }
 
     /**
+     * Confere se o texto é data e hora reais no formato "2026-11-02 14:30" (sem segundos), como o campo da tela envia.
+     */
+    public static function isDataHoraValida($texto) {
+        if (!is_string($texto)) {
+            return false;
+        }
+        $data = DateTime::createFromFormat("!Y-m-d H:i", $texto);
+        return $data !== false && $data->format("Y-m-d H:i") === $texto;
+    }
+
+    /**
      * Confere se o texto é uma data real no formato do banco ("2026-11-02"); "2026-02-31" e "02/11/2026" são inválidas.
      */
     public static function isDataValida($texto) {
@@ -86,6 +96,41 @@ class DateUtils {
         }
         $data = DateTime::createFromFormat("!" . self::FORMATO_DATA, $texto);
         return $data !== false && $data->format(self::FORMATO_DATA) === $texto;
+    }
+
+    /**
+     * Todas as datas de $de a $ate (inclusive, "AAAA-MM-DD" válidas), em ordem; [] se $de for depois de $ate.
+     */
+    public static function getDias($de, $ate) {
+        $dia = DateTime::createFromFormat("!" . self::FORMATO_DATA, $de);
+        $fim = DateTime::createFromFormat("!" . self::FORMATO_DATA, $ate);
+        $dias = [];
+        while ($dia <= $fim) {
+            $dias[] = $dia->format(self::FORMATO_DATA);
+            $dia->modify("+1 day");
+        }
+        return $dias;
+    }
+
+    /**
+     * A data "AAAA-MM-DD" que fica $quantidade dias antes de $base (data válida); 0 dias devolve a própria base.
+     */
+    public static function getDiaAtras($quantidade, $base) {
+        $dia = DateTime::createFromFormat("!" . self::FORMATO_DATA, $base);
+        $dia->modify("-" . (int) $quantidade . " days");
+        return $dia->format(self::FORMATO_DATA);
+    }
+
+    /**
+     * Quantos dias há de $de a $ate, contando os dois (mesmo dia = 1); 0 se $de for depois de $ate.
+     */
+    public static function contarDias($de, $ate) {
+        $inicio = DateTime::createFromFormat("!" . self::FORMATO_DATA, $de);
+        $fim = DateTime::createFromFormat("!" . self::FORMATO_DATA, $ate);
+        if ($inicio > $fim) {
+            return 0;
+        }
+        return (int) $inicio->diff($fim)->days + 1;
     }
 
 }

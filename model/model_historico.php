@@ -26,64 +26,78 @@ class ModelHistorico implements JsonSerializable {
     private $criadoEm;
     private $autor;
 
+    /** Retorna o id do registro. */
     public function getId() {
         return $this->id;
     }
 
+    /** Define o id do registro. */
     public function setId($id) {
         $this->id = $id;
         return $this;
     }
 
+    /** Retorna o id do pedido. */
     public function getIdPedido() {
         return $this->idPedido;
     }
 
+    /** Define o id do pedido. */
     public function setIdPedido($idPedido) {
         $this->idPedido = $idPedido;
         return $this;
     }
 
+    /** Retorna o id do usuário. */
     public function getIdUsuario() {
         return $this->idUsuario;
     }
 
+    /** Define o id do usuário. */
     public function setIdUsuario($idUsuario) {
         $this->idUsuario = $idUsuario;
         return $this;
     }
 
+    /** Retorna a situação. */
     public function getSituacao() {
         return $this->situacao;
     }
 
+    /** Define a situação. */
     public function setSituacao($situacao) {
         $this->situacao = $situacao;
         return $this;
     }
 
+    /** Retorna a descrição curta do registro. */
     public function getDescricao() {
         return $this->descricao;
     }
 
+    /** Define a descrição curta do registro. */
     public function setDescricao($descricao) {
         $this->descricao = $descricao;
         return $this;
     }
 
+    /** Retorna a data e hora de criação (AAAA-MM-DD HH:MM:SS). */
     public function getCriadoEm() {
         return $this->criadoEm;
     }
 
+    /** Define a data e hora de criação (AAAA-MM-DD HH:MM:SS). */
     public function setCriadoEm($criadoEm) {
         $this->criadoEm = $criadoEm;
         return $this;
     }
 
+    /** Retorna o usuário que gerou o registro. */
     public function getAutor() {
         return $this->autor;
     }
 
+    /** Define o usuário que gerou o registro. */
     public function setAutor($autor) {
         $this->autor = $autor;
         return $this;
@@ -106,6 +120,7 @@ class ModelHistorico implements JsonSerializable {
         return $this->autor;
     }
 
+    /** Texto da situação do pedido registrada no evento, ou null se desconhecida. */
     public function getSituacaoDescricao() {
         if (isset(ModelPedido::SITUACOES[(int) $this->situacao])) {
             return ModelPedido::SITUACOES[(int) $this->situacao];
@@ -113,6 +128,7 @@ class ModelHistorico implements JsonSerializable {
         return null;
     }
 
+    /** Formato do evento da linha do tempo na API (autor "Sistema" sem usuário). */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
         return [

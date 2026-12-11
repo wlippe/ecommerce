@@ -15,19 +15,23 @@ class RespostaSucesso implements JsonSerializable {
     private $data;
     private $meta = null;
 
+    /** Dados da resposta. */
     public function getData() {
         return $this->data;
     }
 
+    /** Define os dados da resposta. */
     public function setData($data) {
         $this->data = $data;
         return $this;
     }
 
+    /** Metadados da resposta. */
     public function getMeta() {
         return $this->meta;
     }
 
+    /** Define os metadados da resposta. */
     public function setMeta($meta) {
         $this->meta = $meta;
         return $this;

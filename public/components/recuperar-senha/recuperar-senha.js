@@ -15,11 +15,13 @@
 
   class RecuperarSenhaController {
 
+    // Começa com o formulário do painel (/admin).
     constructor() {
       this.acao = '/admin/recuperar-senha';
       this.linkVoltar = '/admin/login';
     }
 
+    // Com area="conta", troca a ação e o link de volta para os da loja.
     $onChanges(mudancas) {
       if (mudancas.area && this.area === 'conta') {
         this.acao = '/conta/recuperar-senha';

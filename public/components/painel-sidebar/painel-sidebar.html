@@ -10,7 +10,7 @@
   </div>
 
   <nav class="side-nav" aria-label="Menu principal">
-    <div ng-repeat="grupo in $ctrl.grupos track by grupo.id" role="group" aria-labelledby="menu-grupo-{{ grupo.id }}">
+    <div ng-repeat="grupo in $ctrl.gruposVisiveis track by grupo.id" role="group" aria-labelledby="menu-grupo-{{ grupo.id }}">
       <div class="nav-label" id="menu-grupo-{{ grupo.id }}">{{ grupo.rotulo }}</div>
       <a class="side-link" ng-repeat="item in grupo.itens track by item.id"
          ng-class="{active: $ctrl.secao === item.id}"

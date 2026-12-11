@@ -11,14 +11,17 @@ use Model\ModelEstoque;
  */
 class PersistenciaEstoque extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelEstoque::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "estoque";
     }
 
+    /** Liga cada coluna da tabela à propriedade do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_variacao", "idVariacao")->notNull()->foreignKey();

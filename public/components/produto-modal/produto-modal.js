@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  // <app-produto-modal produto tamanhos filtros exibir adicionando on-fechar="fn()" on-aviso="fn(texto, tipo)"
-  // on-adicionar="fn(idVariacao, quantidade)">: detalhe do produto; adicionando deixa o botão da sacola em "Adicionando…".
+  // <app-produto-modal produto tamanhos filtros exibir on-fechar="fn()" on-aviso="fn(texto, tipo)">: detalhe do produto (hoje só na prévia de
+  // Personalizar site; o botão do carrinho é só visual).
   // exibir: o que o modal mostra e as frases fixas (LojaService.modal); sem ele, o padrão.
   angular
     .module('luci.produto-modal', ['luci.core'])
@@ -13,20 +13,20 @@
         tamanhos: '<',
         filtros: '<',
         exibir: '<',
-        adicionando: '<',
         onFechar: '&',
-        onAviso: '&',
-        onAdicionar: '&'
+        onAviso: '&'
       },
       controller: 'ProdutoModalController'
     });
 
   class ProdutoModalController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$element', '$scope', 'CatalogoService', 'LojaService', 'CATALOGO_CONFIG', 'LOJA'];
     }
 
+    // Guarda os serviços e o estado inicial da prévia do detalhe do produto.
     constructor($element, $scope, CatalogoService, LojaService, config, LOJA) {
       this.$element = $element;
       this.$scope = $scope;
@@ -45,12 +45,14 @@
       this.aoFechar = this.aoFechar.bind(this);
     }
 
+    // Cria o modal do Bootstrap e escuta o fechamento dele.
     $postLink() {
       this.elementoModal = this.$element[0].querySelector('.modal');
       this.modal = bootstrap.Modal.getOrCreateInstance(this.elementoModal);
       this.elementoModal.addEventListener('hidden.bs.modal', this.aoFechar);
     }
 
+    // Atualiza as opções de exibição e, com produto novo, reinicia a seleção e abre o modal.
     $onChanges(mudancas) {
       if (mudancas.exibir) {
         this.opcoes = this.exibir || this.lojaService.modalPadrao;
@@ -66,6 +68,7 @@
       }
     }
 
+    // Remove o listener e destrói o modal do Bootstrap.
     $onDestroy() {
       if (this.elementoModal) {
         this.elementoModal.removeEventListener('hidden.bs.modal', this.aoFechar);
@@ -75,10 +78,12 @@
       }
     }
 
+    // Avisa o container que o modal fechou, dentro do ciclo do Angular.
     aoFechar() {
       this.$scope.$applyAsync(() => this.onFechar());
     }
 
+    // Escolhe a grade, a cor inicial (a do filtro, ou a com estoque) e o tamanho do filtro, se tiver estoque.
     iniciar() {
       const produto = this.produto;
       this.grade = this.catalogoService.gradeDoProduto(produto, this.tamanhos);
@@ -97,10 +102,12 @@
       this.atualizar();
     }
 
+    // Estoque disponível somado de todos os tamanhos da cor.
     estoqueCor(cor) {
       return this.catalogoService.estoqueCor(cor);
     }
 
+    // Disponível do tamanho na cor selecionada (0 sem cor).
     qtd(tamanho) {
       if (!this.corSelecionada) {
         return 0;
@@ -108,6 +115,7 @@
       return this.corSelecionada.estoque[tamanho] || 0;
     }
 
+    // Troca a cor e limpa o tamanho que ficou sem estoque nela.
     selecionarCor(cor) {
       this.corSelecionada = cor;
       if (this.tamanhoSelecionado && this.qtd(this.tamanhoSelecionado) <= 0) {
@@ -116,6 +124,7 @@
       this.atualizar();
     }
 
+    // Guarda o tamanho escolhido e refaz o link do WhatsApp.
     selecionarTamanho(tamanho) {
       this.tamanhoSelecionado = tamanho;
       this.atualizar();
@@ -129,32 +138,7 @@
       }
     }
 
-    // Só envia a variação escolhida na tela; se a personalização esconde cor ou tamanho, não há o que escolher e nada é enviado.
-    adicionarASacola() {
-      if (this.adicionando) {
-        return;
-      }
-      if (!this.opcoes.cores || !this.opcoes.tamanhos) {
-        this.onAviso({ tipo: 'aviso', texto: 'Não é possível escolher cor e tamanho por aqui. Fale com a loja pelo WhatsApp.' });
-        return;
-      }
-      const idVariacao = this.idVariacaoSelecionada();
-      if (!idVariacao) {
-        this.onAviso({ tipo: 'aviso', texto: 'Escolha a cor e o tamanho para adicionar à sacola.' });
-        return;
-      }
-      this.onAdicionar({ idVariacao: idVariacao, quantidade: 1 });
-    }
-
-    idVariacaoSelecionada() {
-      const cor = this.corSelecionada;
-      const tamanho = this.tamanhoSelecionado;
-      if (!cor || !tamanho || !cor.variacoes || this.qtd(tamanho) <= 0) {
-        return null;
-      }
-      return cor.variacoes[tamanho] || null;
-    }
-
+    // Refaz o link do WhatsApp com a mensagem do produto, cor e tamanho escolhidos.
     atualizar() {
       const cor = this.corSelecionada;
       let nomeCor = null;

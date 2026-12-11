@@ -1,6 +1,4 @@
-<article class="product-card" role="button" tabindex="0"
-         aria-label="Ver detalhes de {{ $ctrl.produto.nome }}"
-         ng-click="$ctrl.abrir()" ng-keydown="$ctrl.teclar($event)">
+<a class="product-card" ng-href="{{ $ctrl.produto.caminho }}" aria-label="Ver detalhes de {{ $ctrl.produto.nome }}">
   <div class="product-image-wrap">
     <img class="product-image" ng-src="{{ $ctrl.produto.imagens[$ctrl.indiceImagem] }}" alt="{{ $ctrl.produto.nome }}" loading="lazy" img-fallback>
     <button class="carousel-control-prev" type="button" aria-label="Imagem anterior"
@@ -15,7 +13,9 @@
   </div>
 
   <div class="product-info">
-    <div class="product-titulo">
+    <!-- Favoritar (E51) -->
+    <app-favorito class="product-favorito" ng-if="$ctrl.comFavorito && $ctrl.loja.temFuncionalidade('favoritos')" id-produto="$ctrl.produto.id" on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-favorito>
+    <div class="product-titulo" ng-class="{ 'product-titulo-favorito': $ctrl.comFavorito && $ctrl.loja.temFuncionalidade('favoritos') }">
       <div class="product-modelagem" ng-if="$ctrl.opcoes.modelagem && $ctrl.produto.modelagem">{{ $ctrl.produto.modelagem }}</div>
       <h3 class="product-name">{{ $ctrl.produto.nome }}</h3>
       <div class="product-sku" ng-if="$ctrl.opcoes.sku && $ctrl.produto.sku">SKU {{ $ctrl.produto.sku }}</div>
@@ -41,4 +41,4 @@
             ng-class="{off: !t.disponivel}" title="{{ t.disponivel ? 'Disponível' : 'Indisponível' }}">{{ t.nome }}</span>
     </div>
   </div>
-</article>
+</a>

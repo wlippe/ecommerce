@@ -22,17 +22,31 @@
         </ul>
       </div>
       <div class="col-md-6 text-md-end">
-        <nav class="footer-paginas" aria-label="Informações da loja" ng-if="$ctrl.loja.paginas.length">
+        <nav class="footer-paginas" aria-label="Informações da loja" ng-if="$ctrl.loja.paginas.length || $ctrl.temPerguntas">
           <a class="footer-link" href="/termos" ng-if="$ctrl.mostra('termos')">Termos de uso</a>
           <a class="footer-link" href="/privacidade" ng-if="$ctrl.mostra('privacidade')">Privacidade</a>
           <a class="footer-link" href="/trocas" ng-if="$ctrl.mostra('trocas')">Trocas e devoluções</a>
           <a class="footer-link" href="/entrega" ng-if="$ctrl.mostra('entrega')">Entrega</a>
           <a class="footer-link" href="/contato" ng-if="$ctrl.mostra('contato')">Contato</a>
+          <a class="footer-link" href="/perguntas" ng-if="$ctrl.temPerguntas">Perguntas frequentes</a>
         </nav>
         <div class="small text-secondary mt-2">© {{ $ctrl.ano }} {{ $ctrl.loja.nome }}</div>
         <a ng-href="{{ $ctrl.adminHref || '/admin/dashboard' }}" class="footer-link d-inline-block mt-1" aria-label="Acesso administrativo">Acesso administrativo</a>
       </div>
     </div>
+    <!-- E55: newsletter (funcionalidade isolada: para desligar, tire este bloco, o inscrever() do footer.js e as rotas E55) -->
+    <form class="footer-newsletter mt-4" name="formNewsletter" ng-if="$ctrl.loja.temFuncionalidade('newsletter')" ng-submit="$ctrl.inscrever()" novalidate>
+      <div class="fw-semibold mb-2">Receba novidades e promoções</div>
+      <div class="d-flex flex-column flex-sm-row gap-2">
+        <input class="form-control" type="email" name="email" ng-model="$ctrl.emailNewsletter" maxlength="150" autocomplete="email"
+               placeholder="Seu e-mail" aria-label="E-mail para receber novidades e promoções" required>
+        <button class="btn btn-accent text-nowrap" type="submit" ng-disabled="$ctrl.enviandoNewsletter">{{ $ctrl.enviandoNewsletter ? 'Enviando…' : 'Inscrever' }}</button>
+      </div>
+      <div class="form-check mt-2 small">
+        <input class="form-check-input" type="checkbox" id="aceiteNewsletter" ng-model="$ctrl.aceiteNewsletter">
+        <label class="form-check-label" for="aceiteNewsletter">Aceito receber e-mails de novidades e promoções. Posso cancelar quando quiser.<span ng-if="$ctrl.mostra('privacidade')"> <a class="footer-link" href="/privacidade">Privacidade</a></span></label>
+      </div>
+    </form>
   </div>
 </footer>
 

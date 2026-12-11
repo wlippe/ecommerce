@@ -23,6 +23,7 @@
 
   class ModalPaginaController {
 
+    // Começa com o formulário vazio e os limites de tamanho.
     constructor() {
       this.limiteTitulo = LIMITE_TITULO;
       this.limiteConteudo = LIMITE_CONTEUDO;
@@ -37,11 +38,13 @@
       }
     }
 
+    // Só vale salvar se o título ou o texto mudaram.
     isAlterado() {
       const pagina = this.pagina || {};
       return this.form.titulo !== (pagina.titulo || '') || this.form.conteudo !== (pagina.conteudo || '');
     }
 
+    // Emite o registro aberto com o título, o texto e a versão lida.
     salvar() {
       if (this.salvando || !this.pagina || !this.isAlterado()) {
         return;

@@ -1,0 +1,64 @@
+app-conta-enderecos {
+  display: block;
+}
+
+.conta-enderecos {
+  height: auto;
+}
+
+.conta-enderecos-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.conta-enderecos-vazio {
+  color: var(--muted);
+  margin: 0;
+}
+
+.conta-enderecos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.conta-enderecos-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.conta-enderecos-info {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.conta-enderecos-nome {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.conta-enderecos-resumo {
+  color: var(--muted);
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.conta-enderecos-acoes {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}

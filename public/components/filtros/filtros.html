@@ -22,18 +22,64 @@
       </div>
     </div>
 
-    <div class="col-lg" ng-if="$ctrl.exibir.cor">
-      <div class="filter-label">Cor</div>
-      <div class="chips" role="group" aria-label="Filtrar por cor">
+    <div class="col-lg" ng-if="$ctrl.exibir.categoria">
+      <div class="filter-label">Categoria</div>
+      <div class="chips" role="group" aria-label="Filtrar por categoria">
         <button type="button" class="chip"
-                ng-repeat="cor in $ctrl.cores track by cor.nome"
+                ng-repeat="categoria in $ctrl.opcoesCategoria track by categoria"
+                ng-class="{active: $ctrl.categoriaAtiva(categoria)}"
+                aria-pressed="{{ $ctrl.categoriaAtiva(categoria) }}"
+                ng-click="$ctrl.onCategoria({categoria: categoria})">{{ categoria || 'Todas' }}</button>
+      </div>
+    </div>
+
+    <div class="col-lg" ng-if="$ctrl.exibir.cor">
+      <div class="filter-label">Cor<span class="cores-escolhidas" ng-if="$ctrl.filtros.cores.length">: {{ $ctrl.filtros.cores.join(', ') }}</span></div>
+      <div class="cores-amostras" role="group" aria-label="Filtrar por cor">
+        <button type="button" class="cor-amostra"
+                ng-repeat="cor in $ctrl.coresVisiveis track by cor.nome"
                 ng-class="{active: $ctrl.corAtiva(cor.nome)}"
+                ng-style="{ 'background-color': cor.hex }"
+                title="{{ cor.nome }}" aria-label="{{ cor.nome }}"
                 aria-pressed="{{ $ctrl.corAtiva(cor.nome) }}"
-                ng-click="$ctrl.onCor({nome: cor.nome})">
-          <span class="swatch" ng-style="{ 'background-color': cor.hex }"></span>{{ cor.nome }}<i class="bi bi-check2"></i>
+                ng-click="$ctrl.onCor({nome: cor.nome})"></button>
+        <button type="button" class="cor-mais" ng-if="$ctrl.coresOcultas > 0 || $ctrl.todasCores"
+                aria-expanded="{{ $ctrl.todasCores }}" ng-click="$ctrl.alternarCores()">
+          {{ $ctrl.todasCores ? 'Ver menos' : '+' + $ctrl.coresOcultas }}
         </button>
         <span class="text-secondary small" ng-if="!$ctrl.cores.length">Nenhuma cor disponível.</span>
       </div>
+    </div>
+  </div>
+
+  <div class="row g-3 align-items-end filtros-extras" ng-if="$ctrl.exibir.ordem || ($ctrl.exibir.preco && $ctrl.faixaPreco) || $ctrl.ativos">
+    <div class="col-12 col-sm-6 col-lg-3" ng-if="$ctrl.exibir.ordem">
+      <label class="filter-label" for="filtro-ordem">Ordenar por</label>
+      <select id="filtro-ordem" class="form-select form-select-sm" ng-model="$ctrl.ordem"
+              ng-options="ordem.valor as ordem.rotulo for ordem in $ctrl.ordens"
+              ng-change="$ctrl.onOrdem({ordem: $ctrl.ordem})"></select>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3" ng-if="$ctrl.exibir.preco && $ctrl.faixaPreco">
+      <div class="d-flex justify-content-between align-items-baseline">
+        <label class="filter-label" for="filtro-preco">Preço</label>
+        <span class="filtro-preco-valor">Até {{ $ctrl.valorPreco | brl }}</span>
+      </div>
+      <input type="range" id="filtro-preco" class="form-range filtro-preco" step="1"
+             min="{{ $ctrl.faixaPreco.min }}" max="{{ $ctrl.faixaPreco.max }}"
+             ng-model="$ctrl.valorPreco" ng-change="$ctrl.mudouPreco()"
+             ng-style="{ 'background-size': $ctrl.percentualPreco() + '% 100%' }"
+             aria-valuetext="Até {{ $ctrl.valorPreco | brl }}">
+      <div class="d-flex justify-content-between filtro-preco-faixa">
+        <span>{{ $ctrl.faixaPreco.min | brl }}</span>
+        <span>{{ $ctrl.faixaPreco.max | brl }}</span>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg text-lg-end">
+      <button type="button" class="btn-clear" ng-if="$ctrl.ativos" ng-click="$ctrl.onLimpar()">
+        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Limpar filtros
+      </button>
     </div>
   </div>
 </section>

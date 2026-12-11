@@ -1,10 +1,105 @@
-<section class="form-panel" aria-labelledby="verificarTitulo">
-  <div class="eyebrow mb-2">Confirmação de e-mail</div>
+<!-- Descadastro dos avisos de reposição (E51) -->
+<section class="form-panel" aria-labelledby="avisoTitulo" ng-if="$ctrl.isAviso()">
+  <div class="eyebrow mb-2">Avisos de reposição</div>
 
   <div ng-if="$ctrl.situacao === 'confirmar'">
-    <h1 id="verificarTitulo" class="form-title">Confirme seu e-mail</h1>
-    <p class="form-subtitle">Falta só um passo: confirme que este e-mail é seu para poder finalizar compras.</p>
-    <form class="login-form" action="/conta/verificar" method="post">
+    <h1 id="avisoTitulo" class="form-title">Cancelar avisos de reposição</h1>
+    <p class="form-subtitle">Você deixa de receber o e-mail de "Avise-me quando chegar" dos produtos que pediu. Pode pedir de novo quando quiser.</p>
+    <form class="login-form" action="/conta/aviso/cancelar" method="post">
+      <app-campo-csrf></app-campo-csrf>
+      <input type="hidden" name="token" value="{{ $ctrl.token }}">
+      <button class="btn login-btn w-100" type="submit">
+        Cancelar avisos <i class="bi bi-bell-slash ms-1"></i>
+      </button>
+    </form>
+  </div>
+
+  <div ng-if="$ctrl.situacao === 'verificado'">
+    <h1 id="avisoTitulo" class="form-title">Avisos cancelados</h1>
+    <p class="form-subtitle">Você não vai mais receber avisos de reposição.</p>
+    <a class="btn login-btn w-100" href="/">Continuar comprando <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+
+  <div ng-if="$ctrl.situacao === 'erro' || $ctrl.situacao === 'sem-token'">
+    <h1 id="avisoTitulo" class="form-title">Link inválido</h1>
+    <p class="form-subtitle">O link é inválido ou já foi usado. Para ver ou cancelar os avisos, entre na sua conta.</p>
+    <a class="btn login-btn w-100" href="/conta/favoritos">Meus avisos <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+</section>
+
+<!-- Confirmação da inscrição na newsletter (E55) -->
+<section class="form-panel" aria-labelledby="newsletterTitulo" ng-if="$ctrl.isNewsletter()">
+  <div class="eyebrow mb-2">Newsletter</div>
+
+  <div ng-if="$ctrl.situacao === 'confirmar'">
+    <h1 id="newsletterTitulo" class="form-title">Confirmar inscrição</h1>
+    <p class="form-subtitle">Confirme que este e-mail é seu para receber novidades e promoções. Você pode sair da lista quando quiser.</p>
+    <form class="login-form" action="/newsletter/confirmar" method="post">
+      <app-campo-csrf></app-campo-csrf>
+      <input type="hidden" name="token" value="{{ $ctrl.token }}">
+      <button class="btn login-btn w-100" type="submit">
+        Confirmar inscrição <i class="bi bi-check2 ms-1"></i>
+      </button>
+    </form>
+  </div>
+
+  <div ng-if="$ctrl.situacao === 'verificado'">
+    <h1 id="newsletterTitulo" class="form-title">Inscrição confirmada</h1>
+    <p class="form-subtitle">Tudo certo! Você vai receber as novidades e promoções da loja.</p>
+    <a class="btn login-btn w-100" href="/">Continuar comprando <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+
+  <div ng-if="$ctrl.situacao === 'erro' || $ctrl.situacao === 'sem-token'">
+    <h1 id="newsletterTitulo" class="form-title">Link inválido</h1>
+    <p class="form-subtitle">O link vale por 7 dias, e só o último enviado funciona. Peça a inscrição de novo no rodapé da loja.</p>
+    <a class="btn login-btn w-100" href="/">Voltar à loja <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+</section>
+
+<!-- Descadastro da newsletter (E55) -->
+<section class="form-panel" aria-labelledby="descadastroTitulo" ng-if="$ctrl.isDescadastro()">
+  <div class="eyebrow mb-2">Newsletter</div>
+
+  <div ng-if="$ctrl.situacao === 'confirmar'">
+    <h1 id="descadastroTitulo" class="form-title">Cancelar inscrição</h1>
+    <p class="form-subtitle">Você deixa de receber e-mails de novidades e promoções. Pode se inscrever de novo quando quiser.</p>
+    <form class="login-form" action="/newsletter/descadastrar" method="post">
+      <app-campo-csrf></app-campo-csrf>
+      <input type="hidden" name="token" value="{{ $ctrl.token }}">
+      <button class="btn login-btn w-100" type="submit">
+        Cancelar inscrição <i class="bi bi-envelope-slash ms-1"></i>
+      </button>
+    </form>
+  </div>
+
+  <div ng-if="$ctrl.situacao === 'verificado'">
+    <h1 id="descadastroTitulo" class="form-title">Inscrição cancelada</h1>
+    <p class="form-subtitle">Você não vai mais receber e-mails de novidades e promoções.</p>
+    <a class="btn login-btn w-100" href="/">Voltar à loja <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+
+  <div ng-if="$ctrl.situacao === 'erro' || $ctrl.situacao === 'sem-token'">
+    <h1 id="descadastroTitulo" class="form-title">Link inválido</h1>
+    <p class="form-subtitle">Use o link do e-mail mais recente que você recebeu da loja.</p>
+    <a class="btn login-btn w-100" href="/">Voltar à loja <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+</section>
+
+<section class="form-panel" aria-labelledby="verificarTitulo" ng-if="!$ctrl.isAviso() && !$ctrl.isNewsletter() && !$ctrl.isDescadastro()">
+  <div class="eyebrow mb-2">{{ $ctrl.isTrocaEmail() ? 'Troca de e-mail' : 'Confirmação de e-mail' }}</div>
+
+  <div ng-if="$ctrl.situacao === 'confirmar'">
+    <h1 id="verificarTitulo" class="form-title">{{ $ctrl.isTrocaEmail() ? 'Confirme o novo e-mail' : 'Confirme seu e-mail' }}</h1>
+    <p class="form-subtitle" ng-if="!$ctrl.isTrocaEmail()">Falta só um passo: confirme que este e-mail é seu para poder finalizar compras.</p>
+    <p class="form-subtitle" ng-if="$ctrl.isTrocaEmail()">Confirme que este e-mail é seu para usá-lo na sua conta. Depois da troca, você entra com ele.</p>
+    <form class="login-form" action="/conta/verificar" method="post" ng-if="!$ctrl.isTrocaEmail()">
+      <app-campo-csrf></app-campo-csrf>
+      <input type="hidden" name="token" value="{{ $ctrl.token }}">
+      <button class="btn login-btn w-100" type="submit">
+        Confirmar e-mail <i class="bi bi-check2 ms-1"></i>
+      </button>
+    </form>
+    <form class="login-form" action="/conta/confirmar-email" method="post" ng-if="$ctrl.isTrocaEmail()">
       <app-campo-csrf></app-campo-csrf>
       <input type="hidden" name="token" value="{{ $ctrl.token }}">
       <button class="btn login-btn w-100" type="submit">
@@ -14,23 +109,30 @@
   </div>
 
   <div ng-if="$ctrl.situacao === 'verificado'">
-    <h1 id="verificarTitulo" class="form-title">E-mail confirmado</h1>
-    <p class="form-subtitle">Tudo certo! Agora você já pode finalizar suas compras.</p>
-    <a class="btn login-btn w-100" href="/">Continuar comprando <i class="bi bi-arrow-right ms-1"></i></a>
+    <h1 id="verificarTitulo" class="form-title">{{ $ctrl.isTrocaEmail() ? 'E-mail trocado' : 'E-mail confirmado' }}</h1>
+    <p class="form-subtitle" ng-if="!$ctrl.isTrocaEmail()">Tudo certo! Agora você já pode finalizar suas compras.</p>
+    <p class="form-subtitle" ng-if="$ctrl.isTrocaEmail()">Tudo certo! Entre com o novo e-mail e a sua senha.</p>
+    <a class="btn login-btn w-100" href="/" ng-if="!$ctrl.isTrocaEmail()">Continuar comprando <i class="bi bi-arrow-right ms-1"></i></a>
+    <a class="btn login-btn w-100" href="/conta/entrar" ng-if="$ctrl.isTrocaEmail()">Entrar <i class="bi bi-arrow-right ms-1"></i></a>
   </div>
 
   <div ng-if="$ctrl.situacao === 'erro' || $ctrl.situacao === 'sem-token'">
     <h1 id="verificarTitulo" class="form-title">Link inválido</h1>
-    <p class="form-subtitle">O link de confirmação vale por 24 horas, e só o último enviado funciona.</p>
-    <button class="btn login-btn w-100" type="button" ng-if="$ctrl.cliente && !$ctrl.cliente.verificado"
-            ng-click="$ctrl.onReenviar()" ng-disabled="$ctrl.reenviando">
-      <i class="bi bi-envelope me-2" aria-hidden="true"></i>{{ $ctrl.reenviando ? 'Enviando…' : 'Reenviar e-mail' }}
-    </button>
-    <a class="btn login-btn w-100" href="/" ng-if="$ctrl.cliente && $ctrl.cliente.verificado">
-      Seu e-mail já está confirmado · Continuar comprando
-    </a>
-    <a class="btn login-btn w-100" href="/conta/entrar" ng-if="!$ctrl.cliente">
-      Entrar para pedir um novo link <i class="bi bi-arrow-right ms-1"></i>
+    <p class="form-subtitle">O link vale por 24 horas, e só o último enviado funciona.</p>
+    <div ng-if="!$ctrl.isTrocaEmail()">
+      <button class="btn login-btn w-100" type="button" ng-if="$ctrl.cliente && !$ctrl.cliente.verificado"
+              ng-click="$ctrl.onReenviar()" ng-disabled="$ctrl.reenviando">
+        <i class="bi bi-envelope me-2" aria-hidden="true"></i>{{ $ctrl.reenviando ? 'Enviando…' : 'Reenviar e-mail' }}
+      </button>
+      <a class="btn login-btn w-100" href="/" ng-if="$ctrl.cliente && $ctrl.cliente.verificado">
+        Seu e-mail já está confirmado · Continuar comprando
+      </a>
+      <a class="btn login-btn w-100" href="/conta/entrar" ng-if="!$ctrl.cliente">
+        Entrar para pedir um novo link <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+    <a class="btn login-btn w-100" href="/conta" ng-if="$ctrl.isTrocaEmail()">
+      Pedir a troca de novo em Minha conta <i class="bi bi-arrow-right ms-1"></i>
     </a>
   </div>
 </section>

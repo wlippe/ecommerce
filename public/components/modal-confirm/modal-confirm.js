@@ -19,10 +19,12 @@
 
   class ModalConfirmController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$q'];
     }
 
+    // Começa sem ação em andamento.
     constructor($q) {
       this.$q = $q;
       this.processando = false;

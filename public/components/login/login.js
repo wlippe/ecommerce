@@ -48,14 +48,17 @@
 
   class LoginController {
 
+    // Dependências injetadas pelo Angular.
     static get $inject() {
       return ['$window'];
     }
 
+    // Guarda a janela para ler endereço e título.
     constructor($window) {
       this.$window = $window;
     }
 
+    // Escolhe a tela pelo caminho, lê o token e o aviso da query string e ajusta o título.
     $onInit() {
       const pagina = PAGINAS[this.$window.location.pathname] || PAGINA_LOGIN;
       const parametros = new URLSearchParams(this.$window.location.search);
@@ -68,6 +71,7 @@
       this.$window.document.title = pagina.titulo;
     }
 
+    // Acha o aviso que corresponde aos parâmetros da URL, ou null.
     lerAviso(avisos, parametros) {
       const codigo = Object.keys(avisos).find((chave) => {
         const partes = chave.split('=');

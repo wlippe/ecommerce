@@ -231,3 +231,50 @@ app-checkout {
     flex: 1 1 auto;
   }
 }
+
+/* Cartão (E25): Card Payment Brick e o aviso da recusa */
+.checkout-cartao-ajuda {
+  margin: 1rem 0 .5rem;
+  font-size: .85rem;
+  color: var(--muted);
+}
+
+.checkout-cartao-brick {
+  min-height: 22rem;
+}
+
+.checkout-cartao-recusa {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--orange-line);
+  border-radius: var(--radius);
+  background: var(--orange-soft);
+  font-size: .85rem;
+}
+
+/* Cupom (E52) */
+.checkout-cupom {
+  margin-top: .75rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
+}
+
+.checkout-cupom .form-label {
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+.checkout-cupom-form {
+  display: flex;
+  gap: .5rem;
+}
+
+.checkout-cupom-aplicado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .9rem;
+}

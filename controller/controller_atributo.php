@@ -13,10 +13,16 @@ use Utils\Validate;
  */
 abstract class ControllerAtributo extends ControllerPadrao {
 
+    /** Persistência do cadastro que o filho gerencia. */
+    /** Persistência do cadastro que o filho gerencia. */
     abstract protected function getPersistencia();
 
+    /** Cria o model vazio do tipo gerenciado. */
+    /** Cria o model vazio do tipo gerenciado. */
     abstract protected function criarModel();
 
+    /** Tamanho máximo do nome, igual ao da coluna. */
+    /** Tamanho máximo do nome, igual ao da coluna. */
     abstract protected function getTamanhoMaximoNome();
 
     /**
@@ -122,6 +128,8 @@ abstract class ControllerAtributo extends ControllerPadrao {
         $this->responderErro("Não foi possível salvar. Tente novamente.", HttpStatus::INTERNAL_SERVER_ERROR);
     }
 
+    /** Mensagem de nome já existente, com o rótulo do filho. */
+    /** Mensagem de nome já existente, com o rótulo do filho. */
     private function getMensagemNomeDuplicado() {
         return "Já existe " . $this->getRotulo() . " com este nome.";
     }

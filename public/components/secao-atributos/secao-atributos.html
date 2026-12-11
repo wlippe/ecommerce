@@ -1,6 +1,6 @@
 <section>
   <app-cabecalho-pagina eyebrow="Configurações do catálogo" titulo="Opções de produto"
-                        subtitulo="Tamanhos, modelagens e cores usados nos produtos e nas variações de estoque. Use a engrenagem de cada card para gerenciar."></app-cabecalho-pagina>
+                        subtitulo="Tamanhos, modelagens, categorias e cores usados nos produtos e nas variações de estoque. Use a engrenagem de cada card para gerenciar."></app-cabecalho-pagina>
 
   <div class="row g-4">
     <div class="col-md-6">
@@ -24,6 +24,18 @@
         <div class="management-list">
           <app-pilula ng-repeat="m in $ctrl.modelagens track by m.id" texto="{{ m.nome }}"></app-pilula>
           <span class="text-secondary small" ng-if="!$ctrl.modelagens.length">Nenhuma modelagem cadastrada.</span>
+        </div>
+      </app-card-painel>
+    </div>
+    <div class="col-md-6" ng-if="$ctrl.comCategorias">
+      <app-card-painel class="h-100" titulo="Categorias" subtitulo="Agrupam os produtos no filtro da vitrine" corpo-classe="py-3">
+        <card-acao>
+          <button type="button" class="btn-gerenciar" title="Gerenciar categorias" aria-label="Gerenciar categorias"
+                  ng-click="$ctrl.onGerenciar({tipo: 'categorias'})"><i class="bi bi-gear"></i></button>
+        </card-acao>
+        <div class="management-list">
+          <app-pilula ng-repeat="c in $ctrl.categorias track by c.id" texto="{{ c.nome }}{{ c.ativo ? '' : ' (inativa)' }}"></app-pilula>
+          <span class="text-secondary small" ng-if="!$ctrl.categorias.length">Nenhuma categoria cadastrada.</span>
         </div>
       </app-card-painel>
     </div>

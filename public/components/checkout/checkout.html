@@ -1,14 +1,41 @@
-<app-navbar sacola="$ctrl.quantidade" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+<app-navbar carrinho="$ctrl.quantidade" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
 
 <main class="container checkout-pagina">
   <div class="checkout-topo">
     <h1 class="checkout-titulo">Finalizar compra</h1>
-    <a class="btn btn-outline-soft" href="/sacola"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Voltar à sacola</a>
+    <a class="btn btn-outline-soft" href="/carrinho"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Voltar ao carrinho</a>
   </div>
 
   <p class="checkout-carregando" ng-if="$ctrl.carregando" aria-live="polite">Carregando…</p>
 
-  <div class="row g-4" ng-if="!$ctrl.carregando && $ctrl.itens.length">
+  <!-- Cartão (E25): pagar com outro cartão o pedido já criado (depois de uma recusa ou por /checkout?pedido=N) -->
+  <div class="row g-4" ng-if="!$ctrl.carregando && $ctrl.modoPedido">
+    <div class="col-lg-8">
+      <section class="checkout-cartao" aria-labelledby="checkoutPedidoTitulo">
+        <h2 class="checkout-cartao-titulo" id="checkoutPedidoTitulo">Pagar o pedido nº {{ $ctrl.pedidoCartao.id }}</h2>
+        <div class="checkout-cartao-recusa" ng-if="$ctrl.cobrancaRecusada" role="note">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ $ctrl.cobrancaRecusada.mensagem || 'O pagamento anterior não foi aprovado.' }} Os itens continuam reservados até {{ $ctrl.pedidoService.formatarData($ctrl.pedidoCartao.expiraEm) }}.</span>
+        </div>
+        <p class="checkout-cartao-ajuda">Informe outro cartão. Os dados vão direto para o Mercado Pago; a loja não vê o número do cartão.</p>
+        <div class="checkout-cartao-brick" id="checkoutCartao"></div>
+        <div class="checkout-navegacao">
+          <a class="btn btn-outline-soft" ng-href="/conta/pedido?id={{ $ctrl.pedidoCartao.id }}"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Ver pedido</a>
+        </div>
+      </section>
+    </div>
+    <div class="col-lg-4">
+      <aside class="checkout-resumo" aria-label="Resumo do pedido">
+        <h2 class="checkout-resumo-titulo">Resumo</h2>
+        <div class="checkout-total">
+          <span>Total</span>
+          <strong>{{ $ctrl.pedidoCartao.total | brl }}</strong>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="row g-4" ng-if="!$ctrl.carregando && $ctrl.itens.length && !$ctrl.modoPedido">
     <div class="col-lg-8">
       <ol class="checkout-etapas" aria-label="Etapas da compra">
         <li ng-repeat="e in $ctrl.etapas track by e.id" ng-class="{ atual: $ctrl.etapa === e.id, feita: $ctrl.etapa > e.id }">
@@ -41,14 +68,22 @@
         <app-checkout-entrega ng-if="$ctrl.etapa === 2" endereco="$ctrl.endereco" opcoes="$ctrl.opcoes" escolhida="$ctrl.freteCodigo"
                               buscando="$ctrl.buscando" cotando="$ctrl.cotando" recalcular="$ctrl.recalcular"
                               on-alterar="$ctrl.alterarEndereco(endereco)" on-buscar="$ctrl.buscarCep()"
-                              on-calcular="$ctrl.calcularFrete()" on-escolher="$ctrl.escolherFrete(codigo)"></app-checkout-entrega>
+                              on-calcular="$ctrl.calcularFrete()" on-escolher="$ctrl.escolherFrete(codigo)"
+                              com-enderecos="$ctrl.loja.temFuncionalidade('enderecos')" salvos="$ctrl.enderecosSalvos" salvo-id="$ctrl.enderecoSalvoId" salvar="$ctrl.salvarEndereco"
+                              on-escolher-salvo="$ctrl.escolherEnderecoSalvo(id)" on-salvar="$ctrl.alterarSalvar(salvar)"></app-checkout-entrega>
 
         <app-checkout-pagamento ng-if="$ctrl.etapa === 3" recebimentos="$ctrl.recebimentos" escolhido="$ctrl.recebimentoId"
                                 on-escolher="$ctrl.escolherRecebimento(id)"></app-checkout-pagamento>
 
         <app-checkout-revisao ng-if="$ctrl.etapa === 4" itens="$ctrl.itens" dados="$ctrl.dados" endereco="$ctrl.endereco"
-                              frete="$ctrl.frete" recebimento="$ctrl.recebimento" aceite="$ctrl.aceite"
+                              frete="$ctrl.frete" recebimento="$ctrl.recebimento" desconto-pagamento="$ctrl.descontoPagamento" cupom="$ctrl.cupom" totais="$ctrl.totais" aceite="$ctrl.aceite"
                               on-aceite="$ctrl.alterarAceite(aceite)" on-ir="$ctrl.irPara(etapa)"></app-checkout-revisao>
+
+        <!-- Cartão (E25): o Card Payment Brick no lugar de "Finalizar pedido" (o botão dele cria o pedido e paga) -->
+        <div ng-if="$ctrl.etapa === 4 && $ctrl.isCartao()">
+          <p class="checkout-cartao-ajuda">Preencha o cartão e clique em pagar para finalizar. Os dados vão direto para o Mercado Pago; a loja não vê o número do cartão.</p>
+          <div class="checkout-cartao-brick" id="checkoutCartao"></div>
+        </div>
 
         <div class="checkout-navegacao">
           <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.voltar()" ng-if="$ctrl.etapa > 1" ng-disabled="$ctrl.enviando">
@@ -57,9 +92,9 @@
           <button type="button" class="btn btn-accent ms-auto" ng-click="$ctrl.continuar()" ng-if="$ctrl.etapa < 4">
             Continuar<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
           </button>
-          <button type="button" class="btn btn-accent ms-auto checkout-finalizar" ng-click="$ctrl.finalizar()" ng-if="$ctrl.etapa === 4"
+          <button type="button" class="btn btn-accent ms-auto checkout-finalizar" ng-click="$ctrl.finalizar()" ng-if="$ctrl.etapa === 4 && !$ctrl.isCartao()"
                   ng-disabled="$ctrl.enviando || !$ctrl.cliente.verificado">
-            <i class="bi bi-bag-check me-2" aria-hidden="true"></i>{{ $ctrl.enviando ? 'Finalizando…' : 'Finalizar pedido' }}
+            <i class="bi bi-cart-check me-2" aria-hidden="true"></i>{{ $ctrl.enviando ? 'Finalizando…' : 'Finalizar pedido' }}
           </button>
         </div>
       </section>
@@ -70,21 +105,52 @@
         <h2 class="checkout-resumo-titulo">Resumo</h2>
         <div class="checkout-linha">
           <span>{{ $ctrl.quantidade }} {{ $ctrl.quantidade === 1 ? 'item' : 'itens' }}</span>
-          <span>{{ $ctrl.subtotalNormal | brl }}</span>
+          <span>{{ $ctrl.totais.subtotalNormal | brl }}</span>
         </div>
-        <div class="checkout-linha checkout-desconto" ng-if="$ctrl.descontos > 0">
+        <div class="checkout-linha checkout-desconto" ng-if="$ctrl.totais.descontos > 0">
           <span>Descontos</span>
-          <span>− {{ $ctrl.descontos | brl }}</span>
+          <span>− {{ $ctrl.totais.descontos | brl }}</span>
         </div>
         <div class="checkout-linha">
           <span>Subtotal</span>
-          <span>{{ $ctrl.subtotal | brl }}</span>
+          <span>{{ $ctrl.totais.subtotal | brl }}</span>
+        </div>
+        <!-- Promoções automáticas (E53): o servidor calcula; o cupom que vence as promoções as dispensa (D27) -->
+        <div class="checkout-linha checkout-desconto" ng-repeat="promocao in $ctrl.promocoes.promocoes track by $index" ng-if="!promocao.freteGratis && !$ctrl.cupom.substituiPromocao">
+          <span>Promoção {{ promocao.nome }}</span>
+          <span>− {{ promocao.desconto | brl }}</span>
+        </div>
+        <!-- Cupom (E52) -->
+        <div class="checkout-linha checkout-desconto" ng-if="$ctrl.cupom && $ctrl.totais.cupom > 0">
+          <span>Cupom {{ $ctrl.cupom.codigo }}</span>
+          <span>− {{ $ctrl.totais.cupom | brl }}</span>
+        </div>
+        <div class="checkout-linha checkout-desconto" ng-if="$ctrl.descontoPagamento > 0">
+          <span>Desconto no pagamento</span>
+          <span>− {{ $ctrl.descontoPagamento | brl }}</span>
         </div>
         <div class="checkout-linha">
           <span>Frete</span>
-          <span ng-if="$ctrl.frete && $ctrl.frete.valor > 0">{{ $ctrl.frete.valor | brl }}</span>
-          <span class="fw-bold" ng-if="$ctrl.frete && $ctrl.frete.valor <= 0">Grátis</span>
-          <span class="checkout-pendente" ng-if="!$ctrl.frete">A calcular</span>
+          <span class="fw-bold" ng-if="$ctrl.freteGratisPor">Grátis ({{ $ctrl.freteGratisPor }})</span>
+          <span ng-if="!$ctrl.freteGratisPor && $ctrl.frete && $ctrl.frete.valor > 0">{{ $ctrl.frete.valor | brl }}</span>
+          <span class="fw-bold" ng-if="!$ctrl.freteGratisPor && $ctrl.frete && $ctrl.frete.valor <= 0">Grátis</span>
+          <span class="checkout-pendente" ng-if="!$ctrl.frete && !$ctrl.freteGratisPor">A calcular</span>
+        </div>
+        <!-- Cupom (E52, bloco isolado): campo para aplicar e o cupom aplicado com "Remover" -->
+        <div class="checkout-cupom" ng-if="!$ctrl.modoPedido && $ctrl.loja.temFuncionalidade('cupons')">
+          <label class="form-label" for="checkoutCupom">Cupom de desconto</label>
+          <form class="checkout-cupom-form" ng-submit="$ctrl.aplicarCupom()" ng-if="!$ctrl.cupom" novalidate>
+            <input id="checkoutCupom" class="form-control" autocomplete="off" placeholder="Código" maxlength="30"
+                   mascara-codigo ng-model="$ctrl.codigoCupom">
+            <button type="submit" class="btn btn-outline-soft" ng-disabled="$ctrl.aplicandoCupom || $ctrl.enviando">
+              <i class="bi bi-ticket-perforated me-2" aria-hidden="true"></i>{{ $ctrl.aplicandoCupom ? 'Aplicando…' : 'Aplicar' }}
+            </button>
+          </form>
+          <div class="checkout-cupom-aplicado" ng-if="$ctrl.cupom">
+            <span><i class="bi bi-ticket-perforated me-2" aria-hidden="true"></i><strong>{{ $ctrl.cupom.codigo }}</strong> · {{ $ctrl.cupom.freteGratis ? 'frete grátis' : '− ' + ($ctrl.totais.cupom | brl) }}</span>
+            <button type="button" class="btn btn-link p-0" ng-click="$ctrl.removerCupom()" ng-disabled="$ctrl.enviando" aria-label="Remover o cupom {{ $ctrl.cupom.codigo }}">Remover</button>
+          </div>
+          <p class="checkout-nota mt-2 mb-0" ng-if="$ctrl.cupom.substituiPromocao">O cupom vale mais que as promoções: os produtos entram pelo preço normal.</p>
         </div>
         <div class="checkout-total">
           <span>Total</span>
@@ -96,6 +162,6 @@
   </div>
 </main>
 
-<app-footer></app-footer>
+<app-footer on-aviso="$ctrl.avisar(texto, tipo)"></app-footer>
 
 <app-toast notificacao="$ctrl.notificacao"></app-toast>

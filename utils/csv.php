@@ -76,6 +76,7 @@ class Csv {
         echo $corpo;
     }
 
+    /** Converte uma célula em texto do CSV: vazio, inteiro, decimal com vírgula ou texto entre aspas (neutralizando fórmula). */
     private static function formatarCelula($celula) {
         if ($celula === null) {
             return "";

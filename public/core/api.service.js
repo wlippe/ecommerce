@@ -8,18 +8,28 @@
   // Cliente da API PHP: respostas vêm como {data}; o token CSRF é anexado pelo CsrfInterceptor.
   class ApiService {
 
+    // Dependências injetadas pelo AngularJS.
     static get $inject() {
       return ['$http', '$q', '$window'];
     }
 
+    // Guarda o $http, o $q e o $window usados nas chamadas.
     constructor($http, $q, $window) {
       this.$http = $http;
       this.$q = $q;
       this.$window = $window;
     }
 
+    // GET na API; devolve só o `data` da resposta.
     get(url) {
       return this.responder(this.$http.get(url));
+    }
+
+    // Como get, mas devolve o corpo inteiro {data, meta} (meta traz informações extras, ex.: o Mercado Pago na lista de meios).
+    getCompleto(url) {
+      return this.$http.get(url)
+        .then((resposta) => resposta.data || {})
+        .catch((resposta) => this.tratarFalha(resposta));
     }
 
     // Lista paginada no servidor: params vira a query string (valores vazios ficam de fora) e devolve {itens, meta}, com
@@ -40,6 +50,7 @@
         .catch((resposta) => this.tratarFalha(resposta));
     }
 
+    // POST na API (o token CSRF vai pelo interceptor); devolve só o `data`.
     post(url, dados) {
       return this.responder(this.$http.post(url, dados));
     }
@@ -59,6 +70,7 @@
       }));
     }
 
+    // Extrai o `data` do sucesso e converte a falha em erro com mensagem; 401 no painel volta ao login.
     responder(requisicao) {
       return requisicao
         .then((resposta) => resposta.data && resposta.data.data)
@@ -73,6 +85,7 @@
       return this.$q.reject(resposta);
     }
 
+    // Diz se a página atual é do painel (/admin), onde o 401 manda para o login.
     isAreaAdmin() {
       const caminho = this.$window.location.pathname;
       return caminho === PREFIXO_ADMIN || caminho.indexOf(PREFIXO_ADMIN + '/') === 0;

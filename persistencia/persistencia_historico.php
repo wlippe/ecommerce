@@ -12,14 +12,17 @@ use Model\ModelHistorico;
  */
 class PersistenciaHistorico extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelHistorico::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "historico";
     }
 
+    /** Liga cada coluna da tabela à propriedade do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_pedido", "idPedido")->notNull()->foreignKey();

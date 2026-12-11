@@ -71,10 +71,8 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST multipart (nome, sigla?, textoRodape, cor_principal, cor_/seguir_/percentual_ da pagina e da cards (fundos),
-     * fonte, tamanho_fonte, logo? arquivo, remover_logo?): grava a loja;
-     * cria o registro se não existe. A fonte precisa ser uma das ModelLoja::FONTES.
-     * A logo antiga só é apagada depois de gravar; se a gravação falhar, a nova é apagada.
+     * POST multipart: identidade da loja (nome, sigla, rodapé, cores, fundos, fonte, tamanho_fonte e logo); cria o registro se não existe.
+     * A fonte precisa estar em ModelLoja::FONTES; a logo antiga só é apagada depois de gravar (se falhar, apaga a nova).
      */
     public function salvar() {
         $nome = $this->getTexto("nome");
@@ -176,14 +174,17 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST (busca, tamanho, modelagem, cor: sim/não): quais filtros aparecem no catálogo; cria o registro se não existe.
+     * POST (busca, tamanho, modelagem, categoria, cor, ordem, preco: sim/não): quais filtros aparecem no catálogo; cria o registro se não existe.
      */
     public function salvarFiltros() {
         $validate = new Validate();
         $busca = $this->getLigado("busca", $validate);
         $tamanho = $this->getLigado("tamanho", $validate);
         $modelagem = $this->getLigado("modelagem", $validate);
+        $categoria = $this->getLigado("categoria", $validate);
         $cor = $this->getLigado("cor", $validate);
+        $ordem = $this->getLigado("ordem", $validate);
+        $preco = $this->getLigado("preco", $validate);
         if (!$validate->check()) {
             $this->responderErroValidacao($validate);
             return;
@@ -202,7 +203,10 @@ class ControllerLoja extends ControllerPadrao {
         $loja->setFiltroBusca($busca);
         $loja->setFiltroTamanho($tamanho);
         $loja->setFiltroModelagem($modelagem);
+        $loja->setFiltroCategoria($categoria);
         $loja->setFiltroCor($cor);
+        $loja->setFiltroOrdem($ordem);
+        $loja->setFiltroPreco($preco);
 
         if ($novo) {
             $gravou = $persistencia->insere($loja) !== null;
@@ -217,9 +221,8 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST (whatsapp, instagram, mensagem_flutuante, mensagem_produto): redes sociais da loja. Número do WhatsApp (opcional,
-     * máscara ignorada), @ do Instagram (opcional, o "@" é ignorado), frase do botão flutuante e mensagem do botão do modal
-     * do produto, com as variáveis {produto}, {cor}, {tamanho} e {modelagem}.
+     * POST (whatsapp, instagram, mensagem_flutuante, mensagem_produto): redes sociais; número e @ opcionais, máscara e "@" ignorados.
+     * A mensagem do modal aceita {produto}, {cor}, {tamanho} e {modelagem}.
      */
     public function salvarRedes() {
         $whatsapp = Sanitizacao::digitos($this->getTexto("whatsapp"));
@@ -267,10 +270,8 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST (razao_social, documento, cep, logradouro, numero, complemento, bairro, cidade, uf, email_contato, telefone_contato):
-     * legais, legais_razao_social, legais_documento, legais_endereco, legais_email, legais_telefone: sim/não de exibição (o geral e cada
-     * item; ocultar não apaga o dado), dados legais da loja, todos opcionais. documento é o CPF ou o CNPJ (só dígitos, conferido pelo tipo) e exige a razão social;
-     * o telefone vem com DDI e DDD. Cria o registro se não existe.
+     * POST: dados legais da loja, todos opcionais (razão social, documento, endereço, e-mail e telefone) e os sim/não de exibição (ocultar não apaga o dado).
+     * O documento é CPF ou CNPJ (só dígitos, conferido pelo tipo) e exige a razão social; telefone com DDI e DDD; cria o registro se não existe.
      */
     public function salvarLegais() {
         $razaoSocial = $this->getTexto("razao_social");
@@ -359,9 +360,8 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST (preco, oferta, cores, tamanhos, modelagem, sku, descricao, desconto, selo, segunda_imagem, ultimas: sim/não;
-     * texto_oferta; posicao_oferta, um dos 4 cantos da imagem): o que o card do produto mostra no catálogo; cria o registro
-     * se não existe.
+     * POST: sim/não do que o card do produto mostra no catálogo, mais texto_oferta e posicao_oferta (um dos 4 cantos);
+     * cria o registro se não existe.
      */
     public function salvarCard() {
         $validate = new Validate();
@@ -424,8 +424,7 @@ class ControllerLoja extends ControllerPadrao {
     }
 
     /**
-     * POST (imagens, preco, oferta, sku, modelagem, descricao, cores, tamanhos, etiqueta, informativo, botao: sim/não;
-     * texto_etiqueta, texto_oferta, texto_informativo, texto_botao): o que o modal do produto mostra; cria o registro se não existe.
+     * POST: sim/não do que o modal do produto mostra e as frases fixas; cria o registro se não existe.
      * A mensagem do botão do WhatsApp fica em salvarRedes.
      */
     public function salvarModal() {
@@ -507,6 +506,9 @@ class ControllerLoja extends ControllerPadrao {
         return 0;
     }
 
+    /**
+     * Pasta de disco das logos da loja.
+     */
     private function getDiretorioLogo() {
         return Upload::getDiretorio(ModelLoja::PASTA_LOGO);
     }

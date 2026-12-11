@@ -1,0 +1,140 @@
+app-favoritos {
+  display: block;
+}
+
+.favoritos-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.favoritos-titulo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin: 0;
+}
+
+.favoritos-carregando,
+.favoritos-nota {
+  color: var(--muted);
+}
+
+.favoritos-vazio {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.favoritos-vazio .bi {
+  display: block;
+  font-size: 2.4rem;
+  margin-bottom: .5rem;
+}
+
+.favoritos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.favoritos-item,
+.favoritos-aviso {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.favoritos-imagem {
+  flex-shrink: 0;
+  width: 4.5rem;
+  height: 5.2rem;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.favoritos-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.favoritos-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}
+
+.favoritos-nome {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.favoritos-nome:hover {
+  color: var(--orange-d);
+}
+
+.favoritos-preco-antigo {
+  margin-left: .4rem;
+  color: var(--muted);
+  font-size: .82rem;
+  text-decoration: line-through;
+}
+
+.favoritos-detalhe {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.favoritos-esgotado {
+  align-self: flex-start;
+  padding: .1rem .55rem;
+  border-radius: 999px;
+  background: var(--peach);
+  color: var(--peach-d);
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.favoritos-remover {
+  flex-shrink: 0;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--orange);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--orange-d);
+  cursor: pointer;
+}
+
+.favoritos-remover:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.favoritos-avisos {
+  margin-top: 2rem;
+}
+
+.favoritos-subtitulo {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0 0 .25rem;
+}

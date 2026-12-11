@@ -6,6 +6,7 @@
   // servidor; recarrega ao abrir a seção. O olho abre o <app-modal-pedido> com o detalhe e as ações, que passam pelo
   // <app-modal-confirm> do container (on-confirmar); depois de cada ação, toast e recarga do detalhe e da lista. "Exportar CSV" baixa
   // os pedidos com os filtros atuais (GET /api/pedidos/painel/csv); abrir (objeto novo com o id) abre esse pedido, vindo dos alertas.
+  // Etiqueta do Melhor Envio (E29): gerar, tentar de novo e cancelar passam pela confirmação; imprimir abre a URL em outra aba.
   const COLUNAS = [
     { campo: 'numero', rotulo: 'Pedido' },
     { campo: 'data', rotulo: 'Data' },
@@ -24,6 +25,21 @@
     { valor: 5, rotulo: 'Em revisão' },
     { valor: 6, rotulo: 'Concluído' },
     { valor: 'devolucao', rotulo: 'Com devolução em aberto' }
+  ];
+
+  // Filtros de devolução e troca (E45): situação (ModelDevolucao::SITUACAO_*) e tipo (TIPO_*).
+  const DEVOLUCOES = [
+    { valor: null, rotulo: 'Devolução ou troca: todas' },
+    { valor: 1, rotulo: 'Solicitada' },
+    { valor: 2, rotulo: 'Recebida na loja' },
+    { valor: 3, rotulo: 'Concluída (avaliada)' },
+    { valor: 4, rotulo: 'Recusada' },
+    { valor: 5, rotulo: 'Troca criada' }
+  ];
+  const TIPOS_DEVOLUCAO = [
+    { valor: null, rotulo: 'Todos os tipos' },
+    { valor: 1, rotulo: 'Devolução' },
+    { valor: 2, rotulo: 'Troca' }
   ];
 
   const ATRASO_BUSCA = 400;
@@ -45,10 +61,12 @@
 
   class SecaoPedidosController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$q', '$window', 'ApiService', 'EstoqueService', 'PedidoService', 'PAINEL_CONFIG'];
     }
 
+    // Guarda os serviços e inicia filtros, ordem, paginação e o estado do modal do pedido.
     constructor($q, $window, ApiService, EstoqueService, PedidoService, PAINEL_CONFIG) {
       this.$q = $q;
       this.$window = $window;
@@ -58,6 +76,10 @@
       this.porPagina = PAINEL_CONFIG.porPagina;
       this.colunas = COLUNAS;
       this.situacoes = SITUACOES;
+      this.devolucoes = DEVOLUCOES;
+      this.tiposDevolucao = TIPOS_DEVOLUCAO;
+      this.devolucaoSituacao = null;
+      this.devolucaoTipo = null;
       this.atrasoBusca = ATRASO_BUSCA;
       this.situacao = null;
       this.de = null;
@@ -73,9 +95,12 @@
       this.modalAberto = false;
       this.pedido = null;
       this.carregandoPedido = false;
+      this.consultando = false;
+      this.etiquetando = false;
       this.requisicaoPedido = 0;
     }
 
+    // Carrega a lista ao ativar a seção e abre o pedido pedido pelos alertas.
     $onChanges(mudancas) {
       if (mudancas.ativa && this.ativa) {
         this.carregar();
@@ -93,6 +118,8 @@
         devolucao: comDevolucao ? 1 : null,
         de: this.formatarDia(this.de),
         ate: this.formatarDia(this.ate),
+        devolucao_situacao: this.devolucaoSituacao,
+        devolucao_tipo: this.devolucaoTipo,
         busca: this.filtro.termo,
         ordem: this.ordem ? this.ordem.campo : null,
         direcao: this.ordem ? (this.ordem.crescente ? 'asc' : 'desc') : null
@@ -113,32 +140,38 @@
       this.$window.location.assign(this.pedidoService.urlCsv(this.lerFiltros()));
     }
 
+    // Guarda o termo da busca e volta para a primeira página.
     filtrar(filtro) {
       this.filtro = filtro;
       this.pagina = 1;
       this.carregar();
     }
 
+    // Recarrega a lista a partir da primeira página ao mudar um filtro.
     mudarFiltro() {
       this.pagina = 1;
       this.carregar();
     }
 
+    // Alterna a ordenação pela coluna e volta para a primeira página.
     ordenarPor(campo) {
       this.ordem = this.estoqueService.alternarOrdem(this.ordem, campo);
       this.pagina = 1;
       this.carregar();
     }
 
+    // Vai para a página pedida.
     irParaPagina(pagina) {
       this.pagina = pagina;
       this.carregar();
     }
 
+    // Ícone do cabeçalho conforme o sentido da ordenação da coluna.
     iconeOrdem(campo) {
       return this.estoqueService.iconeOrdem(this.ordem, campo);
     }
 
+    // Valor de aria-sort do cabeçalho da coluna.
     ariaOrdem(campo) {
       return this.estoqueService.ariaOrdem(this.ordem, campo);
     }
@@ -175,7 +208,9 @@
           classe: this.pedidoService.classeSituacao(p.situacao),
           classePagamento: this.pedidoService.classePagamento(p.pagamentoSituacao),
           classeEnvio: this.pedidoService.classeEnvio(p.envioSituacao),
-          devolucaoAberta: p.devolucaoSituacao === 1 || p.devolucaoSituacao === 2
+          devolucaoAberta: p.devolucaoSituacao === 1 || p.devolucaoSituacao === 2,
+          rotuloDevolucao: p.devolucaoTipo === 2 ? 'Troca' : 'Devolução',
+          idOriginal: p.idOriginal
         }));
         this.total = resultado.meta.total;
         this.totalPaginas = totalPaginas;
@@ -234,7 +269,7 @@
           perigo: textos.perigo,
           processando: 'Salvando…',
           executar: () => this.pedidoService.executarAcao(acao, pedido.id, dados).then((atualizado) => {
-            this.onAviso({ texto: textos.sucesso, tipo: 'sucesso' });
+            this.onAviso(this.pedidoService.avisoAcao(acao, atualizado, textos));
             this.atualizarPedido(atualizado);
             this.carregar();
           }).catch((resposta) => {
@@ -249,6 +284,93 @@
       });
     }
 
+    // PIX automático: "Consultar pagamento" relê a cobrança no Mercado Pago (sem confirmação: só confere o que já aconteceu lá).
+    // A resposta é o detalhe atualizado; sucesso ou erro recarregam a lista.
+    consultarPagamento() {
+      const pedido = this.pedido;
+      if (!pedido || this.consultando) {
+        return;
+      }
+      this.consultando = true;
+      this.pedidoService.consultarPagamento(pedido.id).then((atualizado) => {
+        const cobranca = atualizado && atualizado.cobranca;
+        this.onAviso({ texto: 'Pagamento consultado: ' + (cobranca ? cobranca.situacaoDescricao : 'sem cobrança') + '.', tipo: 'sucesso' });
+        this.atualizarPedido(atualizado);
+        this.carregar();
+      }).catch((resposta) => {
+        if (!resposta || resposta.status !== 401) {
+          this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
+        }
+      }).finally(() => {
+        this.consultando = false;
+      });
+    }
+
+    // Etiqueta (E29): gerar, tentar e cancelar pedem confirmação (custo envolvido); imprimir e consultar rastreio vão direto.
+    // A resposta é o detalhe atualizado; no erro o toast avisa e o detalhe é recarregado (a etiqueta pode ter ficado em falha).
+    etiqueta(acao, dados) {
+      const pedido = this.pedido;
+      if (!pedido || this.etiquetando) {
+        return;
+      }
+      const textos = this.pedidoService.confirmacaoEtiqueta(acao, pedido);
+      if (acao === 'imprimir' || acao === 'rastrear') {
+        // A aba nasce no clique (senão o navegador bloqueia o pop-up) e recebe a URL da etiqueta quando ela chega.
+        const janela = acao === 'imprimir' ? this.$window.open('', '_blank') : null;
+        this.etiquetando = true;
+        this.executarEtiqueta(acao, pedido, dados, textos).then((atualizado) => {
+          const url = atualizado && atualizado.entrega && atualizado.entrega.etiquetaUrl;
+          if (janela && url) {
+            janela.opener = null;
+            janela.location.href = url;
+          } else if (janela) {
+            janela.close();
+          }
+        }).catch(() => {
+          if (janela) {
+            janela.close();
+          }
+        }).finally(() => {
+          this.etiquetando = false;
+        });
+        return;
+      }
+      this.onConfirmar({
+        confirmacao: {
+          titulo: textos.titulo,
+          mensagem: textos.mensagem,
+          detalhe: textos.detalhe,
+          botao: textos.botao,
+          icone: textos.icone,
+          perigo: textos.perigo,
+          processando: 'Salvando…',
+          executar: () => {
+            this.etiquetando = true;
+            return this.executarEtiqueta(acao, pedido, dados, textos).finally(() => {
+              this.etiquetando = false;
+            });
+          }
+        }
+      });
+    }
+
+    // Executa a ação da etiqueta, avisa por toast e atualiza o detalhe e a lista.
+    executarEtiqueta(acao, pedido, dados, textos) {
+      return this.pedidoService.executarEtiqueta(acao, pedido.id, dados).then((atualizado) => {
+        this.onAviso({ texto: textos.sucesso, tipo: 'sucesso' });
+        this.atualizarPedido(atualizado);
+        this.carregar();
+        return atualizado;
+      }).catch((resposta) => {
+        if (!resposta || resposta.status !== 401) {
+          this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
+        }
+        this.recarregarPedido(pedido.id);
+        this.carregar();
+        return this.$q.reject(resposta);
+      });
+    }
+
     // A resposta da ação já é o detalhe atualizado; só vale se o mesmo pedido continua aberto.
     atualizarPedido(atualizado) {
       if (this.modalAberto && this.pedido && atualizado && atualizado.id === this.pedido.id) {
@@ -257,6 +379,7 @@
       }
     }
 
+    // Relê o detalhe do pedido aberto (descarta resposta antiga ou com o modal fechado).
     recarregarPedido(id) {
       const numero = ++this.requisicaoPedido;
       this.pedidoService.detalharPainel(id).then((pedido) => {
@@ -266,10 +389,13 @@
       }).catch(angular.noop);
     }
 
+    // Fecha o modal do pedido e descarta respostas pendentes.
     fechar() {
       this.requisicaoPedido++;
       this.modalAberto = false;
       this.carregandoPedido = false;
+      this.consultando = false;
+      this.etiquetando = false;
       this.pedido = null;
     }
 

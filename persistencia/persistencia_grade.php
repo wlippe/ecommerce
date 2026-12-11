@@ -11,14 +11,17 @@ use Model\ModelGrade;
  */
 class PersistenciaGrade extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelGrade::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "grade";
     }
 
+    /** Liga cada coluna da tabela à propriedade do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_produto", "idProduto")->notNull()->foreignKey();

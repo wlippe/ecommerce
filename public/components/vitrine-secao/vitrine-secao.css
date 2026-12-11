@@ -1,0 +1,45 @@
+app-vitrine-secao {
+  display: block;
+}
+
+.vitrine-secao {
+  margin: 2rem 0 1rem;
+}
+
+.vitrine-secao-titulo {
+  margin-bottom: 1rem;
+}
+
+/* Celular: faixa com rolagem horizontal; a partir de md os cards quebram em linhas, como a lista do catálogo. */
+.vitrine-secao-faixa {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: .5rem;
+  scroll-snap-type: x proximity;
+}
+
+.vitrine-secao-item {
+  flex: 0 0 62%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+  .vitrine-secao-faixa {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .vitrine-secao-item {
+    flex: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .vitrine-secao-faixa {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

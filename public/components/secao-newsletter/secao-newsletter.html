@@ -1,0 +1,62 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Vendas" titulo="Newsletter"
+                        subtitulo="Pessoas que pediram para receber novidades e promoções. Só as confirmadas pelo link do e-mail recebem."></app-cabecalho-pagina>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4"><app-card-estatistica tom="orange" icone="bi-envelope-check" rotulo="Confirmados" valor="$ctrl.resumo.confirmados" nota="Recebem os e-mails"></app-card-estatistica></div>
+    <div class="col-12 col-md-4"><app-card-estatistica tom="peach" icone="bi-hourglass-split" rotulo="Pendentes" valor="$ctrl.resumo.pendentes" nota="Ainda não clicaram no link do e-mail"></app-card-estatistica></div>
+    <div class="col-12 col-md-4"><app-card-estatistica tom="rose" icone="bi-envelope-x" rotulo="Descadastrados" valor="$ctrl.resumo.descadastrados" nota="Pediram para sair"></app-card-estatistica></div>
+  </div>
+
+  <app-card-painel titulo="Inscritos" subtitulo="Os mais recentes primeiro" quebrar="true">
+    <card-acao>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select class="form-select form-select-sm newsletter-filtro" aria-label="Filtrar inscritos pela situação"
+                ng-model="$ctrl.situacao" ng-change="$ctrl.mudarFiltro()"
+                ng-options="f.valor as f.rotulo for f in $ctrl.filtros"></select>
+        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar inscrito pelo e-mail"
+                           atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+        <button type="button" class="btn btn-outline-soft btn-sm" ng-click="$ctrl.exportar()">
+          <i class="bi bi-download me-2" aria-hidden="true"></i>Exportar CSV
+        </button>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="i in $ctrl.linhas track by i.id">
+            <td class="newsletter-email">
+              <div class="fw-semibold">{{ i.email }}</div>
+              <div class="text-secondary small" ng-if="i.cliente">Cliente: {{ i.cliente }}</div>
+            </td>
+            <td><app-status tipo="{{ i.classe }}">{{ i.situacaoDescricao }}</app-status></td>
+            <td>{{ i.origemDescricao }}</td>
+            <td>{{ i.consentimento }}</td>
+            <td>{{ i.confirmacao }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn icon-btn-perigo" title="Descadastrar" aria-label="Descadastrar {{ i.email }}"
+                        ng-if="i.situacao !== 3" ng-click="$ctrl.descadastrar(i)"><i class="bi bi-envelope-x"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="6" class="text-center text-secondary py-4">Nenhum inscrito encontrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação dos inscritos" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+</section>

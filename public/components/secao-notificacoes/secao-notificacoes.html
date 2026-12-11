@@ -26,7 +26,7 @@
         <tbody>
           <tr ng-repeat="n in $ctrl.linhas track by n.id">
             <td>{{ n.data }}</td>
-            <td>nº {{ n.idPedido }}</td>
+            <td>{{ n.idPedido ? 'nº ' + n.idPedido : '—' }}</td>
             <td>{{ n.eventoTexto }}</td>
             <td>{{ n.email }}</td>
             <td><app-status tipo="{{ n.situacaoInfo.tipo }}">{{ n.situacaoInfo.texto }}</app-status></td>
@@ -34,7 +34,7 @@
             <td>
               <div class="d-flex gap-2 justify-content-end">
                 <button type="button" class="icon-btn" ng-if="n.reenviavel" ng-disabled="$ctrl.reenviando !== null"
-                        aria-label="Reenviar e-mail do pedido {{ n.idPedido }}" title="Reenviar" ng-click="$ctrl.reenviar(n)"><i class="bi bi-arrow-repeat"></i></button>
+                        aria-label="Reenviar e-mail {{ n.idPedido ? 'do pedido ' + n.idPedido : '(' + n.eventoTexto + ')' }}" title="Reenviar" ng-click="$ctrl.reenviar(n)"><i class="bi bi-arrow-repeat"></i></button>
               </div>
             </td>
           </tr>

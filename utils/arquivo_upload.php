@@ -14,37 +14,45 @@ class ArquivoUpload {
     private $tamanho;
     private $codigoErro;
 
+    /** Devolve o nome do arquivo no computador do usuário. */
     public function getNomeOriginal() {
         return $this->nomeOriginal;
     }
 
+    /** Define o nome do arquivo no computador do usuário e devolve o próprio objeto. */
     public function setNomeOriginal($nomeOriginal) {
         $this->nomeOriginal = $nomeOriginal;
         return $this;
     }
 
+    /** Devolve o caminho do arquivo temporário no servidor. */
     public function getCaminhoTemporario() {
         return $this->caminhoTemporario;
     }
 
+    /** Define o caminho do arquivo temporário no servidor e devolve o próprio objeto. */
     public function setCaminhoTemporario($caminhoTemporario) {
         $this->caminhoTemporario = $caminhoTemporario;
         return $this;
     }
 
+    /** Devolve o tamanho em bytes. */
     public function getTamanho() {
         return $this->tamanho;
     }
 
+    /** Define o tamanho em bytes e devolve o próprio objeto. */
     public function setTamanho($tamanho) {
         $this->tamanho = $tamanho;
         return $this;
     }
 
+    /** Devolve o código de erro do upload do PHP. */
     public function getCodigoErro() {
         return $this->codigoErro;
     }
 
+    /** Define o código de erro do upload do PHP e devolve o próprio objeto. */
     public function setCodigoErro($codigoErro) {
         $this->codigoErro = $codigoErro;
         return $this;

@@ -1,0 +1,67 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Vendas" titulo="Campanhas"
+                        subtitulo="E-mails para quem aceitou a newsletter. O envio sai em lotes pela fila de tarefas.">
+    <button type="button" class="btn btn-outline-soft me-2" ng-click="$ctrl.processarAgora()" ng-disabled="$ctrl.processando">
+      <i class="bi bi-play-circle me-2" aria-hidden="true"></i>{{ $ctrl.processando ? 'Processando…' : 'Processar agora' }}
+    </button>
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.novo()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+  </app-cabecalho-pagina>
+  <p class="text-secondary small">"Processar agora" roda a fila na hora (pedidos vencidos, carrinho abandonado e campanhas em envio). Em produção o cron da hospedagem chama o processamento sozinho.</p>
+
+  <app-card-painel titulo="Campanhas" subtitulo="As mais recentes primeiro" quebrar="true">
+    <card-acao>
+      <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar campanha pelo assunto"
+                         atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+              <button ng-if="c.ordenavel" type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+              <span ng-if="!c.ordenavel">{{ c.rotulo }}</span>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="c in $ctrl.linhas track by c.id">
+            <td class="campanhas-assunto">
+              <div class="fw-semibold">{{ c.assunto }}</div>
+              <div class="text-secondary small" ng-if="c.autor">Por {{ c.autor }}</div>
+            </td>
+            <td>{{ c.segmentoDescricao }}</td>
+            <td><app-status tipo="{{ c.classe }}">{{ c.situacaoDescricao }}</app-status></td>
+            <td>{{ c.destinatarios }}</td>
+            <td>{{ c.enviados }} / {{ c.falhas }}</td>
+            <td>
+              <div>{{ c.iniciada }}</div>
+              <div class="text-secondary small" ng-if="c.concluida">Concluída {{ c.concluida }}</div>
+            </td>
+            <td>{{ c.atualizacao }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" title="Editar" aria-label="Editar {{ c.assunto }}"
+                        ng-if="c.situacao === 1" ng-click="$ctrl.editar(c)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn" title="Iniciar envio" aria-label="Iniciar envio de {{ c.assunto }}"
+                        ng-if="c.situacao === 1" ng-click="$ctrl.iniciar(c)"><i class="bi bi-send"></i></button>
+                <button type="button" class="icon-btn icon-btn-perigo" title="Cancelar" aria-label="Cancelar {{ c.assunto }}"
+                        ng-if="c.situacao === 1 || c.situacao === 2" ng-click="$ctrl.cancelar(c)"><i class="bi bi-x-circle"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="8" class="text-center text-secondary py-4">Nenhuma campanha encontrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação das campanhas" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-campanha aberto="$ctrl.modalAberto" campanha="$ctrl.campanhaAberta" salvando="$ctrl.salvando"
+                      on-fechar="$ctrl.fechar()" on-salvar="$ctrl.salvar(campanha)" on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-modal-campanha>
+</section>

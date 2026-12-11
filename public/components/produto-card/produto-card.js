@@ -4,10 +4,11 @@
   // Estoque total até este valor mostra "Últimas unidades" (o mesmo limite de estoque baixo do painel).
   const LIMITE_ULTIMAS = 5;
 
-  // <app-produto-card produto tamanhos filtros exibir on-abrir="fn(produto)">: card do produto no catálogo.
+  // <app-produto-card produto tamanhos filtros exibir>: card do produto no catálogo, um link para a página do produto (produto.caminho).
   // exibir: o que o card mostra, o texto e o canto do selo de oferta (LojaService.card); sem ele, o padrão.
+  // com-favorito (E51): mostra o coração de favoritar (<app-favorito>); on-aviso leva o resultado dele ao toast do container.
   angular
-    .module('luci.produto-card', ['luci.core'])
+    .module('luci.produto-card', ['luci.core', 'luci.favorito'])
     .component('appProdutoCard', {
       templateUrl: '/public/components/produto-card/produto-card.html',
       bindings: {
@@ -15,18 +16,22 @@
         tamanhos: '<',
         filtros: '<',
         exibir: '<',
-        onAbrir: '&'
+        comFavorito: '<?',
+        onAviso: '&'
       },
       controller: 'ProdutoCardController'
     });
 
   class ProdutoCardController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
-      return ['CatalogoService', 'LojaService'];
+      return ['CatalogoService', 'LojaService', 'LOJA'];
     }
 
-    constructor(CatalogoService, LojaService) {
+    // Guarda os serviços e o estado inicial do card (opções padrão, imagem 0, sem setas).
+    constructor(CatalogoService, LojaService, LOJA) {
+      this.loja = LOJA;
       this.catalogoService = CatalogoService;
       this.lojaService = LojaService;
       this.opcoes = LojaService.cardPadrao;
@@ -35,6 +40,7 @@
       this.navegar = false;
     }
 
+    // Atualiza as opções de exibição e remonta o card quando produto, tamanhos, filtros ou exibir mudam.
     $onChanges(mudancas) {
       if (mudancas.exibir) {
         this.opcoes = this.exibir || this.lojaService.cardPadrao;
@@ -44,6 +50,7 @@
       }
     }
 
+    // Calcula o selo de oferta, as setas de imagem, "Últimas unidades", as bolinhas de cor e os tamanhos do card.
     montar() {
       const produto = this.produto;
       if (!produto) {
@@ -83,25 +90,12 @@
       }));
     }
 
-    // As setas não abrem o modal: o clique para no botão.
+    // As setas não abrem a página do produto: o clique não segue o link do card.
     passarImagem(evento, passo) {
+      evento.preventDefault();
       evento.stopPropagation();
       const total = this.produto.imagens.length;
       this.indiceImagem = (this.indiceImagem + passo + total) % total;
-    }
-
-    abrir() {
-      this.onAbrir({ produto: this.produto });
-    }
-
-    teclar(evento) {
-      if (evento.target !== evento.currentTarget) {
-        return;
-      }
-      if (evento.key === 'Enter' || evento.key === ' ') {
-        evento.preventDefault();
-        this.abrir();
-      }
     }
 
   }

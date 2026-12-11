@@ -1,0 +1,18 @@
+app-modal-chamado {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho com o conteúdo; o excesso rola por dentro. */
+app-modal-chamado .modal-body {
+  height: 32rem;
+}
+
+app-modal-chamado .modal-chamado-contador {
+  text-align: right;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+app-modal-chamado textarea {
+  resize: none;
+}

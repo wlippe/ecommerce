@@ -112,7 +112,7 @@ class ControllerSenha extends ControllerPadrao {
         }
 
         $usuario->setSenha(Criptografia::gerarHash($senha));
-        if (!$persistencia->altera($usuario)) {
+        if (!$persistencia->definirSenha($usuario->getId(), $usuario->getSenha())) {
             $this->redirecionar($rotaRedefinir . "?token=" . $tokenPublico . "&erro=falha");
             return;
         }
@@ -155,6 +155,7 @@ class ControllerSenha extends ControllerPadrao {
         $mail->enviar();
     }
 
+    /** Monta o texto do e-mail de redefinição de senha, com o link e a validade. */
     private function montarMensagem($nome, $local, $link) {
         $persistenciaLoja = new PersistenciaLoja();
         $loja = $persistenciaLoja->getAtualOuPadrao();

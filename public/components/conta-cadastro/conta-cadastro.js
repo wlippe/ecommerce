@@ -14,6 +14,7 @@
 
   class ContaCadastroController {
 
+    // Começa com senha oculta e sem texto digitado.
     constructor() {
       this.senha = '';
       this.confirmacao = '';
@@ -21,16 +22,19 @@
       this.linkEntrar = '/conta/entrar';
     }
 
+    // Monta o link "Entrar" mantendo o voltar.
     $onChanges(mudancas) {
       if (mudancas.voltar) {
         this.linkEntrar = '/conta/entrar' + (this.voltar ? '?voltar=' + encodeURIComponent(this.voltar) : '');
       }
     }
 
+    // Mostra ou oculta a senha.
     alternarSenha() {
       this.mostrarSenha = !this.mostrarSenha;
     }
 
+    // Diz se a senha foi preenchida e confere com a confirmação.
     isIguais() {
       return !!this.senha && this.senha === this.confirmacao;
     }

@@ -191,6 +191,15 @@ body {
   display: inline-block;
 }
 
+/* Estrelas das avaliações (E54): ícones bi-star-fill, bi-star-half e bi-star na cor principal */
+.estrelas {
+  display: inline-flex;
+  gap: .1rem;
+  color: var(--orange-d);
+  font-size: 1rem;
+  line-height: 1;
+}
+
 .btn-accent {
   background: var(--orange-d);
   border: 1px solid var(--orange-d);

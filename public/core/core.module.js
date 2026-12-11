@@ -16,6 +16,7 @@
   // O painel atualiza este objeto ao salvar. Sem a meta, vale o padrão: busca e tamanho visíveis.
   const META_LOJA = document.querySelector('meta[name="loja"]');
 
+  // Lê os dados da loja da <meta name="loja"> montada pelo servidor.
   function lerLoja() {
     const dados = (META_LOJA && META_LOJA.dataset) || {};
     let filtros = ['busca', 'tamanho'];
@@ -32,6 +33,11 @@
     if (typeof dados.paginas === 'string' && dados.paginas !== '') {
       paginas = dados.paginas.split(',');
     }
+    // Funcionalidades opcionais efetivas (F03, já com as dependências); sem a meta (null), todas valem.
+    let funcionalidades = null;
+    if (typeof dados.funcionalidades === 'string') {
+      funcionalidades = dados.funcionalidades === '' ? [] : dados.funcionalidades.split(',');
+    }
     return {
       nome: dados.nome || 'Incantum',
       sigla: dados.sigla || 'In.',
@@ -45,6 +51,11 @@
       emailContato: dados.emailContato || '',
       telefoneContato: dados.telefoneContato || '',
       paginas: paginas,
+      funcionalidades: funcionalidades,
+      // Diz se a funcionalidade está ligada (sem lista de funcionalidades, tudo vale).
+      temFuncionalidade(chave) {
+        return this.funcionalidades === null || this.funcionalidades.indexOf(chave) > -1;
+      },
       mensagemFlutuante: dados.mensagemFlutuante || 'Olá! Tenho uma dúvida sobre as camisetas.',
       card: {
         ligados: card,
@@ -55,7 +66,10 @@
         busca: filtros.indexOf('busca') > -1,
         tamanho: filtros.indexOf('tamanho') > -1,
         modelagem: filtros.indexOf('modelagem') > -1,
-        cor: filtros.indexOf('cor') > -1
+        categoria: filtros.indexOf('categoria') > -1,
+        cor: filtros.indexOf('cor') > -1,
+        ordem: filtros.indexOf('ordem') > -1,
+        preco: filtros.indexOf('preco') > -1
       }
     };
   }
@@ -89,6 +103,7 @@
   function bannerAjustado($window) {
     return {
       restrict: 'A',
+      // Liga o ajuste de escala do banner aos eventos de mudança e de redimensionamento.
       link: (scope, elemento, atributos) => {
         const banner = elemento[0];
         let quadro = null;
@@ -172,6 +187,7 @@
   const DIGITOS_CPF = 11;
   const DIGITOS_CNPJ = 14;
 
+  // Formata um valor em reais (R$ 1.234,56).
   function brl(valor) {
     return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
@@ -180,6 +196,7 @@
   function imgFallback(config) {
     return {
       restrict: 'A',
+      // Troca a imagem pela padrão quando ela falta ou não carrega.
       link: (scope, elemento, atributos) => {
         const usarPadrao = (src) => {
           if (!src) {
@@ -202,6 +219,7 @@
     return {
       restrict: 'A',
       require: 'ngModel',
+      // Liga a máscara ao ngModel: formata o que se vê e guarda o valor limpo no model.
       link: (scope, elemento, atributos, ngModel) => {
         ngModel.$parsers.push((texto) => {
           const limpo = limpar(String(texto || ''));
@@ -221,10 +239,12 @@
     };
   }
 
+  // Formata centavos inteiros como 0,00 para o campo de moeda.
   function formatarCentavos(centavos) {
     return (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  // Mantém só dígitos (sem zeros à esquerda) até o tamanho máximo.
   function digitos(texto, maximo) {
     return texto.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, maximo);
   }

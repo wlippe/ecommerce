@@ -1,0 +1,53 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg" eyebrow="Avaliação"
+           titulo="{{ $ctrl.isCorrecao() ? 'Editar avaliação' : 'Avaliar produto' }}">
+
+  <div class="avaliacao-produto">
+    <span class="dot" ng-style="{ background: $ctrl.item.hex }"></span>
+    <span>{{ $ctrl.item.produto }} · {{ $ctrl.item.cor }} · Tamanho {{ $ctrl.item.tamanho }}</span>
+  </div>
+
+  <p class="avaliacao-texto" ng-if="$ctrl.isCorrecao() && $ctrl.item.avaliacao.motivo">
+    Sua avaliação foi recusada: {{ $ctrl.item.avaliacao.motivo }}. Ao salvar, ela volta para a análise.
+  </p>
+  <p class="avaliacao-texto" ng-if="!$ctrl.isCorrecao() || !$ctrl.item.avaliacao.motivo">
+    Conte como foi. Depois de enviada, a avaliação passa por uma análise e só então aparece na loja.
+  </p>
+
+  <div class="avaliacao-rotulo" id="avaliacaoNotaRotulo">Sua nota</div>
+  <div class="avaliacao-estrelas" role="group" aria-labelledby="avaliacaoNotaRotulo">
+    <button type="button" class="avaliacao-estrela" ng-repeat="n in $ctrl.notas track by n" ng-class="{ ativa: n <= $ctrl.nota }"
+            aria-pressed="{{ n === $ctrl.nota }}" aria-label="{{ n }} {{ n === 1 ? 'estrela' : 'estrelas' }}"
+            ng-disabled="$ctrl.processando" ng-click="$ctrl.escolher(n)">
+      <i class="bi" ng-class="n <= $ctrl.nota ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
+    </button>
+    <span class="avaliacao-nota-texto" aria-live="polite">{{ $ctrl.avaliacaoService.rotuloNota($ctrl.nota) }}</span>
+  </div>
+
+  <label class="form-label avaliacao-rotulo mt-3" for="avaliacaoComentario">Comentário (opcional)</label>
+  <textarea id="avaliacaoComentario" class="form-control avaliacao-comentario" rows="4" maxlength="{{ $ctrl.limiteComentario }}"
+            ng-model="$ctrl.comentario" ng-disabled="$ctrl.processando" autocomplete="off"></textarea>
+  <div class="avaliacao-contador text-secondary">{{ ($ctrl.comentario || '').length }}/{{ $ctrl.limiteComentario }}</div>
+
+  <div class="avaliacao-rotulo">Fotos (opcional, até {{ $ctrl.maximoFotos }}, JPG, PNG ou WEBP de até 5 MB)</div>
+  <div class="avaliacao-previas">
+    <div class="avaliacao-previa" ng-repeat="f in $ctrl.atuais track by f.id">
+      <img ng-src="{{ f.url }}" alt="Foto enviada" img-fallback>
+      <button type="button" class="avaliacao-retirar" title="Retirar foto" aria-label="Retirar foto {{ $index + 1 }}"
+              ng-disabled="$ctrl.processando" ng-click="$ctrl.retirarAtual(f)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+    <div class="avaliacao-previa" ng-repeat="n in $ctrl.novas track by $index">
+      <img ng-src="{{ n.previa }}" alt="Prévia da foto escolhida">
+      <button type="button" class="avaliacao-retirar" title="Retirar foto" aria-label="Retirar foto escolhida {{ $index + 1 }}"
+              ng-disabled="$ctrl.processando" ng-click="$ctrl.retirarNova($index)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <input type="file" id="avaliacaoFotos" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp" multiple
+         ng-disabled="$ctrl.processando || $ctrl.vagas() < 1" aria-label="Escolher fotos da avaliação">
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.processando">Cancelar</button>
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.salvar()" ng-disabled="$ctrl.processando">
+      <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ $ctrl.processando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </modal-rodape>
+</app-modal>

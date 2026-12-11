@@ -11,14 +11,17 @@ use Model\ModelImagem;
  */
 class PersistenciaImagem extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelImagem::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "imagem";
     }
 
+    /** Liga cada coluna da tabela à propriedade do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_produto", "idProduto")->notNull()->foreignKey();

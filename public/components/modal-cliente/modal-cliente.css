@@ -1,0 +1,35 @@
+app-modal-cliente {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho entre carregando e carregado nem com mais pedidos; o conteúdo rola. */
+app-modal-cliente .modal-body {
+  height: 32rem;
+  max-height: calc(100vh - 180px);
+}
+
+app-modal-cliente .cliente-modal-dados {
+  font-size: .875rem;
+  margin-bottom: 1rem;
+}
+
+app-modal-cliente .cliente-modal-dados dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+app-modal-cliente .cliente-modal-dados dd {
+  overflow-wrap: anywhere;
+}
+
+app-modal-cliente .cliente-modal-tabela {
+  font-size: .875rem;
+}
+
+/* Situação do pedido e do pagamento, um selo embaixo do outro. */
+app-modal-cliente .cliente-modal-selos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .25rem;
+}

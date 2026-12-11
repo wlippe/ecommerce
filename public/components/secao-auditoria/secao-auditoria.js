@@ -27,10 +27,12 @@
 
   class SecaoAuditoriaController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['ApiService', 'AuditoriaService', 'EstoqueService', 'PAINEL_CONFIG'];
     }
 
+    // Guarda as dependências e inicia o estado da tela.
     constructor(ApiService, AuditoriaService, EstoqueService, PAINEL_CONFIG) {
       this.api = ApiService;
       this.auditoriaService = AuditoriaService;
@@ -58,6 +60,7 @@
       this.requisicaoRegistro = 0;
     }
 
+    // Ao abrir a seção, carrega os autores do filtro e a lista.
     $onChanges(mudancas) {
       if (mudancas.ativa && this.ativa) {
         this.carregarAutores();
@@ -65,32 +68,38 @@
       }
     }
 
+    // Aplica a busca da tabela e volta para a página 1.
     filtrar(filtro) {
       this.filtro = filtro;
       this.pagina = 1;
       this.carregar();
     }
 
+    // Aplica a mudança de um filtro e volta para a página 1.
     mudarFiltro() {
       this.pagina = 1;
       this.carregar();
     }
 
+    // Alterna a ordem da coluna (crescente ou decrescente) e volta para a página 1.
     ordenarPor(campo) {
       this.ordem = this.estoqueService.alternarOrdem(this.ordem, campo);
       this.pagina = 1;
       this.carregar();
     }
 
+    // Vai para a página pedida da lista.
     irParaPagina(pagina) {
       this.pagina = pagina;
       this.carregar();
     }
 
+    // Ícone do cabeçalho conforme a ordem atual da coluna.
     iconeOrdem(campo) {
       return this.estoqueService.iconeOrdem(this.ordem, campo);
     }
 
+    // Valor de aria-sort do cabeçalho conforme a ordem atual da coluna.
     ariaOrdem(campo) {
       return this.estoqueService.ariaOrdem(this.ordem, campo);
     }
@@ -180,6 +189,7 @@
         });
     }
 
+    // Fecha o modal e descarta a resposta do registro que ainda não chegou.
     fechar() {
       this.requisicaoRegistro++;
       this.modalAberto = false;

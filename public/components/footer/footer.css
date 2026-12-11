@@ -55,3 +55,12 @@ app-footer {
   padding: 18px 24px;
   text-align: center;
 }
+
+.footer-newsletter {
+  max-width: 32rem;
+}
+
+.footer-newsletter .form-check-label {
+  font-size: .8rem;
+  color: var(--muted);
+}

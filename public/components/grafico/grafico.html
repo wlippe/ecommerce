@@ -1,0 +1,27 @@
+<figure class="grafico">
+  <div class="grafico-corpo">
+    <div class="grafico-y" aria-hidden="true">
+      <span class="grafico-tick" ng-repeat="t in $ctrl.ticks track by $index" ng-style="{ bottom: t.pos + '%' }">{{ t.texto }}</span>
+    </div>
+    <div class="grafico-plot" role="img" aria-label="{{ $ctrl.rotulo }}">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false" aria-hidden="true">
+        <line class="grafico-grade" ng-repeat="t in $ctrl.ticks track by $index" x1="0" x2="100"
+              ng-attr-y1="{{ 100 - t.pos }}" ng-attr-y2="{{ 100 - t.pos }}"></line>
+        <g ng-repeat="b in $ctrl.barras track by $index">
+          <rect class="grafico-area" ng-attr-x="{{ b.x }}" y="0" ng-attr-width="{{ b.largura }}" height="100"><title>{{ b.titulo }}</title></rect>
+          <rect class="grafico-barra" ng-attr-x="{{ b.xBarra }}" ng-attr-y="{{ 100 - b.altura }}" ng-attr-width="{{ b.larguraBarra }}" ng-attr-height="{{ b.altura }}"></rect>
+        </g>
+      </svg>
+    </div>
+    <div class="grafico-x" aria-hidden="true">
+      <span class="grafico-rotulo" ng-repeat="r in $ctrl.rotulosX track by $index" ng-style="{ left: r.pos + '%' }">{{ r.texto }}</span>
+    </div>
+  </div>
+  <table class="visually-hidden">
+    <caption>{{ $ctrl.rotulo }}</caption>
+    <thead><tr><th scope="col">Período</th><th scope="col">{{ $ctrl.legenda }}</th></tr></thead>
+    <tbody>
+      <tr ng-repeat="p in $ctrl.pontos track by $index"><th scope="row">{{ p.rotulo }}</th><td>{{ $ctrl.formatar(p.valor) }}</td></tr>
+    </tbody>
+  </table>
+</figure>

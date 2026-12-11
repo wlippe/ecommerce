@@ -8,6 +8,12 @@
         <select class="form-select form-select-sm pedidos-situacao" aria-label="Filtrar pedidos por situação"
                 ng-model="$ctrl.situacao" ng-change="$ctrl.mudarFiltro()"
                 ng-options="s.valor as s.rotulo for s in $ctrl.situacoes"></select>
+        <select class="form-select form-select-sm pedidos-situacao" aria-label="Filtrar por situação da devolução ou troca"
+                ng-model="$ctrl.devolucaoSituacao" ng-change="$ctrl.mudarFiltro()"
+                ng-options="s.valor as s.rotulo for s in $ctrl.devolucoes"></select>
+        <select class="form-select form-select-sm pedidos-situacao" aria-label="Filtrar por tipo: devolução ou troca"
+                ng-model="$ctrl.devolucaoTipo" ng-change="$ctrl.mudarFiltro()"
+                ng-options="t.valor as t.rotulo for t in $ctrl.tiposDevolucao"></select>
         <label class="text-secondary pedidos-rotulo-data" for="pedidosDe">De</label>
         <input type="date" id="pedidosDe" class="form-control form-control-sm pedidos-data" aria-label="Data inicial do período"
                ng-model="$ctrl.de" ng-change="$ctrl.mudarFiltro()">
@@ -48,7 +54,8 @@
                 <app-status tipo="{{ p.classe }}">{{ p.situacaoDescricao }}</app-status>
                 <app-status tipo="{{ p.classePagamento }}">{{ p.pagamentoSituacaoDescricao }}</app-status>
                 <app-status tipo="{{ p.classeEnvio }}" ng-if="p.envioSituacao">{{ p.envioSituacaoDescricao }}</app-status>
-                <app-status tipo="orange" ng-if="p.devolucaoAberta">Devolução</app-status>
+                <app-status tipo="orange" ng-if="p.devolucaoAberta">{{ p.rotuloDevolucao }}</app-status>
+                <app-status tipo="low" ng-if="p.idOriginal">Troca do nº {{ p.idOriginal }}</app-status>
               </div>
             </td>
             <td>
@@ -70,5 +77,7 @@
 
   <app-modal-pedido aberto="$ctrl.modalAberto" pedido="$ctrl.pedido" carregando="$ctrl.carregandoPedido"
                     on-fechar="$ctrl.fechar()" on-acao="$ctrl.acao(acao, dados)"
+                    consultando="$ctrl.consultando" on-consultar="$ctrl.consultarPagamento()"
+                    etiquetando="$ctrl.etiquetando" on-etiqueta="$ctrl.etiqueta(acao, dados)"
                     on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-modal-pedido>
 </section>

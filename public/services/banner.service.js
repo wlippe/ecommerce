@@ -39,10 +39,12 @@
 
   class BannerService {
 
+    // Dependências injetadas pelo AngularJS.
     static get $inject() {
       return ['ApiService', 'LojaService'];
     }
 
+    // Guarda o ApiService e o LojaService.
     constructor(ApiService, LojaService) {
       this.api = ApiService;
       this.lojaService = LojaService;
@@ -51,10 +53,12 @@
       this.altura = ALTURA;
     }
 
+    // Banner atual da loja.
     obter() {
       return this.api.get('/api/banner');
     }
 
+    // Grava o banner (texto, cores, tamanhos e imagem).
     salvar(banner) {
       return this.api.post('/api/banner/salvar', {
         etiqueta: banner.etiqueta,
@@ -104,6 +108,7 @@
       return (px / 16) + 'rem';
     }
 
+    // Estilo inline de um texto do banner a partir dos dados salvos.
     estiloTexto(dados, campo, tamanho) {
       return {
         'font-size': 'calc(' + tamanho + ' * var(--escala-banner, 1))',

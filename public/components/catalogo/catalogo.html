@@ -1,12 +1,17 @@
-<app-navbar termo="$ctrl.filtros.termo" on-buscar="$ctrl.buscar(termo)" sacola="$ctrl.quantidadeSacola" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+<app-navbar termo="$ctrl.filtros.termo" on-buscar="$ctrl.buscar(termo)" carrinho="$ctrl.quantidadeCarrinho" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
 
 <main class="container">
   <app-hero ng-if="$ctrl.banner && $ctrl.banner.exibir" banner="$ctrl.banner"></app-hero>
 
-  <app-filtros ng-if="$ctrl.temFiltros()" exibir="$ctrl.exibirFiltros"
-               cores="$ctrl.coresDisponiveis" tamanhos="$ctrl.tamanhosDisponiveis" modelagens="$ctrl.modelagensDisponiveis" filtros="$ctrl.filtros"
-               on-cor="$ctrl.alternarCor(nome)" on-tamanho="$ctrl.escolherTamanho(tamanho)" on-modelagem="$ctrl.escolherModelagem(modelagem)"
+  <app-filtros exibir="$ctrl.exibirFiltros"
+               cores="$ctrl.coresDisponiveis" tamanhos="$ctrl.tamanhosDisponiveis" modelagens="$ctrl.modelagensDisponiveis" categorias="$ctrl.categoriasDisponiveis" filtros="$ctrl.filtros"
+               on-cor="$ctrl.alternarCor(nome)" on-tamanho="$ctrl.escolherTamanho(tamanho)" on-modelagem="$ctrl.escolherModelagem(modelagem)" on-categoria="$ctrl.escolherCategoria(categoria)"
+               ordens="$ctrl.ordens" faixa-preco="$ctrl.faixaPreco" ativos="$ctrl.filtrosAtivos"
+               on-ordem="$ctrl.escolherOrdem(ordem)" on-preco="$ctrl.escolherPreco(max)"
                on-limpar="$ctrl.limpar()"></app-filtros>
+
+  <app-vitrine-secao ng-repeat="secao in $ctrl.secoes track by secao.id" ng-if="$ctrl.mostrarSecoes()"
+                     secao="secao" tamanhos="$ctrl.tamanhos" exibir="$ctrl.exibirCard" on-aviso="$ctrl.avisar(texto, tipo)"></app-vitrine-secao>
 
   <section id="vitrine" aria-label="Vitrine de produtos">
     <div class="results-head">
@@ -24,33 +29,38 @@
                 ng-click="$ctrl.escolherModelagem('')" aria-label="Remover filtro modelagem {{ $ctrl.filtros.modelagem }}">
           {{ $ctrl.filtros.modelagem }} <i class="bi bi-x"></i>
         </button>
+        <button type="button" class="tag" ng-if="$ctrl.filtros.categoria"
+                ng-click="$ctrl.escolherCategoria('')" aria-label="Remover filtro categoria {{ $ctrl.filtros.categoria }}">
+          {{ $ctrl.filtros.categoria }} <i class="bi bi-x"></i>
+        </button>
         <button type="button" class="tag" ng-if="$ctrl.filtros.tamanho"
                 ng-click="$ctrl.escolherTamanho('')" aria-label="Remover filtro tamanho {{ $ctrl.filtros.tamanho }}">
           Tamanho {{ $ctrl.filtros.tamanho }} <i class="bi bi-x"></i>
+        </button>
+        <button type="button" class="tag" ng-if="$ctrl.filtros.precoMax !== null"
+                ng-click="$ctrl.escolherPreco(null)" aria-label="Remover filtro de preço">
+          Preço até {{ $ctrl.filtros.precoMax | brl }} <i class="bi bi-x"></i>
         </button>
       </div>
     </div>
 
     <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4" ng-if="$ctrl.itensPagina.length">
       <div class="col" ng-repeat="produto in $ctrl.itensPagina track by produto.id">
-        <app-produto-card produto="produto" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" exibir="$ctrl.exibirCard" on-abrir="$ctrl.abrirProduto(produto)"></app-produto-card>
+        <app-produto-card produto="produto" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" exibir="$ctrl.exibirCard"
+                         com-favorito="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-produto-card>
       </div>
     </div>
 
     <app-estado-vazio ng-if="!$ctrl.carregando && !$ctrl.filtrados.length"
-                      sugestoes="$ctrl.sugestoes" on-abrir="$ctrl.abrirProduto(produto)"
+                      sugestoes="$ctrl.sugestoes" filtrando="$ctrl.filtrosAtivos"
                       on-limpar="$ctrl.limpar()"></app-estado-vazio>
 
     <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação do catálogo" on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
   </section>
 </main>
 
-<app-footer></app-footer>
+<app-footer on-aviso="$ctrl.avisar(texto, tipo)"></app-footer>
 
-<app-whatsapp-float on-aviso="$ctrl.avisar(texto, tipo)"></app-whatsapp-float>
+<app-whatsapp-float ng-if="$ctrl.loja.temFuncionalidade('whatsapp')" on-aviso="$ctrl.avisar(texto, tipo)"></app-whatsapp-float>
 
 <app-toast notificacao="$ctrl.notificacao"></app-toast>
-
-<app-produto-modal produto="$ctrl.produtoAtivo" tamanhos="$ctrl.tamanhos" filtros="$ctrl.filtros" exibir="$ctrl.exibirModal" on-fechar="$ctrl.fecharProduto()"
-                   adicionando="$ctrl.adicionando" on-adicionar="$ctrl.adicionarASacola(idVariacao, quantidade)"
-                   on-aviso="$ctrl.avisar(texto, tipo)"></app-produto-modal>

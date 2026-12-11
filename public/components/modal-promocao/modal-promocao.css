@@ -1,0 +1,10 @@
+app-modal-promocao {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho com o tipo escolhido; o excesso rola por dentro. */
+app-modal-promocao .modal-body {
+  height: 34rem;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}

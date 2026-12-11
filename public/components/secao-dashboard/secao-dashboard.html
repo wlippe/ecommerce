@@ -11,6 +11,10 @@
   <app-alertas-pedidos ativa="$ctrl.ativa" on-abrir="$ctrl.onAbrirPedido({ id: id })" on-ir="$ctrl.onIr({ secao: secao })"
                        on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-alertas-pedidos>
 
+  <!-- Atendimento (E58): funcionalidade isolada; para desligar, tire este bloco, o binding atendimento e as rotas de /api/chamados -->
+  <app-alertas-atendimento ativa="$ctrl.ativa && $ctrl.atendimento" on-abrir="$ctrl.onAbrirChamado({ id: id })" on-ir="$ctrl.onIr({ secao: secao })"
+                           on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-alertas-atendimento>
+
   <div class="row g-4">
     <div class="col-xl-8">
       <app-card-painel class="h-100" titulo="Produtos recentes" subtitulo="Últimos itens cadastrados">

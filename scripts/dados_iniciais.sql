@@ -8,6 +8,9 @@ INSERT INTO tamanho (nome, ordem) VALUES
 INSERT INTO modelagem (nome) VALUES
     ('T-shirt'), ('Oversize');
 
+INSERT INTO categoria (nome, ordem, ativo) VALUES
+    ('Básicas', 1, 1), ('Estampadas', 2, 1), ('Esportivas', 3, 1);
+
 INSERT INTO cor (nome, hex) VALUES
     ('Preto', '#000000'), ('Branco', '#ffffff');
 
@@ -22,15 +25,20 @@ INSERT INTO transportadora (nome, tipo, ativo, prazo_extra, cep, servicos, descr
     ('Melhor Envio', 1, 0, 1, NULL, NULL, NULL),
     ('Retirada na loja', 3, 0, 1, NULL, NULL, NULL);
 
--- Meio de pagamento do checkout: PIX com confirmação manual, desligado até cadastrar a conta da loja no painel
--- (Pagamentos > Contas bancárias) e ligá-lo com ela.
-INSERT INTO recebimento (tipo, nome, instrucoes, ordem, ativo, id_conta) VALUES
-    (1, 'PIX', 'Pague pelo PIX com a chave abaixo e envie o comprovante pelo WhatsApp da loja.', 0, 0, NULL);
+-- Meios de pagamento do checkout: PIX com confirmação manual, desligado até cadastrar a conta da loja no painel
+-- (Pagamentos > Contas bancárias) e ligá-lo com ela; PIX automático (Mercado Pago), desligado até configurar as credenciais
+-- MERCADO_PAGO_* no config.php; cartão (Card Payment Brick do Mercado Pago), desligado até configurar o Access Token e a
+-- Public Key, com até 12 parcelas de no mínimo R$ 5,00 (juros conforme a conta do Mercado Pago).
+-- expiracao em minutos (PIX manual 120; automático 30, o mínimo do Mercado Pago; cartão 60), sem desconto.
+INSERT INTO recebimento (tipo, nome, instrucoes, ordem, ativo, id_conta, expiracao, desconto, parcelas, parcela_minima) VALUES
+    (1, 'PIX', 'Pague pelo PIX com a chave abaixo e envie o comprovante pelo WhatsApp da loja.', 0, 0, NULL, 120, 0, 1, 0),
+    (2, 'PIX automático', 'Pague pelo QR Code ou pelo código PIX copia e cola na página do pedido.', 1, 0, NULL, 30, 0, 1, 0),
+    (3, 'Cartão de crédito ou débito', 'Pague com cartão aqui mesmo, no site. Os dados do cartão vão direto para o Mercado Pago.', 2, 0, NULL, 60, 0, 12, 5);
 
--- Administrador inicial (tipo 0, e-mail já confirmado). Antes de rodar, troque o e-mail e gere o hash da senha com:
+-- Administrador inicial (tipo 0, papel 1 Dono, e-mail já confirmado). Antes de rodar, troque o e-mail e gere o hash da senha com:
 -- php -r "echo password_hash('SuaSenhaForte1', PASSWORD_DEFAULT);"
-INSERT INTO usuario (nome, email, senha, tipo, verificado_em) VALUES
-    ('Administrador', 'admin@exemplo.com.br', 'COLE_AQUI_O_HASH_GERADO', 0, NOW());
+INSERT INTO usuario (nome, email, senha, tipo, papel, verificado_em) VALUES
+    ('Administrador', 'admin@exemplo.com.br', 'COLE_AQUI_O_HASH_GERADO', 0, 1, NOW());
 
 -- Páginas institucionais (modelos genéricos em rascunho): o texto é editável em Painel > Personalizar site > Páginas e precisa ser
 -- revisado por advogado e contador antes de publicar. Texto puro: linha em branco separa parágrafos e "## " abre um subtítulo.
@@ -74,7 +82,7 @@ Ao criar a conta e comprar, coletamos:
 - o endereço IP e a data de cada tentativa de entrar na conta.
 
 ## 3. Cookies
-Usamos só cookies necessários ao funcionamento da loja: o de sessão (mantém você logado e protege contra fraudes), o da sacola (guarda os itens escolhidos) e, se você marcar "Manter conectado", um cookie que mantém o acesso por até 30 dias. Não usamos cookies de publicidade.
+Usamos só cookies necessários ao funcionamento da loja: o de sessão (mantém você logado e protege contra fraudes), o do carrinho (guarda os itens escolhidos) e, se você marcar "Manter conectado", um cookie que mantém o acesso por até 30 dias. Não usamos cookies de publicidade.
 
 ## 4. Para que usamos os dados
 Para criar e proteger a sua conta, processar e entregar pedidos, confirmar pagamentos, enviar e-mails sobre o pedido, atender você e cumprir obrigações legais, fiscais e contábeis.
@@ -115,7 +123,7 @@ O reembolso é feito pelo mesmo meio de pagamento, depois que a loja receber e c
 Você escolhe, antes de finalizar o pedido, entre receber no seu endereço ou retirar o pedido na loja.
 
 ## 2. Frete e prazo
-O valor e o prazo do frete são calculados pelo CEP de entrega na sacola e mostrados antes de finalizar. O prazo conta em dias úteis, a partir da postagem do pedido, que acontece depois da confirmação do pagamento e da separação dos itens.
+O valor e o prazo do frete são calculados pelo CEP de entrega no carrinho e mostrados antes de finalizar. O prazo conta em dias úteis, a partir da postagem do pedido, que acontece depois da confirmação do pagamento e da separação dos itens.
 
 ## 3. Retirada na loja
 Na retirada não há frete. Avisamos por e-mail quando o pedido estiver pronto. Leve um documento com foto. O endereço e o horário aparecem na escolha da entrega e no pedido.
@@ -131,3 +139,53 @@ Confira o endereço com atenção. Se a entrega não for possível por endereço
 Para dúvidas, trocas, devoluções, arrependimento ou pedidos sobre os seus dados pessoais, use os canais abaixo. Informe o número do pedido, se houver.
 
 O atendimento acontece em dias úteis, em horário comercial.', 1);
+
+-- Perguntas frequentes (modelos genéricos): entram desativadas (ativo = 0) porque precisam de revisão antes de ir ao ar; o
+-- administrador revisa o texto e liga cada uma em Painel > Loja > Perguntas. Texto puro: linha em branco separa parágrafos.
+INSERT INTO pergunta (pergunta, resposta, ordem, ativo) VALUES
+    ('Qual é o prazo de entrega?', 'O prazo é calculado pelo CEP no carrinho e mostrado antes de finalizar o pedido. Ele conta em dias úteis a partir da postagem.
+
+Também é possível retirar o pedido na loja, sem frete.', 1, 0),
+    ('Posso trocar ou devolver uma camiseta?', 'Sim. Você pode pedir a troca ou a devolução conforme as regras da página de trocas e devoluções.
+
+Se desistir da compra, o direito de arrependimento pode ser exercido em Meus pedidos, dentro do prazo legal.', 2, 0),
+    ('Como escolho o tamanho certo?', 'Cada camiseta mostra os tamanhos disponíveis e a modelagem (por exemplo, tradicional ou oversized). Na dúvida, compare com uma camiseta que você já tem e fale com a gente antes de comprar.', 3, 0),
+    ('Como pago pelo PIX?', 'Ao finalizar o pedido, você recebe a chave PIX da loja e o valor. Faça o pagamento e envie o comprovante pelo canal informado.
+
+Os itens ficam reservados por 2 horas. Se o pagamento não for confirmado nesse prazo, o pedido expira.', 4, 0),
+    ('Como acompanho o meu pedido?', 'Entre na sua conta e abra Meus pedidos. Lá aparecem a situação do pagamento, do envio e, depois da postagem, o código de rastreio. Também avisamos por e-mail.', 5, 0);
+
+-- Home configurável: duas seções iniciais, ativas (o administrador muda título, limite e ordem em Painel > Loja > Home). Sem produto
+-- que se encaixe, a seção simplesmente não aparece na loja.
+INSERT INTO secao (titulo, tipo, ordem, ativo, limite) VALUES
+    ('Novidades', 1, 1, 1, 8),
+    ('Ofertas', 2, 2, 1, 8);
+
+-- Funcionalidades liga/desliga (F03): todas ligadas; o Dono desliga em Painel > Loja > Funcionalidades.
+INSERT INTO funcionalidade (chave, ativo) VALUES
+    ('categorias', 1),
+    ('home', 1),
+    ('favoritos', 1),
+    ('avaliacoes', 1),
+    ('pix_manual', 1),
+    ('pix_automatico', 1),
+    ('cartao', 1),
+    ('melhor_envio', 1),
+    ('retirada', 1),
+    ('etiqueta', 1),
+    ('enderecos', 1),
+    ('cupons', 1),
+    ('trocas', 1),
+    ('clientes', 1),
+    ('promocoes', 1),
+    ('newsletter', 1),
+    ('campanhas', 1),
+    ('reposicao', 1),
+    ('atendimento', 1),
+    ('duvidas', 1),
+    ('perguntas', 1),
+    ('relatorios', 1),
+    ('incidentes', 1),
+    ('paginas', 1),
+    ('whatsapp', 1),
+    ('instagram', 1);

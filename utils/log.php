@@ -2,6 +2,7 @@
 
 namespace Utils;
 
+use PDOException;
 use const DIR_ROOT;
 
 /**
@@ -20,9 +21,38 @@ class Log {
     public static function erro($mensagem, $ex = null) {
         $linha = DateUtils::currentDateTime() . " => " . $mensagem;
         if ($ex !== null) {
-            $linha .= ": " . $ex->getMessage() . " (" . $ex->getFile() . ":" . $ex->getLine() . ")";
+            $linha .= ": " . self::descrever($ex) . " (" . $ex->getFile() . ":" . $ex->getLine() . ")";
         }
         self::gravar(DIR_ROOT . Ambiente::getPastaLogs() . self::ARQUIVO_ERRO, $linha);
+    }
+
+    /**
+     * Troca e-mails e sequências longas de dígitos (CEP, CPF, telefone) por *** antes de gravar um texto externo.
+     */
+    public static function mascarar($texto) {
+        $texto = preg_replace("/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+/", "***", (string) $texto);
+        return preg_replace("/\d[\d.\-\/ ]{6,}\d/", "***", $texto);
+    }
+
+    /**
+     * Mensagem da exceção sem valores do usuário: o MySQL ecoa o valor em duplicidade (1062) e em valor recusado.
+     */
+    private static function descrever($ex) {
+        $codigo = 0;
+        if ($ex instanceof PDOException && is_array($ex->errorInfo) && isset($ex->errorInfo[1])) {
+            $codigo = (int) $ex->errorInfo[1];
+        }
+        if ($codigo === 1062) {
+            $chave = "";
+            if (preg_match("/for key '([^']+)'/", $ex->getMessage(), $partes)) {
+                $chave = $partes[1];
+            }
+            return "SQL 1062 (chave única duplicada) na chave " . $chave;
+        }
+        if (in_array($codigo, [1264, 1265, 1292, 1366, 1411], true)) {
+            return "SQL " . $codigo . " (valor recusado pela coluna)";
+        }
+        return self::mascarar($ex->getMessage());
     }
 
     /**

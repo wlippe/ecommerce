@@ -1,23 +1,62 @@
-<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="md" eyebrow="Direito de arrependimento" titulo="Desistir da compra">
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg" eyebrow="Devolução e troca" titulo="Solicitar devolução ou troca">
 
   <p class="arrependimento-texto">
-    Pedido nº {{ $ctrl.pedido.id }}. Pelo art. 49 do Código de Defesa do Consumidor, quem compra pela internet pode desistir da compra em até 7 dias corridos
-    depois de receber o produto, sem precisar explicar o motivo.
+    Pedido nº {{ $ctrl.pedido.id }}. Arrependimento: até 7 dias corridos depois de receber o pedido, sem precisar explicar o motivo (CDC, art. 49).
+    Defeito: até 90 dias depois da entrega (CDC, art. 26). Tamanho ou outro motivo: 7 dias. Ao confirmar, você recebe um protocolo e um e-mail com o recibo.
   </p>
   <p class="arrependimento-texto">
-    Ao confirmar, você recebe na hora um protocolo e um e-mail com o recibo. A loja combina a devolução e devolve o valor pago
-    pelo mesmo meio de pagamento depois de conferir os itens.
+    Na troca, a peça nova só é separada depois que a loja aprovar a solicitação: nada fica reservado agora. A troca não tem cobrança pelo produto;
+    o frete é da loja no defeito e do cliente nos demais motivos.
   </p>
 
-  <label class="form-label arrependimento-rotulo" for="arrependimentoMotivo">Motivo (opcional)</label>
-  <textarea id="arrependimentoMotivo" class="form-control arrependimento-motivo" rows="4" maxlength="500" ng-model="$ctrl.motivo"
+  <div class="row g-2 mb-2">
+    <div class="col-sm-4">
+      <label class="form-label arrependimento-rotulo" for="solicitacaoTipo">O que você quer?</label>
+      <select id="solicitacaoTipo" class="form-select form-select-sm" ng-model="$ctrl.tipo" ng-change="$ctrl.mudarTipo()" ng-disabled="$ctrl.processando">
+        <option value="devolucao">Devolução (receber o valor)</option>
+        <option value="troca">Troca por outra cor ou tamanho</option>
+      </select>
+    </div>
+    <div class="col-sm-8">
+      <label class="form-label arrependimento-rotulo" for="solicitacaoCategoria">Motivo</label>
+      <select id="solicitacaoCategoria" class="form-select form-select-sm" ng-model="$ctrl.categoria" ng-disabled="$ctrl.processando"
+              ng-options="c.valor as c.rotulo for c in $ctrl.categoriasDisponiveis"></select>
+    </div>
+  </div>
+
+  <div class="arrependimento-rotulo mb-1">Itens e quantidades</div>
+  <div class="arrependimento-item" ng-repeat="item in $ctrl.itens track by item.id">
+    <div class="arrependimento-item-nome">
+      {{ item.produto }} · {{ item.cor }} · {{ item.tamanho }}
+      <span class="text-secondary">(comprou {{ item.max }})</span>
+    </div>
+    <input type="text" class="form-control form-control-sm arrependimento-quantidade" inputmode="numeric" autocomplete="off" mascara-inteiro
+           aria-label="Quantidade de {{ item.produto }} {{ item.cor }} {{ item.tamanho }}" ng-model="item.quantidade" ng-disabled="$ctrl.processando">
+    <select class="form-select form-select-sm arrependimento-variacao" ng-if="$ctrl.tipo === 'troca'" ng-model="item.variacao"
+            aria-label="Cor e tamanho desejados para {{ item.produto }}" ng-disabled="$ctrl.processando || !item.quantidade"
+            ng-options="o.id as o.rotulo for o in item.opcoes">
+      <option value="">{{ item.carregando ? 'Carregando…' : 'Cor e tamanho desejados' }}</option>
+    </select>
+  </div>
+
+  <label class="form-label arrependimento-rotulo mt-2" for="arrependimentoMotivo">
+    Descrição <span ng-if="$ctrl.categoria !== 'defeito'">(opcional)</span><span ng-if="$ctrl.categoria === 'defeito'">(obrigatória no defeito)</span>
+  </label>
+  <textarea id="arrependimentoMotivo" class="form-control arrependimento-motivo" rows="3" maxlength="500" ng-model="$ctrl.motivo"
             ng-disabled="$ctrl.processando" autocomplete="off"></textarea>
   <div class="arrependimento-contador text-secondary">{{ $ctrl.motivo.length || 0 }}/{{ $ctrl.tamanhoMotivo }}</div>
+
+  <label class="form-label arrependimento-rotulo" for="solicitacaoFotos">
+    Fotos (até 3, JPG, PNG ou WEBP de até 5 MB)<span ng-if="$ctrl.categoria === 'defeito'">: envie ao menos uma do defeito</span>
+  </label>
+  <input type="file" id="solicitacaoFotos" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp" multiple
+         ng-disabled="$ctrl.processando">
+  <div class="arrependimento-contador text-secondary" ng-if="$ctrl.fotos.length">{{ $ctrl.fotos.length }} foto(s) escolhida(s)</div>
 
   <modal-rodape>
     <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.processando">Cancelar</button>
     <button type="button" class="btn btn-accent" ng-click="$ctrl.confirmar()" ng-disabled="$ctrl.processando">
-      <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ $ctrl.processando ? 'Enviando…' : 'Confirmar desistência' }}
+      <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ $ctrl.processando ? 'Enviando…' : 'Enviar solicitação' }}
     </button>
   </modal-rodape>
 </app-modal>

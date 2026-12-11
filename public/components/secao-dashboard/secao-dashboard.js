@@ -10,9 +10,11 @@
         produtos: '<',
         alertas: '<',
         ativa: '<',
+        atendimento: '<',
         onIr: '&',
         onNovoProduto: '&',
         onAbrirPedido: '&',
+        onAbrirChamado: '&',
         onAviso: '&'
       }
     });

@@ -1,0 +1,13 @@
+app-modal-usuario {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho entre cadastro e edição nem com a descrição do papel; o excesso rola por dentro. */
+app-modal-usuario .modal-body {
+  height: 29rem;
+  max-height: calc(100vh - 180px);
+}
+
+app-modal-usuario .usuario-papel-descricao {
+  min-height: 3rem;
+}

@@ -1,9 +1,9 @@
 (() => {
   'use strict';
 
-  // <app-navbar termo on-buscar="fn(termo)" sacola="unidades" sem-busca="true?" on-aviso="fn(texto, tipo)" modo="admin?" voltar-href voltar-texto rotulo>:
+  // <app-navbar termo on-buscar="fn(termo)" on-enviar="fn(termo)?" carrinho="unidades" sem-busca="true?" on-aviso="fn(texto, tipo)" modo="admin?" voltar-href voltar-texto rotulo>:
   // topo da loja com a marca, a busca, a conta do cliente (Entrar, ou o nome com "Meus pedidos", "Sair" e o reenvio da
-  // confirmação do e-mail, avisado por on-aviso) e a sacola; no modo admin, o link de volta e o rótulo da área.
+  // confirmação do e-mail, avisado por on-aviso) e o carrinho; no modo admin, o link de volta e o rótulo da área.
   angular
     .module('luci.navbar', ['luci.core', 'luci.campo-csrf'])
     .component('appNavbar', {
@@ -11,7 +11,8 @@
       bindings: {
         termo: '<',
         onBuscar: '&',
-        sacola: '<?',
+        onEnviar: '&?',
+        carrinho: '<?',
         semBusca: '@?',
         onAviso: '&',
         modo: '@?',
@@ -24,10 +25,12 @@
 
   class NavbarController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$window', 'ApiService', 'ClienteService', 'LOJA'];
     }
 
+    // Guarda os serviços e começa sem cliente identificado.
     constructor($window, ApiService, ClienteService, LOJA) {
       this.$window = $window;
       this.api = ApiService;
@@ -42,6 +45,7 @@
       this.reenviando = false;
     }
 
+    // Acompanha o termo da busca e o modo administrador.
     $onChanges(mudancas) {
       if (mudancas.termo) {
         this.valor = this.termo || '';
@@ -71,14 +75,26 @@
         });
     }
 
+    // A busca aparece só na loja, com o filtro ligado e sem o atributo sem-busca.
     mostrarBusca() {
       return !this.admin && this.loja.filtros.busca && this.semBusca !== 'true';
     }
 
+    // Avisa o container a cada mudança do campo de busca.
     alterou() {
       this.onBuscar({ termo: this.valor });
     }
 
+    // Enter: com on-enviar (página do produto) só ele roda; sem ele, a busca vale como a digitada.
+    enviar() {
+      if (this.onEnviar) {
+        this.onEnviar({ termo: this.valor });
+      } else {
+        this.alterou();
+      }
+    }
+
+    // Pede um novo link de confirmação do e-mail e avisa o resultado.
     reenviar() {
       this.reenviando = true;
       this.clienteService.reenviarVerificacao()

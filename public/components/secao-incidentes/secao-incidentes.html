@@ -1,0 +1,49 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Segurança" titulo="Incidentes"
+                        subtitulo="Registro dos incidentes de segurança com dados pessoais: o que houve, os dados afetados, as medidas tomadas e as comunicações à ANPD e aos titulares.">
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.novo()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+  </app-cabecalho-pagina>
+
+  <app-card-painel titulo="Incidentes registrados" subtitulo="Do mais recente para o mais antigo; não podem ser excluídos" quebrar="true">
+    <card-acao>
+      <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar por descrição, dados, medidas ou autor"
+                         atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="i in $ctrl.linhas track by i.id">
+            <td>{{ i.ocorrido }}</td>
+            <td class="incidentes-descricao">{{ i.descricao }}</td>
+            <td>{{ i.anpd }}</td>
+            <td>{{ i.titulares }}</td>
+            <td>{{ i.autor || '—' }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" title="Editar" aria-label="Editar incidente {{ i.id }}" ng-click="$ctrl.editar(i)"><i class="bi bi-pencil"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="6" class="text-center text-secondary py-4">Nenhum incidente registrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação dos incidentes" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-incidente aberto="$ctrl.modalAberto" incidente="$ctrl.incidenteAberto" salvando="$ctrl.salvando"
+                       on-fechar="$ctrl.fechar()" on-salvar="$ctrl.salvar(incidente)"></app-modal-incidente>
+</section>

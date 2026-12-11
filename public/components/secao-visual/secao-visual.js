@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // <app-secao-visual banner loja tamanhos modelagens cores on-salvar-banner="fn(banner)" on-salvar-loja="fn(dados)"
+  // <app-secao-visual banner loja tamanhos modelagens categorias cores on-salvar-banner="fn(banner)" on-salvar-loja="fn(dados)"
   // on-salvar-filtros="fn(filtros)" on-salvar-redes="fn(dados)" on-salvar-legais="fn(dados)" on-salvar-card="fn(card)" on-salvar-modal="fn(modal)" on-aviso="fn(texto, tipo)">:
   // personalizar o site: identidade da loja, banner, filtros do catálogo, redes sociais, dados legais e o modal de detalhes do produto.
   // Cada bloco tem o próprio rascunho (que já é o preview) e o próprio "Salvar".
@@ -10,12 +10,15 @@
   // Mesmos padrões do ModelLoja, usados enquanto a loja não foi carregada.
   const MENSAGEM_FLUTUANTE_PADRAO = 'Olá! Tenho uma dúvida sobre as camisetas.';
 
-  // Na ordem em que aparecem no catálogo: busca no topo; depois tamanho, modelagem e cor.
+  // Na ordem em que aparecem no catálogo: busca no topo; depois tamanho, modelagem, categoria e cor.
   const OPCOES_FILTRO = [
     { campo: 'busca', rotulo: 'Busca', icone: 'bi-search', ajuda: 'Campo de busca no topo' },
     { campo: 'tamanho', rotulo: 'Tamanho', icone: 'bi-rulers', ajuda: 'Botões de tamanho' },
     { campo: 'modelagem', rotulo: 'Modelagem', icone: 'bi-tag', ajuda: 'Botões de modelagem' },
-    { campo: 'cor', rotulo: 'Cor', icone: 'bi-palette2', ajuda: 'Botões de cor' }
+    { campo: 'categoria', rotulo: 'Categoria', icone: 'bi-collection', ajuda: 'Botões de categoria' },
+    { campo: 'cor', rotulo: 'Cor', icone: 'bi-palette2', ajuda: 'Botões de cor' },
+    { campo: 'ordem', rotulo: 'Ordenar por', icone: 'bi-sort-down', ajuda: 'Lista de ordenação' },
+    { campo: 'preco', rotulo: 'Preço', icone: 'bi-cash-coin', ajuda: 'Barra de preço máximo' }
   ];
 
   // Informações do modal do produto que podem ser ligadas e desligadas (o nome do produto sempre aparece).
@@ -119,6 +122,7 @@
         loja: '<',
         tamanhos: '<',
         modelagens: '<',
+        categorias: '<',
         cores: '<',
         onSalvarBanner: '&',
         onSalvarLoja: '&',
@@ -134,11 +138,13 @@
 
   class SecaoVisualController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
-      return ['$q', '$element', '$scope', '$window', 'ApiService', 'BannerService', 'FreteService', 'LojaService'];
+      return ['$q', '$element', '$scope', '$window', 'ApiService', 'BannerService', 'FreteService', 'LojaService', 'CatalogoService'];
     }
 
-    constructor($q, $element, $scope, $window, ApiService, BannerService, FreteService, LojaService) {
+    // Guarda os serviços e inicia os formulários de personalização do site.
+    constructor($q, $element, $scope, $window, ApiService, BannerService, FreteService, LojaService, CatalogoService) {
       this.$q = $q;
       this.$element = $element;
       this.$scope = $scope;
@@ -179,10 +185,13 @@
       this.frasesModal = FRASES_MODAL;
       this.produtoPrevia = null;
       this.modalPrevia = null;
-      this.filtrosPrevia = { termo: '', cores: [], tamanho: '', modelagem: '' };
+      this.filtrosPrevia = { termo: '', cores: [], tamanho: '', modelagem: '', categoria: '' };
       this.opcoesFiltro = OPCOES_FILTRO;
+      this.ordensPrevia = CatalogoService.ordens;
+      // Faixa só de exemplo: no catálogo ela vem do menor e do maior preço da vitrine.
+      this.faixaPrevia = { min: 40, max: 150 };
       this.preview = {};
-      this.previewOpcoes = { tamanhos: [], modelagens: [], cores: [] };
+      this.previewOpcoes = { tamanhos: [], modelagens: [], categorias: [], cores: [] };
       this.descartarBanner();
       this.descartarLoja();
       this.descartarFiltros();
@@ -193,6 +202,7 @@
       this.montarPreviaCard();
     }
 
+    // Refaz os formulários com o que veio do servidor quando loja ou banner mudam.
     $onChanges(mudancas) {
       if (mudancas.banner) {
         this.descartarBanner();
@@ -205,10 +215,11 @@
         this.descartarCard();
         this.descartarModal();
       }
-      if (mudancas.tamanhos || mudancas.modelagens || mudancas.cores) {
+      if (mudancas.tamanhos || mudancas.modelagens || mudancas.categorias || mudancas.cores) {
         this.previewOpcoes = {
           tamanhos: (this.tamanhos || []).map((item) => item.nome),
           modelagens: (this.modelagens || []).map((item) => item.nome),
+          categorias: (this.categorias || []).filter((item) => item.ativo).map((item) => item.nome),
           cores: (this.cores || []).map((item) => ({ nome: item.nome, hex: item.hex }))
         };
         this.montarPreviaCard();
@@ -221,10 +232,12 @@
       this.campoLogo.addEventListener('change', this.aoEscolherLogo);
     }
 
+    // Abre ou fecha um card recolhível.
     alternarSecao(nome) {
       this.secoes = Object.assign({}, this.secoes, { [nome]: !this.secoes[nome] });
     }
 
+    // Solta o ouvinte do campo da logo e libera a prévia.
     $onDestroy() {
       this.campoLogo.removeEventListener('change', this.aoEscolherLogo);
       this.liberarPreviewLogo();
@@ -232,6 +245,7 @@
 
     // Identidade da loja
 
+    // Volta o formulário da identidade ao que está salvo.
     descartarLoja() {
       const loja = this.loja || {};
       this.dadosLoja = {
@@ -259,6 +273,7 @@
       this.atualizarFonte();
     }
 
+    // Valida a imagem escolhida (tipo e tamanho) e mostra a prévia.
     aoEscolherLogo() {
       const arquivo = this.campoLogo.files[0];
       this.$scope.$applyAsync(() => {
@@ -278,6 +293,7 @@
       });
     }
 
+    // Abre o seletor de arquivo da logo.
     escolherLogo() {
       this.campoLogo.click();
     }
@@ -288,6 +304,7 @@
       this.dadosLoja = Object.assign({}, this.dadosLoja, { logo: null, removerLogo: !!this.logoAtual });
     }
 
+    // Libera a URL temporária da prévia da logo.
     liberarPreviewLogo() {
       if (this.urlPreviewLogo) {
         this.url.revokeObjectURL(this.urlPreviewLogo);
@@ -311,10 +328,12 @@
       return (this.dadosLoja.sigla || '').trim() || this.getSiglaAutomatica();
     }
 
+    // Sigla gerada a partir do nome da loja.
     getSiglaAutomatica() {
       return this.lojaService.sigla((this.dadosLoja.nome || '').trim());
     }
 
+    // Volta fonte e tamanho do texto aos padrões.
     restaurarFonte() {
       this.dadosLoja = Object.assign({}, this.dadosLoja, {
         fonte: this.lojaService.fontePadrao,
@@ -332,6 +351,7 @@
       };
     }
 
+    // Volta a cor principal ao padrão.
     restaurarCor() {
       this.dadosLoja = Object.assign({}, this.dadosLoja, { corPrincipal: this.lojaService.corPadrao });
       this.atualizarCor();
@@ -367,11 +387,13 @@
       return String(Number(valor) || 0).replace('.', ',');
     }
 
+    // Liga ou desliga o fundo que segue a cor principal e atualiza a prévia.
     alternarSeguirFundo(campo) {
       this.dadosLoja = Object.assign({}, this.dadosLoja, { ['seguir' + campo]: !this.dadosLoja['seguir' + campo] });
       this.atualizarFundos();
     }
 
+    // Volta os fundos da página, cards e menus ao padrão.
     restaurarFundos() {
       const padrao = {};
       FUNDOS.forEach((fundo) => {
@@ -393,6 +415,7 @@
       this.previewFundos = previa;
     }
 
+    // Indica se a identidade tem mudança não salva.
     isLojaAlterada() {
       if (!this.loja) {
         return true;
@@ -410,6 +433,7 @@
         || this.dadosLoja.tamanhoFonte !== this.loja.tamanhoFonte;
     }
 
+    // Envia a identidade (com a logo) ao container, que grava e avisa por toast.
     salvarLoja() {
       if (this.salvandoLoja || !this.isLojaAlterada()) {
         return;
@@ -437,11 +461,12 @@
     descartarFiltros() {
       const loja = this.loja;
       if (loja) {
-        this.filtros = { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelagem: loja.filtroModelagem, cor: loja.filtroCor };
+        this.filtros = { busca: loja.filtroBusca, tamanho: loja.filtroTamanho, modelagem: loja.filtroModelagem, categoria: loja.filtroCategoria, cor: loja.filtroCor,
+          ordem: loja.filtroOrdem, preco: loja.filtroPreco };
       } else {
         this.filtros = Object.assign({}, this.lojaService.marca.filtros);
       }
-      this.previewSelecao = { tamanho: '', modelagem: '', cores: [] };
+      this.previewSelecao = { tamanho: '', modelagem: '', categoria: '', cores: [], ordem: '', precoMax: null };
     }
 
     // Os toggles trocam o objeto inteiro para o <app-filtros> da prévia receber a mudança ($onChanges).
@@ -454,10 +479,27 @@
       this.previewSelecao = Object.assign({}, this.previewSelecao, { tamanho: tamanho });
     }
 
+    // Escolhe a modelagem na prévia dos filtros.
     previewModelagem(modelagem) {
       this.previewSelecao = Object.assign({}, this.previewSelecao, { modelagem: modelagem });
     }
 
+    // Escolhe a categoria na prévia dos filtros.
+    previewCategoria(categoria) {
+      this.previewSelecao = Object.assign({}, this.previewSelecao, { categoria: categoria });
+    }
+
+    // Escolhe a ordenação na prévia dos filtros.
+    previewOrdem(ordem) {
+      this.previewSelecao = Object.assign({}, this.previewSelecao, { ordem: ordem });
+    }
+
+    // Define o preço máximo na prévia dos filtros.
+    previewPreco(max) {
+      this.previewSelecao = Object.assign({}, this.previewSelecao, { precoMax: max });
+    }
+
+    // Marca ou desmarca uma cor na prévia dos filtros.
     previewCor(nome) {
       const cores = this.previewSelecao.cores;
       let novas = cores.concat([nome]);
@@ -467,10 +509,12 @@
       this.previewSelecao = Object.assign({}, this.previewSelecao, { cores: novas });
     }
 
+    // Indica se algum filtro está ligado no catálogo.
     temFiltroVisivel() {
-      return this.filtros.tamanho || this.filtros.modelagem || this.filtros.cor;
+      return this.filtros.tamanho || this.filtros.modelagem || this.filtros.categoria || this.filtros.cor || this.filtros.ordem || this.filtros.preco;
     }
 
+    // Indica se os filtros têm mudança não salva.
     isFiltrosAlterados() {
       if (!this.loja) {
         return true;
@@ -478,9 +522,13 @@
       return this.filtros.busca !== this.loja.filtroBusca
         || this.filtros.tamanho !== this.loja.filtroTamanho
         || this.filtros.modelagem !== this.loja.filtroModelagem
-        || this.filtros.cor !== this.loja.filtroCor;
+        || this.filtros.categoria !== this.loja.filtroCategoria
+        || this.filtros.cor !== this.loja.filtroCor
+        || this.filtros.ordem !== this.loja.filtroOrdem
+        || this.filtros.preco !== this.loja.filtroPreco;
     }
 
+    // Envia quais filtros aparecem no catálogo e avisa por toast.
     salvarFiltros() {
       if (this.salvandoFiltros || !this.isFiltrosAlterados()) {
         return;
@@ -495,6 +543,7 @@
 
     // Redes sociais: número do WhatsApp, @ do Instagram e as duas mensagens do WhatsApp (botão flutuante e modal do produto).
 
+    // Volta o formulário das redes sociais ao que está salvo.
     descartarRedes() {
       const loja = this.loja || {};
       this.dadosRedes = {
@@ -506,6 +555,7 @@
       this.atualizarExemploMensagem();
     }
 
+    // Indica se as redes sociais têm mudança não salva.
     isRedesAlterado() {
       if (!this.loja) {
         return true;
@@ -516,6 +566,7 @@
         || this.dadosRedes.mensagemProduto !== this.loja.mensagemProduto;
     }
 
+    // Envia WhatsApp, Instagram e mensagens ao container, que grava e avisa por toast.
     salvarRedes() {
       if (this.salvandoRedes || !this.isRedesAlterado()) {
         return;
@@ -553,6 +604,7 @@
     // Dados legais: razão social, CPF ou CNPJ, endereço e contato (rodapé, e-mails e página de contato). Tudo é opcional; com o
     // documento, a razão social é obrigatória.
 
+    // Volta o formulário dos dados legais ao que está salvo.
     descartarLegais() {
       const loja = this.loja || {};
       this.dadosLegais = {
@@ -574,6 +626,7 @@
       });
     }
 
+    // Indica se os dados legais têm mudança não salva.
     isLegaisAlterado() {
       if (!this.loja) {
         return true;
@@ -611,6 +664,7 @@
         });
     }
 
+    // Envia os dados legais ao container, que grava e avisa por toast.
     salvarLegais() {
       if (this.salvandoLegais || !this.isLegaisAlterado()) {
         return;
@@ -665,6 +719,7 @@
       this.atualizarExemploMensagem();
     }
 
+    // Atualiza o exemplo da mensagem do WhatsApp com as variáveis trocadas.
     atualizarExemploMensagem() {
       this.exemploMensagem = this.lojaService.montarMensagemProduto(this.dadosRedes.mensagemProduto, {
         produto: PRODUTO_EXEMPLO.nome,
@@ -676,6 +731,7 @@
 
     // Card do produto no catálogo
 
+    // Volta o formulário do card do produto ao que está salvo.
     descartarCard() {
       this.card = this.lojaService.card(this.loja);
     }
@@ -690,14 +746,17 @@
       this.card = Object.assign({}, this.card, { [campo]: !this.card[campo] });
     }
 
+    // Atualiza a prévia do card do produto.
     atualizarCard() {
       this.card = Object.assign({}, this.card);
     }
 
+    // Escolhe o canto do selo de oferta no card.
     escolherPosicaoOferta(posicao) {
       this.card = Object.assign({}, this.card, { posicaoOferta: posicao });
     }
 
+    // Indica se o card do produto tem mudança não salva.
     isCardAlterado() {
       if (!this.loja) {
         return true;
@@ -740,6 +799,7 @@
       });
     }
 
+    // Envia as opções do card do produto ao container, que grava e avisa por toast.
     salvarCard() {
       if (this.salvandoCard || !this.isCardAlterado()) {
         return;
@@ -759,6 +819,7 @@
 
     // Modal do produto (a mensagem do botão do WhatsApp fica em Redes sociais)
 
+    // Volta o formulário dos detalhes do produto ao que está salvo.
     descartarModal() {
       this.modal = this.lojaService.modal(this.loja);
     }
@@ -768,14 +829,17 @@
       this.modal = Object.assign({}, this.lojaService.modalPadrao);
     }
 
+    // Liga ou desliga uma informação dos detalhes do produto na prévia.
     alternarModal(campo) {
       this.modal = Object.assign({}, this.modal, { [campo]: !this.modal[campo] });
     }
 
+    // Atualiza a prévia dos detalhes do produto.
     atualizarModal() {
       this.modal = Object.assign({}, this.modal);
     }
 
+    // Indica se os detalhes do produto têm mudança não salva.
     isModalAlterado() {
       if (!this.loja) {
         return true;
@@ -810,10 +874,12 @@
       });
     }
 
+    // Fecha a prévia dos detalhes do produto.
     fecharPreviaModal() {
       this.produtoPrevia = null;
     }
 
+    // Envia as opções dos detalhes do produto ao container, que grava e avisa por toast.
     salvarModal() {
       if (this.salvandoModal || !this.isModalAlterado()) {
         return;
@@ -877,11 +943,13 @@
       this.previewCoresBanner = previa;
     }
 
+    // Liga ou desliga a cor do banner que segue a cor principal.
     alternarSeguirBanner(campo) {
       this.rascunho = Object.assign({}, this.rascunho, { ['seguir' + campo]: !this.rascunho['seguir' + campo] });
       this.atualizarEstilos();
     }
 
+    // Indica se o banner tem mudança não salva.
     isBannerAlterado() {
       if (!this.banner) {
         return true;
@@ -889,6 +957,7 @@
       return CAMPOS.some((campo) => this.rascunho[campo] !== this.banner[campo]);
     }
 
+    // Envia o banner ao container, que grava e avisa por toast.
     salvarBanner() {
       if (this.salvandoBanner || !this.isBannerAlterado()) {
         return;

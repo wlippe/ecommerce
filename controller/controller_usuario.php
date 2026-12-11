@@ -7,6 +7,7 @@ use Model\ModelAutenticador;
 use Model\ModelRecuperacao;
 use Model\ModelToken;
 use Model\ModelUsuario;
+use Persistencia\PersistenciaFuncionalidade;
 use Persistencia\PersistenciaLoja;
 use Persistencia\PersistenciaRecuperacao;
 use Persistencia\PersistenciaToken;
@@ -21,8 +22,8 @@ use Utils\Totp;
 use Utils\Validate;
 
 /**
- * API de usuários (só administrador): usuário logado, a própria conta (nome, senha e verificação em duas etapas) e
- * cadastro de novos usuários.
+ * API de usuários (só administrador): usuário logado, a própria conta (nome, senha e verificação em duas etapas) e, só para o
+ * Dono, a lista dos administradores, o cadastro e as trocas de papel e de situação (ativo).
  * @author Walter Felipe Bachmann
  * @since 19/07/2023
  */
@@ -34,19 +35,27 @@ class ControllerUsuario extends ControllerPadrao {
     const MENSAGEM_EMAIL_DUPLICADO = "Já existe um usuário cadastrado com este e-mail.";
     const MENSAGEM_DUAS_ETAPAS_ATIVA = "A verificação em duas etapas já está ativa.";
     const MENSAGEM_DUAS_ETAPAS_INATIVA = "A verificação em duas etapas não está ativa.";
+    const MENSAGEM_NAO_ENCONTRADO = "Usuário não encontrado.";
+    const MENSAGEM_SEM_DONO = "A loja precisa ter pelo menos um Dono ativo.";
+    const ERRO_NAO_ENCONTRADO = 1;
+    const ERRO_SEM_DONO = 2;
 
     // Tentativa da ação atual na tabela login (registrada por isTentativaLiberada).
     private $tentativa = null;
 
     /**
-     * GET: dados do usuário logado.
+     * GET: dados do usuário logado, com as funcionalidades efetivas (F03) para o painel esconder o que está desligado.
      */
     public function atual() {
-        $this->responderSucesso(self::getUsuarioLogado());
+        $usuario = self::getUsuarioLogado();
+        $persistencia = new PersistenciaFuncionalidade();
+        $usuario->setFuncionalidades($persistencia->getChavesAtivas());
+        $this->responderSucesso($usuario);
     }
 
     /**
-     * POST: nome, email, senha e tipo (0 admin, 1 cliente; padrão cliente). A senha é gravada com hash.
+     * POST (só o Dono): nome, email, senha, tipo (0 admin, 1 cliente; padrão cliente) e papel (1 Dono, 2 Operador; obrigatório para
+     * o administrador, ignorado para o cliente). A senha é gravada com hash.
      */
     public function cadastrar() {
         $nome = $this->getTexto("nome");
@@ -59,6 +68,10 @@ class ControllerUsuario extends ControllerPadrao {
         if ($tipo === null) {
             $tipo = ModelUsuario::TIPO_CLIENTE;
         }
+        $papel = $this->getInteiro("papel");
+        if ($tipo !== ModelUsuario::TIPO_ADMIN) {
+            $papel = null;
+        }
 
         $validate = new Validate();
         $validate->required("nome", $nome)->max("nome", $nome, self::TAMANHO_NOME);
@@ -66,6 +79,9 @@ class ControllerUsuario extends ControllerPadrao {
         $validate->required("senha", $senha)->password("senha", $senha);
         if ($tipo !== ModelUsuario::TIPO_ADMIN && $tipo !== ModelUsuario::TIPO_CLIENTE) {
             $validate->addError("tipo", "Tipo de usuário inválido.");
+        }
+        if ($tipo === ModelUsuario::TIPO_ADMIN && !ModelUsuario::isPapelValido($papel)) {
+            $validate->addError("papel", "Escolha o papel do usuário.");
         }
 
         $persistencia = new PersistenciaUsuario();
@@ -89,9 +105,15 @@ class ControllerUsuario extends ControllerPadrao {
         $usuario->setEmail($email);
         $usuario->setSenha(Criptografia::gerarHash($senha));
         $usuario->setTipo($tipo);
-        $gravou = $this->emTransacao(function () use ($persistencia, $usuario) {
-            return $persistencia->insere($usuario) !== null
-                && $this->auditar(ModelAuditoria::USUARIO_CADASTRO, ModelAuditoria::ENTIDADE_USUARIO, $usuario->getId(), null, $usuario->getRecorteAuditoria());
+        $usuario->setPapel($papel);
+        $gravou = $this->emTransacao(function () use ($persistencia, $usuario, $papel) {
+            if ($persistencia->insere($usuario) === null) {
+                return false;
+            }
+            if ($papel !== null && !$persistencia->definirPapel($usuario->getId(), $papel)) {
+                return false;
+            }
+            return $this->auditar(ModelAuditoria::USUARIO_CADASTRO, ModelAuditoria::ENTIDADE_USUARIO, $usuario->getId(), null, $usuario->getRecorteAuditoria());
         });
         if (!$gravou) {
             if ($persistencia->isDuplicidade()) {
@@ -103,6 +125,147 @@ class ControllerUsuario extends ControllerPadrao {
             return;
         }
         $this->responderCriado($usuario);
+    }
+
+    /**
+     * GET (só o Dono): os administradores paginados no servidor (pagina, por_pagina, busca por nome ou e-mail, ordem e direcao:
+     * ver lerPagina). Clientes nunca entram na lista.
+     */
+    public function listar() {
+        $pagina = $this->lerPagina(PersistenciaUsuario::ORDENS_ADMINISTRADORES);
+        if ($pagina === null) {
+            return;
+        }
+        $persistencia = new PersistenciaUsuario();
+        $usuarios = $persistencia->getPaginaAdministradores($pagina);
+        if ($usuarios === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderPagina($usuarios, $pagina);
+    }
+
+    /**
+     * POST (só o Dono): id e ativo (sim/não). Desativar apaga os "Manter conectado" do usuário e derruba as sessões abertas dele
+     * (a próxima requisição já é recusada). Ninguém desativa a si mesmo e o último Dono ativo não pode ser desativado (422).
+     */
+    public function ativar() {
+        $id = $this->getInteiro("id");
+        $ativo = $this->getBooleano("ativo");
+        $validate = new Validate();
+        $validate->required("id", $id)->required("ativo", $ativo);
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+        if (!$ativo && (int) $id === (int) $this->getIdUsuarioLogado()) {
+            $validate->addError("id", "Você não pode desativar a si mesmo.");
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaUsuario();
+        $erro = null;
+        $gravou = $this->emTransacao(function () use ($persistencia, $id, $ativo, &$erro) {
+            $donos = $persistencia->bloquearDonosAtivos();
+            if ($donos === null) {
+                return false;
+            }
+            $alvo = $persistencia->bloquearPorId($id);
+            if ($alvo === null || !$alvo->isAdmin() || $alvo->isExcluido()) {
+                $erro = self::ERRO_NAO_ENCONTRADO;
+                return false;
+            }
+            if (!$ativo && $alvo->isAtivo() && $alvo->isDono() && count($donos) <= 1) {
+                $erro = self::ERRO_SEM_DONO;
+                return false;
+            }
+            $antes = $alvo->getRecorteAtivoAuditoria();
+            $alvo->setAtivo((int) $ativo);
+            if (!$persistencia->definirAtivo($id, $ativo)) {
+                return false;
+            }
+            if (!$ativo) {
+                $persistenciaToken = new PersistenciaToken();
+                if (!$persistenciaToken->removerPorUsuario($id)) {
+                    return false;
+                }
+            }
+            return $this->auditarAlteracao(ModelAuditoria::USUARIO_ATIVO, ModelAuditoria::ENTIDADE_USUARIO, $id, $antes, $alvo->getRecorteAtivoAuditoria());
+        });
+        $this->responderTroca($gravou, $erro, $persistencia, $id);
+    }
+
+    /**
+     * POST (só o Dono): id e papel (1 Dono, 2 Operador). Ninguém altera o próprio papel e o último Dono ativo não pode ser
+     * rebaixado (422).
+     */
+    public function papel() {
+        $id = $this->getInteiro("id");
+        $papel = $this->getInteiro("papel");
+        $validate = new Validate();
+        $validate->required("id", $id);
+        if (!ModelUsuario::isPapelValido($papel)) {
+            $validate->addError("papel", "Escolha o papel do usuário.");
+        }
+        if ($id !== null && $id === (int) $this->getIdUsuarioLogado()) {
+            $validate->addError("id", "Você não pode alterar o seu próprio papel.");
+        }
+        if (!$validate->check()) {
+            $this->responderErroValidacao($validate);
+            return;
+        }
+
+        $persistencia = new PersistenciaUsuario();
+        $erro = null;
+        $gravou = $this->emTransacao(function () use ($persistencia, $id, $papel, &$erro) {
+            $donos = $persistencia->bloquearDonosAtivos();
+            if ($donos === null) {
+                return false;
+            }
+            $alvo = $persistencia->bloquearPorId($id);
+            if ($alvo === null || !$alvo->isAdmin() || $alvo->isExcluido()) {
+                $erro = self::ERRO_NAO_ENCONTRADO;
+                return false;
+            }
+            if ($papel !== ModelUsuario::PAPEL_DONO && $alvo->isAtivo() && $alvo->isDono() && count($donos) <= 1) {
+                $erro = self::ERRO_SEM_DONO;
+                return false;
+            }
+            $antes = $alvo->getRecortePapelAuditoria();
+            $alvo->setPapel($papel);
+            if (!$persistencia->definirPapel($id, $papel)) {
+                return false;
+            }
+            return $this->auditarAlteracao(ModelAuditoria::USUARIO_PAPEL, ModelAuditoria::ENTIDADE_USUARIO, $id, $antes, $alvo->getRecortePapelAuditoria());
+        });
+        $this->responderTroca($gravou, $erro, $persistencia, $id);
+    }
+
+    /**
+     * Resposta de ativar e papel: o usuário relido, 404 se não existe, 422 se sobraria sem Dono ou 500.
+     */
+    private function responderTroca($gravou, $erro, $persistencia, $id) {
+        if (!$gravou) {
+            if ($erro === self::ERRO_NAO_ENCONTRADO) {
+                $this->responderNaoEncontrado(self::MENSAGEM_NAO_ENCONTRADO);
+                return;
+            }
+            if ($erro === self::ERRO_SEM_DONO) {
+                $validate = new Validate();
+                $validate->addError("id", self::MENSAGEM_SEM_DONO);
+                $this->responderErroValidacao($validate);
+                return;
+            }
+            $this->responderErroInterno();
+            return;
+        }
+        $usuario = $persistencia->getById($id);
+        if ($usuario === null) {
+            $this->responderErroInterno();
+            return;
+        }
+        $this->responderSucesso($usuario);
     }
 
     /**
@@ -122,7 +285,7 @@ class ControllerUsuario extends ControllerPadrao {
         $usuario->setNome($nome);
         $persistencia = new PersistenciaUsuario();
         $gravou = $this->emTransacao(function () use ($persistencia, $usuario, $antes) {
-            return $persistencia->altera($usuario)
+            return $persistencia->definirNome($usuario->getId(), $usuario->getNome())
                 && $this->auditarAlteracao(ModelAuditoria::USUARIO_NOME, ModelAuditoria::ENTIDADE_USUARIO, $usuario->getId(), $antes, $usuario->getRecorteAuditoria());
         });
         if (!$gravou) {
@@ -171,7 +334,7 @@ class ControllerUsuario extends ControllerPadrao {
         $usuario->setSenha(Criptografia::gerarHash($senha));
         $persistencia = new PersistenciaUsuario();
         $gravou = $this->emTransacao(function () use ($persistencia, $usuario) {
-            return $persistencia->altera($usuario)
+            return $persistencia->definirSenha($usuario->getId(), $usuario->getSenha())
                 && $this->auditar(ModelAuditoria::USUARIO_SENHA, ModelAuditoria::ENTIDADE_USUARIO, $usuario->getId(), null, ModelUsuario::getRecorteSenhaAuditoria());
         });
         if (!$gravou) {
@@ -221,9 +384,8 @@ class ControllerUsuario extends ControllerPadrao {
     }
 
     /**
-     * POST (campo codigo): confirma o código do aplicativo com o segredo provisório e ativa as duas etapas. Grava o segredo
-     * cifrado, os 10 códigos de recuperação (só o hash) e a auditoria; apaga os "Manter conectado" e atualiza a assinatura
-     * desta sessão (os outros navegadores caem). Devolve os códigos de recuperação, que não aparecem de novo.
+     * POST (codigo): confirma o código do aplicativo com o segredo provisório e ativa as duas etapas (segredo cifrado, 10 códigos de recuperação em hash, auditoria).
+     * Apaga os "Manter conectado", atualiza a assinatura desta sessão e devolve os códigos, que não aparecem de novo.
      */
     public function ativarDuasEtapas() {
         $usuario = self::getUsuarioLogado();
@@ -385,6 +547,7 @@ class ControllerUsuario extends ControllerPadrao {
         return true;
     }
 
+    /** Responde 422 no campo codigo quando o código das duas etapas não confere. */
     private function responderCodigoIncorreto() {
         $validate = new Validate();
         $validate->addError("codigo", "O código não confere. Confira o horário do celular e use um código novo.");

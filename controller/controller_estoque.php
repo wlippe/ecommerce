@@ -3,9 +3,11 @@
 namespace Controller;
 
 use Model\ModelEstoque;
+use Model\ModelFuncionalidade;
 use Model\ModelVariacao;
 use Persistencia\PersistenciaCor;
 use Persistencia\PersistenciaEstoque;
+use Persistencia\PersistenciaFuncionalidade;
 use Persistencia\PersistenciaGrade;
 use Persistencia\PersistenciaItem;
 use Persistencia\PersistenciaProduto;
@@ -13,6 +15,7 @@ use Persistencia\PersistenciaReserva;
 use Persistencia\PersistenciaTamanho;
 use Persistencia\PersistenciaVariacao;
 use Throwable;
+use Utils\Ambiente;
 use Utils\Conexao;
 use Utils\HttpStatus;
 use Utils\Log;
@@ -33,6 +36,9 @@ class ControllerEstoque extends ControllerPadrao {
     const REMOCAO_ERRO = 0;
     const REMOCAO_FEITA = 1;
     const REMOCAO_VENDIDA = 2;
+
+    // E51: e-mails de reposição gravados na transação da entrada, para enviar depois da resposta
+    private $reposicoes = [];
 
     /**
      * GET: todas as variações, ordenadas por produto, cor e ordem do tamanho.
@@ -66,10 +72,8 @@ class ControllerEstoque extends ControllerPadrao {
     }
 
     /**
-     * POST: id_variacao?, id_produto, cor e tamanho (nomes), tipo (1/2/3 ou o texto da tela), quantidade, referencia, observacoes.
-     * Com id_variacao (edição), corrige produto, cor e tamanho da própria variação (variação vendida ou reservada não troca
-     * de identidade: 422); sem ele, entrada e ajuste criam a
-     * variação se ela não existir. Saída nunca deixa o estoque negativo, e saída e ajuste nunca o deixam abaixo do reservado.
+     * POST: id_variacao?, id_produto, cor, tamanho, tipo, quantidade, referencia e observacoes; com id_variacao corrige a própria variação (vendida ou reservada = 422).
+     * Entrada e ajuste criam a variação se não existir; saída nunca deixa negativo e saída e ajuste nunca ficam abaixo do reservado.
      */
     public function movimentar() {
         $validate = new Validate();
@@ -122,6 +126,13 @@ class ControllerEstoque extends ControllerPadrao {
         $variacao->setCor($cor);
         $variacao->setTamanho($tamanho);
         $this->responderSucesso($variacao);
+
+        // E51 (aviso de reposição): depois do commit e da resposta, envia os e-mails gravados na transação
+        if (!empty($this->reposicoes)) {
+            Ambiente::encerrarResposta();
+            $controllerAviso = new ControllerAviso();
+            $controllerAviso->enviarReposicoes($this->reposicoes);
+        }
     }
 
     /**
@@ -236,9 +247,8 @@ class ControllerEstoque extends ControllerPadrao {
     }
 
     /**
-     * Numa transação: trava a variação (FOR UPDATE) e a linha da grade do tamanho, calcula o saldo, atualiza e grava o
-     * histórico. A ordem das travas (variação, depois grade) é a mesma da alteração do produto.
-     * Retorna a variação atualizada, ou null (regra violada vai para o Validate; erro técnico vai para o Log).
+     * Numa transação: trava a variação e a grade do tamanho (nesta ordem, como a alteração do produto), calcula o saldo, atualiza e grava o histórico.
+     * Retorna a variação atualizada ou null (regra violada vai para o Validate; erro técnico, para o Log).
      */
     private function aplicarMovimentacao($movimentacao, $idVariacao, $produto, $cor, $tamanho, $validate) {
         if (!Conexao::iniciarTransacao()) {
@@ -299,7 +309,8 @@ class ControllerEstoque extends ControllerPadrao {
                 $movimentacao->setIdVariacao($variacao->getId());
                 $movimentacao->setSaldoResultante($saldo);
                 $persistenciaEstoque = new PersistenciaEstoque();
-                if ($persistenciaVariacao->altera($variacao) && $persistenciaEstoque->insere($movimentacao) !== null && Conexao::confirmarTransacao()) {
+                if ($persistenciaVariacao->altera($variacao) && $persistenciaEstoque->insere($movimentacao) !== null
+                    && $this->avisarReposicao($movimentacao, $variacao, $atual, $saldo, $produto, $cor, $tamanho) && Conexao::confirmarTransacao()) {
                     return $variacao;
                 }
                 // Outra requisição gravou a mesma combinação depois da conferência do lápis: regra violada, não falha.
@@ -313,6 +324,29 @@ class ControllerEstoque extends ControllerPadrao {
 
         Conexao::desfazerTransacao();
         return null;
+    }
+
+    /**
+     * E51: dentro da transação, se entrada ou ajuste deixou a variação com disponível maior que zero, grava os e-mails dos avisos pendentes dela.
+     * Devolve false se a gravação falhou (a movimentação é desfeita).
+     */
+    private function avisarReposicao($movimentacao, $variacao, $atual, $saldo, $produto, $cor, $tamanho) {
+        // F03: com o aviso de reposição desligado nada é enviado (os pedidos pendentes ficam guardados)
+        $funcionalidade = new PersistenciaFuncionalidade();
+        if (!$funcionalidade->isAtiva(ModelFuncionalidade::CHAVE_REPOSICAO)) {
+            return true;
+        }
+        $reservado = (int) $variacao->getReservado();
+        if ($movimentacao->isSaida() || $saldo - $reservado <= 0) {
+            return true;
+        }
+        $controllerAviso = new ControllerAviso();
+        $notificacoes = $controllerAviso->reporEstoque($variacao, $produto, $cor, $tamanho);
+        if ($notificacoes === null) {
+            return false;
+        }
+        $this->reposicoes = $notificacoes;
+        return true;
     }
 
     /**
@@ -332,11 +366,8 @@ class ControllerEstoque extends ControllerPadrao {
     }
 
     /**
-     * Edição pelo lápis: trava a variação pelo id e troca produto, cor e tamanho pelos informados.
-     * Exceção à regra do lápis (D9): variação vendida ou reservada não troca de produto, cor ou tamanho (o pedido aponta
-     * para ela); só a quantidade continua sendo movimentada.
-     * Retorna null se ela não existir mais, se já foi vendida e a identidade mudou ou se outra variação já tiver a nova
-     * combinação (erro no Validate), ou se deu erro no banco (sem erro no Validate).
+     * Edição pelo lápis: trava a variação pelo id e troca produto, cor e tamanho; variação vendida ou reservada não muda de identidade (D9).
+     * Retorna null se não existe mais, se a identidade mudou com venda, se a combinação já existe (Validate) ou se deu erro no banco.
      */
     private function corrigirVariacao($idVariacao, $produto, $cor, $tamanho, $persistenciaVariacao, $validate) {
         $variacao = $persistenciaVariacao->getById($idVariacao, true);

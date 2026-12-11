@@ -1,0 +1,12 @@
+app-secao-avaliacoes {
+  display: block;
+}
+
+app-secao-avaliacoes .avaliacoes-filtro {
+  width: auto;
+}
+
+app-secao-avaliacoes .avaliacoes-cliente {
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}

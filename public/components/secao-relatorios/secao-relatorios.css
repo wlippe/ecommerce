@@ -1,0 +1,41 @@
+app-secao-relatorios {
+  display: block;
+}
+
+app-secao-relatorios .relatorio-data {
+  width: auto;
+}
+
+app-secao-relatorios .relatorio-motivo {
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+app-secao-relatorios .relatorio-rotulo-data {
+  font-size: .75rem;
+}
+
+/* Impressão (botão "Imprimir"): só os relatórios saem no papel, sem painel, filtros e botões. */
+@media print {
+  body.imprimindo-relatorio app-painel > *:not(.painel-main),
+  body.imprimindo-relatorio .painel-main > *:not(.painel-content),
+  body.imprimindo-relatorio .painel-content > *:not(app-secao-relatorios),
+  body.imprimindo-relatorio app-secao-relatorios .relatorio-sem-impressao {
+    display: none !important;
+  }
+
+  body.imprimindo-relatorio .painel-main {
+    display: block;
+    margin-left: 0;
+    min-height: 0;
+  }
+
+  body.imprimindo-relatorio .painel-content {
+    max-width: none;
+    padding: 0;
+  }
+
+  body.imprimindo-relatorio app-secao-relatorios app-card-painel {
+    break-inside: avoid;
+  }
+}

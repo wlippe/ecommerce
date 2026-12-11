@@ -1,9 +1,10 @@
 (() => {
   'use strict';
 
-  // <app-secao-transportadoras transportadoras="..." on-salvar="fn(transportadora)" on-excluir="fn(transportadora)" on-aviso="fn(tipo, texto)">:
+  // <app-secao-transportadoras ativa="secao === 'transportadoras'" transportadoras="..." on-salvar="fn(transportadora)" on-excluir="fn(transportadora)" on-aviso="fn(tipo, texto)">:
   // tabela das transportadoras (busca, ordenação e paginação) com o modal de Adicionar/Editar. on-salvar devolve a promessa
-  // do container; excluir só avisa o container, que pede a confirmação. A retirada na loja só se edita.
+  // do container; excluir só avisa o container, que pede a confirmação. A retirada na loja só se edita. O card "Melhor Envio" (E28,
+  // isolado: estado e carga próprios, recarrega ao abrir a seção) mostra a situação do token e o teste de conexão.
   const TIPO_MELHOR_ENVIO = 1;
   const TIPO_MANUAL = 2;
   const TIPO_RETIRADA = 3;
@@ -22,6 +23,7 @@
     .component('appSecaoTransportadoras', {
       templateUrl: '/public/components/secao-transportadoras/secao-transportadoras.html',
       bindings: {
+        ativa: '<',
         transportadoras: '<',
         onSalvar: '&',
         onExcluir: '&',
@@ -32,10 +34,12 @@
 
   class SecaoTransportadorasController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$q', 'EstoqueService', 'FreteService', 'PAINEL_CONFIG'];
     }
 
+    // Guarda os serviços e inicia o estado da tabela e do formulário.
     constructor($q, EstoqueService, FreteService, PAINEL_CONFIG) {
       this.$q = $q;
       this.estoqueService = EstoqueService;
@@ -55,10 +59,16 @@
       this.linhas = [];
       this.modalAberto = false;
       this.salvando = false;
+      this.melhorEnvio = null;
+      this.testando = false;
       this.form = this.novoForm();
     }
 
+    // Carrega o card do Melhor Envio ao ativar e prepara as linhas quando as transportadoras mudam.
     $onChanges(mudancas) {
+      if (mudancas.ativa && this.ativa) {
+        this.carregarMelhorEnvio();
+      }
       if (mudancas.transportadoras) {
         this.lista = (this.transportadoras || []).map((t) => Object.assign({}, t, {
           tipoTexto: this.freteService.rotuloTipo(t.tipo),
@@ -66,6 +76,37 @@
         }));
         this.aplicar();
       }
+    }
+
+    // Lê a situação do token do Melhor Envio; sem a rota o card some.
+    carregarMelhorEnvio() {
+      return this.freteService.situacaoMelhorEnvio().then((situacao) => {
+        this.melhorEnvio = situacao;
+      }).catch(() => {
+        // F03: com o frete automático desligado a rota responde 404 e o card some
+        this.melhorEnvio = null;
+      });
+    }
+
+    // Data do vencimento (AAAA-MM-DD) em dd/mm/aaaa.
+    formatarVencimento(data) {
+      return data ? data.split('-').reverse().join('/') : '';
+    }
+
+    // Pede uma cotação de teste e mostra o resultado por toast.
+    testarMelhorEnvio() {
+      if (this.testando) {
+        return;
+      }
+      this.testando = true;
+      this.freteService.testarMelhorEnvio()
+        .then((resposta) => {
+          this.onAviso({ tipo: resposta.resultado === 'ok' ? 'sucesso' : 'erro', texto: resposta.mensagem });
+        })
+        .catch((resposta) => this.onAviso({ tipo: 'erro', texto: this.freteService.api.mensagemErro(resposta) }))
+        .finally(() => {
+          this.testando = false;
+        });
     }
 
     // Linha de apoio abaixo do nome: CEP de origem ou o endereço da retirada.
@@ -76,31 +117,37 @@
       return t.cep ? 'Origem ' + this.freteService.formatarCep(t.cep) : 'Sem CEP de origem';
     }
 
+    // Guarda o termo da busca e volta para a primeira página.
     filtrar(filtro) {
       this.filtro = filtro;
       this.pagina = 1;
       this.aplicar();
     }
 
+    // Alterna a ordenação pela coluna e volta para a primeira página.
     ordenarPor(campo) {
       this.ordem = this.estoqueService.alternarOrdem(this.ordem, campo);
       this.pagina = 1;
       this.aplicar();
     }
 
+    // Vai para a página pedida.
     irParaPagina(pagina) {
       this.pagina = pagina;
       this.aplicar();
     }
 
+    // Ícone do cabeçalho conforme o sentido da ordenação da coluna.
     iconeOrdem(campo) {
       return this.estoqueService.iconeOrdem(this.ordem, campo);
     }
 
+    // Valor de aria-sort do cabeçalho da coluna.
     ariaOrdem(campo) {
       return this.estoqueService.ariaOrdem(this.ordem, campo);
     }
 
+    // Filtra, ordena e pagina a lista de transportadoras.
     aplicar() {
       let lista = this.estoqueService.filtrar(this.lista, this.filtro, 'nome');
       if (this.ordem) {
@@ -113,14 +160,17 @@
       this.totalPaginas = resultado.totalPaginas;
     }
 
+    // Formulário vazio de transportadora (Melhor Envio, inativa).
     novoForm() {
       return { id: null, tipo: TIPO_MELHOR_ENVIO, nome: '', ativo: false, prazoExtra: 1, cep: null, servicos: '', descricao: '' };
     }
 
+    // Indica se o formulário é de retirada na loja.
     isRetirada() {
       return this.form.tipo === TIPO_RETIRADA;
     }
 
+    // Abre o modal para cadastrar uma transportadora.
     novo() {
       this.form = this.novoForm();
       this.modalAberto = true;
@@ -141,6 +191,7 @@
       this.modalAberto = true;
     }
 
+    // Fecha o modal e zera o formulário.
     fecharModal() {
       this.modalAberto = false;
       this.form = this.novoForm();
@@ -170,6 +221,7 @@
       return null;
     }
 
+    // Valida e envia a transportadora ao container; o modal fecha só no sucesso.
     enviar() {
       if (this.salvando) {
         return;

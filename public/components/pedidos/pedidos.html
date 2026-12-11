@@ -1,12 +1,24 @@
-<app-navbar sacola="$ctrl.quantidadeSacola" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+<app-navbar carrinho="$ctrl.quantidadeCarrinho" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
 
 <main class="container pedidos-pagina">
   <p class="pedidos-carregando" ng-if="$ctrl.carregando" aria-live="polite">Carregando…</p>
 
+  <app-minha-conta ng-if="!$ctrl.carregando && $ctrl.pagina === 'conta' && $ctrl.cliente" cliente="$ctrl.cliente" pedidos="$ctrl.pedidos"
+                   on-aviso="$ctrl.avisar(texto, tipo)" on-atualizar="$ctrl.atualizarCliente(cliente)" on-excluir="$ctrl.abrirConfirmacao(dados)"></app-minha-conta>
+
+  <!-- Favoritos e avisos de reposição (E51) -->
+  <app-favoritos ng-if="!$ctrl.carregando && $ctrl.pagina === 'favoritos'" on-aviso="$ctrl.avisar(texto, tipo)"></app-favoritos>
+
+  <!-- Atendimento (E58) -->
+  <app-atendimento ng-if="!$ctrl.carregando && $ctrl.pagina === 'atendimento'" id-chamado="{{ $ctrl.idChamado }}" abrir-novo="$ctrl.abrirNovoChamado"
+                   pedido-novo="{{ $ctrl.pedidoNovo }}" on-aviso="$ctrl.avisar(texto, tipo)" on-confirmar="$ctrl.abrirConfirmacao(dados)"></app-atendimento>
+
   <app-pedido-lista ng-if="!$ctrl.carregando && $ctrl.pagina === 'lista'" pedidos="$ctrl.pedidos"></app-pedido-lista>
 
   <app-pedido-detalhe ng-if="!$ctrl.carregando && $ctrl.pagina === 'detalhe' && $ctrl.pedido" pedido="$ctrl.pedido"
-                      on-copiar="$ctrl.copiar(texto)" on-desistir="$ctrl.abrirArrependimento()"></app-pedido-detalhe>
+                      pagamento="$ctrl.pagamento" gerando-pix="$ctrl.gerandoPix" on-copiar-codigo="$ctrl.copiarCodigo(texto)"
+                      on-gerar-pix="$ctrl.gerarPix()" on-copiar="$ctrl.copiar(texto)" on-solicitar="$ctrl.abrirArrependimento()" on-desistir="$ctrl.desistir()"
+                      on-avaliar="$ctrl.abrirAvaliacao(item)"></app-pedido-detalhe>
 
   <div class="pedidos-vazio" ng-if="!$ctrl.carregando && $ctrl.pagina === 'detalhe' && !$ctrl.pedido">
     <i class="bi bi-receipt" aria-hidden="true"></i>
@@ -15,9 +27,16 @@
   </div>
 </main>
 
-<app-footer></app-footer>
+<app-footer on-aviso="$ctrl.avisar(texto, tipo)"></app-footer>
 
 <app-modal-arrependimento aberto="$ctrl.modalArrependimento" pedido="$ctrl.pedido"
-                          on-fechar="$ctrl.fecharArrependimento()" on-confirmar="$ctrl.desistir(motivo)"></app-modal-arrependimento>
+                          on-fechar="$ctrl.fecharArrependimento()" on-confirmar="$ctrl.solicitar(dados, fotos, aviso)"></app-modal-arrependimento>
+
+<!-- Avaliação do item (E54) -->
+<app-modal-avaliacao aberto="$ctrl.modalAvaliacao" item="$ctrl.itemAvaliacao" on-fechar="$ctrl.fecharAvaliacao()"
+                     on-salvar="$ctrl.salvarAvaliacao(dados, fotos, aviso)"></app-modal-avaliacao>
+
+<app-modal-confirm aberto="$ctrl.confirmarAberto" dados="$ctrl.confirmacao" on-confirmar="$ctrl.confirmar()"
+                   on-fechar="$ctrl.fecharConfirmacao()"></app-modal-confirm>
 
 <app-toast notificacao="$ctrl.notificacao"></app-toast>

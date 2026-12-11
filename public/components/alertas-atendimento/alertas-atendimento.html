@@ -1,0 +1,24 @@
+<div class="row g-4 mb-4" ng-if="$ctrl.ativa">
+  <div class="col-12">
+    <app-card-painel class="h-100" titulo="Atendimento perto do prazo" subtitulo="Chamados aguardando a loja que venceram ou vencem até amanhã">
+      <card-acao><app-status tipo="orange">{{ $ctrl.urgentes.total }} chamados</app-status></card-acao>
+
+      <button type="button" class="alerta-chamado" ng-repeat="c in $ctrl.urgentes.itens track by c.id"
+              aria-label="Abrir chamado {{ c.protocolo }}" ng-click="$ctrl.onAbrir({ id: c.id })">
+        <span class="alerta-chamado-simbolo" ng-class="c.vencido ? 'danger' : 'warn'"><i class="bi bi-headset" aria-hidden="true"></i></span>
+        <span class="alerta-chamado-texto">
+          <strong>{{ c.protocolo }} · {{ c.assunto }}</strong>
+          <span>{{ c.cliente }}</span>
+        </span>
+        <span class="alerta-chamado-prazo" ng-class="c.vencido ? 'prazo-vencido' : 'prazo-perto'">{{ c.textoPrazo }}</span>
+      </button>
+      <div class="text-secondary alerta-chamado-vazio" ng-if="!$ctrl.urgentes.total">Nenhum chamado perto do prazo.</div>
+      <div class="text-secondary alerta-chamado-vazio" ng-if="$ctrl.urgentes.total > $ctrl.urgentes.itens.length">
+        e mais {{ $ctrl.urgentes.total - $ctrl.urgentes.itens.length }}
+      </div>
+      <div class="pt-3">
+        <a class="text-link" href="#!/atendimento" ng-click="$event.preventDefault(); $ctrl.onIr({ secao: 'atendimento' })">Abrir atendimento <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+    </app-card-painel>
+  </div>
+</div>

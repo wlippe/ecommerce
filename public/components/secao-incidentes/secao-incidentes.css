@@ -1,0 +1,8 @@
+app-secao-incidentes {
+  display: block;
+}
+
+app-secao-incidentes .incidentes-descricao {
+  max-width: 28rem;
+  overflow-wrap: anywhere;
+}

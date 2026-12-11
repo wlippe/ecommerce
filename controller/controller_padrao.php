@@ -5,6 +5,7 @@ namespace Controller;
 use Model\ModelAuditoria;
 use Model\ModelLogin;
 use Model\ModelRecuperacao;
+use Model\ModelCarrinho;
 use Model\ModelToken;
 use Persistencia\PersistenciaAuditoria;
 use Persistencia\PersistenciaLogin;
@@ -43,15 +44,24 @@ abstract class ControllerPadrao {
     private $request;
     private $response;
 
+    /**
+     * Cria a requisição e a resposta da chamada atual.
+     */
     public function __construct() {
         $this->request = new HttpRequest();
         $this->response = new HttpResponse();
     }
 
+    /**
+     * Requisição HTTP atual.
+     */
     protected function getRequest() {
         return $this->request;
     }
 
+    /**
+     * Resposta HTTP atual.
+     */
     protected function getResponse() {
         return $this->response;
     }
@@ -76,9 +86,8 @@ abstract class ControllerPadrao {
     }
 
     /**
-     * Grava o registro de auditoria (só insere) com o administrador logado e o IP da requisição. Chamar dentro da transação
-     * da mudança: se devolver false, a mudança deve ser desfeita. antes e depois são os recortes dos models
-     * (getRecorteAuditoria: mapa campo => valor, sem segredos); null ou vazio grava NULL (cadastro ou remoção).
+     * Grava o registro de auditoria (só insere) com o administrador logado e o IP; dentro da transação da mudança (false = desfazer).
+     * antes e depois são os recortes dos models (campo => valor, sem segredos); null ou vazio grava NULL.
      */
     protected function auditar($acao, $entidade, $idEntidade, $antes, $depois) {
         try {
@@ -121,18 +130,30 @@ abstract class ControllerPadrao {
         return Sanitizacao::texto($this->request->getParametro($nome));
     }
 
+    /**
+     * Parâmetro do corpo como inteiro, ou null se inválido.
+     */
     protected function getInteiro($nome) {
         return Sanitizacao::inteiro($this->request->getParametro($nome));
     }
 
+    /**
+     * Parâmetro do corpo como decimal (aceita 10,5 e 1.234,56), ou null.
+     */
     protected function getDecimal($nome) {
         return Sanitizacao::decimal($this->request->getParametro($nome));
     }
 
+    /**
+     * Parâmetro do corpo como e-mail normalizado, ou null se inválido.
+     */
     protected function getEmail($nome) {
         return Sanitizacao::email($this->request->getParametro($nome));
     }
 
+    /**
+     * Parâmetro do corpo como sim/não (booleano), ou null.
+     */
     protected function getBooleano($nome) {
         return Sanitizacao::booleano($this->request->getParametro($nome));
     }
@@ -151,10 +172,16 @@ abstract class ControllerPadrao {
         return Sanitizacao::texto($this->request->getQuery($nome));
     }
 
+    /**
+     * Parâmetro da query string como inteiro, ou null.
+     */
     protected function getQueryInteiro($nome) {
         return Sanitizacao::inteiro($this->request->getQuery($nome));
     }
 
+    /**
+     * Responde 200 (ou o status dado) com os dados e o meta opcional.
+     */
     protected function responderSucesso($dados, $status = HttpStatus::OK, $meta = null) {
         $this->response->sucesso($dados, $status, $meta);
     }
@@ -195,14 +222,23 @@ abstract class ControllerPadrao {
         return $pagina;
     }
 
+    /**
+     * Responde 201 com o registro criado.
+     */
     protected function responderCriado($dados) {
         $this->response->sucesso($dados, HttpStatus::CREATED);
     }
 
+    /**
+     * Responde 204, sem corpo.
+     */
     protected function responderSemConteudo() {
         $this->response->semConteudo();
     }
 
+    /**
+     * Responde erro com a mensagem, o status e os detalhes opcionais.
+     */
     protected function responderErro($mensagem, $status = HttpStatus::BAD_REQUEST, $detalhes = null) {
         $this->response->erro($mensagem, $status, $detalhes);
     }
@@ -221,6 +257,9 @@ abstract class ControllerPadrao {
         $this->response->erro(self::MENSAGEM_ERRO_VALIDACAO, HttpStatus::UNPROCESSABLE_ENTITY, $validate->getErrors());
     }
 
+    /**
+     * Responde 404 com a mensagem informada.
+     */
     protected function responderNaoEncontrado($mensagem = self::MENSAGEM_NAO_ENCONTRADO) {
         $this->response->erro($mensagem, HttpStatus::NOT_FOUND);
     }
@@ -243,8 +282,8 @@ abstract class ControllerPadrao {
     }
 
     /**
-     * Usuário logado carregado do banco (uma vez por requisição), ou null. Sem sessão, tenta o "Manter conectado".
-     * O tipo (isAdmin) vem sempre do banco, nunca só da sessão. Usado também pelo ControllerRoute.
+     * Usuário logado carregado do banco (uma vez por requisição), ou null; sem sessão, tenta o "Manter conectado". Desativado conta como sem login.
+     * O tipo vem sempre do banco, nunca só da sessão; usado também pelo ControllerRoute.
      */
     public static function getUsuarioLogado() {
         if (!self::$usuarioCarregado) {
@@ -255,6 +294,22 @@ abstract class ControllerPadrao {
             }
         }
         return self::$usuarioLogado;
+    }
+
+    /**
+     * Dono do carrinho desta requisição: o id (inteiro) do cliente logado, em qualquer aparelho, ou a chave (hash do token do
+     * cookie LUCICARRINHO) do visitante e do administrador; null sem cookie válido (carrinho vazio).
+     */
+    protected function getDonoCarrinho() {
+        $usuario = self::getUsuarioLogado();
+        if ($usuario !== null && $usuario->isCliente()) {
+            return (int) $usuario->getId();
+        }
+        $token = Cookie::get(ControllerCarrinho::COOKIE_CARRINHO);
+        if (!ModelCarrinho::isTokenValido($token)) {
+            return null;
+        }
+        return ModelCarrinho::getChavePorToken($token);
     }
 
     /**
@@ -403,7 +458,7 @@ abstract class ControllerPadrao {
             self::$erroUsuarioLogado = true;
             return null;
         }
-        if ($usuario === null || !Criptografia::compararToken($usuario->getAssinaturaSessao(), Sessao::getAssinatura())) {
+        if ($usuario === null || $usuario->isExcluido() || !$usuario->isAtivo() || !Criptografia::compararToken($usuario->getAssinaturaSessao(), Sessao::getAssinatura())) {
             Sessao::encerrar();
             return null;
         }
@@ -433,7 +488,7 @@ abstract class ControllerPadrao {
             self::$erroUsuarioLogado = true;
             return null;
         }
-        if ($usuario === null || (!$usuario->isAdmin() && !$usuario->isCliente())) {
+        if ($usuario === null || $usuario->isExcluido() || !$usuario->isAtivo() || (!$usuario->isAdmin() && !$usuario->isCliente())) {
             Cookie::remover(self::COOKIE_CONECTADO);
             return null;
         }
@@ -449,6 +504,10 @@ abstract class ControllerPadrao {
         Sessao::iniciarUsuario($usuario->getId(), $usuario->getAssinaturaSessao());
         $persistenciaToken->encurtarValidade($token, ModelToken::MINUTOS_TROCA_CONECTADO);
         self::manterConectado($usuario);
+        if ($usuario->isCliente()) {
+            $controllerCarrinho = new ControllerCarrinho();
+            $controllerCarrinho->unirCarrinhoDoCookie($usuario->getId());
+        }
         return $usuario;
     }
 

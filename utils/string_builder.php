@@ -35,6 +35,7 @@ class StringBuilder {
         return $this->append(" - ");
     }
 
+    /** Devolve o texto montado. */
     public function toString() {
         return $this->texto;
     }

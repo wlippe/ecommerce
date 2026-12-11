@@ -11,15 +11,17 @@
   const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
     'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 
-  // Frete: cotação da sacola por CEP (o servidor lê os itens do cookie), busca do endereço pelo CEP e o cadastro de
+  // Frete: cotação do carrinho por CEP (o servidor lê os itens do cookie), busca do endereço pelo CEP e o cadastro de
   // transportadoras do painel.
   // Os valores da cotação são só para exibição; o pedido cota de novo no servidor.
   class FreteService {
 
+    // Dependências injetadas pelo AngularJS.
     static get $inject() {
       return ['ApiService'];
     }
 
+    // Guarda o ApiService.
     constructor(ApiService) {
       this.api = ApiService;
       this.tipos = TIPOS;
@@ -34,15 +36,25 @@
       }));
     }
 
+    // Cota UMA unidade da variação (página do produto), sem tocar no carrinho; mesmo retorno do cotar.
+    cotarProduto(idVariacao, cep) {
+      return this.api.postCompleto('/api/frete/cotar-produto', { id_variacao: idVariacao, cep: cep }).then((resposta) => ({
+        opcoes: resposta.data || [],
+        aviso: typeof resposta.meta === 'string' ? resposta.meta : null
+      }));
+    }
+
     // Endereço do CEP pelo ViaCEP ({cep, logradouro, bairro, cidade, uf}); 422 CEP inválido ou desconhecido, 503 serviço fora.
     buscarCep(cep) {
       return this.api.get('/api/cep?cep=' + encodeURIComponent(cep));
     }
 
+    // Transportadoras do painel.
     listarTransportadoras() {
       return this.api.get('/api/transportadoras').then((lista) => lista || []);
     }
 
+    // Cadastra (sem id) ou altera a transportadora.
     salvarTransportadora(transportadora) {
       const dados = {
         nome: transportadora.nome,
@@ -59,10 +71,22 @@
       return this.api.post('/api/transportadoras/salvar', dados);
     }
 
+    // Exclui a transportadora.
     removerTransportadora(transportadora) {
       return this.api.post('/api/transportadoras/remover', { id: transportadora.id });
     }
 
+    // Situação do token do Melhor Envio ({configurado, sandbox, venceEm, diasParaVencer, aviso}); nunca traz o token (E28).
+    situacaoMelhorEnvio() {
+      return this.api.get('/api/transportadoras/melhor-envio');
+    }
+
+    // Teste de conexão: {resultado: ok | recusado | indisponivel, mensagem}.
+    testarMelhorEnvio() {
+      return this.api.post('/api/transportadoras/melhor-envio/testar', {});
+    }
+
+    // Nome do tipo de transportadora.
     rotuloTipo(tipo) {
       return TIPOS[tipo] || '—';
     }

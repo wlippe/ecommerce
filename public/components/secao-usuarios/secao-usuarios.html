@@ -1,0 +1,54 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Segurança" titulo="Usuários"
+                        subtitulo="Administradores do painel e o que cada papel acessa: o Dono tem acesso a tudo; o Operador cuida do dia a dia (pedidos, clientes, produtos e estoque).">
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.novo()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+  </app-cabecalho-pagina>
+
+  <app-card-painel titulo="Administradores" subtitulo="Quem pode entrar no painel; a loja sempre mantém pelo menos um Dono ativo" quebrar="true">
+    <card-acao>
+      <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar por nome ou e-mail"
+                         atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem(c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+            </th>
+            <th>Duas etapas</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="u in $ctrl.linhas track by u.id">
+            <td>{{ u.nome }}<span class="text-secondary small ms-2" ng-if="$ctrl.isEu(u)">(você)</span></td>
+            <td>{{ u.email }}</td>
+            <td><app-status tipo="{{ u.papel === 1 ? 'orange' : 'ok' }}">{{ u.papelDescricao || 'Sem papel' }}</app-status></td>
+            <td><app-status tipo="{{ u.ativo ? 'ok' : 'out' }}">{{ u.ativo ? 'Ativo' : 'Desativado' }}</app-status></td>
+            <td>{{ u.duasEtapas ? 'Ativa' : 'Desativada' }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" title="Editar" aria-label="Editar {{ u.nome }}" ng-disabled="$ctrl.isEu(u)" ng-click="$ctrl.editar(u)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn" ng-attr-title="{{ u.ativo ? 'Desativar' : 'Reativar' }}"
+                        aria-label="{{ u.ativo ? 'Desativar' : 'Reativar' }} {{ u.nome }}" ng-disabled="$ctrl.isEu(u)" ng-click="$ctrl.alternarSituacao(u)">
+                  <i class="bi" ng-class="u.ativo ? 'bi-person-slash' : 'bi-person-check'"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="6" class="text-center text-secondary py-4">Nenhum usuário encontrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação dos usuários" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-usuario aberto="$ctrl.modalAberto" usuario="$ctrl.usuarioAberto" salvando="$ctrl.salvando"
+                     on-fechar="$ctrl.fechar()" on-salvar="$ctrl.salvar(dados)"></app-modal-usuario>
+</section>

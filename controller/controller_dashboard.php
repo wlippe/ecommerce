@@ -109,6 +109,8 @@ class ControllerDashboard extends ControllerPadrao {
         $this->responderPedidosResumidos($pedidos);
     }
 
+    /** Responde a lista de pedidos resumidos, ou 500 se a consulta falhou. */
+    /** Responde a lista de pedidos resumidos, ou 500 se a consulta falhou. */
     private function responderPedidosResumidos($pedidos) {
         if ($pedidos === null) {
             $this->responderErroInterno();

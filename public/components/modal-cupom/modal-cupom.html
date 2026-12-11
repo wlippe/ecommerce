@@ -1,0 +1,63 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg"
+           eyebrow="Cupons" titulo="{{ $ctrl.cupom ? 'Editar cupom' : 'Adicionar cupom' }}"
+           descricao="O cliente digita o código no carrinho ou no checkout. A compra mínima conta os produtos com as promoções, sem o frete.">
+
+  <form id="formCupom" ng-submit="$ctrl.salvar()" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="cupomCodigo">Código *</label>
+        <input id="cupomCodigo" class="form-control" maxlength="30" autocomplete="off" mascara-codigo ng-model="$ctrl.form.codigo">
+        <div class="form-text">De 3 a 30 letras, números ou hífen.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cupomTipo">Tipo *</label>
+        <select id="cupomTipo" class="form-select" ng-model="$ctrl.form.tipo" ng-options="t.id as t.rotulo for t in $ctrl.tipos"></select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cupomValor">{{ $ctrl.form.tipo === 1 ? 'Percentual (até 90%) *' : 'Valor do desconto (R$) *' }}</label>
+        <input id="cupomValor" class="form-control" inputmode="numeric" mascara-moeda ng-model="$ctrl.form.valor" ng-disabled="$ctrl.isFrete()">
+        <div class="form-text" ng-class="{ invisible: $ctrl.form.tipo !== 2 }">A compra mínima precisa ser maior que o valor.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cupomMinimo">Compra mínima (R$)</label>
+        <input id="cupomMinimo" class="form-control" inputmode="numeric" mascara-moeda ng-model="$ctrl.form.minimo">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cupomInicio">Válido a partir de</label>
+        <input id="cupomInicio" type="date" class="form-control" ng-model="$ctrl.form.inicio">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cupomFim">Válido até (inclusive)</label>
+        <input id="cupomFim" type="date" class="form-control" ng-model="$ctrl.form.fim">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cupomLimiteTotal">Limite de usos</label>
+        <input id="cupomLimiteTotal" class="form-control" inputmode="numeric" mascara-inteiro placeholder="Sem limite" ng-model="$ctrl.form.limiteTotal">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cupomLimiteCliente">Limite por cliente</label>
+        <input id="cupomLimiteCliente" class="form-control" inputmode="numeric" mascara-inteiro placeholder="Sem limite" ng-model="$ctrl.form.limiteCliente">
+      </div>
+    </div>
+
+    <div class="form-check form-switch mt-3">
+      <input class="form-check-input" type="checkbox" role="switch" id="cupomPrimeira" ng-model="$ctrl.form.primeiraCompra">
+      <label class="form-check-label" for="cupomPrimeira">Só na primeira compra do cliente</label>
+    </div>
+    <div class="form-check form-switch mt-2">
+      <input class="form-check-input" type="checkbox" role="switch" id="cupomAcumula" ng-model="$ctrl.form.acumula" ng-disabled="$ctrl.isFrete()">
+      <label class="form-check-label" for="cupomAcumula">Acumula com promoção (o desconto vale sobre o preço promocional)</label>
+    </div>
+    <div class="form-check form-switch mt-2">
+      <input class="form-check-input" type="checkbox" role="switch" id="cupomAtivo" ng-model="$ctrl.form.ativo">
+      <label class="form-check-label" for="cupomAtivo">Ativo</label>
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.salvando">Cancelar</button>
+    <button type="submit" form="formCupom" class="btn btn-accent" ng-disabled="!$ctrl.isValido() || $ctrl.salvando">
+      <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </modal-rodape>
+</app-modal>

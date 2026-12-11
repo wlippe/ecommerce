@@ -2,6 +2,7 @@
 
 namespace Persistencia;
 
+use Model\ModelFuncionalidade;
 use Model\ModelLoja;
 
 /**
@@ -11,14 +12,17 @@ use Model\ModelLoja;
  */
 class PersistenciaLoja extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelLoja::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "loja";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("nome")->notNull();
@@ -37,7 +41,10 @@ class PersistenciaLoja extends PersistenciaPadrao {
         $this->addColuna("filtro_busca", "filtroBusca")->notNull();
         $this->addColuna("filtro_tamanho", "filtroTamanho")->notNull();
         $this->addColuna("filtro_modelagem", "filtroModelagem")->notNull();
+        $this->addColuna("filtro_categoria", "filtroCategoria")->notNull();
         $this->addColuna("filtro_cor", "filtroCor")->notNull();
+        $this->addColuna("filtro_ordem", "filtroOrdem")->notNull();
+        $this->addColuna("filtro_preco", "filtroPreco")->notNull();
         $this->addColuna("whatsapp");
         $this->addColuna("instagram");
         $this->addColuna("razao_social", "razaoSocial");
@@ -114,7 +121,16 @@ class PersistenciaLoja extends PersistenciaPadrao {
      */
     public function getPublicaOuPadrao() {
         $loja = $this->getAtualOuPadrao();
-        return $loja->paraPublico();
+        $publica = $loja->paraPublico();
+        // F03: sem a funcionalidade, o contato some do público (continua gravado em Personalizar site → Redes sociais).
+        $funcionalidade = new PersistenciaFuncionalidade();
+        if (!$funcionalidade->isAtiva(ModelFuncionalidade::CHAVE_WHATSAPP)) {
+            $publica->setWhatsapp(null);
+        }
+        if (!$funcionalidade->isAtiva(ModelFuncionalidade::CHAVE_INSTAGRAM)) {
+            $publica->setInstagram(null);
+        }
+        return $publica;
     }
 
 }

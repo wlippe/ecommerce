@@ -18,10 +18,12 @@
 
   class ModalAuditoriaController {
 
+    // Dependências injetadas pelo Angular.
     static get $inject() {
       return ['AuditoriaService'];
     }
 
+    // Guarda o serviço e inicia os campos vazios.
     constructor(AuditoriaService) {
       this.auditoriaService = AuditoriaService;
       this.campos = [];
@@ -29,6 +31,7 @@
       this.registroTexto = '';
     }
 
+    // Monta data, rótulo e tabela de campos do registro aberto.
     $onChanges() {
       const registro = this.registro || null;
       this.campos = this.auditoriaService.campos(registro);

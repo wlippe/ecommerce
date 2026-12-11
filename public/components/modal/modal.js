@@ -22,10 +22,12 @@
 
   class ModalController {
 
+    // Dependências injetadas pelo Angular.
     static get $inject() {
       return ['$element', '$scope', '$transclude'];
     }
 
+    // Guarda os elementos e prepara o título e o rodapé opcional.
     constructor($element, $scope, $transclude) {
       this.$element = $element;
       this.$scope = $scope;
@@ -36,11 +38,13 @@
       this.aoFechar = this.aoFechar.bind(this);
     }
 
+    // Monta a classe do diálogo (tamanho e rolagem).
     $onInit() {
       const rolavel = this.rolavel === 'true' ? ' modal-dialog-scrollable' : '';
       this.classeDialogo = 'modal-' + (this.tamanho || 'lg') + rolavel;
     }
 
+    // Cria o modal do Bootstrap e abre se já nasceu aberto.
     $postLink() {
       this.elemento = this.$element[0].querySelector('.modal');
       this.modal = bootstrap.Modal.getOrCreateInstance(this.elemento);
@@ -50,6 +54,7 @@
       }
     }
 
+    // Abre ou fecha o modal conforme o binding aberto.
     $onChanges(mudancas) {
       if (!mudancas.aberto || !this.modal) {
         return;
@@ -61,6 +66,7 @@
       }
     }
 
+    // Remove o evento e destrói o modal do Bootstrap.
     $onDestroy() {
       if (this.elemento) {
         this.elemento.removeEventListener('hidden.bs.modal', this.aoFechar);
@@ -70,6 +76,7 @@
       }
     }
 
+    // Avisa o container quando o modal é fechado (por Esc, fundo ou botão).
     aoFechar(evento) {
       if (evento.target !== this.elemento) {
         return;

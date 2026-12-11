@@ -2,6 +2,7 @@
 
 namespace Persistencia;
 
+use Model\ModelFuncionalidade;
 use Model\ModelPagina;
 use Utils\Query;
 
@@ -15,14 +16,17 @@ class PersistenciaPagina extends PersistenciaPadrao {
 
     const SQL_GERAL_LIGADO = "COALESCE((SELECT paginas FROM loja ORDER BY id LIMIT 1), 1) = 1";
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelPagina::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "pagina";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("slug")->notNull();
@@ -45,6 +49,11 @@ class PersistenciaPagina extends PersistenciaPadrao {
      * (sem registro de loja vale ligado); null se deu erro.
      */
     public function getAtivas() {
+        // F03: com a funcionalidade "paginas" desligada nenhuma página é pública (o liga/desliga da loja segue valendo também).
+        $funcionalidade = new PersistenciaFuncionalidade();
+        if (!$funcionalidade->isAtiva(ModelFuncionalidade::CHAVE_PAGINAS)) {
+            return [];
+        }
         return $this->getModelsBySql("SELECT * FROM pagina WHERE ativo = 1 AND " . self::SQL_GERAL_LIGADO
             . " ORDER BY FIELD(slug, 'termos', 'privacidade', 'trocas', 'entrega', 'contato'), id");
     }

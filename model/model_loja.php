@@ -116,7 +116,10 @@ class ModelLoja implements JsonSerializable {
     private $filtroBusca = 1;
     private $filtroTamanho = 1;
     private $filtroModelagem = 0;
+    private $filtroCategoria = 1;
     private $filtroCor = 0;
+    private $filtroOrdem = 1;
+    private $filtroPreco = 1;
     private $whatsapp;
     private $instagram;
     private $razaoSocial;
@@ -171,109 +174,133 @@ class ModelLoja implements JsonSerializable {
     private $cardPosicaoOferta = self::POSICAO_OFERTA_PADRAO;
     private $atualizadoEm;
 
+    /** Retorna o id do registro. */
     public function getId() {
         return $this->id;
     }
 
+    /** Define o id do registro. */
     public function setId($id) {
         $this->id = $id;
         return $this;
     }
 
+    /** Retorna o nome. */
     public function getNome() {
         return $this->nome;
     }
 
+    /** Define o nome. */
     public function setNome($nome) {
         $this->nome = $nome;
         return $this;
     }
 
+    /** Indica se a sigla foi digitada pelo administrador. */
     public function getSiglaPersonalizada() {
         return $this->siglaPersonalizada;
     }
 
+    /** Define se a sigla foi digitada pelo administrador. */
     public function setSiglaPersonalizada($siglaPersonalizada) {
         $this->siglaPersonalizada = $siglaPersonalizada;
         return $this;
     }
 
+    /** Retorna o texto do rodapé. */
     public function getTextoRodape() {
         return $this->textoRodape;
     }
 
+    /** Define o texto do rodapé. */
     public function setTextoRodape($textoRodape) {
         $this->textoRodape = $textoRodape;
         return $this;
     }
 
+    /** Retorna o nome do arquivo da logo. */
     public function getLogo() {
         return $this->logo;
     }
 
+    /** Define o nome do arquivo da logo. */
     public function setLogo($logo) {
         $this->logo = $logo;
         return $this;
     }
 
+    /** Retorna a cor principal da loja (#rrggbb). */
     public function getCorPrincipal() {
         return $this->corPrincipal;
     }
 
+    /** Define a cor principal da loja (#rrggbb). */
     public function setCorPrincipal($corPrincipal) {
         $this->corPrincipal = $corPrincipal;
         return $this;
     }
 
+    /** Retorna a cor de fundo da página. */
     public function getCorPagina() {
         return $this->corPagina;
     }
 
+    /** Define a cor de fundo da página. */
     public function setCorPagina($corPagina) {
         $this->corPagina = $corPagina;
         return $this;
     }
 
+    /** Indica se o fundo da página segue a cor principal. */
     public function getSeguirPagina() {
         return $this->seguirPagina;
     }
 
+    /** Define se o fundo da página segue a cor principal. */
     public function setSeguirPagina($seguirPagina) {
         $this->seguirPagina = $seguirPagina;
         return $this;
     }
 
+    /** Retorna o percentual de branco no fundo da página. */
     public function getPercentualPagina() {
         return $this->percentualPagina;
     }
 
+    /** Define o percentual de branco no fundo da página. */
     public function setPercentualPagina($percentualPagina) {
         $this->percentualPagina = $percentualPagina;
         return $this;
     }
 
+    /** Retorna a cor de fundo de cards e menus. */
     public function getCorCards() {
         return $this->corCards;
     }
 
+    /** Define a cor de fundo de cards e menus. */
     public function setCorCards($corCards) {
         $this->corCards = $corCards;
         return $this;
     }
 
+    /** Indica se o fundo dos cards segue a cor principal. */
     public function getSeguirCards() {
         return $this->seguirCards;
     }
 
+    /** Define se o fundo dos cards segue a cor principal. */
     public function setSeguirCards($seguirCards) {
         $this->seguirCards = $seguirCards;
         return $this;
     }
 
+    /** Retorna o percentual de branco no fundo dos cards. */
     public function getPercentualCards() {
         return $this->percentualCards;
     }
 
+    /** Define o percentual de branco no fundo dos cards. */
     public function setPercentualCards($percentualCards) {
         $this->percentualCards = $percentualCards;
         return $this;
@@ -323,73 +350,122 @@ class ModelLoja implements JsonSerializable {
         return $this->getCorFundo($this->corCards, $this->seguirCards, $this->percentualCards, self::PERCENTUAL_CARDS_PADRAO);
     }
 
+    /** Retorna a fonte de texto da loja. */
     public function getFonte() {
         return $this->fonte;
     }
 
+    /** Define a fonte de texto da loja. */
     public function setFonte($fonte) {
         $this->fonte = $fonte;
         return $this;
     }
 
+    /** Retorna o tamanho base da fonte em px. */
     public function getTamanhoFonte() {
         return $this->tamanhoFonte;
     }
 
+    /** Define o tamanho base da fonte em px. */
     public function setTamanhoFonte($tamanhoFonte) {
         $this->tamanhoFonte = $tamanhoFonte;
         return $this;
     }
 
+    /** Indica se o filtro "Busca" aparece no catálogo. */
     public function getFiltroBusca() {
         return $this->filtroBusca;
     }
 
+    /** Define se o filtro "Busca" aparece no catálogo. */
     public function setFiltroBusca($filtroBusca) {
         $this->filtroBusca = $filtroBusca;
         return $this;
     }
 
+    /** Indica se o filtro "Tamanho" aparece no catálogo. */
     public function getFiltroTamanho() {
         return $this->filtroTamanho;
     }
 
+    /** Define se o filtro "Tamanho" aparece no catálogo. */
     public function setFiltroTamanho($filtroTamanho) {
         $this->filtroTamanho = $filtroTamanho;
         return $this;
     }
 
+    /** Indica se o filtro "Modelagem" aparece no catálogo. */
     public function getFiltroModelagem() {
         return $this->filtroModelagem;
     }
 
+    /** Define se o filtro "Modelagem" aparece no catálogo. */
     public function setFiltroModelagem($filtroModelagem) {
         $this->filtroModelagem = $filtroModelagem;
         return $this;
     }
 
+    /** Indica se o filtro "Categoria" aparece no catálogo. */
+    public function getFiltroCategoria() {
+        return $this->filtroCategoria;
+    }
+
+    /** Define se o filtro "Categoria" aparece no catálogo. */
+    public function setFiltroCategoria($filtroCategoria) {
+        $this->filtroCategoria = $filtroCategoria;
+        return $this;
+    }
+
+    /** Indica se o filtro "Cor" aparece no catálogo. */
     public function getFiltroCor() {
         return $this->filtroCor;
     }
 
+    /** Define se o filtro "Cor" aparece no catálogo. */
     public function setFiltroCor($filtroCor) {
         $this->filtroCor = $filtroCor;
         return $this;
     }
 
+    /** Indica se o filtro "Ordem" aparece no catálogo. */
+    public function getFiltroOrdem() {
+        return $this->filtroOrdem;
+    }
+
+    /** Define se o filtro "Ordem" aparece no catálogo. */
+    public function setFiltroOrdem($filtroOrdem) {
+        $this->filtroOrdem = $filtroOrdem;
+        return $this;
+    }
+
+    /** Indica se o filtro "Preco" aparece no catálogo. */
+    public function getFiltroPreco() {
+        return $this->filtroPreco;
+    }
+
+    /** Define se o filtro "Preco" aparece no catálogo. */
+    public function setFiltroPreco($filtroPreco) {
+        $this->filtroPreco = $filtroPreco;
+        return $this;
+    }
+
+    /** Retorna o número do WhatsApp da loja. */
     public function getWhatsapp() {
         return $this->whatsapp;
     }
 
+    /** Define o número do WhatsApp da loja. */
     public function setWhatsapp($whatsapp) {
         $this->whatsapp = $whatsapp;
         return $this;
     }
 
+    /** Retorna o @ do Instagram da loja, sem a arroba. */
     public function getInstagram() {
         return $this->instagram;
     }
 
+    /** Define o @ do Instagram da loja, sem a arroba. */
     public function setInstagram($instagram) {
         $this->instagram = $instagram;
         return $this;
@@ -416,168 +492,205 @@ class ModelLoja implements JsonSerializable {
         return is_string($instagram) && preg_match("/^[a-z0-9._]{1," . self::TAMANHO_INSTAGRAM . "}$/", $instagram) === 1;
     }
 
+    /** Retorna a razão social da loja. */
     public function getRazaoSocial() {
         return $this->razaoSocial;
     }
 
+    /** Define a razão social da loja. */
     public function setRazaoSocial($razaoSocial) {
         $this->razaoSocial = $razaoSocial;
         return $this;
     }
 
+    /** Retorna o CPF ou CNPJ (só dígitos). */
     public function getDocumento() {
         return $this->documento;
     }
 
+    /** Define o CPF ou CNPJ (só dígitos). */
     public function setDocumento($documento) {
         $this->documento = $documento;
         return $this;
     }
 
+    /** Retorna o CEP da loja (8 dígitos). */
     public function getCep() {
         return $this->cep;
     }
 
+    /** Define o CEP da loja (8 dígitos). */
     public function setCep($cep) {
         $this->cep = $cep;
         return $this;
     }
 
+    /** Retorna o logradouro da loja. */
     public function getLogradouro() {
         return $this->logradouro;
     }
 
+    /** Define o logradouro da loja. */
     public function setLogradouro($logradouro) {
         $this->logradouro = $logradouro;
         return $this;
     }
 
+    /** Retorna o número do endereço da loja. */
     public function getNumero() {
         return $this->numero;
     }
 
+    /** Define o número do endereço da loja. */
     public function setNumero($numero) {
         $this->numero = $numero;
         return $this;
     }
 
+    /** Retorna o complemento do endereço da loja. */
     public function getComplemento() {
         return $this->complemento;
     }
 
+    /** Define o complemento do endereço da loja. */
     public function setComplemento($complemento) {
         $this->complemento = $complemento;
         return $this;
     }
 
+    /** Retorna o bairro da loja. */
     public function getBairro() {
         return $this->bairro;
     }
 
+    /** Define o bairro da loja. */
     public function setBairro($bairro) {
         $this->bairro = $bairro;
         return $this;
     }
 
+    /** Retorna a cidade da loja. */
     public function getCidade() {
         return $this->cidade;
     }
 
+    /** Define a cidade da loja. */
     public function setCidade($cidade) {
         $this->cidade = $cidade;
         return $this;
     }
 
+    /** Retorna a UF da loja. */
     public function getUf() {
         return $this->uf;
     }
 
+    /** Define a UF da loja. */
     public function setUf($uf) {
         $this->uf = $uf;
         return $this;
     }
 
+    /** Retorna o e-mail de contato da loja. */
     public function getEmailContato() {
         return $this->emailContato;
     }
 
+    /** Define o e-mail de contato da loja. */
     public function setEmailContato($emailContato) {
         $this->emailContato = $emailContato;
         return $this;
     }
 
+    /** Retorna o telefone de contato da loja (DDI + DDD). */
     public function getTelefoneContato() {
         return $this->telefoneContato;
     }
 
+    /** Define o telefone de contato da loja (DDI + DDD). */
     public function setTelefoneContato($telefoneContato) {
         $this->telefoneContato = $telefoneContato;
         return $this;
     }
 
+    /** Indica se as páginas institucionais aparecem na loja. */
     public function getPaginas() {
         return $this->paginas;
     }
 
+    /** Define se as páginas institucionais aparecem na loja. */
     public function setPaginas($paginas) {
         $this->paginas = $paginas;
         return $this;
     }
 
+    /** Indica se os dados legais aparecem na loja. */
     public function getLegais() {
         return $this->legais;
     }
 
+    /** Define se os dados legais aparecem na loja. */
     public function setLegais($legais) {
         $this->legais = $legais;
         return $this;
     }
 
+    /** Indica se a razão social legal aparece na loja. */
     public function getLegaisRazaoSocial() {
         return $this->legaisRazaoSocial;
     }
 
+    /** Define se a razão social legal aparece na loja. */
     public function setLegaisRazaoSocial($legaisRazaoSocial) {
         $this->legaisRazaoSocial = $legaisRazaoSocial;
         return $this;
     }
 
+    /** Indica se o documento legal aparece na loja. */
     public function getLegaisDocumento() {
         return $this->legaisDocumento;
     }
 
+    /** Define se o documento legal aparece na loja. */
     public function setLegaisDocumento($legaisDocumento) {
         $this->legaisDocumento = $legaisDocumento;
         return $this;
     }
 
+    /** Indica se o endereço legal aparece na loja. */
     public function getLegaisEndereco() {
         return $this->legaisEndereco;
     }
 
+    /** Define se o endereço legal aparece na loja. */
     public function setLegaisEndereco($legaisEndereco) {
         $this->legaisEndereco = $legaisEndereco;
         return $this;
     }
 
+    /** Indica se o e-mail legal aparece na loja. */
     public function getLegaisEmail() {
         return $this->legaisEmail;
     }
 
+    /** Define se o e-mail legal aparece na loja. */
     public function setLegaisEmail($legaisEmail) {
         $this->legaisEmail = $legaisEmail;
         return $this;
     }
 
+    /** Indica se o telefone legal aparece na loja. */
     public function getLegaisTelefone() {
         return $this->legaisTelefone;
     }
 
+    /** Define se o telefone legal aparece na loja. */
     public function setLegaisTelefone($legaisTelefone) {
         $this->legaisTelefone = $legaisTelefone;
         return $this;
     }
 
+    /** Indica se as páginas institucionais estão ligadas na loja. */
     public function isPaginas() {
         return $this->isLigado($this->paginas);
     }
@@ -589,18 +702,22 @@ class ModelLoja implements JsonSerializable {
         return $this->isLigado($this->legais) && $this->isLigado($this->legaisRazaoSocial);
     }
 
+    /** Indica se o CPF/CNPJ aparece (dados legais e documento ligados). */
     public function isExibirDocumento() {
         return $this->isLigado($this->legais) && $this->isLigado($this->legaisDocumento);
     }
 
+    /** Indica se o endereço legal aparece (dados legais e endereço ligados). */
     public function isExibirEndereco() {
         return $this->isLigado($this->legais) && $this->isLigado($this->legaisEndereco);
     }
 
+    /** Indica se o e-mail de contato aparece (dados legais e e-mail ligados). */
     public function isExibirEmail() {
         return $this->isLigado($this->legais) && $this->isLigado($this->legaisEmail);
     }
 
+    /** Indica se o telefone de contato aparece (dados legais e telefone ligados). */
     public function isExibirTelefone() {
         return $this->isLigado($this->legais) && $this->isLigado($this->legaisTelefone);
     }
@@ -701,271 +818,331 @@ class ModelLoja implements JsonSerializable {
         return $endereco;
     }
 
+    /** Retorna a frase do botão flutuante do WhatsApp. */
     public function getMensagemFlutuante() {
         return $this->mensagemFlutuante;
     }
 
+    /** Define a frase do botão flutuante do WhatsApp. */
     public function setMensagemFlutuante($mensagemFlutuante) {
         $this->mensagemFlutuante = $mensagemFlutuante;
         return $this;
     }
 
+    /** Retorna a frase do botão do WhatsApp na página do produto. */
     public function getMensagemProduto() {
         return $this->mensagemProduto;
     }
 
+    /** Define a frase do botão do WhatsApp na página do produto. */
     public function setMensagemProduto($mensagemProduto) {
         $this->mensagemProduto = $mensagemProduto;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Imagens". */
     public function getModalImagens() {
         return $this->modalImagens;
     }
 
+    /** Define se o modal do produto mostra o item "Imagens". */
     public function setModalImagens($modalImagens) {
         $this->modalImagens = $modalImagens;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Preco". */
     public function getModalPreco() {
         return $this->modalPreco;
     }
 
+    /** Define se o modal do produto mostra o item "Preco". */
     public function setModalPreco($modalPreco) {
         $this->modalPreco = $modalPreco;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Oferta". */
     public function getModalOferta() {
         return $this->modalOferta;
     }
 
+    /** Define se o modal do produto mostra o item "Oferta". */
     public function setModalOferta($modalOferta) {
         $this->modalOferta = $modalOferta;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Sku". */
     public function getModalSku() {
         return $this->modalSku;
     }
 
+    /** Define se o modal do produto mostra o item "Sku". */
     public function setModalSku($modalSku) {
         $this->modalSku = $modalSku;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Modelagem". */
     public function getModalModelagem() {
         return $this->modalModelagem;
     }
 
+    /** Define se o modal do produto mostra o item "Modelagem". */
     public function setModalModelagem($modalModelagem) {
         $this->modalModelagem = $modalModelagem;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Descricao". */
     public function getModalDescricao() {
         return $this->modalDescricao;
     }
 
+    /** Define se o modal do produto mostra o item "Descricao". */
     public function setModalDescricao($modalDescricao) {
         $this->modalDescricao = $modalDescricao;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Cores". */
     public function getModalCores() {
         return $this->modalCores;
     }
 
+    /** Define se o modal do produto mostra o item "Cores". */
     public function setModalCores($modalCores) {
         $this->modalCores = $modalCores;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Tamanhos". */
     public function getModalTamanhos() {
         return $this->modalTamanhos;
     }
 
+    /** Define se o modal do produto mostra o item "Tamanhos". */
     public function setModalTamanhos($modalTamanhos) {
         $this->modalTamanhos = $modalTamanhos;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Etiqueta". */
     public function getModalEtiqueta() {
         return $this->modalEtiqueta;
     }
 
+    /** Define se o modal do produto mostra o item "Etiqueta". */
     public function setModalEtiqueta($modalEtiqueta) {
         $this->modalEtiqueta = $modalEtiqueta;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Informativo". */
     public function getModalInformativo() {
         return $this->modalInformativo;
     }
 
+    /** Define se o modal do produto mostra o item "Informativo". */
     public function setModalInformativo($modalInformativo) {
         $this->modalInformativo = $modalInformativo;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "Botao". */
     public function getModalBotao() {
         return $this->modalBotao;
     }
 
+    /** Define se o modal do produto mostra o item "Botao". */
     public function setModalBotao($modalBotao) {
         $this->modalBotao = $modalBotao;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "TextoEtiqueta". */
     public function getModalTextoEtiqueta() {
         return $this->modalTextoEtiqueta;
     }
 
+    /** Define se o modal do produto mostra o item "TextoEtiqueta". */
     public function setModalTextoEtiqueta($modalTextoEtiqueta) {
         $this->modalTextoEtiqueta = $modalTextoEtiqueta;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "TextoOferta". */
     public function getModalTextoOferta() {
         return $this->modalTextoOferta;
     }
 
+    /** Define se o modal do produto mostra o item "TextoOferta". */
     public function setModalTextoOferta($modalTextoOferta) {
         $this->modalTextoOferta = $modalTextoOferta;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "TextoInformativo". */
     public function getModalTextoInformativo() {
         return $this->modalTextoInformativo;
     }
 
+    /** Define se o modal do produto mostra o item "TextoInformativo". */
     public function setModalTextoInformativo($modalTextoInformativo) {
         $this->modalTextoInformativo = $modalTextoInformativo;
         return $this;
     }
 
+    /** Indica se o modal do produto mostra o item "TextoBotao". */
     public function getModalTextoBotao() {
         return $this->modalTextoBotao;
     }
 
+    /** Define se o modal do produto mostra o item "TextoBotao". */
     public function setModalTextoBotao($modalTextoBotao) {
         $this->modalTextoBotao = $modalTextoBotao;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Preco". */
     public function getCardPreco() {
         return $this->cardPreco;
     }
 
+    /** Define se o card do produto mostra o item "Preco". */
     public function setCardPreco($cardPreco) {
         $this->cardPreco = $cardPreco;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Desconto". */
     public function getCardDesconto() {
         return $this->cardDesconto;
     }
 
+    /** Define se o card do produto mostra o item "Desconto". */
     public function setCardDesconto($cardDesconto) {
         $this->cardDesconto = $cardDesconto;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Selo". */
     public function getCardSelo() {
         return $this->cardSelo;
     }
 
+    /** Define se o card do produto mostra o item "Selo". */
     public function setCardSelo($cardSelo) {
         $this->cardSelo = $cardSelo;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Cores". */
     public function getCardCores() {
         return $this->cardCores;
     }
 
+    /** Define se o card do produto mostra o item "Cores". */
     public function setCardCores($cardCores) {
         $this->cardCores = $cardCores;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Tamanhos". */
     public function getCardTamanhos() {
         return $this->cardTamanhos;
     }
 
+    /** Define se o card do produto mostra o item "Tamanhos". */
     public function setCardTamanhos($cardTamanhos) {
         $this->cardTamanhos = $cardTamanhos;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Modelagem". */
     public function getCardModelagem() {
         return $this->cardModelagem;
     }
 
+    /** Define se o card do produto mostra o item "Modelagem". */
     public function setCardModelagem($cardModelagem) {
         $this->cardModelagem = $cardModelagem;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Sku". */
     public function getCardSku() {
         return $this->cardSku;
     }
 
+    /** Define se o card do produto mostra o item "Sku". */
     public function setCardSku($cardSku) {
         $this->cardSku = $cardSku;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Descricao". */
     public function getCardDescricao() {
         return $this->cardDescricao;
     }
 
+    /** Define se o card do produto mostra o item "Descricao". */
     public function setCardDescricao($cardDescricao) {
         $this->cardDescricao = $cardDescricao;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Oferta". */
     public function getCardOferta() {
         return $this->cardOferta;
     }
 
+    /** Define se o card do produto mostra o item "Oferta". */
     public function setCardOferta($cardOferta) {
         $this->cardOferta = $cardOferta;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "SegundaImagem". */
     public function getCardSegundaImagem() {
         return $this->cardSegundaImagem;
     }
 
+    /** Define se o card do produto mostra o item "SegundaImagem". */
     public function setCardSegundaImagem($cardSegundaImagem) {
         $this->cardSegundaImagem = $cardSegundaImagem;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "Ultimas". */
     public function getCardUltimas() {
         return $this->cardUltimas;
     }
 
+    /** Define se o card do produto mostra o item "Ultimas". */
     public function setCardUltimas($cardUltimas) {
         $this->cardUltimas = $cardUltimas;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "TextoOferta". */
     public function getCardTextoOferta() {
         return $this->cardTextoOferta;
     }
 
+    /** Define se o card do produto mostra o item "TextoOferta". */
     public function setCardTextoOferta($cardTextoOferta) {
         $this->cardTextoOferta = $cardTextoOferta;
         return $this;
     }
 
+    /** Indica se o card do produto mostra o item "PosicaoOferta". */
     public function getCardPosicaoOferta() {
         return $this->cardPosicaoOferta;
     }
 
+    /** Define se o card do produto mostra o item "PosicaoOferta". */
     public function setCardPosicaoOferta($cardPosicaoOferta) {
         $this->cardPosicaoOferta = $cardPosicaoOferta;
         return $this;
@@ -1001,10 +1178,12 @@ class ModelLoja implements JsonSerializable {
         return implode(",", $ligados);
     }
 
+    /** Retorna a data e hora da última alteração (AAAA-MM-DD HH:MM:SS). */
     public function getAtualizadoEm() {
         return $this->atualizadoEm;
     }
 
+    /** Define a data e hora da última alteração (AAAA-MM-DD HH:MM:SS). */
     public function setAtualizadoEm($atualizadoEm) {
         $this->atualizadoEm = $atualizadoEm;
         return $this;
@@ -1126,17 +1305,23 @@ class ModelLoja implements JsonSerializable {
         if ($this->isLigado($this->filtroModelagem)) {
             $filtros[] = "modelagem";
         }
+        if ($this->isLigado($this->filtroCategoria)) {
+            $filtros[] = "categoria";
+        }
         if ($this->isLigado($this->filtroCor)) {
             $filtros[] = "cor";
+        }
+        if ($this->isLigado($this->filtroOrdem)) {
+            $filtros[] = "ordem";
+        }
+        if ($this->isLigado($this->filtroPreco)) {
+            $filtros[] = "preco";
         }
         return implode(",", $filtros);
     }
 
     /**
-     * Formato da API: {id, nome, sigla (a exibida), siglaPersonalizada (a cadastrada ou null), textoRodape, logo (endereço ou null), corPrincipal, cor/seguir/percentual da Pagina e da Cards (fundos), fonte, tamanhoFonte (px), filtroBusca, filtroTamanho,
-     * filtroModelagem, filtroCor, whatsapp (só dígitos ou null), instagram (usuário sem "@" ou null), mensagemFlutuante, mensagemProduto, modal* (sim/não de cada
-     * informação do modal do produto), modalTexto* (frases fixas do modal), card* (sim/não de cada informação do card do
-     * catálogo), cardTextoOferta e cardPosicaoOferta (canto do selo de oferta)}.
+     * Formato da API: identidade, cores, fonte, filtros, redes, modal* e card* (sim/não de cada informação) e as frases fixas.
      */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -1159,7 +1344,10 @@ class ModelLoja implements JsonSerializable {
             "filtroBusca" => $this->isLigado($this->filtroBusca),
             "filtroTamanho" => $this->isLigado($this->filtroTamanho),
             "filtroModelagem" => $this->isLigado($this->filtroModelagem),
+            "filtroCategoria" => $this->isLigado($this->filtroCategoria),
             "filtroCor" => $this->isLigado($this->filtroCor),
+            "filtroOrdem" => $this->isLigado($this->filtroOrdem),
+            "filtroPreco" => $this->isLigado($this->filtroPreco),
             "whatsapp" => $this->whatsapp,
             "instagram" => $this->instagram,
             "razaoSocial" => $this->razaoSocial,

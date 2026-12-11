@@ -11,16 +11,19 @@
 
   class CampoCsrfController {
 
+    // Serviços injetados no controller.
     static get $inject() {
       return ['CsrfService'];
     }
 
+    // Guarda o nome do campo e começa sem token.
     constructor(CsrfService) {
       this.csrfService = CsrfService;
       this.campo = CsrfService.getCampo();
       this.token = '';
     }
 
+    // Busca o token CSRF da sessão para o campo oculto.
     $onInit() {
       this.csrfService.obter()
         .then((token) => {

@@ -21,10 +21,12 @@
 
   class AlertasPedidosController {
 
+    // Serviços injetados no controller.
     static get $inject() {
       return ['$q', 'ApiService', 'PedidoService'];
     }
 
+    // Começa sem pedidos parados nem estornos carregados.
     constructor($q, ApiService, PedidoService) {
       this.$q = $q;
       this.api = ApiService;
@@ -34,6 +36,7 @@
       this.requisicao = 0;
     }
 
+    // Recarrega os alertas ao abrir a seção.
     $onChanges(mudancas) {
       if (mudancas.ativa && this.ativa) {
         this.carregar();
@@ -58,6 +61,7 @@
         });
     }
 
+    // Limita a lista a EXIBIDOS linhas, guarda o total e formata a data de pagamento.
     montar(lista) {
       lista = lista || [];
       return {

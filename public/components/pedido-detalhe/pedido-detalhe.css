@@ -247,6 +247,13 @@ app-pedido-detalhe {
   word-break: break-all;
 }
 
+/* Rastreio do Melhor Envio (E29): linha do tempo dos eventos da etiqueta */
+.pedido-detalhe-evento {
+  padding: .3rem 0 .3rem .75rem;
+  border-left: 2px solid var(--line);
+  font-size: .875rem;
+}
+
 .pedido-detalhe-aceite {
   margin-top: .5rem;
   color: var(--muted);
@@ -283,4 +290,92 @@ app-pedido-detalhe {
     break-inside: avoid;
     background: transparent;
   }
+}
+
+/* PIX automático: QR Code ao lado do copia e cola (um embaixo do outro no celular); some na impressão. */
+.pedido-detalhe-qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.pedido-detalhe-qr-info {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.pedido-detalhe-copia-cola {
+  font-size: .75rem;
+  word-break: break-all;
+  resize: none;
+}
+
+.pedido-detalhe-ajuda {
+  margin: 0;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+/* Cartão (E25) */
+.pedido-detalhe-cartao-pagamento {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .5rem;
+}
+
+.pedido-detalhe-cartao-pagamento .pedido-detalhe-selos {
+  align-items: center;
+}
+
+@media print {
+  .pedido-detalhe-pix-automatico,
+  .pedido-detalhe-cartao-pagamento .btn {
+    display: none;
+  }
+}
+
+.pedido-detalhe-fotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+
+.pedido-detalhe-foto {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+@media print {
+  .pedido-detalhe-sem-impressao {
+    display: none;
+  }
+}
+
+/* Avaliação do item (E54) */
+.pedido-detalhe-avaliacao {
+  margin-top: .4rem;
+}
+
+.pedido-detalhe-avaliacao-dados {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.pedido-detalhe-avaliacao-nota {
+  margin-top: .25rem;
+  color: var(--muted);
+  font-size: .8rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }

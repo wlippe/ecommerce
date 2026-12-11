@@ -1,0 +1,34 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg"
+           eyebrow="Campanhas" titulo="{{ $ctrl.campanha ? 'Editar campanha' : 'Adicionar campanha' }}"
+           descricao="Fica como rascunho até você iniciar o envio na lista.">
+
+  <form id="formCampanha" ng-submit="$ctrl.salvar()" novalidate>
+    <div class="mb-3">
+      <label class="form-label" for="campanhaAssunto">Assunto *</label>
+      <input id="campanhaAssunto" class="form-control" maxlength="150" autocomplete="off" ng-model="$ctrl.form.assunto">
+      <div class="form-text text-end">{{ ($ctrl.form.assunto || '').length }}/150</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="campanhaSegmento">Público *</label>
+      <select id="campanhaSegmento" class="form-select" ng-model="$ctrl.form.segmento" ng-change="$ctrl.carregarPrevia()"
+              ng-options="s.id as s.rotulo for s in $ctrl.segmentos"></select>
+      <div class="form-text">{{ $ctrl.textoPrevia() }}</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="campanhaMensagem">Mensagem *</label>
+      <textarea id="campanhaMensagem" class="form-control" maxlength="10000" ng-model="$ctrl.form.mensagem"></textarea>
+      <div class="form-text text-end">{{ ($ctrl.form.mensagem || '').length }}/10000</div>
+    </div>
+
+    <p class="text-secondary small mb-0">Texto puro. O rodapé com o link para sair da newsletter é acrescentado sozinho, e só recebe quem aceitou a newsletter.</p>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.salvando">Cancelar</button>
+    <button type="submit" form="formCampanha" class="btn btn-accent" ng-disabled="!$ctrl.isValido() || $ctrl.salvando">
+      <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </modal-rodape>
+</app-modal>

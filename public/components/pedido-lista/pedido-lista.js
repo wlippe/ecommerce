@@ -17,15 +17,18 @@
 
   class PedidoListaController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['PedidoService'];
     }
 
+    // Começa sem linhas.
     constructor(PedidoService) {
       this.pedidoService = PedidoService;
       this.linhas = [];
     }
 
+    // Monta as linhas com data, situação, unidades e as primeiras capas de cada pedido.
     $onChanges() {
       this.linhas = (this.pedidos || []).map((p) => Object.assign({}, p, {
         data: this.pedidoService.formatarData(p.criadoEm, true),

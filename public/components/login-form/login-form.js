@@ -12,10 +12,12 @@
 
   class LoginFormController {
 
+    // Começa com a senha oculta.
     constructor() {
       this.mostrarSenha = false;
     }
 
+    // Mostra ou oculta a senha digitada.
     alternarSenha() {
       this.mostrarSenha = !this.mostrarSenha;
     }

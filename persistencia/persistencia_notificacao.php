@@ -23,17 +23,21 @@ class PersistenciaNotificacao extends PersistenciaPadrao {
         "tentativas" => "tentativas"
     ];
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelNotificacao::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "notificacao";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_pedido", "idPedido")->foreignKey();
+        $this->addColuna("id_campanha", "idCampanha")->foreignKey();
         $this->addColuna("evento")->notNull();
         $this->addColuna("email")->notNull();
         $this->addColuna("assunto")->notNull();
@@ -49,7 +53,7 @@ class PersistenciaNotificacao extends PersistenciaPadrao {
      * assunto ou número do pedido) e a ordem da Pagina (padrão: da mais nova para a mais antiga). Preenche o total da
      * Pagina com um COUNT à parte; [] se nenhuma, null se deu erro.
      */
-    public function getPagina($situacoes, $pagina) {
+    public function getPagina($situacoes, $pagina, $incluirCampanhas = true) {
         $pagina->setTotal(0);
         if (empty($situacoes)) {
             return [];
@@ -62,6 +66,10 @@ class PersistenciaNotificacao extends PersistenciaPadrao {
             $parametros[$nome] = (int) $situacao;
         }
         $where = " WHERE situacao IN (" . implode(", ", $nomes) . ")";
+        if (!$incluirCampanhas) {
+            $where .= " AND evento <> :campanha";
+            $parametros[":campanha"] = ModelNotificacao::EVENTO_CAMPANHA;
+        }
         if ($pagina->getBusca() !== null) {
             $where .= " AND (email LIKE :busca1 OR assunto LIKE :busca2 OR id_pedido = :idPedido)";
             $termo = $this->getTermoLike($pagina->getBusca());
@@ -96,6 +104,22 @@ class PersistenciaNotificacao extends PersistenciaPadrao {
     }
 
     /**
+     * Notificações de carrinho e campanha PENDENTES, sem nenhuma tentativa e criadas há mais de N minutos (sobras de uma execução
+     * interrompida), da mais antiga para a mais nova, até o limite ([] se nenhuma), ou null se deu erro.
+     */
+    public function getParadas($minutos, $limite) {
+        $sql = "SELECT * FROM notificacao WHERE situacao = :pendente AND tentativas = 0 AND evento IN (:e8, :e9)"
+            . " AND criado_em < DATE_SUB(NOW(), INTERVAL :minutos MINUTE) ORDER BY criado_em, id LIMIT :limite";
+        return $this->getModelsBySql($sql, [
+            ":pendente" => ModelNotificacao::SITUACAO_PENDENTE,
+            ":e8" => ModelNotificacao::EVENTO_CARRINHO,
+            ":e9" => ModelNotificacao::EVENTO_CAMPANHA,
+            ":minutos" => (int) $minutos,
+            ":limite" => (int) $limite
+        ]);
+    }
+
+    /**
      * Reserva a próxima tentativa de envio: soma 1 em tentativas só se a linha ainda não foi enviada e continua com a
      * contagem lida. Dois envios ao mesmo tempo (duplo clique, dois administradores) não passam juntos: o segundo encontra a
      * contagem já mudada. true se reservou; false se não reservou ou se deu erro (nesse caso, não envia).
@@ -110,6 +134,37 @@ class PersistenciaNotificacao extends PersistenciaPadrao {
             ":tentativas" => (int) $tentativasLidas
         ]);
         return $linhas === 1;
+    }
+
+    /**
+     * Exclusão da conta (LGPD): apaga as notificações NÃO enviadas (pendente ou falha) dos eventos de reposição, carrinho,
+     * campanha e atendimento do e-mail. true se não deu erro.
+     */
+    public function removerNaoEnviadasDoEmail($email) {
+        $query = new Query();
+        return $query->executeSql("DELETE FROM notificacao WHERE email = :email AND situacao <> :enviado AND evento IN (:e7, :e8, :e9, :e10)",
+            $this->getParametrosEventosDoTitular($email) + [":enviado" => ModelNotificacao::SITUACAO_ENVIADO]);
+    }
+
+    /**
+     * Exclusão da conta (LGPD): troca o e-mail das notificações já enviadas desses eventos pelo e-mail anonimizado. O e-mail
+     * é único na campanha, então o UPDATE não colide com outra linha da mesma campanha. true se não deu erro.
+     */
+    public function anonimizarEnviadasDoEmail($email, $emailAnonimo) {
+        $query = new Query();
+        return $query->executeSql("UPDATE notificacao SET email = :anonimo WHERE email = :email AND evento IN (:e7, :e8, :e9, :e10)",
+            $this->getParametrosEventosDoTitular($email) + [":anonimo" => $emailAnonimo]);
+    }
+
+    /** Parâmetros do e-mail e dos eventos de marketing e atendimento do titular. */
+    private function getParametrosEventosDoTitular($email) {
+        return [
+            ":email" => $email,
+            ":e7" => ModelNotificacao::EVENTO_REPOSICAO,
+            ":e8" => ModelNotificacao::EVENTO_CARRINHO,
+            ":e9" => ModelNotificacao::EVENTO_CAMPANHA,
+            ":e10" => ModelNotificacao::EVENTO_ATENDIMENTO
+        ];
     }
 
     /**

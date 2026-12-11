@@ -1,0 +1,61 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg"
+           eyebrow="Home da loja" titulo="{{ $ctrl.secao ? 'Editar seção' : 'Adicionar seção' }}"
+           descricao="Escolha o que a seção mostra. Produto fora da loja ou sem estoque disponível some da seção sozinho.">
+
+  <form id="formSecao" ng-submit="$ctrl.salvar()" novalidate>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label" for="secaoTitulo">Título *</label>
+        <input id="secaoTitulo" class="form-control" maxlength="{{ $ctrl.limiteTitulo }}" autocomplete="off" ng-model="$ctrl.form.titulo">
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="secaoTipo">Tipo *</label>
+        <select id="secaoTipo" class="form-select" ng-model="$ctrl.form.tipo" ng-options="t.valor as t.rotulo for t in $ctrl.tipos"></select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="secaoLimite">Limite *</label>
+        <input id="secaoLimite" class="form-control" inputmode="numeric" mascara-inteiro autocomplete="off" ng-model="$ctrl.form.limite">
+      </div>
+    </div>
+    <div class="form-check form-switch mb-3">
+      <input class="form-check-input" type="checkbox" role="switch" id="secaoAtiva" ng-model="$ctrl.form.ativo">
+      <label class="form-check-label" for="secaoAtiva">Ativa na loja</label>
+    </div>
+
+    <div class="form-text mb-3" ng-if="$ctrl.form.tipo !== 4">{{ $ctrl.descricaoTipo() }}</div>
+
+    <div class="row g-3" ng-if="$ctrl.form.tipo === 4">
+      <div class="col-md-6">
+        <div class="form-label">Produtos do painel</div>
+        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar produto para adicionar"
+                           on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+        <div class="secao-lista mt-2">
+          <div class="secao-item" ng-repeat="p in $ctrl.opcoes track by p.id">
+            <span class="secao-item-nome">{{ p.nome }}<span class="text-secondary small" ng-if="p.status !== 'ativo'"> · {{ p.status }}</span></span>
+            <button type="button" class="icon-btn" title="Adicionar à seção" aria-label="Adicionar {{ p.nome }}" ng-click="$ctrl.adicionar(p)"><i class="bi bi-plus-lg"></i></button>
+          </div>
+          <div class="secao-vazio" ng-if="!$ctrl.opcoes.length">Nenhum produto para adicionar.</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-label">Na seção, em ordem ({{ $ctrl.escolhidos.length }})</div>
+        <div class="secao-lista">
+          <div class="secao-item" ng-repeat="p in $ctrl.escolhidos track by p.id">
+            <span class="secao-item-nome">{{ $index + 1 }}. {{ p.nome }}<span class="text-secondary small" ng-if="p.status !== 'ativo'"> · {{ p.status }}</span></span>
+            <button type="button" class="icon-btn" title="Subir" aria-label="Subir {{ p.nome }}" ng-disabled="$first" ng-click="$ctrl.mover($index, -1)"><i class="bi bi-arrow-up"></i></button>
+            <button type="button" class="icon-btn" title="Descer" aria-label="Descer {{ p.nome }}" ng-disabled="$last" ng-click="$ctrl.mover($index, 1)"><i class="bi bi-arrow-down"></i></button>
+            <button type="button" class="icon-btn icon-btn-perigo" title="Retirar da seção" aria-label="Retirar {{ p.nome }}" ng-click="$ctrl.retirar($index)"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="secao-vazio" ng-if="!$ctrl.escolhidos.length">Adicione produtos pela lista ao lado.</div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.salvando">Cancelar</button>
+    <button type="submit" form="formSecao" class="btn btn-accent" ng-disabled="!$ctrl.isValido() || $ctrl.salvando">
+      <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </modal-rodape>
+</app-modal>

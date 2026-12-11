@@ -1,0 +1,40 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg"
+           eyebrow="Incidentes" titulo="{{ $ctrl.incidente ? 'Editar incidente' : 'Adicionar incidente' }}"
+           descricao="Registre o que aconteceu, os dados pessoais afetados, as medidas tomadas e as datas em que a ANPD e os titulares foram comunicados.">
+
+  <form class="row g-3" id="formIncidente" novalidate ng-submit="$ctrl.salvar()">
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="incidenteOcorrido">Ocorrido em *</label>
+      <input id="incidenteOcorrido" type="datetime-local" class="form-control" ng-model="$ctrl.form.ocorridoEm">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="incidenteDescricao">Descrição *</label>
+      <textarea id="incidenteDescricao" class="form-control incidente-texto" rows="3" maxlength="{{ $ctrl.limiteDescricao }}" ng-model="$ctrl.form.descricao"></textarea>
+      <div class="form-text text-end">{{ ($ctrl.form.descricao || '').length }}/{{ $ctrl.limiteDescricao }}</div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="incidenteDados">Dados afetados *</label>
+      <input id="incidenteDados" class="form-control" maxlength="{{ $ctrl.limiteDados }}" autocomplete="off" ng-model="$ctrl.form.dados">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="incidenteMedidas">Medidas tomadas *</label>
+      <textarea id="incidenteMedidas" class="form-control incidente-texto" rows="3" maxlength="{{ $ctrl.limiteMedidas }}" ng-model="$ctrl.form.medidas"></textarea>
+      <div class="form-text text-end">{{ ($ctrl.form.medidas || '').length }}/{{ $ctrl.limiteMedidas }}</div>
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="incidenteAnpd">Comunicado à ANPD em</label>
+      <input id="incidenteAnpd" type="date" class="form-control" ng-model="$ctrl.form.anpdEm">
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="incidenteTitulares">Comunicado aos titulares em</label>
+      <input id="incidenteTitulares" type="date" class="form-control" ng-model="$ctrl.form.titularesEm">
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.salvando">Cancelar</button>
+    <button type="submit" form="formIncidente" class="btn btn-accent" ng-disabled="!$ctrl.isValido() || $ctrl.salvando">
+      <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </modal-rodape>
+</app-modal>

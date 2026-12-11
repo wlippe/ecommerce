@@ -1,4 +1,4 @@
-<app-navbar sacola="$ctrl.quantidadeSacola" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
+<app-navbar carrinho="$ctrl.quantidadeCarrinho" sem-busca="true" on-aviso="$ctrl.avisar(texto, tipo)"></app-navbar>
 
 <main class="container paginas-pagina">
   <nav class="paginas-menu" aria-label="Informações da loja">
@@ -9,6 +9,28 @@
   <article class="paginas-cartao" aria-live="polite" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
     <p class="paginas-carregando" ng-if="$ctrl.carregando">Carregando…</p>
     <p class="paginas-carregando" ng-if="$ctrl.falhou">Não foi possível carregar esta página agora.</p>
+
+    <div ng-if="$ctrl.perguntas.length">
+      <h1 class="paginas-titulo mb-3">Perguntas frequentes</h1>
+      <div class="perguntas-lista">
+        <div class="pergunta-item" ng-repeat="pergunta in $ctrl.perguntas track by pergunta.id" ng-class="{ aberta: $ctrl.aberta === pergunta.id }">
+          <h2 class="pergunta-titulo">
+            <button type="button" class="pergunta-botao" ng-click="$ctrl.alternar(pergunta)"
+                    ng-attr-aria-expanded="{{ $ctrl.aberta === pergunta.id ? 'true' : 'false' }}"
+                    ng-attr-aria-controls="resposta-{{ pergunta.id }}">
+              <span>{{ pergunta.pergunta }}</span>
+              <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          </h2>
+          <div class="pergunta-resposta" id="resposta-{{ pergunta.id }}" ng-if="$ctrl.aberta === pergunta.id">
+            <div ng-repeat="bloco in pergunta.blocos track by $index">
+              <h3 class="pergunta-subtitulo" ng-if="bloco.tipo === 'subtitulo'">{{ bloco.texto }}</h3>
+              <p class="paginas-paragrafo" ng-if="bloco.tipo === 'paragrafo'">{{ bloco.texto }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div ng-if="$ctrl.pagina">
       <h1 class="paginas-titulo">{{ $ctrl.pagina.titulo }}</h1>
@@ -37,6 +59,6 @@
   </article>
 </main>
 
-<app-footer></app-footer>
+<app-footer on-aviso="$ctrl.avisar(texto, tipo)"></app-footer>
 
 <app-toast notificacao="$ctrl.notificacao"></app-toast>

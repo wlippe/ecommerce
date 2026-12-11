@@ -1,0 +1,26 @@
+app-secao-atendimento {
+  display: block;
+}
+
+app-secao-atendimento .atendimento-filtro {
+  width: auto;
+}
+
+app-secao-atendimento .atendimento-cliente,
+app-secao-atendimento .atendimento-assunto {
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+app-secao-atendimento .atendimento-prazo {
+  font-weight: 700;
+}
+
+/* Prazo em destaque: vencido em vermelho; vence hoje ou amanhã em laranja. */
+app-secao-atendimento .atendimento-prazo.prazo-vencido {
+  color: var(--rose-d);
+}
+
+app-secao-atendimento .atendimento-prazo.prazo-perto {
+  color: var(--peach-d);
+}

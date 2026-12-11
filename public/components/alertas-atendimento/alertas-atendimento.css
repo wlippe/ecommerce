@@ -1,0 +1,76 @@
+app-alertas-atendimento {
+  display: block;
+}
+
+app-alertas-atendimento .alerta-chamado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+app-alertas-atendimento .alerta-chamado:hover strong {
+  color: var(--orange-d);
+}
+
+app-alertas-atendimento .alerta-chamado-simbolo {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  flex: 0 0 auto;
+}
+
+app-alertas-atendimento .alerta-chamado-simbolo.warn {
+  background: var(--peach);
+  color: var(--peach-d);
+}
+
+app-alertas-atendimento .alerta-chamado-simbolo.danger {
+  background: var(--rose);
+  color: var(--rose-d);
+}
+
+app-alertas-atendimento .alerta-chamado-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+app-alertas-atendimento .alerta-chamado-texto strong {
+  display: block;
+  font-size: .7813rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+app-alertas-atendimento .alerta-chamado-texto span {
+  color: var(--muted);
+  font-size: .6875rem;
+}
+
+app-alertas-atendimento .alerta-chamado-prazo {
+  font-size: .7813rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+app-alertas-atendimento .alerta-chamado-prazo.prazo-vencido {
+  color: var(--rose-d);
+}
+
+app-alertas-atendimento .alerta-chamado-prazo.prazo-perto {
+  color: var(--peach-d);
+}
+
+app-alertas-atendimento .alerta-chamado-vazio {
+  font-size: .75rem;
+  padding-top: .75rem;
+}

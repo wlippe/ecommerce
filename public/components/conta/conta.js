@@ -1,12 +1,19 @@
 (() => {
   'use strict';
 
-  // <app-conta>: telas de acesso do cliente na loja. O caminho escolhe o formulário (entrar, cadastro, confirmação do e-mail,
+  // <app-conta>: telas de acesso do cliente na loja. O caminho escolhe o formulário (entrar, cadastro, confirmação ou troca do e-mail,
   // recuperar ou redefinir a senha) e a query string (?erro=..., ?cadastro=1, ?verificado=1...) vira o aviso do toast.
   const PAGINAS = {
     '/conta/entrar': { id: 'entrar', titulo: 'Entrar' },
     '/conta/cadastro': { id: 'cadastro', titulo: 'Criar conta' },
     '/conta/verificar': { id: 'verificar', titulo: 'Confirmar e-mail' },
+    '/conta/confirmar-email': { id: 'confirmar-email', titulo: 'Trocar e-mail' },
+    // E51: descadastro dos avisos de reposição pelo link do e-mail (sem login)
+    '/conta/aviso/cancelar': { id: 'aviso', titulo: 'Cancelar avisos de reposição' },
+    // E55: confirmação da inscrição na newsletter pelo link do e-mail (sem login)
+    '/newsletter/confirmar': { id: 'newsletter', titulo: 'Confirmar inscrição' },
+    // E55: descadastro da newsletter pelo link de qualquer e-mail (sem login)
+    '/newsletter/descadastrar': { id: 'descadastro', titulo: 'Cancelar inscrição' },
     '/conta/recuperar-senha': { id: 'recuperar', titulo: 'Recuperar senha' },
     '/conta/redefinir-senha': { id: 'redefinir', titulo: 'Nova senha' }
   };
@@ -35,6 +42,21 @@
       'erro=link': { tipo: 'erro', texto: 'O link de confirmação é inválido ou expirou.' },
       'erro=interno': AVISO_ERRO_INTERNO
     },
+    'confirmar-email': {
+      'confirmado=1': { tipo: 'sucesso', texto: 'E-mail trocado. Entre com o novo e-mail.' },
+      'erro=link': { tipo: 'erro', texto: 'O link de confirmação é inválido ou expirou.' },
+      'erro=interno': AVISO_ERRO_INTERNO
+    },
+    aviso: {
+      'cancelado=1': { tipo: 'sucesso', texto: 'Avisos de reposição cancelados.' },
+      'erro=link': { tipo: 'erro', texto: 'O link é inválido ou já foi usado.' },
+      'erro=interno': AVISO_ERRO_INTERNO
+    },
+    descadastro: {
+      'descadastrado=1': { tipo: 'sucesso', texto: 'Inscrição cancelada.' },
+      'erro=link': { tipo: 'erro', texto: 'O link é inválido.' },
+      'erro=interno': AVISO_ERRO_INTERNO
+    },
     recuperar: {
       'enviado=1': { tipo: 'sucesso', texto: 'Se o e-mail estiver cadastrado, você vai receber em instantes um link para criar uma nova senha.' },
       'erro=link': { tipo: 'erro', texto: 'O link de redefinição é inválido ou expirou. Peça um novo abaixo.' },
@@ -57,22 +79,25 @@
 
   class ContaController {
 
+    // Serviços injetados no controller.
     static get $inject() {
-      return ['$window', 'ApiService', 'SacolaService', 'ClienteService', 'LOJA'];
+      return ['$window', 'ApiService', 'CarrinhoService', 'ClienteService', 'LOJA'];
     }
 
-    constructor($window, ApiService, SacolaService, ClienteService, LOJA) {
+    // Começa sem aviso, cliente nem carrinho.
+    constructor($window, ApiService, CarrinhoService, ClienteService, LOJA) {
       this.$window = $window;
       this.api = ApiService;
-      this.sacolaService = SacolaService;
+      this.carrinhoService = CarrinhoService;
       this.clienteService = ClienteService;
       this.loja = LOJA;
       this.notificacao = null;
-      this.quantidadeSacola = 0;
+      this.quantidadeCarrinho = 0;
       this.cliente = null;
       this.reenviando = false;
     }
 
+    // Escolhe a tela pelo caminho, lê token, voltar e aviso da query string e carrega o carrinho.
     $onInit() {
       const local = this.$window.location;
       const pagina = PAGINAS[local.pathname] || PAGINAS['/conta/entrar'];
@@ -82,14 +107,14 @@
       this.voltar = this.lerVoltar(parametros.get('voltar'));
       this.situacao = this.lerSituacao(parametros);
       this.notificacao = this.lerAviso(AVISOS[pagina.id], parametros);
-      const precisaToken = this.pagina === 'redefinir' || (this.pagina === 'verificar' && this.situacao === 'sem-token');
+      const precisaToken = this.pagina === 'redefinir' || ((this.pagina === 'verificar' || this.pagina === 'confirmar-email' || this.pagina === 'aviso' || this.pagina === 'newsletter' || this.pagina === 'descadastro') && this.situacao === 'sem-token');
       if (precisaToken && !this.token && !this.notificacao) {
         this.notificacao = AVISO_SEM_TOKEN;
       }
       this.$window.document.title = pagina.titulo + ' · ' + this.loja.nome;
 
-      this.sacolaService.listar().then((itens) => {
-        this.quantidadeSacola = this.sacolaService.contar(itens);
+      this.carrinhoService.listar().then((itens) => {
+        this.quantidadeCarrinho = this.carrinhoService.contar(itens);
       }).catch(angular.noop);
 
       // Na confirmação, saber se há cliente logado decide entre "Reenviar e-mail" e "Entrar".
@@ -102,7 +127,7 @@
 
     // Situação da tela de confirmação: com token, o botão de confirmar; depois, sucesso ou erro.
     lerSituacao(parametros) {
-      if (parametros.get('verificado') === '1') {
+      if (parametros.get('verificado') === '1' || parametros.get('confirmado') === '1' || parametros.get('cancelado') === '1' || parametros.get('descadastrado') === '1') {
         return 'verificado';
       }
       if (parametros.get('erro')) {
@@ -122,6 +147,7 @@
       return voltar;
     }
 
+    // Aviso do toast que corresponde à query string da tela, ou null.
     lerAviso(avisos, parametros) {
       const codigo = Object.keys(avisos).find((chave) => {
         const partes = chave.split('=');
@@ -135,6 +161,7 @@
       this.notificacao = { tipo: tipo || 'erro', texto: texto };
     }
 
+    // Pede novo link de confirmação do e-mail da conta.
     reenviar() {
       this.reenviando = true;
       this.clienteService.reenviarVerificacao()

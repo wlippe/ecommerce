@@ -1,0 +1,80 @@
+app-grafico {
+  display: block;
+}
+
+app-grafico .grafico {
+  margin: 0;
+}
+
+/* Colunas: eixo y, área das barras; o eixo x fica numa linha abaixo da área (altura fixa, sem variar com o conteúdo). */
+app-grafico .grafico-corpo {
+  position: relative;
+  height: 14rem;
+  padding: .5rem 0 1.5rem 3.5rem;
+}
+
+app-grafico .grafico-plot {
+  position: relative;
+  height: 100%;
+}
+
+app-grafico .grafico-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+app-grafico .grafico-grade {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+app-grafico .grafico-barra {
+  fill: var(--orange-d);
+}
+
+app-grafico .grafico-area {
+  fill: transparent;
+}
+
+app-grafico .grafico-area:hover + .grafico-barra {
+  fill: var(--orange-h);
+}
+
+app-grafico .grafico-y {
+  position: absolute;
+  top: .5rem;
+  bottom: 1.5rem;
+  left: 0;
+  width: 3.25rem;
+}
+
+app-grafico .grafico-tick {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  font-size: .6875rem;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+app-grafico .grafico-x {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 3.5rem;
+  height: 1.25rem;
+}
+
+app-grafico .grafico-rotulo {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: .6875rem;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}

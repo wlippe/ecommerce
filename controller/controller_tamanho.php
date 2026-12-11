@@ -14,22 +14,27 @@ class ControllerTamanho extends ControllerAtributo {
 
     const TAMANHO_NOME = 6;
 
+    /** Persistência dos tamanhos. */
     protected function getPersistencia() {
         return new PersistenciaTamanho();
     }
 
+    /** Cria um tamanho vazio. */
     protected function criarModel() {
         return new ModelTamanho();
     }
 
+    /** Tamanho máximo do nome (6). */
     protected function getTamanhoMaximoNome() {
         return self::TAMANHO_NOME;
     }
 
+    /** Texto usado nas mensagens ("um tamanho"). */
     protected function getRotulo() {
         return "um tamanho";
     }
 
+    /** Nome do tamanho em maiúsculas. */
     protected function normalizarNome($nome) {
         return mb_strtoupper($nome);
     }

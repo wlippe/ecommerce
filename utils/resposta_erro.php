@@ -16,28 +16,34 @@ class RespostaErro implements JsonSerializable {
     private $message;
     private $details = null;
 
+    /** Código do erro. */
     public function getCode() {
         return $this->code;
     }
 
+    /** Define o código do erro. */
     public function setCode($code) {
         $this->code = $code;
         return $this;
     }
 
+    /** Mensagem do erro. */
     public function getMessage() {
         return $this->message;
     }
 
+    /** Define a mensagem do erro. */
     public function setMessage($message) {
         $this->message = $message;
         return $this;
     }
 
+    /** Detalhes do erro, por campo. */
     public function getDetails() {
         return $this->details;
     }
 
+    /** Define os detalhes do erro. */
     public function setDetails($details) {
         $this->details = $details;
         return $this;

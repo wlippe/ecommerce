@@ -1,6 +1,9 @@
 # Imagens enviadas e logs do ambiente de desenvolvimento (as imagens de produção, em public/producao/, são versionadas)
 /public/desenvolvimento/
 
+# Arquivos privados (fotos das devoluções), fora de public/
+/arquivos/
+
 # Os arquivos de log de produção ficam fora do git (só a pasta e o .htaccess são versionados)
 /public/producao/logs/*
 !/public/producao/logs/.htaccess

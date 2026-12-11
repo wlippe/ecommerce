@@ -1,0 +1,381 @@
+app-carrinho {
+  display: block;
+}
+
+.carrinho-pagina {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+  min-height: 60vh;
+}
+
+.carrinho-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.carrinho-titulo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin: 0;
+}
+
+.carrinho-pagina .btn {
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+/* Cancelar da confirmação no mesmo tamanho do Excluir (no painel quem ajusta é o painel.css). */
+app-carrinho app-modal-confirm .btn-outline-soft {
+  border-radius: 12px;
+  padding: .5625rem .875rem;
+  font-size: .7813rem;
+  font-weight: 600;
+}
+
+.carrinho-carregando {
+  color: var(--muted);
+}
+
+.carrinho-vazio {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.carrinho-vazio .bi-cart3 {
+  display: block;
+  font-size: 2.4rem;
+  margin-bottom: .5rem;
+}
+
+.carrinho-lista {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.carrinho-item {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: .9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.carrinho-capa {
+  width: 5.5rem;
+  height: 6.5rem;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.carrinho-info {
+  min-width: 0;
+}
+
+.carrinho-nome {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.carrinho-variacao {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--muted);
+  font-size: .85rem;
+  margin-top: .2rem;
+}
+
+.carrinho-variacao .dot {
+  width: .9rem;
+  height: .9rem;
+}
+
+.carrinho-preco {
+  font-size: .9rem;
+  margin-top: .35rem;
+}
+
+.carrinho-preco span {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.carrinho-preco .carrinho-preco-antigo {
+  color: var(--muted);
+  font-size: .8rem;
+  margin-right: .25rem;
+}
+
+.carrinho-economia,
+.carrinho-desconto {
+  color: var(--mint-d);
+  font-weight: 700;
+}
+
+.carrinho-economia {
+  font-size: .8rem;
+  margin-top: .15rem;
+}
+
+.carrinho-aviso {
+  color: var(--rose-d);
+  font-size: .8rem;
+  font-weight: 600;
+  margin-top: .35rem;
+}
+
+.carrinho-item-indisponivel .carrinho-capa {
+  opacity: .5;
+}
+
+.carrinho-acoes {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.carrinho-quantidade {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.carrinho-quantidade button {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.carrinho-quantidade button:hover:not(:disabled) {
+  background: var(--orange);
+  color: var(--orange-ink);
+}
+
+.carrinho-quantidade button:disabled {
+  color: var(--muted);
+  opacity: .5;
+}
+
+.carrinho-numero {
+  min-width: 1.8rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.carrinho-subtotal {
+  min-width: 6rem;
+  text-align: right;
+  font-weight: 800;
+}
+
+.carrinho-pagina .carrinho-excluir {
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.carrinho-pagina .carrinho-excluir:hover {
+  background: var(--rose);
+  color: var(--rose-d);
+}
+
+.carrinho-resumo {
+  position: sticky;
+  top: 6rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.carrinho-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem;
+  margin-bottom: .5rem;
+}
+
+.carrinho-entrega {
+  padding: .75rem 0;
+  margin-bottom: .75rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.carrinho-entrega .form-label {
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+.carrinho-pendente {
+  color: var(--muted);
+}
+
+.carrinho-cep {
+  display: flex;
+  gap: .5rem;
+}
+
+.carrinho-cep .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.carrinho-pagina .carrinho-cep .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.carrinho-cep-ajuda {
+  display: inline-block;
+  margin-top: .4rem;
+  font-size: .8rem;
+}
+
+.carrinho-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+
+.carrinho-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.carrinho-opcao.selecionada {
+  border-color: var(--orange-d);
+  background: var(--orange-soft);
+}
+
+.carrinho-opcao .form-check-input {
+  flex: 0 0 auto;
+  margin-top: .2rem;
+}
+
+.carrinho-opcao-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.carrinho-opcao-nome {
+  font-weight: 700;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+
+.carrinho-opcao-prazo {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.carrinho-opcao-valor {
+  flex: 0 0 auto;
+  font-weight: 800;
+  font-size: .9rem;
+}
+
+/* Endereço e horário da retirada mantêm as quebras de linha digitadas no painel. */
+.carrinho-retirada {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: .8rem;
+  margin-top: .2rem;
+}
+
+.carrinho-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 1.1rem;
+  margin-bottom: .5rem;
+}
+
+.carrinho-total strong {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.carrinho-nota {
+  color: var(--muted);
+  font-size: .8rem;
+  margin-bottom: .75rem;
+}
+
+.carrinho-finalizar {
+  padding: .9rem;
+}
+
+/* No celular as ações descem para baixo da imagem e do nome. */
+@media (max-width: 575.98px) {
+  .carrinho-item {
+    grid-template-columns: 4.5rem 1fr;
+    gap: .75rem;
+  }
+
+  .carrinho-capa {
+    width: 4.5rem;
+    height: 5.5rem;
+  }
+
+  .carrinho-acoes {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .carrinho-subtotal {
+    min-width: 0;
+    margin-left: auto;
+  }
+}
+
+/* Cupom (E52) */
+.carrinho-cupom {
+  padding: .75rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.carrinho-cupom .form-label {
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+.carrinho-cupom-aplicado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .9rem;
+}

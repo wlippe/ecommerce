@@ -29,82 +29,100 @@ class ModelVariacao implements JsonSerializable {
     private $tamanho = null;
     private $reservado = 0;
 
+    /** Id da variação. */
     public function getId() {
         return $this->id;
     }
 
+    /** Define o id da variação. */
     public function setId($id) {
         $this->id = $id;
         return $this;
     }
 
+    /** Id do produto. */
     public function getIdProduto() {
         return $this->idProduto;
     }
 
+    /** Define o id do produto. */
     public function setIdProduto($idProduto) {
         $this->idProduto = $idProduto;
         return $this;
     }
 
+    /** Id da cor. */
     public function getIdCor() {
         return $this->idCor;
     }
 
+    /** Define o id da cor. */
     public function setIdCor($idCor) {
         $this->idCor = $idCor;
         return $this;
     }
 
+    /** Id do tamanho. */
     public function getIdTamanho() {
         return $this->idTamanho;
     }
 
+    /** Define o id do tamanho. */
     public function setIdTamanho($idTamanho) {
         $this->idTamanho = $idTamanho;
         return $this;
     }
 
+    /** Quantidade em estoque (físico). */
     public function getQuantidade() {
         return $this->quantidade;
     }
 
+    /** Define a quantidade em estoque (físico). */
     public function setQuantidade($quantidade) {
         $this->quantidade = $quantidade;
         return $this;
     }
 
+    /** Produto da variação (relacionamento). */
     public function getProduto() {
         return $this->produto;
     }
 
+    /** Define o produto da variação (relacionamento). */
     public function setProduto($produto) {
         $this->produto = $produto;
         return $this;
     }
 
+    /** Cor da variação (relacionamento). */
     public function getCor() {
         return $this->cor;
     }
 
+    /** Define a cor da variação (relacionamento). */
     public function setCor($cor) {
         $this->cor = $cor;
         return $this;
     }
 
+    /** Tamanho da variação (relacionamento). */
     public function getTamanho() {
         return $this->tamanho;
     }
 
+    /** Define o tamanho da variação (relacionamento). */
     public function setTamanho($tamanho) {
         $this->tamanho = $tamanho;
         return $this;
     }
 
+    /** Quantidade reservada por pedidos aguardando pagamento (não é coluna). */
     public function getReservado() {
         return $this->reservado;
     }
 
+    /** Define a quantidade reservada por pedidos aguardando pagamento (não é coluna). */
     public function setReservado($reservado) {
         $this->reservado = $reservado;
         return $this;
@@ -121,6 +139,7 @@ class ModelVariacao implements JsonSerializable {
         return $disponivel;
     }
 
+    /** Sem nenhuma unidade no estoque físico. */
     public function isSemEstoque() {
         return (int) $this->quantidade <= 0;
     }

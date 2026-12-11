@@ -20,6 +20,10 @@
                 <s class="text-secondary" ng-if="item.precoNormal > item.preco">{{ item.precoNormal | brl }}</s>
                 {{ item.preco | brl }} <span class="text-secondary">× {{ item.quantidade }}</span>
               </div>
+              <div class="text-secondary pedido-modal-pequeno pedido-modal-sem-impressao" ng-if="item.custo !== undefined">
+                <span ng-if="item.custo !== null">Custo {{ item.custo | brl }} · Margem {{ item.margem | brl }} por peça ({{ item.margem * item.quantidade | brl }} no item)</span>
+                <span ng-if="item.custo === null">Sem custo cadastrado na compra</span>
+              </div>
             </div>
             <div class="fw-semibold">{{ item.subtotal | brl }}</div>
           </li>
@@ -35,10 +39,21 @@
           <span>Descontos</span><span>− {{ $ctrl.pedido.desconto | brl }}</span>
         </div>
         <div class="pedido-modal-linha"><span>Subtotal</span><span>{{ $ctrl.pedido.subtotal | brl }}</span></div>
+        <!-- Promoções automáticas (E53) -->
+        <div class="pedido-modal-linha" ng-if="$ctrl.pedido.promocaoDesconto > 0">
+          <span>Promoção {{ $ctrl.pedido.promocaoNome }}</span><span>− {{ $ctrl.pedido.promocaoDesconto | brl }}</span>
+        </div>
+        <!-- Cupom (E52) -->
+        <div class="pedido-modal-linha" ng-if="$ctrl.pedido.cupomDesconto > 0">
+          <span>Cupom {{ $ctrl.pedido.cupom }}</span><span>− {{ $ctrl.pedido.cupomDesconto | brl }}</span>
+        </div>
+        <div class="pedido-modal-linha" ng-if="$ctrl.pedido.descontoPagamento > 0">
+          <span>Desconto no pagamento</span><span>− {{ $ctrl.pedido.descontoPagamento | brl }}</span>
+        </div>
         <div class="pedido-modal-linha">
           <span>Frete</span>
           <span ng-if="$ctrl.pedido.frete > 0">{{ $ctrl.pedido.frete | brl }}</span>
-          <span ng-if="$ctrl.pedido.frete <= 0">Grátis</span>
+          <span ng-if="$ctrl.pedido.frete <= 0">Grátis<span ng-if="$ctrl.pedido.cupomFrete"> (cupom {{ $ctrl.pedido.cupom }})</span><span ng-if="$ctrl.pedido.promocaoFrete && !$ctrl.pedido.cupomFrete"> (promoção)</span></span>
         </div>
         <div class="pedido-modal-linha pedido-modal-total"><span>Total</span><strong>{{ $ctrl.pedido.total | brl }}</strong></div>
       </section>
@@ -100,12 +115,32 @@
       </section>
 
       <section class="pedido-modal-cartao" aria-labelledby="pedidoModalDevolucao" ng-if="$ctrl.pedido.devolucao">
-        <h3 class="pedido-modal-secao" id="pedidoModalDevolucao">Devolução (arrependimento)</h3>
+        <h3 class="pedido-modal-secao" id="pedidoModalDevolucao">{{ $ctrl.pedido.devolucao.solicitacoes.length ? 'Devolução ou troca' : 'Devolução (arrependimento)' }}</h3>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
           <strong class="pedido-modal-chave">{{ $ctrl.pedido.devolucao.protocolo }}</strong>
           <app-status tipo="{{ $ctrl.classeDevolucao }}">{{ $ctrl.pedido.devolucao.situacaoDescricao }}</app-status>
         </div>
         <div class="text-secondary pedido-modal-pequeno">Solicitada em {{ $ctrl.devolucaoEm }}</div>
+        <div class="pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.devolucao.solicitacoes.length">
+          {{ $ctrl.pedido.devolucao.tipoDescricao }} · {{ $ctrl.pedido.devolucao.categoriaDescricao }} (prazo de {{ $ctrl.pedido.devolucao.prazoDias }} dias da entrega)
+        </div>
+        <ul class="list-unstyled pedido-modal-pequeno mt-1 mb-1" ng-if="$ctrl.pedido.devolucao.solicitacoes.length">
+          <li ng-repeat="s in $ctrl.pedido.devolucao.solicitacoes track by s.id">
+            {{ s.quantidade }} × {{ s.produto }} ({{ s.cor }}, {{ s.tamanho }})<span ng-if="s.desejada"> → {{ s.desejada.cor }}, {{ s.desejada.tamanho }}</span>
+            <span class="text-secondary" ng-if="s.aceita !== null">— aceitas {{ s.aceita }}, voltam ao estoque {{ s.voltou }}, avaria {{ s.aceita - s.voltou }}</span>
+          </li>
+        </ul>
+        <div class="pedido-modal-fotos pedido-modal-sem-impressao" ng-if="$ctrl.pedido.devolucao.fotos.length">
+          <a ng-repeat="f in $ctrl.pedido.devolucao.fotos track by f.id" ng-href="{{ f.url }}" target="_blank" rel="noopener" title="Abrir a foto">
+            <img class="pedido-modal-foto" ng-src="{{ f.url }}" alt="Foto {{ $index + 1 }} enviada pelo cliente">
+          </a>
+        </div>
+        <div class="pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.devolucao.valorEstornar !== null && $ctrl.pedido.devolucao.solicitacoes.length">
+          Valor a devolver: {{ $ctrl.pedido.devolucao.valorEstornar | brl }} · estornado: {{ $ctrl.pedido.devolucao.valorEstornado | brl }}
+          <span ng-if="$ctrl.pedido.devolucao.estorno">({{ $ctrl.pedido.devolucao.estorno === 3 ? 'falha no estorno: tente de novo' : ($ctrl.pedido.devolucao.estorno === 2 ? 'estornado' : 'solicitado') }})</span>
+        </div>
+        <div class="pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.devolucao.idTroca">Pedido de troca: nº {{ $ctrl.pedido.devolucao.idTroca }}</div>
+        <div class="pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.idOriginal">Pedido de troca do pedido nº {{ $ctrl.pedido.idOriginal }}</div>
         <div class="pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.devolucao.motivo">Motivo do cliente: {{ $ctrl.pedido.devolucao.motivo }}</div>
         <div class="pedido-modal-pequeno mt-1" ng-if="$ctrl.pedido.devolucao.observacao">Observação: {{ $ctrl.pedido.devolucao.observacao }}</div>
         <div class="text-secondary pedido-modal-pequeno mt-2" ng-if="$ctrl.devolucaoAntesPostagem">
@@ -120,8 +155,20 @@
         </div>
 
         <form class="pedido-modal-form mt-2 pedido-modal-sem-impressao" ng-if="$ctrl.temAcao('avaliar-devolucao')" ng-submit="$ctrl.acionar('avaliar-devolucao')" novalidate>
-          <div class="pedido-modal-pequeno fw-semibold mb-1">Avaliar itens: unidades que voltam ao estoque (o resto é avaria)</div>
-          <div class="pedido-modal-retorno" ng-repeat="item in $ctrl.pedido.itens track by item.id">
+          <div class="pedido-modal-pequeno fw-semibold mb-1" ng-if="$ctrl.pedido.devolucao.solicitacoes.length">
+            Avaliar: unidades aceitas (vazio = todas as pedidas) e, das aceitas, quantas voltam ao estoque (revenda); o resto é avaria
+          </div>
+          <div class="pedido-modal-retorno" ng-repeat="s in $ctrl.pedido.devolucao.solicitacoes track by s.id">
+            <label class="pedido-modal-retorno-nome pedido-modal-pequeno" for="pedidoModalAceita{{ s.idItem }}">
+              {{ s.produto }} · {{ s.cor }} · {{ s.tamanho }} <span class="text-secondary">(pediu {{ s.quantidade }})</span>
+            </label>
+            <input type="text" id="pedidoModalAceita{{ s.idItem }}" class="form-control form-control-sm pedido-modal-retorno-campo" inputmode="numeric"
+                   autocomplete="off" mascara-inteiro placeholder="{{ s.quantidade }}" aria-label="Unidades aceitas de {{ s.produto }}" ng-model="$ctrl.form.aceitas[s.idItem]">
+            <input type="text" class="form-control form-control-sm pedido-modal-retorno-campo" inputmode="numeric" autocomplete="off" mascara-inteiro
+                   placeholder="volta" aria-label="Unidades que voltam ao estoque de {{ s.produto }}" ng-model="$ctrl.form.retornos[s.idItem]">
+          </div>
+          <div class="pedido-modal-pequeno fw-semibold mb-1" ng-if="!$ctrl.pedido.devolucao.solicitacoes.length">Avaliar itens: unidades que voltam ao estoque (o resto é avaria)</div>
+          <div class="pedido-modal-retorno" ng-if="!$ctrl.pedido.devolucao.solicitacoes.length" ng-repeat="item in $ctrl.pedido.itens track by item.id">
             <label class="pedido-modal-retorno-nome pedido-modal-pequeno" for="pedidoModalRetorno{{ item.id }}">
               {{ item.produto }} · {{ item.cor }} · {{ item.tamanho }}
               <span class="text-secondary">(comprou {{ item.quantidade }}<span ng-if="!item.idVariacao">; excluído do cadastro: só avaria</span>)</span>
@@ -186,6 +233,44 @@
         </div>
       </section>
 
+      <!-- Etiqueta do Melhor Envio (E29): bloco isolado; some sem etiqueta e sem a ação de gerar. Nunca mostra o id interno nem dados do destinatário. -->
+      <section class="pedido-modal-cartao pedido-modal-sem-impressao" aria-labelledby="pedidoModalEtiqueta" ng-if="$ctrl.pedido.entrega || $ctrl.botoesEtiqueta.length">
+        <h3 class="pedido-modal-secao" id="pedidoModalEtiqueta">Etiqueta (Melhor Envio)</h3>
+        <div ng-if="$ctrl.pedido.entrega">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <app-status tipo="{{ $ctrl.entrega.classe }}">{{ $ctrl.pedido.entrega.situacaoDescricao }}</app-status>
+            <strong ng-if="$ctrl.pedido.entrega.custo !== null">{{ $ctrl.pedido.entrega.custo | brl }}</strong>
+          </div>
+          <div class="text-secondary pedido-modal-pequeno">{{ $ctrl.pedido.entrega.transportadora }} · serviço {{ $ctrl.pedido.entrega.servico }}</div>
+          <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.pedido.entrega.protocolo">Protocolo: <span class="pedido-modal-chave">{{ $ctrl.pedido.entrega.protocolo }}</span></div>
+          <div class="pedido-modal-pequeno" ng-if="$ctrl.pedido.entrega.rastreio">Rastreio: <strong class="pedido-modal-chave">{{ $ctrl.pedido.entrega.rastreio }}</strong></div>
+          <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.pedido.entrega.falha">{{ $ctrl.pedido.entrega.falha }}</div>
+          <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.entrega.consultadoEm">Última consulta em {{ $ctrl.entrega.consultadoEm }}</div>
+          <ol class="pedido-modal-tempo list-unstyled mt-2 mb-0" ng-if="$ctrl.entrega.eventos.length">
+            <li ng-repeat="e in $ctrl.entrega.eventos track by e.id">
+              <div class="fw-semibold">{{ e.descricao }}</div>
+              <div class="text-secondary pedido-modal-pequeno">{{ e.data }}<span ng-if="e.localidade"> · {{ e.localidade }}</span></div>
+            </li>
+          </ol>
+        </div>
+
+        <form class="pedido-modal-form mt-2" ng-if="$ctrl.podeGerarEtiqueta" ng-submit="$ctrl.acionarEtiqueta('gerar')" novalidate>
+          <label class="form-label pedido-modal-pequeno" for="pedidoModalServico">Serviço no Melhor Envio (opcional)</label>
+          <input type="text" id="pedidoModalServico" class="form-control form-control-sm" inputmode="numeric" autocomplete="off"
+                 placeholder="Ex.: 1 (PAC) ou 2 (SEDEX)" ng-model="$ctrl.form.servico" mascara-inteiro>
+          <div class="text-secondary pedido-modal-pequeno mt-1">Vazio usa o serviço da transportadora, quando ela aceita um só.</div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="button" class="btn btn-sm" ng-repeat="b in $ctrl.botoesEtiqueta track by b.acao" ng-disabled="$ctrl.etiquetando"
+                  ng-class="b.perigo ? 'btn-outline-soft pedido-modal-perigo' : (b.acao === 'gerar' || b.acao === 'tentar' ? 'btn-accent' : 'btn-outline-soft')"
+                  ng-click="$ctrl.acionarEtiqueta(b.acao)">
+            <i class="bi me-2" ng-class="b.icone" aria-hidden="true"></i>{{ b.rotulo }}
+          </button>
+        </div>
+        <div class="text-secondary pedido-modal-pequeno mt-1" ng-class="{ invisible: !$ctrl.etiquetando }" role="status">Falando com o Melhor Envio…</div>
+      </section>
+
       <section class="pedido-modal-cartao" aria-labelledby="pedidoModalComprador">
         <h3 class="pedido-modal-secao" id="pedidoModalComprador">Comprador</h3>
         <div>{{ $ctrl.pedido.nome }}</div>
@@ -215,6 +300,35 @@
         <div class="text-secondary" ng-if="$ctrl.pedido.pixChave">
           Chave PIX ({{ $ctrl.pedido.pixTipoDescricao }}): <span class="pedido-modal-chave">{{ $ctrl.chave }}</span><br>
           Titular: {{ $ctrl.pedido.pixTitular }}<span ng-if="$ctrl.pedido.pixBanco"> · {{ $ctrl.pedido.pixBanco }}</span>
+        </div>
+      </section>
+
+      <!-- PIX automático (E23): a cobrança no Mercado Pago e "Consultar pagamento"; nunca o id da order inteiro nem a idempotência. -->
+      <section class="pedido-modal-cartao pedido-modal-sem-impressao" aria-labelledby="pedidoModalCobranca" ng-if="$ctrl.pedido.cobranca">
+        <h3 class="pedido-modal-secao" id="pedidoModalCobranca">{{ $ctrl.pedido.cobranca.cartao ? 'Cobrança no cartão (Mercado Pago)' : 'Cobrança PIX (Mercado Pago)' }}</h3>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <app-status tipo="{{ $ctrl.cobranca.classe }}">{{ $ctrl.pedido.cobranca.situacaoDescricao }}</app-status>
+          <strong>{{ $ctrl.pedido.cobranca.valor | brl }}</strong>
+        </div>
+        <!-- Cartão (E25): bandeira, final, parcelas e o motivo da recusa; nunca número, validade nem token -->
+        <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.cobranca.resumoCartao">Cartão: {{ $ctrl.cobranca.resumoCartao }}</div>
+        <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.pedido.cobranca.mensagem">Recusa: {{ $ctrl.pedido.cobranca.mensagem }}<span ng-if="$ctrl.pedido.cobranca.motivo"> ({{ $ctrl.pedido.cobranca.motivo }})</span></div>
+        <div class="text-secondary pedido-modal-pequeno">Expira em {{ $ctrl.cobranca.expiraEm }}</div>
+        <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.pedido.cobranca.externo">Order no Mercado Pago: <span class="pedido-modal-chave">{{ $ctrl.pedido.cobranca.externo }}</span></div>
+        <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.cobranca.consultadoEm">Última consulta em {{ $ctrl.cobranca.consultadoEm }}</div>
+        <!-- Estorno pelo Mercado Pago (E26): pedido, confirmação ou falha da chamada -->
+        <div class="pedido-modal-estorno mt-2" ng-if="$ctrl.pedido.cobranca.estornoSituacao">
+          <app-status tipo="{{ $ctrl.cobranca.classeEstorno }}">{{ $ctrl.pedido.cobranca.estornoDescricao }}</app-status>
+          <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.cobranca.estornoSolicitadoEm">Estorno solicitado em {{ $ctrl.cobranca.estornoSolicitadoEm }}</div>
+          <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.cobranca.estornadoEm">Estornado em {{ $ctrl.cobranca.estornadoEm }}</div>
+          <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.pedido.cobranca.estornoSituacao === 4">O Mercado Pago não respondeu ao pedido de estorno. Use "Tentar estorno novamente" nas ações.</div>
+          <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.pedido.cobranca.estornoSituacao === 2">Aguardando a confirmação do Mercado Pago (chega pelo webhook ou por "Consultar pagamento").</div>
+          <div class="text-secondary pedido-modal-pequeno" ng-if="$ctrl.pedido.cobranca.estornoSituacao === 5">Houve um estorno parcial no Mercado Pago, fora do painel. Confira o pedido.</div>
+        </div>
+        <div class="d-flex justify-content-end mt-2" ng-if="$ctrl.pedido.cobranca.consultavel">
+          <button type="button" class="btn btn-outline-soft btn-sm" ng-disabled="$ctrl.consultando" ng-click="$ctrl.onConsultar()">
+            <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>{{ $ctrl.consultando ? 'Consultando…' : 'Consultar pagamento' }}
+          </button>
         </div>
       </section>
 

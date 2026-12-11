@@ -20,10 +20,12 @@
 
   class SecaoPaginasController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$q', 'ApiService', 'PaginaService', 'PedidoService', 'LojaService'];
     }
 
+    // Guarda os serviços e inicia o estado da lista de páginas.
     constructor($q, ApiService, PaginaService, PedidoService, LojaService) {
       this.$q = $q;
       this.lojaService = LojaService;
@@ -40,6 +42,7 @@
       this.requisicao = 0;
     }
 
+    // Carrega a lista quando a seção passa a ficar ativa.
     $onChanges(mudancas) {
       if (mudancas.ativa && this.ativa) {
         this.carregar();
@@ -115,6 +118,7 @@
         });
     }
 
+    // Mostra o erro da API no toast, exceto o 401 (a sessão expirou e o login assume).
     avisarErro(resposta) {
       if (!resposta || resposta.status !== 401) {
         this.onAviso({ texto: this.api.mensagemErro(resposta), tipo: 'erro' });
@@ -127,6 +131,7 @@
       this.modalAberto = true;
     }
 
+    // Fecha o modal.
     fechar() {
       this.modalAberto = false;
     }

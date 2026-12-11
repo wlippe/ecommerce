@@ -12,14 +12,17 @@ use Utils\Query;
  */
 class PersistenciaConta extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelConta::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "conta";
     }
 
+    /** Liga cada coluna da tabela à propriedade do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("titular")->notNull();

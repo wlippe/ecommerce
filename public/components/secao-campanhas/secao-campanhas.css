@@ -1,0 +1,7 @@
+app-secao-campanhas {
+  display: block;
+}
+
+app-secao-campanhas .campanhas-assunto {
+  overflow-wrap: anywhere;
+}

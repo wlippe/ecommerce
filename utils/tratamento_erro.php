@@ -27,6 +27,7 @@ class TratamentoErro {
         "/conta/sair" => "/conta/entrar?erro=interno",
         "/conta/cadastro" => "/conta/cadastro?erro=interno",
         "/conta/verificar" => "/conta/verificar?erro=interno",
+        "/conta/confirmar-email" => "/conta/confirmar-email?erro=interno",
         "/conta/recuperar-senha" => "/conta/recuperar-senha?erro=interno",
         "/conta/redefinir-senha" => "/conta/recuperar-senha?erro=interno"
     ];

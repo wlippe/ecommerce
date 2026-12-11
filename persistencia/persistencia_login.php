@@ -13,14 +13,17 @@ use Utils\Query;
  */
 class PersistenciaLogin extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelLogin::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "login";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("email")->notNull();

@@ -6,12 +6,15 @@
     { valor: null, rotulo: 'Todas as ações' },
     { valor: 'produto.preco', rotulo: 'Preço do produto alterado' },
     { valor: 'produto.status', rotulo: 'Situação do produto alterada' },
+    { valor: 'produto.custo', rotulo: 'Custo do produto alterado' },
     { valor: 'usuario.cadastro', rotulo: 'Usuário cadastrado' },
     { valor: 'usuario.nome', rotulo: 'Nome do usuário alterado' },
     { valor: 'usuario.senha', rotulo: 'Senha do usuário alterada' },
     { valor: 'usuario.2fa_ativar', rotulo: 'Duas etapas ativadas' },
     { valor: 'usuario.2fa_desativar', rotulo: 'Duas etapas desativadas' },
     { valor: 'usuario.2fa_codigos', rotulo: 'Códigos de recuperação gerados' },
+    { valor: 'usuario.ativo', rotulo: 'Usuário ativado ou desativado' },
+    { valor: 'usuario.papel', rotulo: 'Papel do usuário alterado' },
     { valor: 'conta.salvar', rotulo: 'Conta bancária salva' },
     { valor: 'conta.remover', rotulo: 'Conta bancária excluída' },
     { valor: 'recebimento.salvar', rotulo: 'Meio de pagamento salvo' },
@@ -20,9 +23,31 @@
     { valor: 'transportadora.remover', rotulo: 'Transportadora excluída' },
     { valor: 'pedido.confirmar', rotulo: 'Pagamento do pedido confirmado' },
     { valor: 'pedido.cancelar', rotulo: 'Pedido cancelado' },
-    { valor: 'pedido.estornar', rotulo: 'Estorno do pedido feito' },
+    { valor: 'pedido.estornar', rotulo: 'Estorno do pedido (manual ou pelo Mercado Pago)' },
     { valor: 'pedido.exportar', rotulo: 'Pedidos exportados em CSV' },
-    { valor: 'devolucao.avaliar', rotulo: 'Devolução avaliada' }
+    { valor: 'devolucao.avaliar', rotulo: 'Devolução avaliada' },
+    { valor: 'devolucao.estornar', rotulo: 'Estorno dos itens da devolução' },
+    { valor: 'devolucao.trocar', rotulo: 'Pedido de troca criado' },
+    { valor: 'incidente.salvar', rotulo: 'Incidente de segurança salvo' },
+    { valor: 'usuario.excluir', rotulo: 'Conta excluída pelo titular' },
+    { valor: 'cliente.ver', rotulo: 'Cliente consultado no painel' },
+    { valor: 'cliente.reenviar', rotulo: 'Confirmação de e-mail reenviada ao cliente' },
+    { valor: 'entrega.gerar', rotulo: 'Etiqueta do Melhor Envio comprada' },
+    { valor: 'entrega.cancelar', rotulo: 'Etiqueta do Melhor Envio cancelada' },
+    { valor: 'cupom.salvar', rotulo: 'Cupom salvo' },
+    { valor: 'cupom.remover', rotulo: 'Cupom excluído' },
+    { valor: 'newsletter.exportar', rotulo: 'Inscritos da newsletter exportados em CSV' },
+    { valor: 'newsletter.descadastrar', rotulo: 'Inscrito da newsletter descadastrado' },
+    { valor: 'campanha.salvar', rotulo: 'Campanha de e-mail salva' },
+    { valor: 'campanha.iniciar', rotulo: 'Campanha de e-mail iniciada' },
+    { valor: 'campanha.cancelar', rotulo: 'Campanha de e-mail cancelada' },
+    { valor: 'promocao.salvar', rotulo: 'Promoção automática salva' },
+    { valor: 'promocao.remover', rotulo: 'Promoção automática excluída' },
+    { valor: 'avaliacao.moderar', rotulo: 'Avaliação moderada (aprovada ou recusada)' },
+    { valor: 'avaliacao.responder', rotulo: 'Resposta da loja a uma avaliação' },
+    { valor: 'duvida.responder', rotulo: 'Resposta da loja a uma dúvida do produto' },
+    { valor: 'duvida.recusar', rotulo: 'Dúvida do produto recusada' },
+    { valor: 'funcionalidade.salvar', rotulo: 'Funcionalidade ligada ou desligada' }
   ];
 
   const ENTIDADES = {
@@ -32,11 +57,24 @@
     recebimento: 'Meio de pagamento',
     transportadora: 'Transportadora',
     pedido: 'Pedido',
-    devolucao: 'Devolução'
+    devolucao: 'Devolução',
+    incidente: 'Incidente',
+    entrega: 'Etiqueta',
+    cupom: 'Cupom',
+    promocao: 'Promoção',
+    avaliacao: 'Avaliação',
+    duvida: 'Dúvida do produto',
+    inscricao: 'Inscrição da newsletter',
+    campanha: 'Campanha de e-mail',
+    funcionalidade: 'Funcionalidade'
   };
 
   // Rótulo de cada campo gravado no antes e no depois; campo desconhecido aparece com o próprio nome.
   const CAMPOS = {
+    assunto: 'Assunto',
+    funcionalidade: 'Funcionalidade',
+    segmento: 'Público',
+    tamanhoMensagem: 'Tamanho da mensagem (caracteres)',
     nome: 'Nome',
     email: 'E-mail',
     tipo: 'Tipo',
@@ -49,6 +87,7 @@
     tipoChave: 'Tipo da chave',
     chave: 'Chave PIX',
     ativo: 'Ativo',
+    papel: 'Papel',
     idConta: 'Conta (nº)',
     cep: 'CEP',
     situacao: 'Situação',
@@ -58,22 +97,50 @@
     ate: 'Período: até',
     devolucao: 'Só com devolução',
     busca: 'Busca',
-    linhas: 'Pedidos exportados',
+    linhas: 'Linhas exportadas',
     observacao: 'Observação',
     preco: 'Preço',
     precoPromocional: 'Preço promocional',
-    status: 'Situação na vitrine'
+    status: 'Situação na vitrine',
+    ocorridoEm: 'Ocorrido em',
+    anpd: 'Comunicação à ANPD',
+    titulares: 'Comunicação aos titulares',
+    conta: 'Conta',
+    valorEstornado: 'Valor estornado',
+    modoEstorno: 'Forma do estorno',
+    pedido: 'Pedido',
+    servico: 'Serviço',
+    custo: 'Custo',
+    codigo: 'Código',
+    valor: 'Valor (% ou R$)',
+    minimo: 'Compra mínima (R$)',
+    inicio: 'Válido a partir de',
+    fim: 'Válido até',
+    limiteTotal: 'Limite de usos',
+    limiteCliente: 'Limite por cliente',
+    primeiraCompra: 'Só primeira compra',
+    acumula: 'Acumula com promoção',
+    categoria: 'Categoria (nº)',
+    combo: '2ª categoria do combo (nº)',
+    compre: 'Compre',
+    pague: 'Pague',
+    percentual: 'Percentual (%)',
+    ordem: 'Prioridade',
+    motivo: 'Motivo da recusa',
+    resposta: 'Resposta da loja'
   };
 
-  const CAMPOS_DINHEIRO = ['preco', 'precoPromocional'];
+  const CAMPOS_DINHEIRO = ['preco', 'precoPromocional', 'valorEstornado', 'custo'];
 
   // Auditoria no painel (só leitura): lista paginada no servidor, detalhe com o antes e o depois e os autores para o filtro.
   class AuditoriaService {
 
+    // Dependências injetadas pelo AngularJS.
     static get $inject() {
       return ['ApiService'];
     }
 
+    // Guarda o ApiService.
     constructor(ApiService) {
       this.api = ApiService;
       this.acoes = ACOES;
@@ -84,10 +151,12 @@
       return this.api.getPagina('/api/auditoria', params);
     }
 
+    // Registro de auditoria com o antes e o depois.
     detalhe(id) {
       return this.api.get('/api/auditoria/detalhe?id=' + encodeURIComponent(id));
     }
 
+    // Usuários que já têm registros, para o filtro de autor.
     autores() {
       return this.api.get('/api/auditoria/autores');
     }
@@ -119,6 +188,7 @@
       }));
     }
 
+    // Texto exibido de um valor do antes/depois (vazio vira traço; sim/não e datas são formatados).
     formatarValor(campo, valor) {
       if (valor === null || valor === undefined || valor === '') {
         return '—';

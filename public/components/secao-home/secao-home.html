@@ -1,0 +1,48 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Loja" titulo="Home da loja"
+                        subtitulo="Seções de produtos mostradas no catálogo, acima da lista completa, na ordem abaixo. Só aparecem na primeira página e sem busca ou filtro; seção sem produto à venda não aparece.">
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.novo()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+  </app-cabecalho-pagina>
+
+  <app-card-painel titulo="Seções da home" subtitulo="Só as ativas aparecem na loja" quebrar="true">
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Ordem</th>
+            <th>Título</th>
+            <th>Tipo</th>
+            <th>Limite</th>
+            <th>Situação</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="s in $ctrl.linhas track by s.id">
+            <td>{{ s.ordem }}</td>
+            <td class="fw-semibold">{{ s.titulo }}</td>
+            <td>{{ s.tipoDescricao }}<span class="text-secondary small" ng-if="s.tipo === 4"> ({{ s.idsProdutos.length }})</span></td>
+            <td>{{ s.limite }}</td>
+            <td><app-status tipo="{{ s.ativo ? 'orange' : 'out' }}">{{ s.ativo ? 'Ativa' : 'Desativada' }}</app-status></td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" title="Subir" aria-label="Subir {{ s.titulo }}"
+                        ng-disabled="$ctrl.movendo || $first" ng-click="$ctrl.mover(s, 'subir')"><i class="bi bi-arrow-up"></i></button>
+                <button type="button" class="icon-btn" title="Descer" aria-label="Descer {{ s.titulo }}"
+                        ng-disabled="$ctrl.movendo || $last" ng-click="$ctrl.mover(s, 'descer')"><i class="bi bi-arrow-down"></i></button>
+                <button type="button" class="icon-btn" title="Editar" aria-label="Editar {{ s.titulo }}" ng-click="$ctrl.editar(s)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn icon-btn-perigo" title="Excluir" aria-label="Excluir {{ s.titulo }}" ng-click="$ctrl.excluir(s)"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="6" class="text-center text-secondary py-4">Nenhuma seção cadastrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </app-card-painel>
+
+  <app-modal-secao aberto="$ctrl.modalAberto" secao="$ctrl.secaoAberta" produtos="$ctrl.produtos" salvando="$ctrl.salvando"
+                   on-fechar="$ctrl.fechar()" on-salvar="$ctrl.salvar(secao)"></app-modal-secao>
+</section>

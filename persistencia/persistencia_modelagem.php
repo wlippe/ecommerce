@@ -12,17 +12,21 @@ use Utils\Query;
  */
 class PersistenciaModelagem extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelModelagem::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "modelagem";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("nome")->notNull();
+        $this->addColuna("guia");
     }
 
     /**

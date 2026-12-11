@@ -1,0 +1,512 @@
+app-produto-pagina {
+  display: block;
+}
+
+.pp-pagina {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+}
+
+.pp-voltar {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pp-voltar:hover {
+  color: var(--orange-d);
+}
+
+.pp-estado {
+  text-align: center;
+  color: var(--muted);
+  padding: 4rem 0;
+}
+
+/* Imagem em proporção fixa: trocar a foto não muda o tamanho da página. */
+.pp-imagem {
+  position: relative;
+  aspect-ratio: 4 / 4.6;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.pp-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pp-seta {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(47, 42, 54, .55);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pp-seta:hover {
+  background: rgba(47, 42, 54, .8);
+}
+
+.pp-seta-anterior {
+  left: .75rem;
+}
+
+.pp-seta-proxima {
+  right: .75rem;
+}
+
+.pp-miniaturas {
+  display: flex;
+  gap: .6rem;
+  margin-top: .75rem;
+  overflow-x: auto;
+}
+
+.pp-miniatura {
+  flex: 0 0 auto;
+  width: 4.5rem;
+  height: 5rem;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.pp-miniatura.ativa {
+  border-color: var(--orange-d);
+}
+
+.pp-miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pp-titulo {
+  letter-spacing: -.03em;
+}
+
+/* Título e coração de favoritar (E51) lado a lado */
+.pp-titulo-linha {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.pp-favorito {
+  flex-shrink: 0;
+  margin-top: .15rem;
+}
+
+.pp-dados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+}
+
+.pp-descricao {
+  white-space: pre-line;
+}
+
+/* Linha reservada: mostrar ou esconder o estoque não faz a página pular. */
+.pp-disponivel {
+  min-height: 1.5em;
+  color: var(--muted);
+}
+
+@media (min-width: 992px) {
+  .pp-galeria {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.tag-oferta {
+  background: var(--orange);
+  color: var(--orange-ink);
+}
+
+.opt-btn {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: .6rem .95rem;
+  font-weight: 700;
+  font-size: .88rem;
+  transition: all .15s;
+}
+
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--orange-d);
+}
+
+.opt-btn .dot {
+  vertical-align: middle;
+}
+
+.opt-btn.selected {
+  background: var(--orange);
+  border-color: var(--orange-d);
+  color: var(--orange-ink);
+}
+
+.opt-btn.esgotado:not(.selected) {
+  color: #a9a4b0;
+  text-decoration: line-through;
+}
+
+.opt-btn:disabled {
+  color: #c8c3ce;
+  background: #f6f3f1;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* As variáveis do Bootstrap mantêm o verde em todos os estados (hover, foco e clique). */
+.btn-whats {
+  --bs-btn-bg: #25d366;
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: #25d366;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: #25d366;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-focus-box-shadow: 0 0 0 .25rem rgba(37, 211, 102, .35);
+  border: 0;
+  border-radius: 16px;
+  padding: .95rem;
+  font-weight: 700;
+  transition: transform .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-whats:hover,
+.btn-whats:focus-visible {
+  transform: scale(1.03);
+}
+
+.btn-whats:active {
+  transform: scale(.96);
+  transition-duration: .08s;
+}
+
+/* Mesmo formato do botão do WhatsApp, na cor principal da loja. */
+.btn-carrinho {
+  border-radius: 16px;
+  padding: .95rem;
+  font-weight: 700;
+}
+
+.info-box {
+  background: var(--gradient);
+  color: var(--orange-ink);
+  border-radius: 14px;
+  padding: .8rem 1rem;
+  font-size: .82rem;
+  display: flex;
+  gap: .6rem;
+}
+
+/* Ampliar imagem (E41): a foto da galeria vira botão; o modal tem altura fixa e a imagem cabe inteira (contain). */
+.pp-ampliar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+app-modal.pp-zoom .modal-body {
+  padding: 0;
+  height: 70vh;
+  max-height: 70vh;
+  overflow: hidden;
+}
+
+.pp-zoom-palco {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+}
+
+.pp-zoom-palco img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 575.98px) {
+  app-modal.pp-zoom .modal-dialog {
+    margin: 0;
+    max-width: none;
+    width: 100%;
+    height: 100%;
+  }
+
+  app-modal.pp-zoom .modal-content {
+    height: 100%;
+    border-radius: 0;
+  }
+
+  app-modal.pp-zoom .modal-body {
+    height: auto;
+    max-height: none;
+    flex: 1 1 auto;
+  }
+}
+
+/* Guia de tamanhos (E41): altura fixa, o texto rola por dentro. */
+.pp-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--orange-d);
+  font-size: .85rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+app-modal.pp-guia .modal-body {
+  height: 50vh;
+  max-height: 50vh;
+}
+
+.pp-guia-texto p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Calcular frete (E41) */
+.pp-frete {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.pp-frete-form {
+  display: flex;
+  gap: .5rem;
+}
+
+.pp-frete-form .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pp-frete-form .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.pp-frete-ajuda {
+  display: inline-block;
+  margin-top: .4rem;
+  font-size: .8rem;
+}
+
+.pp-frete-lista {
+  list-style: none;
+  margin: .75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.pp-frete-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.pp-frete-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pp-frete-nome {
+  font-weight: 700;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+
+.pp-frete-prazo,
+.pp-frete-nota {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.pp-frete-retirada {
+  color: var(--muted);
+  font-size: .8rem;
+  white-space: pre-line;
+}
+
+.pp-frete-valor {
+  flex: 0 0 auto;
+  font-weight: 800;
+  font-size: .9rem;
+}
+
+/* Compartilhar (E41) */
+.pp-compartilhar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1.25rem;
+}
+
+/* Relacionados (E41) */
+.pp-relacionados {
+  margin-top: 3rem;
+}
+
+/* Parcelamento no cartão (E25) */
+.pp-parcelamento {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Avaliações (E54): média perto do preço e a seção com a lista paginada. */
+.pp-avaliacao-resumo {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .75rem;
+  color: var(--ink);
+  font-size: .9rem;
+  text-decoration: none;
+}
+
+.pp-avaliacao-resumo:hover {
+  text-decoration: underline;
+}
+
+.pp-avaliacoes {
+  margin-top: 3rem;
+  scroll-margin-top: 5rem;
+}
+
+.pp-avaliacoes-media {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-bottom: 1rem;
+}
+
+.pp-avaliacoes-nota {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pp-avaliacao {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.pp-avaliacao-topo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .35rem;
+}
+
+.pp-avaliacao-texto {
+  margin: 0 0 .5rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pp-avaliacao-fotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .5rem;
+}
+
+.pp-avaliacao-foto {
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: zoom-in;
+}
+
+.pp-avaliacao-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pp-avaliacao-resposta {
+  padding: .6rem .8rem;
+  border-left: 3px solid var(--orange-d);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: .9rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pp-avaliacao-resposta-titulo {
+  margin-bottom: .2rem;
+  font-weight: 700;
+}
+
+/* E58: perguntas sobre o produto */
+.pp-duvidas {
+  margin-top: 3rem;
+  scroll-margin-top: 5rem;
+}
+
+.pp-duvida {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.pp-duvida-pergunta {
+  margin-bottom: .3rem;
+  font-weight: 700;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pp-duvida-form textarea {
+  resize: none;
+}

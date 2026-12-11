@@ -1,0 +1,45 @@
+app-modal-secao {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho com o tipo escolhido; o que passa rola por dentro. */
+app-modal-secao .modal-body {
+  height: 36rem;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+app-modal-secao .secao-lista {
+  height: 14rem;
+  overflow-y: auto;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--radius);
+}
+
+app-modal-secao .secao-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem .6rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  font-size: .9rem;
+}
+
+app-modal-secao .secao-item:last-child {
+  border-bottom: 0;
+}
+
+app-modal-secao .secao-item-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+app-modal-secao .secao-vazio {
+  padding: 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: .88rem;
+}

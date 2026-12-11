@@ -1,0 +1,45 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg" rolavel="true"
+           eyebrow="Dúvidas" titulo="Responder dúvida"
+           descricao="Salvar publica a pergunta e a resposta na página do produto. Recusar tira a dúvida da loja.">
+
+  <div class="duvida-carregando text-secondary" ng-if="$ctrl.carregando" role="status">Carregando dúvida…</div>
+
+  <div ng-if="$ctrl.duvida">
+    <dl class="row duvida-dados">
+      <dt class="col-4 col-sm-3">Produto</dt>
+      <dd class="col-8 col-sm-9">
+        {{ $ctrl.duvida.produto }}
+        <a class="text-link ms-2" ng-href="{{ $ctrl.duvida.caminho }}" target="_blank" rel="noopener">Ver no site <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i></a>
+      </dd>
+      <dt class="col-4 col-sm-3">Cliente</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.duvida.cliente }} · {{ $ctrl.duvida.email }}</dd>
+      <dt class="col-4 col-sm-3">Situação</dt>
+      <dd class="col-8 col-sm-9">
+        <app-status tipo="{{ $ctrl.duvida.classe }}">{{ $ctrl.duvida.situacaoDescricao }}</app-status>
+        <span class="text-secondary small ms-1" ng-if="$ctrl.duvida.respondente">respondida por {{ $ctrl.duvida.respondente }} em {{ $ctrl.duvida.respondida }}</span>
+      </dd>
+      <dt class="col-4 col-sm-3">Pergunta</dt>
+      <dd class="col-8 col-sm-9 duvida-texto">{{ $ctrl.duvida.pergunta }}</dd>
+    </dl>
+
+    <div class="duvida-bloco" ng-if="$ctrl.duvida.situacao !== 3">
+      <label class="form-label duvida-rotulo" for="duvidaResposta">Resposta da loja</label>
+      <textarea id="duvidaResposta" class="form-control duvida-campo" rows="5" maxlength="{{ $ctrl.limiteResposta }}" ng-model="$ctrl.resposta"
+                ng-disabled="$ctrl.processando" autocomplete="off"></textarea>
+      <div class="duvida-contador text-secondary">{{ ($ctrl.resposta || '').length }}/{{ $ctrl.limiteResposta }}</div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-accent" ng-click="$ctrl.salvar()" ng-disabled="$ctrl.processando">
+          <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ $ctrl.processando ? 'Salvando…' : 'Salvar' }}
+        </button>
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.recusar()" ng-disabled="$ctrl.processando">
+          <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Recusar
+        </button>
+      </div>
+    </div>
+    <div class="duvida-bloco text-secondary" ng-if="$ctrl.duvida.situacao === 3">Esta dúvida foi recusada e não aparece na loja.</div>
+  </div>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>

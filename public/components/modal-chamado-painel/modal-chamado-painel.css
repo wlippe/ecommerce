@@ -1,0 +1,71 @@
+app-modal-chamado-painel {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho entre carregando e carregado nem com o tamanho da conversa; o conteúdo rola. */
+app-modal-chamado-painel .modal-body {
+  height: 34rem;
+  max-height: calc(100vh - 180px);
+}
+
+app-modal-chamado-painel .chamado-painel-dados {
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+app-modal-chamado-painel .chamado-painel-prazo {
+  font-weight: 700;
+  font-size: .8125rem;
+}
+
+app-modal-chamado-painel .chamado-painel-prazo.prazo-vencido {
+  color: var(--rose-d);
+}
+
+app-modal-chamado-painel .chamado-painel-prazo.prazo-perto {
+  color: var(--peach-d);
+}
+
+app-modal-chamado-painel .chamado-painel-conversa {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin: 1rem 0;
+  padding: 0;
+}
+
+app-modal-chamado-painel .chamado-painel-mensagem {
+  max-width: 85%;
+  padding: .625rem .875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  align-self: flex-start;
+}
+
+app-modal-chamado-painel .chamado-painel-mensagem.da-loja {
+  align-self: flex-end;
+  background: var(--peach);
+}
+
+app-modal-chamado-painel .chamado-painel-autor {
+  font-size: .75rem;
+  font-weight: 700;
+  margin-bottom: .25rem;
+}
+
+app-modal-chamado-painel .chamado-painel-texto {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+}
+
+app-modal-chamado-painel .chamado-painel-contador {
+  text-align: right;
+  font-size: .75rem;
+  margin-bottom: .5rem;
+}
+
+app-modal-chamado-painel textarea {
+  resize: none;
+}

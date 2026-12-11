@@ -102,6 +102,10 @@
                    compacta="true" on-mudar="$ctrl.irParaPagina('contas', pagina)"></app-paginacao>
   </app-card-painel>
 
+  <!-- Histórico de transações (E24): isolado, para esconder basta tirar esta linha -->
+  <app-historico-pagamentos ativa="$ctrl.ativa" on-abrir-pedido="$ctrl.onAbrirPedido({id: id})"
+                            on-aviso="$ctrl.onAviso({texto: texto, tipo: tipo})"></app-historico-pagamentos>
+
   <app-modal aberto="$ctrl.modalRecebimento" on-fechar="$ctrl.fecharRecebimento()" tamanho="md" rolavel="true" eyebrow="Pagamentos"
              titulo="{{ $ctrl.formRecebimento.id ? 'Editar meio de pagamento' : 'Adicionar meio de pagamento' }}"
              descricao="Como o cliente paga no checkout.">
@@ -109,7 +113,7 @@
       <div class="row g-3">
         <div class="col-sm-7">
           <label class="form-label" for="recebimentoTipo">Tipo *</label>
-          <select id="recebimentoTipo" class="form-select" ng-model="$ctrl.formRecebimento.tipo"
+          <select id="recebimentoTipo" class="form-select" ng-model="$ctrl.formRecebimento.tipo" ng-change="$ctrl.trocarTipoRecebimento()"
                   ng-options="o.tipo as o.rotulo for o in $ctrl.tipos"></select>
         </div>
         <div class="col-sm-5">
@@ -120,7 +124,25 @@
           <label class="form-label" for="recebimentoNome">Nome exibido ao cliente *</label>
           <input id="recebimentoNome" class="form-control" maxlength="40" placeholder="Ex.: PIX" ng-model="$ctrl.formRecebimento.nome">
         </div>
-        <div class="col-12">
+        <div class="col-12" ng-if="$ctrl.isMercadoPago()">
+          <div class="secao-pagamentos-provedor">
+            <div>
+              <span class="fw-semibold">Mercado Pago:</span>
+              <app-status tipo="{{ $ctrl.mercadoPago.configurado ? 'ok' : 'out' }}">{{ $ctrl.mercadoPago.configurado ? 'Configurado' : 'Não configurado' }}</app-status>
+            </div>
+            <div><span class="fw-semibold">Ambiente:</span> {{ $ctrl.mercadoPago.sandbox ? 'Sandbox (testes)' : 'Produção' }}</div>
+            <div>
+              <span class="fw-semibold">Webhook:</span>
+              <app-status tipo="{{ $ctrl.mercadoPago.webhook ? 'ok' : 'out' }}">{{ $ctrl.mercadoPago.webhook ? 'Configurado' : 'Não configurado' }}</app-status>
+            </div>
+            <div ng-if="$ctrl.isCartao()">
+              <span class="fw-semibold">Cartão (Public Key):</span>
+              <app-status tipo="{{ $ctrl.mercadoPago.cartao ? 'ok' : 'out' }}">{{ $ctrl.mercadoPago.cartao ? 'Configurado' : 'Não configurado' }}</app-status>
+            </div>
+          </div>
+          <div class="form-text">Não usa conta bancária: o valor cai na conta do Mercado Pago. As credenciais ficam só no config.php do servidor.</div>
+        </div>
+        <div class="col-12" ng-if="!$ctrl.isMercadoPago()">
           <label class="form-label" for="recebimentoConta">Conta bancária<span ng-if="$ctrl.formRecebimento.ativo"> *</span></label>
           <select id="recebimentoConta" class="form-select" ng-model="$ctrl.formRecebimento.idConta"
                   ng-options="c.id as c.rotulo for c in $ctrl.opcoesConta">
@@ -133,6 +155,26 @@
           <textarea id="recebimentoInstrucoes" class="form-control" rows="3" maxlength="{{ $ctrl.limiteInstrucoes }}"
                     placeholder="Ex.: Envie o comprovante pelo WhatsApp." ng-model="$ctrl.formRecebimento.instrucoes"></textarea>
           <div class="form-text">{{ ($ctrl.formRecebimento.instrucoes || '').length }}/{{ $ctrl.limiteInstrucoes }}</div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="recebimentoExpiracao">Prazo para pagar (minutos) *</label>
+          <input id="recebimentoExpiracao" class="form-control" inputmode="numeric" mascara-inteiro ng-model="$ctrl.formRecebimento.expiracao">
+          <div class="form-text">De {{ $ctrl.limites().minimo }} a {{ $ctrl.limites().maximo }}. É também o prazo da reserva do estoque.</div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="recebimentoDesconto">Desconto no pagamento (%)</label>
+          <input id="recebimentoDesconto" class="form-control" inputmode="numeric" placeholder="0,00" mascara-moeda ng-model="$ctrl.formRecebimento.desconto">
+          <div class="form-text">De 0 a {{ $ctrl.descontoMaximo }}%, sobre os produtos (antes do frete).</div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="recebimentoParcelas">Parcelas máximas</label>
+          <input id="recebimentoParcelas" class="form-control" inputmode="numeric" mascara-inteiro ng-disabled="!$ctrl.isCartao()" ng-model="$ctrl.formRecebimento.parcelas">
+          <div class="form-text">{{ $ctrl.isCartao() ? 'De 1 a 12. Os juros seguem a configuração da conta do Mercado Pago.' : 'Só para o cartão.' }}</div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="recebimentoParcelaMinima">Valor mínimo da parcela</label>
+          <input id="recebimentoParcelaMinima" class="form-control" inputmode="numeric" placeholder="0,00" mascara-moeda ng-disabled="!$ctrl.isCartao()" ng-model="$ctrl.formRecebimento.parcelaMinima">
+          <div class="form-text">{{ $ctrl.isCartao() ? 'Nenhuma parcela fica abaixo deste valor (0,00 = sem mínimo).' : 'Só para o cartão.' }}</div>
         </div>
         <div class="col-12">
           <div class="form-check form-switch">

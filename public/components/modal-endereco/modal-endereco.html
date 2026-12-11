@@ -1,0 +1,57 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="md" eyebrow="Endereços" titulo="{{ $ctrl.endereco ? 'Editar endereço' : 'Adicionar endereço' }}">
+
+  <form class="row g-3" id="formEndereco" novalidate ng-submit="$ctrl.salvar()">
+    <div class="col-12">
+      <label class="form-label" for="enderecoApelido">Apelido</label>
+      <input id="enderecoApelido" class="form-control" maxlength="{{ $ctrl.tamanhoApelido }}" placeholder="Casa, Trabalho…" autocomplete="off" ng-model="$ctrl.form.apelido">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="enderecoCep">CEP *</label>
+      <div class="modal-endereco-cep">
+        <input id="enderecoCep" class="form-control" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" mascara-cep ng-model="$ctrl.form.cep">
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.buscarCep()" ng-disabled="$ctrl.buscando">
+          <i class="bi bi-search me-2" aria-hidden="true"></i>{{ $ctrl.buscando ? 'Buscando…' : 'Buscar' }}
+        </button>
+      </div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="enderecoLogradouro">Rua *</label>
+      <input id="enderecoLogradouro" class="form-control" maxlength="150" autocomplete="address-line1" ng-model="$ctrl.form.logradouro">
+    </div>
+    <div class="col-5">
+      <label class="form-label" for="enderecoNumero">Número *</label>
+      <input id="enderecoNumero" class="form-control" maxlength="20" placeholder="123" ng-model="$ctrl.form.numero">
+    </div>
+    <div class="col-7">
+      <label class="form-label" for="enderecoComplemento">Complemento</label>
+      <input id="enderecoComplemento" class="form-control" maxlength="100" autocomplete="address-line2" placeholder="Apto, bloco…" ng-model="$ctrl.form.complemento">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="enderecoBairro">Bairro *</label>
+      <input id="enderecoBairro" class="form-control" maxlength="100" ng-model="$ctrl.form.bairro">
+    </div>
+    <div class="col-8">
+      <label class="form-label" for="enderecoCidade">Cidade *</label>
+      <input id="enderecoCidade" class="form-control" maxlength="100" autocomplete="address-level2" ng-model="$ctrl.form.cidade">
+    </div>
+    <div class="col-4">
+      <label class="form-label" for="enderecoUf">UF *</label>
+      <select id="enderecoUf" class="form-select" ng-model="$ctrl.form.uf" ng-options="uf for uf in $ctrl.ufs">
+        <option value=""></option>
+      </select>
+    </div>
+    <div class="col-12">
+      <div class="form-check">
+        <input id="enderecoPadrao" type="checkbox" class="form-check-input" ng-model="$ctrl.form.padrao" ng-disabled="$ctrl.isPadraoFixo()">
+        <label class="form-check-label" for="enderecoPadrao">Usar como endereço padrão</label>
+      </div>
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.salvando">Cancelar</button>
+    <button type="submit" form="formEndereco" class="btn btn-accent" ng-disabled="$ctrl.salvando">
+      <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </modal-rodape>
+</app-modal>

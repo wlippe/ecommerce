@@ -26,108 +26,132 @@ class ModelEstoque {
     private $observacoes;
     private $criadoEm;
 
+    /** Id do registro. */
     public function getId() {
         return $this->id;
     }
 
+    /** Define o id do registro. */
     public function setId($id) {
         $this->id = $id;
         return $this;
     }
 
+    /** Id da variação (cor e tamanho). */
     public function getIdVariacao() {
         return $this->idVariacao;
     }
 
+    /** Define o id da variação. */
     public function setIdVariacao($idVariacao) {
         $this->idVariacao = $idVariacao;
         return $this;
     }
 
+    /** Id do usuário. */
     public function getIdUsuario() {
         return $this->idUsuario;
     }
 
+    /** Define o id do usuário. */
     public function setIdUsuario($idUsuario) {
         $this->idUsuario = $idUsuario;
         return $this;
     }
 
+    /** Id do pedido. */
     public function getIdPedido() {
         return $this->idPedido;
     }
 
+    /** Define o id do pedido. */
     public function setIdPedido($idPedido) {
         $this->idPedido = $idPedido;
         return $this;
     }
 
+    /** Movimentação automática, sem usuário. */
     public function isSistema() {
         return $this->idUsuario === null;
     }
 
+    /** Tipo da movimentação (TIPO_*). */
     public function getTipo() {
         return $this->tipo;
     }
 
+    /** Define o tipo da movimentação. */
     public function setTipo($tipo) {
         $this->tipo = $tipo;
         return $this;
     }
 
+    /** Quantidade movimentada. */
     public function getQuantidade() {
         return $this->quantidade;
     }
 
+    /** Define a quantidade movimentada. */
     public function setQuantidade($quantidade) {
         $this->quantidade = $quantidade;
         return $this;
     }
 
+    /** Saldo do estoque depois da movimentação. */
     public function getSaldoResultante() {
         return $this->saldoResultante;
     }
 
+    /** Define o saldo depois da movimentação. */
     public function setSaldoResultante($saldoResultante) {
         $this->saldoResultante = $saldoResultante;
         return $this;
     }
 
+    /** Referência da movimentação. */
     public function getReferencia() {
         return $this->referencia;
     }
 
+    /** Define a referência. */
     public function setReferencia($referencia) {
         $this->referencia = $referencia;
         return $this;
     }
 
+    /** Observações da movimentação. */
     public function getObservacoes() {
         return $this->observacoes;
     }
 
+    /** Define as observações. */
     public function setObservacoes($observacoes) {
         $this->observacoes = $observacoes;
         return $this;
     }
 
+    /** Data e hora de criação. */
     public function getCriadoEm() {
         return $this->criadoEm;
     }
 
+    /** Define a data de criação. */
     public function setCriadoEm($criadoEm) {
         $this->criadoEm = $criadoEm;
         return $this;
     }
 
+    /** Movimentação de entrada. */
     public function isEntrada() {
         return (int) $this->tipo === self::TIPO_ENTRADA;
     }
 
+    /** Movimentação de saída. */
     public function isSaida() {
         return (int) $this->tipo === self::TIPO_SAIDA;
     }
 
+    /** Ajuste de inventário. */
     public function isAjuste() {
         return (int) $this->tipo === self::TIPO_AJUSTE;
     }
@@ -181,6 +205,7 @@ class ModelEstoque {
         return null;
     }
 
+    /** Texto do tipo da movimentação. */
     public function getTipoDescricao() {
         if ($this->isEntrada()) {
             return "Entrada";

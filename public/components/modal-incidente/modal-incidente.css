@@ -1,0 +1,13 @@
+app-modal-incidente {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho com o texto; o excesso rola por dentro. */
+app-modal-incidente .modal-body {
+  height: 34rem;
+  max-height: calc(100vh - 180px);
+}
+
+app-modal-incidente .incidente-texto {
+  resize: none;
+}

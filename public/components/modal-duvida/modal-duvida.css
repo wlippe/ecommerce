@@ -1,0 +1,48 @@
+app-modal-duvida {
+  display: block;
+}
+
+/* Altura fixa: o modal não muda de tamanho entre carregando e carregado nem com o texto; o conteúdo rola. */
+app-modal-duvida .modal-body {
+  height: 30rem;
+  max-height: calc(100vh - 180px);
+}
+
+app-modal-duvida .duvida-dados {
+  font-size: .875rem;
+  margin-bottom: 1rem;
+}
+
+app-modal-duvida .duvida-dados dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+app-modal-duvida .duvida-dados dd {
+  overflow-wrap: anywhere;
+}
+
+app-modal-duvida .duvida-texto {
+  white-space: pre-line;
+}
+
+app-modal-duvida .duvida-bloco {
+  margin-bottom: 1rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
+}
+
+app-modal-duvida .duvida-rotulo {
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+app-modal-duvida .duvida-campo {
+  resize: none;
+}
+
+app-modal-duvida .duvida-contador {
+  margin: .25rem 0 .5rem;
+  font-size: .75rem;
+  text-align: right;
+}

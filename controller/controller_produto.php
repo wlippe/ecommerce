@@ -3,12 +3,15 @@
 namespace Controller;
 
 use Model\ModelAuditoria;
+use Model\ModelFuncionalidade;
 use Model\ModelGrade;
 use Model\ModelImagem;
 use Model\ModelProduto;
+use Persistencia\PersistenciaFuncionalidade;
 use Persistencia\PersistenciaGrade;
 use Persistencia\PersistenciaImagem;
 use Persistencia\PersistenciaItem;
+use Persistencia\PersistenciaCategoria;
 use Persistencia\PersistenciaModelagem;
 use Persistencia\PersistenciaProduto;
 use Persistencia\PersistenciaReserva;
@@ -52,6 +55,10 @@ class ControllerProduto extends ControllerPadrao {
             $this->responderErroInterno();
             return;
         }
+        // O custo só sai no painel.
+        foreach ($produtos as $produto) {
+            $produto->setComCusto(true);
+        }
         $this->responderSucesso($produtos);
     }
 
@@ -62,7 +69,7 @@ class ControllerProduto extends ControllerPadrao {
         $validate = new Validate();
         $produto = $this->lerProduto($validate);
         $tamanhos = $this->lerGrade($validate);
-        if ($tamanhos === null || !$this->aplicarModelagem($produto, $validate) || !$this->validarRegras($produto, $validate)) {
+        if ($tamanhos === null || !$this->aplicarModelagem($produto, $validate) || !$this->aplicarCategoria($produto, $validate, null) || !$this->validarRegras($produto, $validate)) {
             $this->responderErroInterno();
             return;
         }
@@ -91,10 +98,8 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * POST multipart: altera os dados do produto informado em id. Com imagens_editadas=1, ordem_imagens[] traz a galeria
-     * final em ordem (a primeira é a capa): o nome do arquivo de uma imagem atual ou "nova" para cada arquivo de imagens[].
-     * As imagens atuais que não vierem na lista são apagadas. tamanhos[] sincroniza a grade (mantém, inclui e tira só o que mudou); tamanho com estoque não pode sair.
-     * Variações não mudam aqui.
+     * POST multipart: altera o produto de id; com imagens_editadas=1, ordem_imagens[] é a galeria final (atual pelo nome ou "nova"; a primeira é a capa).
+     * A grade (tamanhos[]) é sincronizada, tamanho com estoque não sai e as variações não mudam aqui.
      */
     public function alterar() {
         $validate = new Validate();
@@ -124,7 +129,7 @@ class ControllerProduto extends ControllerPadrao {
             return;
         }
 
-        if (!$this->aplicarModelagem($produto, $validate) || !$this->validarRegras($produto, $validate)) {
+        if (!$this->aplicarModelagem($produto, $validate) || !$this->aplicarCategoria($produto, $validate, $atual->getIdCategoria()) || !$this->validarRegras($produto, $validate)) {
             $this->responderErroInterno();
             return;
         }
@@ -262,6 +267,7 @@ class ControllerProduto extends ControllerPadrao {
         $sku = $this->getTexto("sku");
         $preco = $this->getDecimal("preco");
         $precoPromocional = $this->getDecimal("preco_promocional");
+        $custo = $this->getDecimal("custo");
         $descricao = $this->getTexto("descricao");
         // Obrigatório: sem ele a edição publicaria um rascunho por engano.
         $status = ModelProduto::getStatusPorTexto($this->getTexto("status"));
@@ -270,6 +276,7 @@ class ControllerProduto extends ControllerPadrao {
         $validate->max("sku", $sku, self::TAMANHO_SKU);
         $validate->required("preco", $preco)->minValor("preco", $preco, 0)->maxValor("preco", $preco, self::PRECO_MAXIMO);
         $validate->minValor("preco_promocional", $precoPromocional, 0)->maxValor("preco_promocional", $precoPromocional, self::PRECO_MAXIMO);
+        $validate->minValor("custo", $custo, 0)->maxValor("custo", $custo, self::PRECO_MAXIMO);
         $validate->max("descricao", $descricao, self::TAMANHO_DESCRICAO);
         if ($status === null) {
             $validate->addError("status", "Selecione Publicado, Rascunho ou Arquivado.");
@@ -280,6 +287,7 @@ class ControllerProduto extends ControllerPadrao {
         $produto->setSku($sku);
         $produto->setPreco($preco);
         $produto->setPrecoPromocional($precoPromocional);
+        $produto->setCusto($custo);
         $produto->setDescricao($descricao);
         $produto->setStatus($status);
         $this->lerMedidas($produto, $validate);
@@ -306,6 +314,7 @@ class ControllerProduto extends ControllerPadrao {
         $produto->setComprimento($comprimento);
     }
 
+    /** Lê uma medida inteira de 1 ao máximo em cm; fora disso registra erro no campo. */
     private function lerMedida($campo, $rotulo, $validate) {
         $valor = $this->getInteiro($campo);
         if ($valor === null || $valor < 1 || $valor > ModelProduto::MEDIDA_MAXIMA) {
@@ -341,9 +350,8 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Tamanho que ainda tem estoque ou reserva ativa de pedido não pode sair da grade (zere o estoque antes); variação
-     * vendida com estoque zero pode sair. Devolve false se deu erro no banco.
-     * Roda dentro da transação e trava as variações, para uma movimentação simultânea não escapar da regra.
+     * Tamanho com estoque ou reserva ativa não sai da grade (variação vendida com estoque zero pode); roda na transação, com as variações travadas.
+     * Devolve false se deu erro no banco.
      */
     private function validarGradeComEstoque($produto, $validate) {
         $persistenciaVariacao = new PersistenciaVariacao();
@@ -453,6 +461,41 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
+     * Troca o nome da categoria vindo da tela pelo id; vazio deixa sem categoria. Categoria inativa só vale se for a que o
+     * produto já tem (idAtual). Devolve false se deu erro no banco.
+     */
+    private function aplicarCategoria($produto, $validate, $idAtual) {
+        // F03: com "categorias" desligada o campo é ignorado e o produto mantém a categoria que já tem (nunca a apaga).
+        $funcionalidade = new PersistenciaFuncionalidade();
+        if (!$funcionalidade->isAtiva(ModelFuncionalidade::CHAVE_CATEGORIAS)) {
+            if ($idAtual !== null) {
+                $produto->setIdCategoria($idAtual);
+            }
+            return true;
+        }
+        $nomeCategoria = $this->getTexto("categoria");
+        if ($nomeCategoria === null) {
+            return true;
+        }
+        $persistencia = new PersistenciaCategoria();
+        $categoria = $persistencia->getByNome($nomeCategoria);
+        if ($categoria === null && $persistencia->isErro()) {
+            return false;
+        }
+        if ($categoria === null) {
+            $validate->addError("categoria", "Selecione uma categoria cadastrada.");
+            return true;
+        }
+        $mantida = $idAtual !== null && (int) $idAtual === (int) $categoria->getId();
+        if (!$categoria->isAtivo() && !$mantida) {
+            $validate->addError("categoria", "Esta categoria está inativa. Selecione outra.");
+            return true;
+        }
+        $produto->setIdCategoria($categoria->getId());
+        return true;
+    }
+
+    /**
      * SKU único e preço promocional menor que o preço normal. Devolve false se deu erro no banco.
      */
     private function validarRegras($produto, $validate) {
@@ -475,6 +518,7 @@ class ControllerProduto extends ControllerPadrao {
         return true;
     }
 
+    /** Confere o limite e o tipo/tamanho de cada imagem enviada, registrando os erros no Validate. */
     private function validarImagens($imagens, $validate) {
         if (count($imagens) > self::LIMITE_IMAGENS) {
             $validate->addError("imagens", "Envie no máximo " . self::LIMITE_IMAGENS . " imagens.");
@@ -566,9 +610,8 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Grava os dados e a grade do produto e, se a galeria foi editada, aplica a nova ordem: atuais mudam de posição, novas são
-     * gravadas e as que saíram são apagadas do banco. Os arquivos das que saíram só são apagados depois do commit.
-     * Retorna false se falhar; regra violada (tamanho com estoque fora da grade, SKU repetido) vai para o Validate.
+     * Grava dados e grade e aplica a nova galeria; os arquivos que saíram só são apagados depois do commit.
+     * Devolve false se falhar; regra violada (tamanho com estoque, SKU repetido) vai para o Validate.
      */
     private function gravarAlteracao($atual, $produto, $editarImagens, $ordem, $novas, $atuais, $validate) {
         if (!Conexao::iniciarTransacao()) {
@@ -628,11 +671,12 @@ class ControllerProduto extends ControllerPadrao {
     }
 
     /**
-     * Auditoria da alteração, na mesma transação: preços (normal e promocional) e situação na vitrine, só quando mudaram.
+     * Auditoria da alteração, na mesma transação: custo, preços (normal e promocional) e situação na vitrine, só quando mudaram.
      * Descrição, SKU, grade e galeria não são auditados.
      */
     private function auditarProduto($atual, $produto) {
-        return $this->auditarAlteracao(ModelAuditoria::PRODUTO_PRECO, ModelAuditoria::ENTIDADE_PRODUTO, $produto->getId(), $atual->getRecortePrecoAuditoria(), $produto->getRecortePrecoAuditoria())
+        return $this->auditarAlteracao(ModelAuditoria::PRODUTO_CUSTO, ModelAuditoria::ENTIDADE_PRODUTO, $produto->getId(), $atual->getRecorteCustoAuditoria(), $produto->getRecorteCustoAuditoria())
+            && $this->auditarAlteracao(ModelAuditoria::PRODUTO_PRECO, ModelAuditoria::ENTIDADE_PRODUTO, $produto->getId(), $atual->getRecortePrecoAuditoria(), $produto->getRecortePrecoAuditoria())
             && $this->auditarAlteracao(ModelAuditoria::PRODUTO_STATUS, ModelAuditoria::ENTIDADE_PRODUTO, $produto->getId(), $atual->getRecorteStatusAuditoria(), $produto->getRecorteStatusAuditoria());
     }
 
@@ -676,9 +720,11 @@ class ControllerProduto extends ControllerPadrao {
         if ($produto === null || $persistencia->carregarRelacionamentos([$produto]) === null) {
             return null;
         }
+        $produto->setComCusto(true);
         return $produto;
     }
 
+    /** Pasta no disco das imagens de produto. */
     private function getDiretorioImagens() {
         return Upload::getDiretorio(ModelImagem::PASTA);
     }

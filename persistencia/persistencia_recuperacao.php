@@ -12,14 +12,17 @@ use Utils\Query;
  */
 class PersistenciaRecuperacao extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelRecuperacao::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "recuperacao";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_usuario", "idUsuario")->notNull()->foreignKey();
@@ -60,6 +63,7 @@ class PersistenciaRecuperacao extends PersistenciaPadrao {
         ]);
     }
 
+    /** Apaga todos os registros do usuário. */
     public function removerPorUsuario($idUsuario) {
         $query = new Query();
         return $query->executeSql("DELETE FROM recuperacao WHERE id_usuario = :id_usuario", [":id_usuario" => (int) $idUsuario]);

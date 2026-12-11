@@ -2,6 +2,9 @@
 
 namespace Persistencia;
 
+use Model\ModelInventario;
+use Model\ModelPedido;
+use Model\ModelProduto;
 use Model\ModelVariacao;
 use Utils\Query;
 
@@ -12,14 +15,17 @@ use Utils\Query;
  */
 class PersistenciaVariacao extends PersistenciaPadrao {
 
+    /** Classe do model que esta persistência monta. */
     public function getModelClass() {
         return ModelVariacao::class;
     }
 
+    /** Nome da tabela no banco. */
     public function getTable() {
         return "variacao";
     }
 
+    /** Mapeia as colunas da tabela para as propriedades do model. */
     public function setRelacionamento() {
         $this->addColuna("id")->primaryKey()->autoIncrement();
         $this->addColuna("id_produto", "idProduto")->notNull()->foreignKey();
@@ -158,6 +164,34 @@ class PersistenciaVariacao extends PersistenciaPadrao {
             ":id_cor" => (int) $idCor,
             ":id_tamanho" => (int) $idTamanho
         ]);
+    }
+
+    /**
+     * Relatório de estoque (E48) dos produtos não arquivados, numa consulta agregada: peças físicas, reservadas (reservas ativas de
+     * pedidos aguardando, a mesma regra do disponível), disponíveis, valor a custo (só de quem tem custo), valor a preço de venda
+     * (promocional se houver) e os produtos com estoque, com quantos estão sem custo. Valores em centavos; null se deu erro.
+     */
+    public function getInventario() {
+        $sql = "SELECT COUNT(DISTINCT p.id) AS produtos, COUNT(DISTINCT CASE WHEN p.custo IS NULL THEN p.id END) AS sem_custo,"
+            . " COALESCE(SUM(v.quantidade), 0) AS fisico, COALESCE(SUM(LEAST(v.quantidade, COALESCE(r.reservado, 0))), 0) AS reservado,"
+            . " COALESCE(SUM(v.quantidade - LEAST(v.quantidade, COALESCE(r.reservado, 0))), 0) AS disponivel,"
+            . " CAST(ROUND(COALESCE(SUM(v.quantidade * p.custo), 0) * 100) AS SIGNED) AS valor_custo,"
+            . " CAST(ROUND(COALESCE(SUM(v.quantidade * CASE WHEN p.preco_promocional IS NOT NULL AND p.preco_promocional > 0"
+            . " THEN p.preco_promocional ELSE p.preco END), 0) * 100) AS SIGNED) AS valor_venda"
+            . " FROM variacao v INNER JOIN produto p ON p.id = v.id_produto"
+            . " LEFT JOIN (SELECT rs.id_variacao, SUM(rs.quantidade) AS reservado FROM reserva rs INNER JOIN pedido pe ON pe.id = rs.id_pedido"
+            . " WHERE rs.expira_em > NOW() AND pe.situacao = :aguardando GROUP BY rs.id_variacao) r ON r.id_variacao = v.id"
+            . " WHERE p.status <> :arquivado AND v.quantidade > 0";
+        $query = new Query();
+        $linha = $query->fetch($sql, [":aguardando" => ModelPedido::SITUACAO_AGUARDANDO, ":arquivado" => ModelProduto::STATUS_ARQUIVADO]);
+        if ($linha === null) {
+            return null;
+        }
+        $inventario = new ModelInventario();
+        $inventario->setProdutos($linha["produtos"])->setProdutosSemCusto($linha["sem_custo"]);
+        $inventario->setFisico($linha["fisico"])->setReservado($linha["reservado"])->setDisponivel($linha["disponivel"]);
+        $inventario->setValorCusto($linha["valor_custo"])->setValorVenda($linha["valor_venda"]);
+        return $inventario;
     }
 
 }

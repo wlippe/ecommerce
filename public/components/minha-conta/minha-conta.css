@@ -1,0 +1,100 @@
+app-minha-conta {
+  display: block;
+}
+
+.minha-conta-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.minha-conta-titulo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin: 0;
+}
+
+.minha-conta-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  height: 100%;
+}
+
+.minha-conta-resumo {
+  height: auto;
+  margin-bottom: 1rem;
+}
+
+.minha-conta-saudacao {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: .5rem;
+}
+
+.minha-conta-email {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.minha-conta-pedido {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.minha-conta-rotulo {
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  margin-bottom: .35rem;
+}
+
+.minha-conta-pedido-linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
+}
+
+.minha-conta-data,
+.minha-conta-sem-pedido {
+  color: var(--muted);
+}
+
+.minha-conta-sem-pedido {
+  margin: 1rem 0 0;
+}
+
+.minha-conta-todos {
+  margin-top: 1rem;
+  margin-right: .5rem;
+}
+
+.minha-conta-subtitulo {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0 0 1rem;
+}
+
+.minha-conta-card .btn {
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+/* Altura fixa: o modal de exclusão não muda de tamanho; o excesso rola por dentro. */
+app-minha-conta .modal-body {
+  height: 24rem;
+  max-height: calc(100vh - 180px);
+}

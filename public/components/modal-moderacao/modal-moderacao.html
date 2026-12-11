@@ -1,0 +1,77 @@
+<app-modal aberto="$ctrl.aberto" on-fechar="$ctrl.onFechar()" tamanho="lg" rolavel="true"
+           eyebrow="Avaliações" titulo="Moderar avaliação"
+           descricao="Aprove para publicar na loja ou recuse com um motivo. Só o cliente e o painel veem o motivo da recusa.">
+
+  <div class="moderacao-carregando text-secondary" ng-if="$ctrl.carregando" role="status">Carregando avaliação…</div>
+
+  <div ng-if="$ctrl.avaliacao">
+    <dl class="row moderacao-dados">
+      <dt class="col-4 col-sm-3">Produto</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.avaliacao.produto }} · {{ $ctrl.avaliacao.cor }} · {{ $ctrl.avaliacao.tamanho }}</dd>
+      <dt class="col-4 col-sm-3">Cliente</dt>
+      <dd class="col-8 col-sm-9">{{ $ctrl.avaliacao.cliente }} · {{ $ctrl.avaliacao.email }}</dd>
+      <dt class="col-4 col-sm-3">Pedido</dt>
+      <dd class="col-8 col-sm-9">
+        nº {{ $ctrl.avaliacao.idPedido }}
+        <button type="button" class="icon-btn ms-2" title="Ver pedido" aria-label="Ver pedido nº {{ $ctrl.avaliacao.idPedido }}"
+                ng-click="$ctrl.onAbrirPedido({ id: $ctrl.avaliacao.idPedido })"><i class="bi bi-eye"></i></button>
+      </dd>
+      <dt class="col-4 col-sm-3">Situação</dt>
+      <dd class="col-8 col-sm-9">
+        <app-status tipo="{{ $ctrl.avaliacao.classe }}">{{ $ctrl.avaliacao.situacaoDescricao }}</app-status>
+        <span class="text-secondary small ms-1" ng-if="$ctrl.moderadoEm">em {{ $ctrl.moderadoEm }}</span>
+      </dd>
+      <dt class="col-4 col-sm-3">Nota</dt>
+      <dd class="col-8 col-sm-9">
+        <span class="estrelas" role="img" aria-label="Nota {{ $ctrl.avaliacao.nota }} de 5"><i class="bi" ng-repeat="e in $ctrl.avaliacao.estrelas track by $index" ng-class="e"></i></span>
+      </dd>
+      <dt class="col-4 col-sm-3">Comentário</dt>
+      <dd class="col-8 col-sm-9 moderacao-texto">{{ $ctrl.avaliacao.comentario || 'Sem comentário.' }}</dd>
+      <dt class="col-4 col-sm-3" ng-if="$ctrl.avaliacao.fotos.length">Fotos</dt>
+      <dd class="col-8 col-sm-9" ng-if="$ctrl.avaliacao.fotos.length">
+        <div class="moderacao-fotos">
+          <a class="moderacao-foto" ng-repeat="f in $ctrl.avaliacao.fotos track by f.id" ng-href="{{ f.url }}" target="_blank" rel="noopener"
+             aria-label="Abrir a foto {{ $index + 1 }} em outra aba">
+            <img ng-src="{{ f.url }}" alt="" loading="lazy" img-fallback>
+          </a>
+        </div>
+      </dd>
+    </dl>
+
+    <div class="moderacao-bloco" ng-if="$ctrl.avaliacao.situacao !== 2">
+      <button type="button" class="btn btn-accent" ng-click="$ctrl.aprovar()" ng-disabled="$ctrl.processando">
+        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ $ctrl.processando ? 'Salvando…' : 'Aprovar' }}
+      </button>
+    </div>
+
+    <div class="moderacao-bloco" ng-if="$ctrl.avaliacao.situacao !== 3">
+      <label class="form-label moderacao-rotulo" for="moderacaoMotivo">Motivo da recusa (obrigatório)</label>
+      <textarea id="moderacaoMotivo" class="form-control moderacao-campo" rows="2" maxlength="{{ $ctrl.limiteMotivo }}" ng-model="$ctrl.motivo"
+                ng-disabled="$ctrl.processando" autocomplete="off"></textarea>
+      <div class="moderacao-contador text-secondary">{{ ($ctrl.motivo || '').length }}/{{ $ctrl.limiteMotivo }}</div>
+      <button type="button" class="btn btn-outline-soft moderacao-recusar" ng-click="$ctrl.recusar()" ng-disabled="$ctrl.processando">
+        <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Recusar
+      </button>
+    </div>
+    <div class="moderacao-bloco" ng-if="$ctrl.avaliacao.situacao === 3 && $ctrl.avaliacao.motivo">
+      <div class="moderacao-rotulo">Motivo da recusa</div>
+      <div class="moderacao-texto">{{ $ctrl.avaliacao.motivo }}</div>
+    </div>
+
+    <div class="moderacao-bloco" ng-if="$ctrl.avaliacao.situacao === 2">
+      <label class="form-label moderacao-rotulo" for="moderacaoResposta">
+        Resposta pública da loja <span class="text-secondary fw-normal" ng-if="$ctrl.respondidoEm">(publicada em {{ $ctrl.respondidoEm }})</span>
+      </label>
+      <textarea id="moderacaoResposta" class="form-control moderacao-campo" rows="3" maxlength="{{ $ctrl.limiteResposta }}" ng-model="$ctrl.resposta"
+                ng-disabled="$ctrl.processando" autocomplete="off"></textarea>
+      <div class="moderacao-contador text-secondary">{{ ($ctrl.resposta || '').length }}/{{ $ctrl.limiteResposta }} · vazia apaga a resposta</div>
+      <button type="button" class="btn btn-accent" ng-click="$ctrl.salvarResposta()" ng-disabled="$ctrl.processando">
+        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ $ctrl.processando ? 'Salvando…' : 'Salvar' }}
+      </button>
+    </div>
+  </div>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Fechar</button>
+  </modal-rodape>
+</app-modal>

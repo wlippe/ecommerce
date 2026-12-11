@@ -74,3 +74,119 @@ app-filtros {
   color: var(--ink);
   background: #f4efec;
 }
+
+.cores-amostras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.cores-escolhidas {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Bolinha da cor; a escolhida ganha um anel na cor principal, que aparece sobre qualquer cor (inclusive branco). */
+.cor-amostra {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .16);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.cor-amostra:hover {
+  transform: scale(1.1);
+}
+
+.cor-amostra.active {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--orange-d);
+}
+
+.cor-amostra:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px rgba(var(--orange-rgb), .5);
+}
+
+.cor-mais {
+  height: 1.75rem;
+  min-width: 1.75rem;
+  padding: 0 .55rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.cor-mais:hover {
+  border-color: var(--orange-line);
+  color: var(--ink);
+}
+
+.filtros-extras {
+  margin-top: .35rem;
+}
+
+/* Barra de preço: o trecho até o valor escolhido fica na cor principal (background-size vem do componente). */
+.filtro-preco {
+  height: .35rem;
+  margin: .45rem 0 .25rem;
+  border-radius: 999px;
+  background: var(--line) linear-gradient(var(--orange-d), var(--orange-d)) no-repeat;
+  background-size: 100% 100%;
+}
+
+.filtro-preco::-webkit-slider-runnable-track {
+  background: transparent;
+  height: .35rem;
+}
+
+.filtro-preco::-moz-range-track {
+  background: transparent;
+  height: .35rem;
+}
+
+.filtro-preco::-webkit-slider-thumb {
+  background: var(--orange-d);
+}
+
+.filtro-preco::-moz-range-thumb {
+  background: var(--orange-d);
+}
+
+.filtro-preco:focus::-webkit-slider-thumb {
+  box-shadow: 0 0 0 .25rem rgba(var(--orange-rgb), .25);
+}
+
+.filtro-preco:focus::-moz-range-thumb {
+  box-shadow: 0 0 0 .25rem rgba(var(--orange-rgb), .25);
+}
+
+.filtro-preco::-webkit-slider-thumb {
+  width: .85rem;
+  height: .85rem;
+  margin-top: -.25rem;
+}
+
+.filtro-preco::-moz-range-thumb {
+  width: .85rem;
+  height: .85rem;
+}
+
+.filtro-preco-faixa {
+  font-size: .72rem;
+  color: var(--muted);
+}
+
+.filtro-preco-valor {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--ink);
+}

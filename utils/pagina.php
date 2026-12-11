@@ -25,6 +25,7 @@ class Pagina implements JsonSerializable {
     private $ordem = null;
     private $crescente = true;
 
+    /** Número da página pedida. */
     public function getPagina() {
         return $this->pagina;
     }
@@ -40,6 +41,7 @@ class Pagina implements JsonSerializable {
         return $this;
     }
 
+    /** Itens por página. */
     public function getPorPagina() {
         return $this->porPagina;
     }
@@ -55,19 +57,23 @@ class Pagina implements JsonSerializable {
         return $this;
     }
 
+    /** Total de registros da busca. */
     public function getTotal() {
         return $this->total;
     }
 
+    /** Guarda o total de registros depois da consulta. */
     public function setTotal($total) {
         $this->total = (int) $total;
         return $this;
     }
 
+    /** Texto da busca. */
     public function getBusca() {
         return $this->busca;
     }
 
+    /** Define o texto da busca. */
     public function setBusca($busca) {
         if ($busca !== null) {
             $busca = mb_substr($busca, 0, self::TAMANHO_BUSCA);
@@ -76,19 +82,23 @@ class Pagina implements JsonSerializable {
         return $this;
     }
 
+    /** Nome público da ordem pedida. */
     public function getOrdem() {
         return $this->ordem;
     }
 
+    /** Define o nome público da ordem. */
     public function setOrdem($ordem) {
         $this->ordem = $ordem;
         return $this;
     }
 
+    /** Indica se a ordem é crescente. */
     public function isCrescente() {
         return $this->crescente;
     }
 
+    /** Define a direção da ordem. */
     public function setCrescente($crescente) {
         $this->crescente = (bool) $crescente;
         return $this;
@@ -101,6 +111,7 @@ class Pagina implements JsonSerializable {
         return ($this->pagina - 1) * $this->porPagina;
     }
 
+    /** Formato do meta da resposta: página, itens por página e total. */
     #[ReturnTypeWillChange]
     public function jsonSerialize() {
         return [

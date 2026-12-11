@@ -14,10 +14,12 @@
 
   class WhatsappFloatController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['LOJA'];
     }
 
+    // Guarda os dados da loja (número e frase do WhatsApp).
     constructor(LOJA) {
       this.loja = LOJA;
     }
@@ -30,6 +32,7 @@
       }
     }
 
+    // Monta o link do WhatsApp com o número e a frase da loja.
     $onInit() {
       this.href = 'https://wa.me/' + this.loja.whatsapp + '?text=' + encodeURIComponent(this.loja.mensagemFlutuante);
     }

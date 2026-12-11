@@ -33,55 +33,67 @@ class ModelPagina implements JsonSerializable {
     private $ativo = 1;
     private $atualizadoEm;
 
+    /** Retorna o id do registro. */
     public function getId() {
         return $this->id;
     }
 
+    /** Define o id do registro. */
     public function setId($id) {
         $this->id = $id;
         return $this;
     }
 
+    /** Retorna o identificador da página na URL. */
     public function getSlug() {
         return $this->slug;
     }
 
+    /** Define o identificador da página na URL. */
     public function setSlug($slug) {
         $this->slug = $slug;
         return $this;
     }
 
+    /** Retorna o título da página. */
     public function getTitulo() {
         return $this->titulo;
     }
 
+    /** Define o título da página. */
     public function setTitulo($titulo) {
         $this->titulo = $titulo;
         return $this;
     }
 
+    /** Retorna o texto puro da página. */
     public function getConteudo() {
         return $this->conteudo;
     }
 
+    /** Define o texto puro da página. */
     public function setConteudo($conteudo) {
         $this->conteudo = $conteudo;
         return $this;
     }
 
+    /** Retorna a versão do texto (sobe a cada gravação). */
     public function getVersao() {
         return $this->versao;
     }
 
+    /** Define a versão do texto (sobe a cada gravação). */
     public function setVersao($versao) {
         $this->versao = $versao;
         return $this;
     }
 
+    /** Indica se está ligado (visível na loja). */
     public function getAtivo() {
         return $this->ativo;
     }
 
+    /** Define se está ligado (visível na loja). */
     public function setAtivo($ativo) {
         $this->ativo = $ativo;
         return $this;
@@ -94,10 +106,12 @@ class ModelPagina implements JsonSerializable {
         return (int) $this->ativo === 1;
     }
 
+    /** Retorna a data e hora da última alteração (AAAA-MM-DD HH:MM:SS). */
     public function getAtualizadoEm() {
         return $this->atualizadoEm;
     }
 
+    /** Define a data e hora da última alteração (AAAA-MM-DD HH:MM:SS). */
     public function setAtualizadoEm($atualizadoEm) {
         $this->atualizadoEm = $atualizadoEm;
         return $this;

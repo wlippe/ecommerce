@@ -94,3 +94,54 @@ app-paginas {
     padding: 1.25rem;
   }
 }
+
+/* Perguntas frequentes (E43): acordeão. Para desligar a funcionalidade, este bloco pode sair junto com o trecho "perguntas" do paginas.html. */
+.pergunta-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.pergunta-item:last-child {
+  border-bottom: 0;
+}
+
+.pergunta-titulo {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pergunta-botao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: .9rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+}
+
+.pergunta-botao:hover {
+  color: var(--orange-d);
+}
+
+.pergunta-botao .bi {
+  flex-shrink: 0;
+  transition: transform .15s;
+}
+
+.pergunta-item.aberta .pergunta-botao .bi {
+  transform: rotate(180deg);
+}
+
+.pergunta-resposta {
+  padding: 0 0 1rem;
+}
+
+.pergunta-subtitulo {
+  margin: 0 0 .35rem;
+  font-size: .95rem;
+  font-weight: 700;
+}

@@ -1,0 +1,37 @@
+<section class="minha-conta-card conta-enderecos" aria-labelledby="mcEnderecosTitulo">
+  <div class="conta-enderecos-topo">
+    <h2 class="minha-conta-subtitulo mb-0" id="mcEnderecosTitulo"><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>Endereços</h2>
+    <button type="button" class="btn btn-accent btn-sm" ng-click="$ctrl.adicionar()" ng-disabled="$ctrl.carregando">
+      <i class="bi bi-plus-lg me-2"></i>Adicionar
+    </button>
+  </div>
+
+  <p class="conta-enderecos-vazio" ng-if="!$ctrl.carregando && !$ctrl.enderecos.length">Você ainda não salvou nenhum endereço. Salve um para agilizar as próximas compras.</p>
+  <p class="conta-enderecos-vazio" ng-if="$ctrl.carregando" aria-live="polite">Carregando…</p>
+
+  <ul class="conta-enderecos-lista" ng-if="$ctrl.enderecos.length">
+    <li class="conta-enderecos-item" ng-repeat="e in $ctrl.enderecos track by e.id">
+      <div class="conta-enderecos-info">
+        <div class="conta-enderecos-nome">
+          <strong>{{ e.apelido || e.logradouro }}</strong>
+          <app-status tipo="ok" ng-if="e.padrao">Padrão</app-status>
+        </div>
+        <div class="conta-enderecos-resumo">{{ $ctrl.resumo(e) }}</div>
+      </div>
+      <div class="conta-enderecos-acoes">
+        <button type="button" class="btn btn-outline-soft btn-sm" ng-if="!e.padrao" ng-click="$ctrl.tornarPadrao(e)" ng-disabled="$ctrl.alterando">
+          Tornar padrão
+        </button>
+        <button type="button" class="btn btn-outline-soft btn-sm" title="Editar" aria-label="Editar {{ e.apelido || e.logradouro }}" ng-click="$ctrl.editar(e)">
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn btn-outline-soft btn-sm" title="Excluir" aria-label="Excluir {{ e.apelido || e.logradouro }}" ng-click="$ctrl.excluir(e)">
+          <i class="bi bi-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<app-modal-endereco aberto="$ctrl.modalAberto" endereco="$ctrl.editando" primeiro="!$ctrl.enderecos.length"
+                    on-fechar="$ctrl.fechar()" on-salvar="$ctrl.salvar(endereco)" on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })"></app-modal-endereco>

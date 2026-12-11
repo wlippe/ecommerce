@@ -1,6 +1,9 @@
 (() => {
   'use strict';
 
+  // <app-modal-estoque aberto variacao produtos tamanhos cores on-fechar on-registrar="fn(dados)" on-aviso="fn(texto, tipo)">: modal de movimentação de
+  // estoque (entrada, saída ou ajuste); com variacao edita a variação aberta, sem ela cria. Registrar devolve a promessa do container.
+
   const TIPO_AJUSTE = 'Ajuste de inventário';
 
   angular
@@ -22,10 +25,12 @@
 
   class ModalEstoqueController {
 
+    // Dependências injetadas no controller.
     static get $inject() {
       return ['$q'];
     }
 
+    // Começa com a lista de tipos de movimentação e o formulário em branco.
     constructor($q) {
       this.$q = $q;
       this.tipos = ['Entrada', 'Saída', TIPO_AJUSTE];
@@ -34,6 +39,7 @@
       this.reiniciar();
     }
 
+    // Abre o ajuste de uma variação ou reajusta cor e tamanho quando as listas chegam.
     $onChanges(mudancas) {
       if (mudancas.variacao && this.variacao) {
         this.preencher(this.variacao);
@@ -62,6 +68,7 @@
       return this.form.tipo === TIPO_AJUSTE ? 0 : 1;
     }
 
+    // Formulário de uma entrada nova, com quantidade 1.
     novoForm() {
       return {
         idVariacao: null,
@@ -84,10 +91,12 @@
       }
     }
 
+    // Ao trocar o produto, refaz a grade de tamanhos e as opções padrão.
     aoTrocarProduto() {
       this.ajustarPadroes();
     }
 
+    // Mantém cor e tamanho dentro das opções válidas, usando a primeira de cada lista se a atual não existir.
     ajustarPadroes() {
       this.atualizarGrade();
       const cores = (this.cores || []).map((cor) => cor.nome);
@@ -100,16 +109,19 @@
       }
     }
 
+    // Volta o formulário ao estado em branco.
     reiniciar() {
       this.form = this.novoForm();
       this.ajustarPadroes();
     }
 
+    // Limpa o formulário e avisa o container que o modal fechou.
     aoFechar() {
       this.reiniciar();
       this.onFechar();
     }
 
+    // Confere a quantidade mínima e pede ao container que registre a movimentação.
     enviar() {
       if (this.salvando) {
         return;

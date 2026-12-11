@@ -4,6 +4,8 @@ namespace Utils;
 
 use const DIR_ROOT;
 use const FORCAR_HTTPS;
+use const PASTA_ARQUIVOS_DESENVOLVIMENTO;
+use const PASTA_ARQUIVOS_PRODUCAO;
 use const PASTA_LOGS_DESENVOLVIMENTO;
 use const PASTA_LOGS_PRODUCAO;
 use const PASTA_UPLOADS_DESENVOLVIMENTO;
@@ -33,6 +35,15 @@ class Ambiente {
         "Referrer-Policy" => "strict-origin-when-cross-origin",
         "Content-Security-Policy" => "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     ];
+    // CSP da view do checkout com o cartão ativo (E25): acrescenta só os domínios do SDK do Mercado Pago (sdk.mercadopago.com),
+    // dos componentes e imagens do Card Payment Brick (http2.mlstatic.com), dos campos seguros do cartão em iframe
+    // (secure-fields e api-static) e das APIs que o SDK chama (api.mercadopago.com, api.mercadolibre.com). As outras telas
+    // continuam com a CSP de CABECALHOS_SEGURANCA. Só para o PHP: o .htaccess (estáticos) não muda.
+    const CSP_MERCADO_PAGO = "default-src 'self'; script-src 'self' https://sdk.mercadopago.com https://http2.mlstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://http2.mlstatic.com; font-src 'self' data: https://fonts.gstatic.com https://http2.mlstatic.com; img-src 'self' data: blob: https://http2.mlstatic.com https://*.mlstatic.com https://*.mercadopago.com; connect-src 'self' https://api.mercadopago.com https://api-static.mercadopago.com https://secure-fields.mercadopago.com https://api.mercadolibre.com https://http2.mlstatic.com; frame-src https://secure-fields.mercadopago.com https://api-static.mercadopago.com https://*.mercadopago.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+    // Modo de teste (MERCADO_PAGO_CSP_TESTE = true no config.php): a política aplicada só libera HTTPS em geral para o Brick
+    // funcionar e a CSP_MERCADO_PAGO vai como Content-Security-Policy-Report-Only (o console do navegador lista o que ela
+    // bloquearia). Confirmado que nada é bloqueado, desligue a constante.
+    const CSP_MERCADO_PAGO_TESTE = "default-src 'self'; script-src 'self' https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
     // HTTPS por 1 ano; só é enviado em conexão HTTPS.
     const HSTS = "max-age=31536000";
     const PREFIXO_HTTPS = "https://";
@@ -61,6 +72,22 @@ class Ambiente {
         if ($request->isHttps()) {
             header("Strict-Transport-Security: " . self::HSTS);
         }
+    }
+
+    /**
+     * Chamado pela view do checkout quando o cartão está disponível (antes de qualquer saída): troca a CSP desta resposta pela
+     * CSP_MERCADO_PAGO, ou, no modo de teste, aplica a CSP_MERCADO_PAGO_TESTE e manda a CSP_MERCADO_PAGO como Report-Only.
+     */
+    public static function liberarMercadoPago() {
+        if (headers_sent()) {
+            return;
+        }
+        if (defined("MERCADO_PAGO_CSP_TESTE") && constant("MERCADO_PAGO_CSP_TESTE") === true) {
+            header("Content-Security-Policy: " . self::CSP_MERCADO_PAGO_TESTE);
+            header("Content-Security-Policy-Report-Only: " . self::CSP_MERCADO_PAGO);
+            return;
+        }
+        header("Content-Security-Policy: " . self::CSP_MERCADO_PAGO);
     }
 
     /**
@@ -99,6 +126,17 @@ class Ambiente {
             return PASTA_UPLOADS_PRODUCAO;
         }
         return PASTA_UPLOADS_DESENVOLVIMENTO;
+    }
+
+    /**
+     * Pasta dos arquivos privados (fotos das devoluções) do ambiente atual, a partir da raiz do site e FORA de public/: nunca é
+     * servida direto (o .htaccess a bloqueia e o servidor embutido só entrega public/); só a rota do PHP lê dali.
+     */
+    public static function getPastaArquivos() {
+        if (self::isProducao()) {
+            return PASTA_ARQUIVOS_PRODUCAO;
+        }
+        return PASTA_ARQUIVOS_DESENVOLVIMENTO;
     }
 
     /**

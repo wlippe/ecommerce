@@ -7,18 +7,22 @@
   // e paginação das tabelas.
   class EstoqueService {
 
+    // Dependências injetadas pelo AngularJS.
     static get $inject() {
       return ['ApiService'];
     }
 
+    // Guarda o ApiService.
     constructor(ApiService) {
       this.api = ApiService;
     }
 
+    // Variações do estoque, já com a situação (Disponível, baixo, sem estoque).
     listar() {
       return this.api.get('/api/estoque').then((lista) => this.comSituacao(lista || [], 'quantidade'));
     }
 
+    // Registra a movimentação (entrada, saída ou ajuste) de uma variação.
     movimentar(movimentacao) {
       return this.api.post('/api/estoque/movimentar', {
         id_variacao: movimentacao.idVariacao,
@@ -37,6 +41,7 @@
       return this.api.post('/api/estoque/remover', { id: variacao.id });
     }
 
+    // Situação do estoque pela quantidade.
     situacao(quantidade) {
       if (quantidade <= 0) {
         return { tipo: 'out', texto: 'Sem estoque' };
@@ -52,6 +57,7 @@
       return lista.map((item) => Object.assign({}, item, { situacao: this.situacao(item[campo]) }));
     }
 
+    // Texto em minúsculas para comparar.
     normalizar(texto) {
       return String(texto).toLocaleLowerCase('pt-BR');
     }
@@ -90,6 +96,7 @@
       return { campo: campo, crescente: true };
     }
 
+    // Ícone da seta de ordenação da coluna.
     iconeOrdem(ordem, campo) {
       if (!ordem || ordem.campo !== campo) {
         return 'bi-arrow-down-up';
@@ -97,6 +104,7 @@
       return ordem.crescente ? 'bi-caret-up-fill' : 'bi-caret-down-fill';
     }
 
+    // Valor de aria-sort da coluna.
     ariaOrdem(ordem, campo) {
       if (!ordem || ordem.campo !== campo) {
         return 'none';

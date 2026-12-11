@@ -11,6 +11,16 @@
     <div class="col-auto" ng-if="$ctrl.tipo === 'cores'">
       <input type="color" class="form-control form-control-color" aria-label="Escolher cor" ng-model="$ctrl.novo.hex">
     </div>
+    <div class="col-auto" ng-if="$ctrl.tipo === 'categorias'">
+      <input class="form-control" inputmode="numeric" placeholder="Ordem" aria-label="Ordem da categoria" style="width: 6rem"
+             mascara-inteiro ng-model="$ctrl.novo.ordem">
+    </div>
+    <div class="col-auto d-flex align-items-center" ng-if="$ctrl.tipo === 'categorias'">
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" role="switch" id="novaCategoriaAtiva" ng-model="$ctrl.novo.ativo">
+        <label class="form-check-label" for="novaCategoriaAtiva">Ativa</label>
+      </div>
+    </div>
     <div class="col-auto">
       <button class="btn btn-accent text-nowrap" type="submit"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
     </div>
@@ -18,13 +28,14 @@
 
   <div class="management-list-cards">
     <div class="management-item" ng-repeat="item in $ctrl.rascunho track by $index"
-         ng-class="{ 'management-item-editando': $ctrl.emEdicao === $index }">
+         ng-class="{ 'management-item-editando': $ctrl.emEdicao === $index, 'management-item-guia': $ctrl.emEdicao === $index && $ctrl.tipo === 'modelagens' }">
 
       <div class="management-item-conteudo" ng-if="$ctrl.emEdicao !== $index">
         <span class="management-item-amostra" ng-if="$ctrl.tipo === 'cores'" ng-style="{ 'background-color': item.hex }"></span>
-        <span class="management-item-icone" ng-if="$ctrl.tipo === 'modelagens'"><i class="bi bi-tag"></i></span>
+        <span class="management-item-icone" ng-if="$ctrl.tipo === 'modelagens' || $ctrl.tipo === 'categorias'"><i class="bi bi-tag"></i></span>
         <span class="management-item-texto">{{ item.nome }}</span>
         <small class="text-muted text-uppercase" ng-if="$ctrl.tipo === 'cores'">{{ item.hex }}</small>
+        <small class="text-muted" ng-if="$ctrl.tipo === 'categorias'">{{ item.ativo ? 'Ativa' : 'Inativa' }}<span ng-if="item.ordem !== null"> · ordem {{ item.ordem }}</span></small>
         <div class="management-item-acoes">
           <button type="button" class="btn btn-sm btn-icon" aria-label="Editar {{ $ctrl.config.rotulo }}" title="Editar"
                   ng-click="$ctrl.iniciarEdicao($index)"><i class="bi bi-pencil"></i></button>
@@ -42,6 +53,16 @@
                aria-label="Editar {{ $ctrl.config.rotulo }}" ng-model="$ctrl.editado.nome">
         <input class="form-control form-control-sm" maxlength="{{ $ctrl.config.maximo }}" required ng-if="$ctrl.tipo === 'tamanhos'"
                aria-label="Editar {{ $ctrl.config.rotulo }}" mascara-codigo ng-model="$ctrl.editado.nome">
+        <input class="form-control form-control-sm" inputmode="numeric" placeholder="Ordem" aria-label="Editar ordem" style="width: 5rem"
+               mascara-inteiro ng-if="$ctrl.tipo === 'categorias'" ng-model="$ctrl.editado.ordem">
+        <div class="form-check form-switch mb-0" ng-if="$ctrl.tipo === 'categorias'">
+          <input class="form-check-input" type="checkbox" role="switch" id="editarCategoriaAtiva" aria-label="Categoria ativa" ng-model="$ctrl.editado.ativo">
+        </div>
+        <div class="management-item-guia-campo" ng-if="$ctrl.tipo === 'modelagens'">
+          <textarea class="form-control form-control-sm" rows="5" maxlength="{{ $ctrl.limiteGuia }}" spellcheck="true" aria-label="Guia de medidas da modelagem"
+                    placeholder="Guia de medidas (texto puro; uma linha em branco separa os parágrafos)" ng-model="$ctrl.editado.guia"></textarea>
+          <div class="form-text text-end">{{ ($ctrl.editado.guia || '').length }}/{{ $ctrl.limiteGuia }}</div>
+        </div>
         <div class="management-item-acoes">
           <button type="submit" class="btn btn-sm btn-icon btn-icon-sucesso" aria-label="Salvar edição" title="Salvar"><i class="bi bi-check-lg"></i></button>
           <button type="button" class="btn btn-sm btn-icon" aria-label="Cancelar edição" title="Cancelar"

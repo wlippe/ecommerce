@@ -54,199 +54,243 @@ class ModelBanner implements JsonSerializable {
     private $italicoTexto = 0;
     private $atualizadoEm;
 
+    /** Id do registro. */
     public function getId() {
         return $this->id;
     }
 
+    /** Define o id do registro. */
     public function setId($id) {
         $this->id = $id;
         return $this;
     }
 
+    /** Etiqueta. */
     public function getEtiqueta() {
         return $this->etiqueta;
     }
 
+    /** Define a etiqueta. */
     public function setEtiqueta($etiqueta) {
         $this->etiqueta = $etiqueta;
         return $this;
     }
 
+    /** Título do banner. */
     public function getTitulo() {
         return $this->titulo;
     }
 
+    /** Define o título. */
     public function setTitulo($titulo) {
         $this->titulo = $titulo;
         return $this;
     }
 
+    /** Texto do banner. */
     public function getTexto() {
         return $this->texto;
     }
 
+    /** Define o texto. */
     public function setTexto($texto) {
         $this->texto = $texto;
         return $this;
     }
 
+    /** Indica se deve ser exibido. */
     public function getExibir() {
         return $this->exibir;
     }
 
+    /** Define se deve ser exibido. */
     public function setExibir($exibir) {
         $this->exibir = $exibir;
         return $this;
     }
 
+    /** Cor inicial do degradê (#rrggbb). */
     public function getCorInicial() {
         return $this->corInicial;
     }
 
+    /** Define a cor inicial do degradê. */
     public function setCorInicial($corInicial) {
         $this->corInicial = $corInicial;
         return $this;
     }
 
+    /** Cor final do degradê (#rrggbb). */
     public function getCorFinal() {
         return $this->corFinal;
     }
 
+    /** Define a cor final do degradê. */
     public function setCorFinal($corFinal) {
         $this->corFinal = $corFinal;
         return $this;
     }
 
+    /** Indica se a cor inicial segue a cor principal. */
     public function getSeguirInicial() {
         return $this->seguirInicial;
     }
 
+    /** Define se a cor inicial segue a cor principal. */
     public function setSeguirInicial($seguirInicial) {
         $this->seguirInicial = $seguirInicial;
         return $this;
     }
 
+    /** Percentual de branco misturado à cor inicial. */
     public function getPercentualInicial() {
         return $this->percentualInicial;
     }
 
+    /** Define o percentual de branco na cor inicial. */
     public function setPercentualInicial($percentualInicial) {
         $this->percentualInicial = $percentualInicial;
         return $this;
     }
 
+    /** Indica se a cor final segue a cor principal. */
     public function getSeguirFinal() {
         return $this->seguirFinal;
     }
 
+    /** Define se a cor final segue a cor principal. */
     public function setSeguirFinal($seguirFinal) {
         $this->seguirFinal = $seguirFinal;
         return $this;
     }
 
+    /** Percentual de branco misturado à cor final. */
     public function getPercentualFinal() {
         return $this->percentualFinal;
     }
 
+    /** Define o percentual de branco na cor final. */
     public function setPercentualFinal($percentualFinal) {
         $this->percentualFinal = $percentualFinal;
         return $this;
     }
 
+    /** Altura. */
     public function getAltura() {
         return $this->altura;
     }
 
+    /** Define a altura. */
     public function setAltura($altura) {
         $this->altura = $altura;
         return $this;
     }
 
+    /** Tamanho da fonte da etiqueta. */
     public function getTamanhoEtiqueta() {
         return $this->tamanhoEtiqueta;
     }
 
+    /** Define o tamanho da etiqueta. */
     public function setTamanhoEtiqueta($tamanhoEtiqueta) {
         $this->tamanhoEtiqueta = $tamanhoEtiqueta;
         return $this;
     }
 
+    /** Tamanho da fonte do título. */
     public function getTamanhoTitulo() {
         return $this->tamanhoTitulo;
     }
 
+    /** Define o tamanho do título. */
     public function setTamanhoTitulo($tamanhoTitulo) {
         $this->tamanhoTitulo = $tamanhoTitulo;
         return $this;
     }
 
+    /** Tamanho da fonte do texto. */
     public function getTamanhoTexto() {
         return $this->tamanhoTexto;
     }
 
+    /** Define o tamanho do texto. */
     public function setTamanhoTexto($tamanhoTexto) {
         $this->tamanhoTexto = $tamanhoTexto;
         return $this;
     }
 
+    /** Indica se a etiqueta é em negrito. */
     public function getNegritoEtiqueta() {
         return $this->negritoEtiqueta;
     }
 
+    /** Define o negrito da etiqueta. */
     public function setNegritoEtiqueta($negritoEtiqueta) {
         $this->negritoEtiqueta = $negritoEtiqueta;
         return $this;
     }
 
+    /** Indica se o título é em negrito. */
     public function getNegritoTitulo() {
         return $this->negritoTitulo;
     }
 
+    /** Define o negrito do título. */
     public function setNegritoTitulo($negritoTitulo) {
         $this->negritoTitulo = $negritoTitulo;
         return $this;
     }
 
+    /** Indica se o texto é em negrito. */
     public function getNegritoTexto() {
         return $this->negritoTexto;
     }
 
+    /** Define o negrito do texto. */
     public function setNegritoTexto($negritoTexto) {
         $this->negritoTexto = $negritoTexto;
         return $this;
     }
 
+    /** Indica se a etiqueta é em itálico. */
     public function getItalicoEtiqueta() {
         return $this->italicoEtiqueta;
     }
 
+    /** Define o itálico da etiqueta. */
     public function setItalicoEtiqueta($italicoEtiqueta) {
         $this->italicoEtiqueta = $italicoEtiqueta;
         return $this;
     }
 
+    /** Indica se o título é em itálico. */
     public function getItalicoTitulo() {
         return $this->italicoTitulo;
     }
 
+    /** Define o itálico do título. */
     public function setItalicoTitulo($italicoTitulo) {
         $this->italicoTitulo = $italicoTitulo;
         return $this;
     }
 
+    /** Indica se o texto é em itálico. */
     public function getItalicoTexto() {
         return $this->italicoTexto;
     }
 
+    /** Define o itálico do texto. */
     public function setItalicoTexto($italicoTexto) {
         $this->italicoTexto = $italicoTexto;
         return $this;
     }
 
+    /** Data e hora da última atualização. */
     public function getAtualizadoEm() {
         return $this->atualizadoEm;
     }
 
+    /** Define a data de atualização. */
     public function setAtualizadoEm($atualizadoEm) {
         $this->atualizadoEm = $atualizadoEm;
         return $this;

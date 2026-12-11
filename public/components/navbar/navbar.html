@@ -6,7 +6,7 @@
       <span class="brand-name">{{ $ctrl.loja.nome }}</span>
     </a>
 
-    <form class="campo-busca ms-auto" role="search" ng-if="$ctrl.mostrarBusca()" ng-submit="$ctrl.alterou()">
+    <form class="campo-busca ms-auto" role="search" ng-if="$ctrl.mostrarBusca()" ng-submit="$ctrl.enviar()">
       <i class="bi bi-search" aria-hidden="true"></i>
       <input type="search" class="form-control campo-busca-input" placeholder="Pesquisar" aria-label="Buscar camisetas"
              ng-model="$ctrl.valor" ng-change="$ctrl.alterou()" ng-model-options="{ debounce: 250 }">
@@ -34,7 +34,12 @@
               <i class="bi bi-envelope me-2" aria-hidden="true"></i>{{ $ctrl.reenviando ? 'Enviando…' : 'Reenviar e-mail' }}
             </button>
           </div>
+          <a class="dropdown-item" href="/conta"><i class="bi bi-person-gear me-2" aria-hidden="true"></i>Minha conta</a>
           <a class="dropdown-item" href="/conta/pedidos"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Meus pedidos</a>
+          <!-- Favoritos (E51) -->
+          <a class="dropdown-item" href="/conta/favoritos" ng-if="$ctrl.loja.temFuncionalidade('favoritos')"><i class="bi bi-heart me-2" aria-hidden="true"></i>Favoritos</a>
+          <!-- Atendimento (E58) -->
+          <a class="dropdown-item" href="/conta/atendimento" ng-if="$ctrl.loja.temFuncionalidade('atendimento')"><i class="bi bi-chat-dots me-2" aria-hidden="true"></i>Atendimento</a>
           <div class="dropdown-divider"></div>
           <form action="/conta/sair" method="post">
             <app-campo-csrf></app-campo-csrf>
@@ -43,10 +48,10 @@
         </div>
       </div>
 
-      <a class="sacola-link" href="/sacola" title="Sacola"
-         aria-label="Sacola: {{ $ctrl.sacola || 0 }} {{ $ctrl.sacola === 1 ? 'item' : 'itens' }}">
-        <i class="bi bi-bag" aria-hidden="true"></i>
-        <span class="sacola-contagem" ng-if="$ctrl.sacola > 0" aria-hidden="true">{{ $ctrl.sacola > 99 ? '99+' : $ctrl.sacola }}</span>
+      <a class="carrinho-link" href="/carrinho" title="Carrinho"
+         aria-label="Carrinho: {{ $ctrl.carrinho || 0 }} {{ $ctrl.carrinho === 1 ? 'item' : 'itens' }}">
+        <i class="bi bi-cart3" aria-hidden="true"></i>
+        <span class="carrinho-contagem" ng-if="$ctrl.carrinho > 0" aria-hidden="true">{{ $ctrl.carrinho > 99 ? '99+' : $ctrl.carrinho }}</span>
       </a>
     </div>
 

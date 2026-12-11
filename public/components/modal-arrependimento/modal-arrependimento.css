@@ -2,9 +2,9 @@ app-modal-arrependimento {
   display: block;
 }
 
-/* Altura fixa: o modal não muda de tamanho com o texto digitado; o excesso rola por dentro. */
+/* Altura fixa: o modal não muda de tamanho com os itens, o texto ou as fotos; o excesso rola por dentro. */
 app-modal-arrependimento .modal-body {
-  height: 26rem;
+  height: 32rem;
 }
 
 .arrependimento-texto {
@@ -24,4 +24,27 @@ app-modal-arrependimento .modal-body {
   font-size: .75rem;
   text-align: right;
   margin-top: .25rem;
+}
+
+.arrependimento-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem 0;
+  border-bottom: 1px solid rgba(128, 128, 128, .25);
+}
+
+.arrependimento-item-nome {
+  flex: 1 1 12rem;
+  font-size: .85rem;
+}
+
+.arrependimento-quantidade {
+  width: 4rem;
+}
+
+.arrependimento-variacao {
+  flex: 1 1 11rem;
+  max-width: 16rem;
 }

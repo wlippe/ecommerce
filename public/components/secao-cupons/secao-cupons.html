@@ -1,0 +1,108 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Vendas" titulo="Cupons"
+                        subtitulo="Códigos de desconto para o carrinho e o checkout. Sem acumular, vale o maior desconto: o do cupom (sobre o preço normal) ou o das promoções.">
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.novo()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+  </app-cabecalho-pagina>
+
+  <app-card-painel titulo="Cupons cadastrados" subtitulo="Usos contam os pedidos não cancelados nem expirados antes do pagamento" quebrar="true">
+    <card-acao>
+      <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar pelo código do cupom"
+                         atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem($ctrl.ordem, c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem($ctrl.ordem, c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="c in $ctrl.linhas track by c.id" ng-class="{ 'cupons-escolhido': $ctrl.cupomUsos.id === c.id }">
+            <td>
+              <div class="fw-semibold">{{ c.codigo }}</div>
+              <div class="text-secondary small" ng-if="c.primeiraCompra || c.acumula || c.limiteCliente">
+                <span ng-if="c.primeiraCompra">Primeira compra</span><span ng-if="c.primeiraCompra && (c.acumula || c.limiteCliente)"> · </span><span ng-if="c.acumula">Acumula com promoção</span><span ng-if="c.acumula && c.limiteCliente"> · </span><span ng-if="c.limiteCliente">{{ c.limiteCliente }} por cliente</span>
+              </div>
+            </td>
+            <td>
+              <div>{{ c.valorTexto }}</div>
+              <div class="text-secondary small" ng-if="c.minimo > 0">Mínimo {{ c.minimo | brl }}</div>
+            </td>
+            <td>{{ c.validade }}</td>
+            <td>{{ c.usosTexto }}</td>
+            <td><app-status tipo="{{ c.classe }}">{{ c.situacaoDescricao }}</app-status></td>
+            <td>{{ c.data }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" title="Ver usos" aria-label="Ver usos de {{ c.codigo }}" ng-click="$ctrl.verUsos(c)"><i class="bi bi-list-check"></i></button>
+                <button type="button" class="icon-btn" title="Editar" aria-label="Editar {{ c.codigo }}" ng-click="$ctrl.editar(c)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn icon-btn-perigo" title="Excluir" aria-label="Excluir {{ c.codigo }}" ng-click="$ctrl.excluir(c)"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="7" class="text-center text-secondary py-4">Nenhum cupom encontrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação dos cupons" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-card-painel class="mt-4" ng-if="$ctrl.cupomUsos" titulo="Usos do cupom {{ $ctrl.cupomUsos.codigo }}"
+                   subtitulo="Liberado: o pedido foi cancelado ou expirou antes do pagamento e o uso voltou a valer" quebrar="true">
+    <card-acao>
+      <div class="d-flex gap-2 align-items-center">
+        <app-filtro-tabela filtro="$ctrl.usos.filtro" placeholder="Pesquisar" rotulo-busca="Buscar por cliente, e-mail ou número do pedido"
+                           atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrarUsos(filtro)"></app-filtro-tabela>
+        <button type="button" class="btn btn-outline-soft" ng-click="$ctrl.fecharUsos()">Fechar</button>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.usos.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunasResgates track by c.campo" ng-attr-aria-sort="{{ $ctrl.ariaOrdem($ctrl.usos.ordem, c.campo) }}">
+              <button type="button" class="ordenar" ng-click="$ctrl.ordenarUsos(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem($ctrl.usos.ordem, c.campo)"></i></button>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="r in $ctrl.usos.linhas track by r.id">
+            <td>
+              <div>nº {{ r.idPedido }}</div>
+              <app-status tipo="{{ r.classePedido }}">{{ r.pedidoSituacaoDescricao }}</app-status>
+            </td>
+            <td>
+              <div>{{ r.nome }}</div>
+              <div class="text-secondary small">{{ r.email }}</div>
+            </td>
+            <td>{{ r.desconto | brl }}</td>
+            <td>{{ r.data }}</td>
+            <td><app-status tipo="{{ r.situacao === 1 ? 'ok' : 'out' }}">{{ r.situacaoDescricao }}</app-status></td>
+            <td class="text-end">
+              <button type="button" class="icon-btn" title="Ver pedido" aria-label="Ver pedido nº {{ r.idPedido }}" ng-click="$ctrl.abrirPedido(r)"><i class="bi bi-eye"></i></button>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.usos.linhas.length && !$ctrl.usos.carregando">
+            <td colspan="6" class="text-center text-secondary py-4">Este cupom ainda não foi usado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.usos.pagina" total="$ctrl.usos.totalPaginas" rotulo="Paginação dos usos do cupom" compacta="true"
+                   on-mudar="$ctrl.irParaPaginaUsos(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-cupom aberto="$ctrl.modalAberto" cupom="$ctrl.cupomAberto" salvando="$ctrl.salvando"
+                   on-fechar="$ctrl.fechar()" on-salvar="$ctrl.salvar(cupom)"></app-modal-cupom>
+</section>

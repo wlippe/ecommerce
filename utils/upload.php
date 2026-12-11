@@ -71,6 +71,13 @@ class Upload {
     }
 
     /**
+     * Pasta no disco dos arquivos privados de uma subpasta ("/foto") no ambiente atual, fora de public/.
+     */
+    public static function getDiretorioPrivado($subpasta) {
+        return DIR_ROOT . Ambiente::getPastaArquivos() . $subpasta;
+    }
+
+    /**
      * Endereço público da imagem no ambiente atual: "<pasta de uploads>/<subpasta>/<arquivo>".
      */
     public static function getUrl($subpasta, $arquivo) {

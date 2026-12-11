@@ -1,0 +1,83 @@
+<p class="atendimento-carregando" ng-if="$ctrl.carregando" aria-live="polite">Carregando…</p>
+
+<!-- Lista dos chamados -->
+<div ng-if="!$ctrl.carregando && !$ctrl.idChamado && !$ctrl.chamado">
+  <div class="atendimento-topo">
+    <h1 class="atendimento-titulo">Atendimento</h1>
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.abrirModal()"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Adicionar</button>
+  </div>
+
+  <div class="atendimento-vazio" ng-if="!$ctrl.chamados.length">
+    <i class="bi bi-chat-dots" aria-hidden="true"></i>
+    <p class="mb-3">Você ainda não abriu nenhum chamado. Fale com a gente sobre pedidos, trocas e produtos.</p>
+    <button type="button" class="btn btn-accent" ng-click="$ctrl.abrirModal()"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Adicionar</button>
+  </div>
+
+  <ul class="atendimento-lista list-unstyled mb-0" ng-if="$ctrl.chamados.length">
+    <li class="atendimento-item" ng-repeat="chamado in $ctrl.chamados track by chamado.id">
+      <div class="atendimento-info">
+        <a class="atendimento-assunto" ng-href="/conta/atendimento?id={{ chamado.id }}">{{ chamado.assunto }}</a>
+        <div class="atendimento-detalhe">
+          Protocolo {{ chamado.protocolo }}<span ng-if="chamado.idPedido"> · Pedido nº {{ chamado.idPedido }}</span> · Última atividade {{ chamado.atividade }}
+        </div>
+        <div class="atendimento-detalhe" ng-if="chamado.aguardando">Responderemos até {{ chamado.prazo }}</div>
+      </div>
+      <app-status tipo="{{ chamado.classe }}">{{ chamado.situacaoDescricao }}</app-status>
+    </li>
+  </ul>
+</div>
+
+<!-- Detalhe do chamado -->
+<div ng-if="!$ctrl.carregando && ($ctrl.idChamado || $ctrl.chamado)">
+  <div class="atendimento-vazio" ng-if="!$ctrl.chamado">
+    <i class="bi bi-chat-dots" aria-hidden="true"></i>
+    <p class="mb-3">Não encontramos este chamado.</p>
+    <a class="btn btn-accent" href="/conta/atendimento">Ver meus chamados</a>
+  </div>
+
+  <div ng-if="$ctrl.chamado">
+    <div class="atendimento-topo">
+      <div>
+        <h1 class="atendimento-titulo">{{ $ctrl.chamado.assunto }}</h1>
+        <div class="atendimento-detalhe">
+          Protocolo {{ $ctrl.chamado.protocolo }} · {{ $ctrl.chamado.categoriaDescricao }} · Aberto em {{ $ctrl.chamado.criado }}
+          <span ng-if="$ctrl.chamado.idPedido"> · <a ng-href="/conta/pedido?id={{ $ctrl.chamado.idPedido }}">Pedido nº {{ $ctrl.chamado.idPedido }}</a></span>
+        </div>
+        <div class="atendimento-detalhe" ng-if="$ctrl.chamado.aguardando">Responderemos até {{ $ctrl.chamado.prazo }}</div>
+      </div>
+      <div class="atendimento-acoes">
+        <app-status tipo="{{ $ctrl.chamado.classe }}">{{ $ctrl.chamado.situacaoDescricao }}</app-status>
+        <a class="btn btn-outline-soft btn-sm" href="/conta/atendimento"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Meus chamados</a>
+      </div>
+    </div>
+
+    <ul class="atendimento-conversa list-unstyled">
+      <li class="atendimento-bolha" ng-class="mensagem.loja ? 'atendimento-bolha-loja' : 'atendimento-bolha-cliente'"
+          ng-repeat="mensagem in $ctrl.chamado.mensagens track by mensagem.id">
+        <div class="atendimento-bolha-cabecalho"><strong>{{ mensagem.autorExibido }}</strong> · {{ mensagem.data }}</div>
+        <p class="atendimento-bolha-texto mb-0">{{ mensagem.texto }}</p>
+      </li>
+    </ul>
+
+    <form class="atendimento-resposta" ng-if="$ctrl.chamado.reabrivel" ng-submit="$ctrl.enviar()" novalidate>
+      <label class="form-label" for="atendimentoResposta">Sua mensagem</label>
+      <textarea id="atendimentoResposta" class="form-control" rows="4" maxlength="{{ $ctrl.tamanhoResposta }}" ng-model="$ctrl.resposta"></textarea>
+      <div class="atendimento-resposta-rodape">
+        <span class="atendimento-contador">{{ $ctrl.resposta.length || 0 }}/{{ $ctrl.tamanhoResposta }}</span>
+        <button type="button" class="btn btn-outline-soft" ng-if="!$ctrl.chamado.encerrado" ng-click="$ctrl.encerrar()">
+          <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Encerrar chamado
+        </button>
+        <button type="submit" class="btn btn-accent" ng-disabled="$ctrl.enviando">
+          <i class="bi bi-send me-2" aria-hidden="true"></i>{{ $ctrl.enviando ? 'Enviando…' : 'Enviar' }}
+        </button>
+      </div>
+    </form>
+
+    <p class="atendimento-encerrado" ng-if="!$ctrl.chamado.reabrivel" role="note">
+      Este chamado foi encerrado há mais de 7 dias. Para falar com a gente de novo, <a href="/conta/atendimento?novo=1">abra outro chamado</a>.
+    </p>
+  </div>
+</div>
+
+<app-modal-chamado aberto="$ctrl.modalAberto" pedidos="$ctrl.pedidos" id-pedido="$ctrl.idPedidoInicial"
+                   on-fechar="$ctrl.fecharModal()" on-salvar="$ctrl.abrir(dados)" on-aviso="$ctrl.onAviso({texto: texto, tipo: tipo})"></app-modal-chamado>

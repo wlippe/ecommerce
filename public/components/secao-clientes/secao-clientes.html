@@ -1,0 +1,58 @@
+<section>
+  <app-cabecalho-pagina eyebrow="Vendas" titulo="Clientes"
+                        subtitulo="Clientes cadastrados na loja, com o total de pedidos e o quanto já pagaram."></app-cabecalho-pagina>
+
+  <app-card-painel titulo="Clientes" subtitulo="Em ordem alfabética; contas excluídas não aparecem" quebrar="true">
+    <card-acao>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select class="form-select form-select-sm clientes-filtro" aria-label="Filtrar clientes pelo e-mail confirmado"
+                ng-model="$ctrl.verificado" ng-change="$ctrl.mudarFiltro()"
+                ng-options="f.valor as f.rotulo for f in $ctrl.filtros"></select>
+        <app-filtro-tabela filtro="$ctrl.filtro" placeholder="Pesquisar" rotulo-busca="Buscar cliente por nome ou e-mail"
+                           atraso="{{ $ctrl.atrasoBusca }}" on-change="$ctrl.filtrar(filtro)"></app-filtro-tabela>
+      </div>
+    </card-acao>
+
+    <div class="table-responsive" ng-attr-aria-busy="{{ $ctrl.carregando ? 'true' : undefined }}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th ng-repeat="c in $ctrl.colunas track by c.rotulo" ng-attr-aria-sort="{{ c.campo ? $ctrl.ariaOrdem(c.campo) : undefined }}">
+              <button type="button" class="ordenar" ng-if="c.campo" ng-click="$ctrl.ordenarPor(c.campo)">{{ c.rotulo }} <i class="bi" ng-class="$ctrl.iconeOrdem(c.campo)"></i></button>
+              <span ng-if="!c.campo">{{ c.rotulo }}</span>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="c in $ctrl.linhas track by c.id">
+            <td>{{ c.nome }}</td>
+            <td class="clientes-email">{{ c.email }}</td>
+            <td>
+              <app-status tipo="ok" ng-if="c.verificado">Confirmado</app-status>
+              <app-status tipo="low" ng-if="!c.verificado">Não confirmado</app-status>
+            </td>
+            <td>{{ c.quantidadePedidos }}</td>
+            <td>{{ c.totalPago | brl }}</td>
+            <td>{{ c.ultimoPedido }}</td>
+            <td>{{ c.cadastro }}</td>
+            <td>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="icon-btn" aria-label="Ver cliente {{ c.nome }}" title="Ver cliente" ng-click="$ctrl.ver(c)"><i class="bi bi-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.linhas.length && !$ctrl.carregando">
+            <td colspan="8" class="text-center text-secondary py-4">Nenhum cliente encontrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacao pagina="$ctrl.pagina" total="$ctrl.totalPaginas" rotulo="Paginação dos clientes" compacta="true"
+                   on-mudar="$ctrl.irParaPagina(pagina)"></app-paginacao>
+  </app-card-painel>
+
+  <app-modal-cliente aberto="$ctrl.modalAberto" cliente="$ctrl.cliente" carregando="$ctrl.carregandoCliente" reenviando="$ctrl.reenviando"
+                     on-fechar="$ctrl.fechar()" on-reenviar="$ctrl.reenviar()" on-abrir-pedido="$ctrl.abrirPedido(id)"></app-modal-cliente>
+</section>

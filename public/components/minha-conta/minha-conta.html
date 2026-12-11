@@ -1,0 +1,165 @@
+<div class="minha-conta-topo">
+  <h1 class="minha-conta-titulo">Minha conta</h1>
+  <a class="btn btn-outline-soft" href="/"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Continuar comprando</a>
+</div>
+
+<section class="minha-conta-card minha-conta-resumo" aria-label="Resumo da conta">
+  <div class="minha-conta-saudacao">Olá, {{ $ctrl.primeiroNome }}!</div>
+  <div class="minha-conta-email">
+    <span>{{ $ctrl.cliente.email }}</span>
+    <app-status tipo="{{ $ctrl.cliente.verificado ? 'ok' : 'orange' }}">{{ $ctrl.cliente.verificado ? 'E-mail confirmado' : 'E-mail não confirmado' }}</app-status>
+    <button type="button" class="btn btn-outline-soft btn-sm" ng-if="!$ctrl.cliente.verificado" ng-click="$ctrl.reenviar()" ng-disabled="$ctrl.reenviando">
+      <i class="bi bi-envelope me-2" aria-hidden="true"></i>{{ $ctrl.reenviando ? 'Enviando…' : 'Reenviar e-mail' }}
+    </button>
+  </div>
+
+  <div class="minha-conta-pedido" ng-if="$ctrl.ultimo">
+    <div class="minha-conta-rotulo">Último pedido</div>
+    <div class="minha-conta-pedido-linha">
+      <strong>Pedido #{{ $ctrl.ultimo.id }}</strong>
+      <span class="minha-conta-data">{{ $ctrl.ultimo.data }}</span>
+      <app-status tipo="{{ $ctrl.ultimo.classe }}">{{ $ctrl.ultimo.situacaoDescricao }}</app-status>
+      <strong>{{ $ctrl.ultimo.total | brl }}</strong>
+      <a class="btn btn-outline-soft btn-sm" ng-href="/conta/pedido?id={{ $ctrl.ultimo.id }}" aria-label="Ver o pedido {{ $ctrl.ultimo.id }}">Ver pedido</a>
+    </div>
+  </div>
+  <p class="minha-conta-sem-pedido" ng-if="!$ctrl.ultimo && $ctrl.pedidosCarregados">Você ainda não fez nenhum pedido.</p>
+
+  <a class="btn btn-outline-soft btn-sm minha-conta-todos" href="/conta/pedidos"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Meus pedidos</a>
+  <!-- Favoritos (E51) -->
+  <a class="btn btn-outline-soft btn-sm minha-conta-todos" href="/conta/favoritos" ng-if="$ctrl.loja.temFuncionalidade('favoritos')"><i class="bi bi-heart me-2" aria-hidden="true"></i>Favoritos</a>
+  <!-- Atendimento (E58) -->
+  <a class="btn btn-outline-soft btn-sm minha-conta-todos" href="/conta/atendimento" ng-if="$ctrl.loja.temFuncionalidade('atendimento')"><i class="bi bi-chat-dots me-2" aria-hidden="true"></i>Atendimento</a>
+</section>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <section class="minha-conta-card" aria-labelledby="mcDadosTitulo">
+      <h2 class="minha-conta-subtitulo" id="mcDadosTitulo"><i class="bi bi-person me-2" aria-hidden="true"></i>Meus dados</h2>
+      <form ng-submit="$ctrl.salvarDados()">
+        <div class="mb-3">
+          <label class="form-label" for="mcNome">Nome *</label>
+          <input id="mcNome" class="form-control" maxlength="100" autocomplete="name" required ng-model="$ctrl.dados.nome">
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="mcTelefone">Telefone com DDD</label>
+          <input id="mcTelefone" class="form-control" inputmode="numeric" autocomplete="tel" placeholder="+55 (47) 99999-9999"
+                 mascara-telefone ng-model="$ctrl.dados.telefone">
+        </div>
+        <div class="d-flex justify-content-end">
+          <button type="submit" class="btn btn-accent" ng-disabled="$ctrl.salvandoDados">
+            <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoDados ? 'Salvando…' : 'Salvar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="col-lg-6">
+    <section class="minha-conta-card" aria-labelledby="mcEmailTitulo">
+      <h2 class="minha-conta-subtitulo" id="mcEmailTitulo"><i class="bi bi-envelope me-2" aria-hidden="true"></i>E-mail</h2>
+      <form ng-submit="$ctrl.salvarEmail()">
+        <div class="mb-3">
+          <label class="form-label" for="mcEmailAtual">E-mail atual</label>
+          <input id="mcEmailAtual" class="form-control" type="email" readonly value="{{ $ctrl.cliente.email }}">
+          <div class="form-text" ng-if="$ctrl.cliente.emailNovo">Aguardando a confirmação do link enviado para {{ $ctrl.cliente.emailNovo }}. Até lá, você continua entrando com o e-mail atual.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="mcEmailNovo">Novo e-mail *</label>
+          <input id="mcEmailNovo" class="form-control" type="email" maxlength="150" autocomplete="email" required ng-model="$ctrl.email.novo">
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="mcEmailSenha">Senha atual *</label>
+          <input id="mcEmailSenha" class="form-control" type="password" maxlength="72" autocomplete="current-password" required ng-model="$ctrl.email.senha">
+          <div class="form-text">Enviamos um link para o novo e-mail; a troca só vale depois do clique.</div>
+        </div>
+        <div class="d-flex justify-content-end">
+          <button type="submit" class="btn btn-accent" ng-disabled="$ctrl.salvandoEmail || !$ctrl.email.novo || !$ctrl.email.senha">
+            <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoEmail ? 'Salvando…' : 'Salvar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="col-12" ng-if="$ctrl.loja.temFuncionalidade('enderecos')">
+    <app-conta-enderecos on-aviso="$ctrl.onAviso({ texto: texto, tipo: tipo })" on-excluir="$ctrl.onExcluir({ dados: dados })"></app-conta-enderecos>
+  </div>
+
+  <div class="col-lg-6">
+    <section class="minha-conta-card" aria-labelledby="mcSenhaTitulo">
+      <h2 class="minha-conta-subtitulo" id="mcSenhaTitulo"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Senha</h2>
+      <form ng-submit="$ctrl.salvarSenha()">
+        <div class="mb-3">
+          <label class="form-label" for="mcSenhaAtual">Senha atual *</label>
+          <input id="mcSenhaAtual" class="form-control" type="password" maxlength="72" autocomplete="current-password" required ng-model="$ctrl.senha.atual">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="mcSenhaNova">Nova senha *</label>
+          <input id="mcSenhaNova" class="form-control" type="password" minlength="8" maxlength="72" autocomplete="new-password" required ng-model="$ctrl.senha.nova">
+          <div class="form-text">No mínimo 8 caracteres, com letra maiúscula, minúscula e número. Os outros navegadores serão desconectados.</div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="mcSenhaConfirmacao">Repita a nova senha *</label>
+          <input id="mcSenhaConfirmacao" class="form-control" type="password" maxlength="72" autocomplete="new-password" required ng-model="$ctrl.senha.confirmacao">
+          <div class="form-text text-danger" ng-class="{ invisible: !$ctrl.senha.confirmacao || $ctrl.isSenhasIguais() }">As senhas não conferem.</div>
+        </div>
+        <div class="d-flex justify-content-end">
+          <button type="submit" class="btn btn-accent" ng-disabled="$ctrl.salvandoSenha || !$ctrl.senha.atual || !$ctrl.senha.nova || !$ctrl.isSenhasIguais()">
+            <i class="bi bi-check-lg me-2"></i>{{ $ctrl.salvandoSenha ? 'Salvando…' : 'Salvar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Newsletter (E55) -->
+  <div class="col-lg-6" ng-if="$ctrl.loja.temFuncionalidade('newsletter')">
+    <section class="minha-conta-card" aria-labelledby="mcNewsletterTitulo">
+      <h2 class="minha-conta-subtitulo" id="mcNewsletterTitulo"><i class="bi bi-megaphone me-2" aria-hidden="true"></i>Newsletter</h2>
+      <p class="text-secondary">Novidades e promoções da loja por e-mail.</p>
+      <p class="mb-2">
+        <app-status tipo="{{ $ctrl.classeNewsletter() }}">{{ $ctrl.textoNewsletter() }}</app-status>
+      </p>
+      <div class="form-check form-switch">
+        <input id="mcNewsletter" class="form-check-input" type="checkbox" role="switch" ng-model="$ctrl.newsletterAtiva"
+               ng-change="$ctrl.alternarNewsletter()" ng-disabled="$ctrl.salvandoNewsletter || !$ctrl.newsletterCarregada">
+        <label class="form-check-label" for="mcNewsletter">Receber novidades e promoções por e-mail</label>
+      </div>
+      <div class="form-text">Você pode cancelar a qualquer momento, aqui ou pelo link no fim de qualquer e-mail.</div>
+    </section>
+  </div>
+
+  <div class="col-lg-6">
+    <section class="minha-conta-card" aria-labelledby="mcPrivacidadeTitulo">
+      <h2 class="minha-conta-subtitulo" id="mcPrivacidadeTitulo"><i class="bi bi-shield-check me-2" aria-hidden="true"></i>Privacidade e dados</h2>
+      <p class="text-secondary">Você pode baixar uma cópia dos seus dados (conta, endereços e pedidos) ou excluir a sua conta.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-soft" ng-href="{{ $ctrl.urlExportar }}" download><i class="bi bi-download me-2" aria-hidden="true"></i>Baixar meus dados</a>
+        <button type="button" class="btn btn-outline-danger" ng-click="$ctrl.abrirExclusao()"><i class="bi bi-trash me-2" aria-hidden="true"></i>Excluir minha conta</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<app-modal aberto="$ctrl.exclusaoAberta" on-fechar="$ctrl.fecharExclusao()" tamanho="md" eyebrow="Privacidade e dados" titulo="Excluir minha conta">
+  <form id="formExcluirConta" novalidate ng-submit="$ctrl.excluirConta()">
+    <p>Esta ação não pode ser desfeita. Seus dados pessoais da conta serão anonimizados, seus endereços e seu carrinho serão apagados e você será desconectado.</p>
+    <p class="text-secondary">Os pedidos já feitos são mantidos, como a lei fiscal exige. Com pedido em andamento não é possível excluir a conta.</p>
+    <div class="mb-3">
+      <label class="form-label" for="mcExcluirSenha">Senha atual *</label>
+      <input id="mcExcluirSenha" class="form-control" type="password" maxlength="72" autocomplete="current-password" ng-model="$ctrl.exclusao.senha">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="mcExcluirConfirmacao">Digite EXCLUIR para confirmar *</label>
+      <input id="mcExcluirConfirmacao" class="form-control" maxlength="10" autocomplete="off" ng-model="$ctrl.exclusao.confirmacao">
+    </div>
+  </form>
+
+  <modal-rodape>
+    <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal" ng-disabled="$ctrl.excluindo">Cancelar</button>
+    <button type="submit" form="formExcluirConta" class="btn btn-danger" ng-disabled="!$ctrl.isExclusaoPronta() || $ctrl.excluindo">
+      <i class="bi bi-trash me-2"></i>{{ $ctrl.excluindo ? 'Excluindo…' : 'Excluir minha conta' }}
+    </button>
+  </modal-rodape>
+</app-modal>
